@@ -13,35 +13,40 @@ import shared.MainIds
 
 trait JsWrapper:
 
+  /**
+   * Lädt Cloudflare Turnstile bei Bedarf (erst hier, nicht beim Seitenaufruf) und rendert alle noch leeren
+   * `.cf-turnstile`-Elemente; beim ersten Aufruf sobald das Script geladen ist.
+   */
   def triggerTurnstile(): Unit =
+    def renderAll(): Unit =
+      try {
+        val ts = js.Dynamic.global.turnstile
+        if (!js.isUndefined(ts) && ts != null) {
+          val elements = dom.document.getElementsByClassName("cf-turnstile")
+          for (i <- 0 until elements.length) {
+            val el = elements(i).asInstanceOf[dom.html.Div]
+            if (el.childNodes.length == 0) {
+              val sitekey = el.getAttribute("data-sitekey")
+              if (sitekey != null && sitekey.nonEmpty) {
+                ts.render(el, js.Dynamic.literal("sitekey" -> sitekey))
+              }
+            }
+          }
+        }
+      } catch { case _: Exception => () }
+
     try {
-      val existingScript = dom.document.getElementById("cloudflare-turnstile-script")
-      if (existingScript == null) {
+      if (dom.document.getElementById("cloudflare-turnstile-script") == null) {
         val script = dom.document.createElement("script").asInstanceOf[dom.html.Script]
         script.id = "cloudflare-turnstile-script"
         script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
         script.async = true
-        script.defer = true
+        script.onload = (_: dom.Event) => renderAll()
         dom.document.body.appendChild(script)
+      } else {
+        // Script schon da (bzw. noch im Laden): nach dem Rendern des Templates zeichnen
+        dom.window.setTimeout(() => renderAll(), 100)
       }
-      
-      dom.window.setTimeout(() => {
-        try {
-          val ts = js.Dynamic.global.turnstile
-          if (!js.isUndefined(ts) && ts != null) {
-            val elements = dom.document.getElementsByClassName("cf-turnstile")
-            for (i <- 0 until elements.length) {
-              val el = elements(i).asInstanceOf[dom.html.Div]
-              if (el.childNodes.length == 0) {
-                val sitekey = el.getAttribute("data-sitekey")
-                if (sitekey != null && sitekey.nonEmpty) {
-                  ts.render(el, js.Dynamic.literal("sitekey" -> sitekey))
-                }
-              }
-            }
-          }
-        } catch { case _: Exception => () }
-      }, 500)
     } catch { case _: Exception => () }
 
   def newUuidString: String = js.Dynamic.global.crypto.randomUUID().asInstanceOf[String]

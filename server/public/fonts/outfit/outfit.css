@@ -1,0 +1,6 @@
+/* Outfit (SIL Open Font License 1.1, @fontsource/outfit 5.1.0), lokal statt Google Fonts */
+@font-face { font-family: 'Outfit'; font-style: normal; font-display: swap; font-weight: 300; src: url('outfit-latin-300-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Outfit'; font-style: normal; font-display: swap; font-weight: 400; src: url('outfit-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Outfit'; font-style: normal; font-display: swap; font-weight: 600; src: url('outfit-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Outfit'; font-style: normal; font-display: swap; font-weight: 700; src: url('outfit-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Outfit'; font-style: normal; font-display: swap; font-weight: 800; src: url('outfit-latin-800-normal.woff2') format('woff2'); }

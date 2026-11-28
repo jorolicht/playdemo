@@ -304,6 +304,8 @@ lazy val server = project
       if ((wpPluginDir / "font").exists()) {
         IO.copyDirectory(wpPluginDir / "font", dockerWpPluginDir / "font")
       }
+      // lokal ausgelieferte Bibliotheken (Bootstrap, Bootstrap Icons, qrcodejs) statt CDN
+      IO.copyDirectory(wpPluginDir / "lib", dockerWpPluginDir / "lib")
       if ((wpPluginDir / "download").exists()) {
         IO.copyDirectory(wpPluginDir / "download", dockerWpPluginDir / "download")
       }
@@ -368,6 +370,7 @@ lazy val server = project
       if ((wpPluginDir / "font").exists()) {
         IO.copyDirectory(wpPluginDir / "font", stageTourneyDir / "font")
       }
+      IO.copyDirectory(wpPluginDir / "lib", stageTourneyDir / "lib")
       if ((wpPluginDir / "download").exists()) {
         IO.copyDirectory(wpPluginDir / "download", stageTourneyDir / "download")
       }

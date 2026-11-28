@@ -147,7 +147,7 @@
     <div class="dp-section">
         <h3 class="dp-section-title">Registration & Authentication (Passkey / WebAuthn)</h3>
         <p class="dp-p">
-            For user registration and authentication, we rely on modern, highly secure, and privacy-friendly authentication methods. <strong>We do not use Google OAuth or any other third-party login services.</strong> No credentials or authentication data are transferred to external servers or third parties.
+            For user registration and authentication, we rely on modern, highly secure, and privacy-friendly authentication methods. Credentials (password, passkey) are not transferred to external servers or third parties. Optionally, you can sign in with Google (see below); this only happens if you choose “Sign in with Google” yourself.
         </p>
         <h4 class="dp-subhead">Passkey Authentication (WebAuthn / FIDO2 Standard)</h4>
         <p class="dp-p">
@@ -158,6 +158,35 @@
             • <strong>Public Key:</strong> Stored on our server to verify digital signatures during authentication.<br>
             • <strong>Data Collected:</strong> Anonymized credential ID, public key, and signature counter. <strong>No biometric data</strong> is ever transmitted to or stored on our server.<br>
             • <strong>Legal Basis:</strong> Art. 6 (1) (b) GDPR (performance of contract / account provision) and Art. 6 (1) (f) GDPR (legitimate interest in IT-secure authentication).
+        </p>
+    </div>
+
+    <!-- Cloudflare Turnstile -->
+    <div class="dp-section">
+        <h3 class="dp-section-title">Protection against Abuse (Cloudflare Turnstile)</h3>
+        <p class="dp-p">
+            To protect against automated requests (bots, spam registrations, password guessing), we use the <strong>Cloudflare Turnstile</strong> security check in a few places. The provider is Cloudflare, Inc. (101 Townsend St., San Francisco, CA 94107, USA). Turnstile is <strong>not loaded when you visit a page</strong>, but only for registration, for sign-in after several failed attempts and for the public registration to a tournament.
+        </p>
+        <p class="dp-p">
+            • <strong>Data processed:</strong> IP address and technical characteristics of your browser and device, which Cloudflare evaluates to distinguish humans from bots. We only receive the result of the check from Cloudflare.<br>
+            • <strong>Legal basis:</strong> Art. 6(1)(f) GDPR (legitimate interest in protecting our service and user accounts against abuse); access to your device is strictly necessary for the action you requested (Section 25(2) No. 2 TDDDG).<br>
+            • <strong>Transfer to third countries:</strong> Cloudflare, Inc. is certified under the EU-U.S. Data Privacy Framework (adequacy decision of the European Commission of 10 July 2023).<br>
+            • <strong>Further information:</strong> <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">https://www.cloudflare.com/privacypolicy/</a>.
+        </p>
+    </div>
+
+    <!-- Sign-in with Google -->
+    <div class="dp-section">
+        <h3 class="dp-section-title">Sign-in with Google (optional)</h3>
+        <p class="dp-p">
+            Instead of email address and password, you can also sign in or create a player account with your Google account. The provider is <strong>Google Ireland Limited</strong> (Gordon House, Barrow Street, Dublin 4, Ireland). We do <strong>not embed any JavaScript from Google</strong>: no connection to Google is established when you visit our pages. Only when you click “Sign in with Google” does your browser redirect you to Google, where you sign in and confirm the transfer.
+        </p>
+        <p class="dp-p">
+            • <strong>Data transferred by Google:</strong> unique Google ID, email address (including whether it is verified), name. We store the Google ID and the email address and, for a new account, first and last name in your user account until you have it deleted. No other data of your Google account is accessed.<br>
+            • <strong>Linking:</strong> If an account with the same email address verified by Google already exists, the Google sign-in is linked to this account.<br>
+            • <strong>Legal basis:</strong> Art. 6(1)(b) GDPR (provision of the user account). Signing in with Google is voluntary; you can always sign in with email address and password or with a passkey instead.<br>
+            • <strong>Transfer to third countries:</strong> Google may also transfer data to Google LLC in the USA. Google LLC is certified under the EU-U.S. Data Privacy Framework (adequacy decision of the European Commission of 10 July 2023).<br>
+            • <strong>Further information:</strong> Google privacy policy: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">https://policies.google.com/privacy</a>.
         </p>
     </div>
 
@@ -176,6 +205,10 @@
             To display tournament locations and venue maps, we utilize a server-side proxy solution via our Play server (Alternative 3). Map tiles and location data are fetched server-to-server and delivered directly by our application. Consequently, your browser establishes <strong>no direct connection to third-party providers (such as Google Maps or OpenStreetMap)</strong> when viewing maps, ensuring that neither your IP address nor tracking cookies are transmitted to third parties.
         </p>
         <p class="dp-p">
+            <strong>No external content when visiting our pages:</strong><br>
+            We serve fonts, icons and program libraries (e.g. Bootstrap, Bootstrap Icons) from our own server; no content delivery networks (CDN) or font services such as Google Fonts are embedded. Your browser therefore does not connect to any third party when you visit our pages. The only exceptions are the services described below, which are used only upon a specific action by you: the Cloudflare Turnstile security check (registration, sign-in after failed attempts, public tournament registration), purchasing via Payhip (click on “Buy”) and the optional sign-in with Google (click on “Sign in with Google”).
+        </p>
+        <p class="dp-p">
             You can disable or delete cookies at any time via your browser settings. Please note that disabling strictly necessary cookies may impair the functionality of the application (especially user authentication and login features).
         </p>
     </div>
@@ -189,6 +222,9 @@
         <h4 class="dp-subhead">Processing via Service Provider Payhip (Payhip Ltd.)</h4>
         <p class="dp-p">
             The checkout and payment process is handled via our external service provider <strong>Payhip Ltd.</strong> (1 Hobson Place, High Street, Sheffield, S1 2WT, United Kingdom). When you purchase a product or credit package, the transaction is processed through Payhip's platform. Purchase and billing details provided by you (such as email address, name, payment, and order information) are processed by Payhip and transmitted to our system via webhook for automated account activation.
+        </p>
+        <p class="dp-p">
+            We do <strong>not embed any script from Payhip</strong> in our pages. The purchase buttons are plain links: only when you click “Buy” or “Try for free” does Payhip's page open in a new tab. Payhip is responsible for the processing that takes place there (including cookies set by Payhip).
         </p>
         <p class="dp-p">
             • <strong>Legal Basis:</strong> Data processing and transfer take place pursuant to <strong>Art. 6 (1) (b) GDPR</strong> for the performance of a contract to which you are party regarding the purchase of paid services.<br>

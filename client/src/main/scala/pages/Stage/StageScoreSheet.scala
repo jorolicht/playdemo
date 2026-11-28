@@ -318,7 +318,8 @@ object StageScoreSheet extends BasePage with JsWrapper:
       callback()
     } else {
       val script = dom.document.createElement("script").asInstanceOf[dom.html.Script]
-      script.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+      // lokal aus dem Plugin (wp-plugin/lib), keine Verbindung zu einem CDN
+      script.src = Global.dataUrl.stripSuffix("/").stripSuffix("data") + "lib/qrcodejs/qrcode.min.js"
       script.onload = (_: dom.Event) => callback()
       dom.document.head.appendChild(script)
     }

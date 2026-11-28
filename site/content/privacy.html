@@ -147,7 +147,7 @@
     <div class="dp-section">
         <h3 class="dp-section-title">Anmeldung & Authentifizierung (Passkey / WebAuthn)</h3>
         <p class="dp-p">
-            Für die Anmeldung und Identifizierung von Benutzern setzen wir auf moderne, hochsichere und datenschutzfreundliche Authentifizierungsverfahren. <strong>Wir nutzen kein Google OAuth oder sonstige Drittanbieter-Anmeldedienste.</strong> Es werden keine Anmeldedaten an externe Server oder Drittanbieter übertragen.
+            Für die Anmeldung und Identifizierung von Benutzern setzen wir auf moderne, hochsichere und datenschutzfreundliche Authentifizierungsverfahren. Anmeldedaten (Passwort, Passkey) werden nicht an externe Server oder Drittanbieter übertragen. Optional ist eine Anmeldung mit Google möglich (siehe unten); sie findet nur statt, wenn Sie selbst „Mit Google anmelden“ wählen.
         </p>
         <h4 class="dp-subhead">Passkey-Authentifizierung (WebAuthn / FIDO2 Standard)</h4>
         <p class="dp-p">
@@ -158,6 +158,35 @@
             • <strong>Öffentlicher Schlüssel (Public Key):</strong> Wird auf unserem Server gespeichert, um bei der Anmeldung die Signatur Ihres Endgeräts zu verifizieren.<br>
             • <strong>Erhobene Daten:</strong> Anonymisierte Credential-ID, öffentlicher Schlüssel sowie Signatur-Zähler. Es werden <strong>keine biometrischen Daten</strong> an unseren Server übertragen oder dort gespeichert.<br>
             • <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung / Bereitstellung des Nutzerkontos) und Art. 6 Abs. 1 lit. f DSGVO (Berechtigtes Interesse an einer IT-sicheren Authentifizierung).
+        </p>
+    </div>
+
+    <!-- Cloudflare Turnstile -->
+    <div class="dp-section">
+        <h3 class="dp-section-title">Schutz vor Missbrauch (Cloudflare Turnstile)</h3>
+        <p class="dp-p">
+            Zum Schutz vor automatisierten Anfragen (Bots, Spam-Registrierungen, Passwort-Rateversuche) setzen wir an einzelnen Stellen die Sicherheitsprüfung <strong>Cloudflare Turnstile</strong> ein. Anbieter ist die Cloudflare, Inc. (101 Townsend St., San Francisco, CA 94107, USA). Turnstile wird <strong>nicht beim Seitenaufruf</strong> geladen, sondern nur bei der Registrierung, bei der Anmeldung nach mehreren Fehlversuchen und bei der öffentlichen Anmeldung zu einem Turnier.
+        </p>
+        <p class="dp-p">
+            • <strong>Verarbeitete Daten:</strong> IP-Adresse sowie technische Merkmale von Browser und Endgerät, die Cloudflare zur Unterscheidung zwischen Mensch und Bot auswertet. Wir erhalten von Cloudflare nur das Ergebnis der Prüfung.<br>
+            • <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am Schutz unseres Dienstes und der Nutzerkonten vor Missbrauch); der Zugriff auf Ihr Endgerät ist für den von Ihnen gewünschten Vorgang unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG).<br>
+            • <strong>Drittlandübermittlung:</strong> Cloudflare, Inc. ist nach dem EU-US Data Privacy Framework zertifiziert (Angemessenheitsbeschluss der EU-Kommission vom 10.07.2023).<br>
+            • <strong>Weitere Informationen:</strong> <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">https://www.cloudflare.com/privacypolicy/</a>.
+        </p>
+    </div>
+
+    <!-- Anmeldung mit Google -->
+    <div class="dp-section">
+        <h3 class="dp-section-title">Anmeldung mit Google (optional)</h3>
+        <p class="dp-p">
+            Sie können sich statt mit E-Mail-Adresse und Passwort auch mit Ihrem Google-Konto anmelden bzw. ein Spieler-Konto anlegen. Anbieter ist die <strong>Google Ireland Limited</strong> (Gordon House, Barrow Street, Dublin 4, Irland). Wir binden dafür <strong>kein JavaScript von Google</strong> ein: Beim Aufruf unserer Seiten wird keine Verbindung zu Google aufgebaut. Erst wenn Sie auf „Mit Google anmelden“ klicken, leitet Ihr Browser Sie zu Google weiter; dort melden Sie sich an und bestätigen die Weitergabe.
+        </p>
+        <p class="dp-p">
+            • <strong>Von Google übermittelte Daten:</strong> eindeutige Google-Kennung, E-Mail-Adresse (mit der Angabe, ob sie bestätigt ist), Name. Wir speichern die Google-Kennung und die E-Mail-Adresse sowie bei einem neuen Konto Vor- und Nachname in Ihrem Nutzerkonto, bis Sie es löschen lassen. Ein Zugriff auf weitere Daten Ihres Google-Kontos erfolgt nicht.<br>
+            • <strong>Verknüpfung:</strong> Gibt es bei uns bereits ein Konto mit derselben, von Google bestätigten E-Mail-Adresse, wird die Google-Anmeldung mit diesem Konto verknüpft.<br>
+            • <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung des Nutzerkontos). Die Anmeldung mit Google ist freiwillig; Sie können sich jederzeit auch mit E-Mail-Adresse und Passwort oder mit Passkey anmelden.<br>
+            • <strong>Drittlandübermittlung:</strong> Google kann Daten auch an die Google LLC in den USA übermitteln. Die Google LLC ist nach dem EU-US Data Privacy Framework zertifiziert (Angemessenheitsbeschluss der EU-Kommission vom 10.07.2023).<br>
+            • <strong>Weitere Informationen:</strong> Datenschutzerklärung von Google: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">https://policies.google.com/privacy</a>.
         </p>
     </div>
 
@@ -176,6 +205,10 @@
             Zur Darstellung von Veranstaltungsorten und Anfahrtskarten nutzen wir ein serverseitiges Proxy-Verfahren über unseren Play-Server (Alternative 3). Das Kartenmaterial (z. B. Karten-Kacheln) wird server-to-server aufbereitet und direkt von unserer Anwendung ausgeliefert. Dadurch baut Ihr Browser beim Aufruf der Karte <strong>keine direkte Verbindung zu externen Anbietern (wie Google Maps oder OpenStreetMap)</strong> auf, und es werden weder Ihre IP-Adresse noch Cookies an externe Dritte übertragen.
         </p>
         <p class="dp-p">
+            <strong>Keine externen Inhalte beim Seitenaufruf:</strong><br>
+            Schriften, Symbole und Programmbibliotheken (z. B. Bootstrap, Bootstrap Icons) liefern wir selbst von unserem Server aus; es werden keine Content-Delivery-Networks (CDN) oder Schriftdienste wie Google Fonts eingebunden. Beim Aufruf unserer Seiten baut Ihr Browser daher keine Verbindung zu Drittanbietern auf. Ausnahmen sind ausschließlich die unten beschriebenen Dienste, die erst bei einer bestimmten Aktion von Ihnen genutzt werden: die Sicherheitsprüfung Cloudflare Turnstile (Registrierung, Anmeldung nach Fehlversuchen, öffentliche Turnier-Anmeldung), der Kauf über Payhip (Klick auf „Kaufen“) und die optionale Anmeldung mit Google (Klick auf „Mit Google anmelden“).
+        </p>
+        <p class="dp-p">
             Sie können das Speichern von Cookies jederzeit in den Einstellungen Ihres Browsers deaktivieren oder vorhandene Cookies löschen. Bitte beachten Sie, dass die Deaktivierung technisch notwendiger Cookies die Funktionalität der Anwendung (insbesondere den Login-Bereich) beeinträchtigen kann.
         </p>
     </div>
@@ -189,6 +222,9 @@
         <h4 class="dp-subhead">Abwicklung über den Dienstleister Payhip (Payhip Ltd.)</h4>
         <p class="dp-p">
             Der Kauf- und Zahlungsvorgang erfolgt über unseren externen Dienstleister <strong>Payhip Ltd.</strong> (1 Hobson Place, High Street, Sheffield, S1 2WT, United Kingdom). Wenn Sie ein Produkt oder Guthaben-Paket erwerben, wird die Transaktion über die Plattform von Payhip durchgeführt. Dabei werden die von Ihnen eingegebenen Kauf- und Rechnungsdaten (wie E-Mail-Adresse, Name, Zahlungs- und Bestelldetails) von Payhip verarbeitet und zur automatischen Freischaltung Ihres Kontos per Webhook an unser System übermittelt.
+        </p>
+        <p class="dp-p">
+            Wir binden <strong>kein Script von Payhip</strong> in unsere Seiten ein. Die Kauf-Buttons sind einfache Links: Erst wenn Sie auf „Kaufen“ bzw. „Kostenlos testen“ klicken, öffnet sich die Seite von Payhip in einem neuen Tab. Für die dort stattfindende Verarbeitung (einschließlich von Payhip gesetzter Cookies) ist Payhip verantwortlich.
         </p>
         <p class="dp-p">
             • <strong>Rechtsgrundlage:</strong> Die Verarbeitung und Übermittlung dieser Daten erfolgt gemäß <strong>Art. 6 Abs. 1 lit. b DSGVO</strong> zur Erfüllung des mit Ihnen geschlossenen Vertrags über den Erwerb der kostenpflichtigen Leistungen.<br>

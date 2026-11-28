@@ -245,10 +245,8 @@ function tourney_render($atts) {
     $canEdit = tourney_user_can_edit_post($editPostId)
         && !(tourney_is_archived($editPostId) && !tourney_is_admin_or_editor());
 
+    // Turnstile lädt der Client erst bei Bedarf (Registrierung, Captcha nach Fehlversuchen, öffentliche Anmeldung)
     $turnstile_key = get_option('cfturnstile_key', getenv('TURNSTILE_SITEKEY') ?: '');
-    if (!empty($turnstile_key)) {
-         wp_enqueue_script('cloudflare-turnstile', 'https://challenges.cloudflare.com/turnstile/v0/api.js', array(), null, true);
-    }
 
     $output = '<div class="tourney-spa-root alignfull">';
     $output .= '<span id="Main_ParamId" 
@@ -478,13 +476,12 @@ function js_enqueue_scripts_styles() {
         $style_ver 
     );    
 
-    // Externe Bibliotheken
-    wp_enqueue_style( 'bootstrap', 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css', array(), '5.3.3' );
-    wp_enqueue_style( 'bootstrap-icons', 'https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css', array(), '1.11.3' );
-    wp_enqueue_script( 'bootstrap', 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js', array(), '5.3.3', false );
-    if ( TOURNEY_FWS ) {
-        wp_enqueue_script( 'payhip', 'https://payhip.com/payhip.js', array(), null, false );
-    }
+    // Bibliotheken lokal aus dem Plugin (lib/), keine Verbindung zu einem CDN beim Seitenaufruf
+    $lib = plugin_dir_url( __FILE__ ) . 'lib/';
+    wp_enqueue_style( 'bootstrap', $lib . 'bootstrap/bootstrap.min.css', array(), '5.3.3' );
+    wp_enqueue_style( 'bootstrap-icons', $lib . 'bootstrap-icons/bootstrap-icons.min.css', array(), '1.11.3' );
+    wp_enqueue_script( 'bootstrap', $lib . 'bootstrap/bootstrap.bundle.min.js', array(), '5.3.3', false );
+    // Payhip: kein Script (es lädt auf jeder Seite ein iframe mit Cookies); die Kaufbuttons sind einfache Links
 
     // Tourney-Haupt-Stylesheet mit Cache-Busting
     $main_css_path = TOURNEY_PLUGIN_PATH . 'css/main.css';

@@ -6,7 +6,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Anzeigetafel@if(initialData.tourneyName.nonEmpty){ - @initialData.tourneyName}</title>
-    <link href='@("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap")' rel="stylesheet">
+    @* Schrift lokal statt Google Fonts (relativ zu /matchboard/view/:slug, auch hinter dem Präfix /srv) *@
+    <link href="../../assets/fonts/outfit/outfit.css" rel="stylesheet">
     <style>
         :root {
             --bg-gradient: radial-gradient(circle at top, #f8fafc 0%, #e2e8f0 100%);

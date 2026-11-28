@@ -550,3 +550,18 @@ Statt der WordPress-Standardseiten: Antrag und neues Passwort in der App, eigene
 - [x] **TC-PW-03 [🌐]:** Server prüft Schlüssel (falsch → 403) und Mindestlänge (→ 400) selbst; relative Rücksprung-Adresse führt auf die Startseite.
 - [x] **TC-PW-04 [🌐]:** Fremde Rücksprung-Adresse wird nicht übernommen; zweiter Antrag innerhalb von 2 Minuten ohne weitere Mail; ab dem 6. Antrag je IP in 15 Minuten 429.
 - [x] **TC-PW-05 [🌐]:** Website: `wp-login.php?action=lostpassword`, `?checkemail=confirm` und `?action=rp` leiten in die App um; die von WordPress selbst verschickte Reset-Mail hat den eigenen Text und den App-Link.
+
+## 45. UseCase: Anmeldung mit Google (`pages.UserLogin`, `wp-plugin/includes/api/google.php`; `google_login.spec.ts`)
+Nur Website-Variante (TOURNEY_FWS) und nur mit konfiguriertem OAuth-Client (`WP_GOOGLE_CLIENT_ID/SECRET`). OAuth 2.0 / OpenID Connect mit PKCE als Weiterleitung, kein JavaScript von Google. Google selbst wird im Test simuliert (Test-Codes nur auf Dev).
+### 45.1 Besucher (🌐)
+- [x] **TC-GL-01 [🌐]:** Button „Mit Google anmelden“ auf der Anmeldung, „Mit Google registrieren“ auf der Registrierung; beim Seitenaufruf keine Anfrage der Seite an Google; Weiterleitung mit Client-ID, Callback-Adresse, Scope `openid email profile`, PKCE S256 und state; Abbruch bei Google → Meldung „abgebrochen“, Parameter aus der Adresszeile entfernt.
+- [x] **TC-GL-02 [🌐]:** Neues Konto über Google: Spieler (subscriber), Status aktiv, Vorname übernommen, Google-Kennung gespeichert, Weiterleitung auf die Startseite angemeldet; erneute Anmeldung mit derselben Kennung und anderer Adresse führt zum selben Konto.
+- [x] **TC-GL-03 [🌐]:** Bestehendes Konto mit derselben, von Google bestätigten Adresse wird verknüpft (offene E-Mail-Bestätigung erledigt); ein anderes Google-Konto mit derselben Adresse wird abgewiesen.
+- [x] **TC-GL-04 [🌐]:** Nicht freigeschaltetes Veranstalter-Konto bleibt gesperrt (Meldung, nicht angemeldet).
+- [x] **TC-GL-05 [🌐]:** Server prüft nonce, Zielgruppe (aud) und bestätigte Adresse (jeweils „fehlgeschlagen“, kein Konto angelegt); Callback ohne state-Cookie → „abgelaufen“.
+
+## 46. UseCase: Keine Drittanbieter beim Seitenaufruf (Datenschutz; `privacy_thirdparty.spec.ts`)
+Bootstrap, Bootstrap Icons und qrcodejs lokal aus `wp-plugin/lib`, Schrift Outfit der Play-Seiten (Anzeigetafel, Schiedsrichter-Eingabe) aus `server/public/fonts/outfit`; Payhip nur als Link; Cloudflare Turnstile erst bei Bedarf.
+### 46.1 Besucher (🌐)
+- [x] **TC-DS-01 [🌐]:** Startseite, Anmeldung, Preise (de/en) und Datenschutz: keine Anfrage an fremde Hosts, keine Cookies fremder Domains; Bootstrap-JS geladen.
+- [x] **TC-DS-02 [🌐]:** Preise: drei Kauf-Links zu `payhip.com/b/…` mit `target="_blank"`, kein `payhip.js`.
