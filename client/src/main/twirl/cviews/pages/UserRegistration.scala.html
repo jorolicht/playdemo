@@ -10,6 +10,11 @@
                     <h4 class="mb-0">@gM("reg.title")</h4>
                 </div>
                 <div class="card-body">
+                    @if(base.Global.googleLogin) {
+                        <div class="d-grid mb-2">@googleButton(BtnGoogle, gM("reg.btnGoogle"))</div>
+                        <div class="form-text text-muted small mb-3">@gM("reg.googleHint")</div>
+                        <div class="d-flex align-items-center text-muted small mb-3"><hr class="flex-grow-1"><span class="px-2">@gM("reg.or")</span><hr class="flex-grow-1"></div>
+                    }
                     <div class="mb-3">
                         <label class="form-label">@gM("reg.email")</label>
                         <input @id(EmailId) type="email" class="form-control" placeholder="name@@beispiel.de">

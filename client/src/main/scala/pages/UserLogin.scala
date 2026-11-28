@@ -5,6 +5,7 @@ import org.scalajs.dom.raw.HTMLElement
 import scala.concurrent.Future
 import scala.scalajs.concurrent.JSExecutionContext.Implicits.queue
 import base.*
+import base.Messages.gM
 import shared.model.*
 import shared.AuthIds.*
 import scala.scalajs.js
@@ -24,16 +25,44 @@ object UserLogin extends BasePage with JsWrapper with ComWrapper:
   val BtnPasskeyAdd:    HtmlId = genId(name)
   val BtnPasskeyDelete: HtmlId = genId(name)
   val BtnForgot:        HtmlId = genId(name)
+  val BtnGoogle:        HtmlId = genId(name)
   val BtnStartDemo:     HtmlId = genId(name)
   val BtnStartLocal:    HtmlId = genId(name)
   val BtnImportLocal:   HtmlId = genId(name)
 
   private var isCaptchaVisible = false
 
+  /**
+   * Zeigt die Anmeldung bzw. die Kontoinfo.
+   *
+   * @param param "google:<Fehlercode>" nach einer gescheiterten Anmeldung mit Google (Fehler wird angezeigt und der
+   *              Parameter aus der Adresszeile entfernt), sonst leer.
+   */
   def render(param: String = ""): Boolean = 
     isCaptchaVisible = false
     setMain(cviews.pages.html.UserLogin(Global.user))
+    if param.startsWith("google:") then
+      dom.window.history.replaceState(null, "", dom.window.location.pathname)
+      if Global.user.isEmpty then showError(gM(s"login.google.${param.stripPrefix("google:")}"))
     true
+
+  /**
+   * Startet die Anmeldung mit Google (Weiterleitung über das Plugin, kein Google-JavaScript).
+   * Die zuletzt besuchte Seite wird vergessen, damit nach der Rückkehr die Startseite erscheint (wie beim Login).
+   */
+  def startGoogleLogin(): Unit =
+    clearLastPage()
+    val ret = dom.window.location.origin + dom.window.location.pathname
+    dom.window.location.href = s"${Global.homeUrl.stripSuffix("/")}/wp-json/tourney/v1/auth/google/start?returnUrl=${js.URIUtils.encodeURIComponent(ret)}&lang=${Global.lang}"
+
+  /** Löscht die gemerkte letzte Seite (sessionStorage). */
+  private def clearLastPage(): Unit =
+    try {
+      dom.window.sessionStorage.removeItem("tourney_last_page")
+      dom.window.sessionStorage.removeItem("tourney_last_param")
+      dom.window.sessionStorage.removeItem("tourney_last_wp_page_id")
+      dom.window.sessionStorage.removeItem("tourney_last_selection")
+    } catch { case _: Exception => }
 
   override def handleEvent(elem: HTMLElement, event: dom.Event): Unit = 
     HtmlId(elem.id) match
@@ -47,6 +76,9 @@ object UserLogin extends BasePage with JsWrapper with ComWrapper:
         doPasskeyAdd()
       case `BtnPasskeyDelete` =>
         doPasskeyDelete()
+      case `BtnGoogle` =>
+        event.preventDefault()
+        startGoogleLogin()
       case `BtnForgot` =>
         event.preventDefault()
         pages.loadPage(PasswordReset.name, "forgot")

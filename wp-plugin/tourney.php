@@ -148,6 +148,7 @@ require_once TOURNEY_PLUGIN_PATH . 'includes/lang.php';
 // Payhip-Webhook (Kauf von Turnier-Kontingent) nur bei Full Web Site
 if (TOURNEY_FWS) {
     require_once TOURNEY_PLUGIN_PATH . 'includes/api/payhip.php';
+    require_once TOURNEY_PLUGIN_PATH . 'includes/api/google.php';
 }
 require_once TOURNEY_PLUGIN_PATH . 'includes/helpers.php';
 // Offline-App /app/ (Progressive Web App, lokale Turniere) nur bei Full Web Site
@@ -266,6 +267,7 @@ function tourney_render($atts) {
         data-socialx="' . esc_url(getenv('SOCIAL_X_URL') ?: '') . '"
         data-socialinstagram="' . esc_url(getenv('SOCIAL_INSTAGRAM_URL') ?: '') . '"
         data-fws="' . (TOURNEY_FWS ? '1' : '0') . '"
+        data-googlelogin="' . (function_exists('tourney_google_enabled') && tourney_google_enabled() ? '1' : '0') . '"
         data-ishome="' . ($isHome ? '1' : '0') . '"
         data-lang="' . esc_attr($pageLang) . '"
         data-canedit="' . ($canEdit ? '1' : '0') . '"

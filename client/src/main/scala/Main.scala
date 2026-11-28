@@ -39,6 +39,7 @@ object Main extends BaseComp with ComWrapper with JsWrapper with Mgmt:
     Global.pageId   = getData(gE(ParamId), "pageid", 0)
     Global.hostPageId = Global.pageId
     Global.turnstileSitekey = getData(gE(ParamId), "turnstilesitekey", "")
+    Global.googleLogin      = getData(gE(ParamId), "googlelogin", 0) == 1
     Global.socialFacebook   = getData(gE(ParamId), "socialfacebook", "")
     Global.socialX          = getData(gE(ParamId), "socialx", "")
     Global.socialInstagram  = getData(gE(ParamId), "socialinstagram", "")
@@ -139,9 +140,9 @@ object Main extends BaseComp with ComWrapper with JsWrapper with Mgmt:
                              else Global.canEditPage && lastPage != null && Global.isTourneyPage(lastPage) && lastPage != "TourneyWelcome" && lastPage != "CompetitionWelcome" && lastPage != "MyTourney"
         // Statische Seiten haben eine eigene URL; auf der Startseite nicht wiederherstellen
         val lastIsStatic = lastPage == pages.MainView.name.value && pages.MainView.isStaticPage(lastParam)
-        // Passwort-Reset (Link bzw. Umleitung in der Adresse, siehe runDefaultRouting) nie durch die letzte Seite ersetzen
+        // Passwort-Reset und Rückkehr von Google (Parameter in der Adresse, siehe runDefaultRouting) nie durch die letzte Seite ersetzen
         val query      = new org.scalajs.dom.URLSearchParams(org.scalajs.dom.window.location.search)
-        val pwResetUrl = query.has("tourney_rp") || query.has("tourney_pw")
+        val pwResetUrl = query.has("tourney_rp") || query.has("tourney_pw") || query.has("tourney_google")
         val canRestore = startPage.isEmpty && !lastIsStatic && !pwResetUrl && lastPage != pages.PasswordReset.name.value &&
                          restoreAllowed &&
                          lastWpPageId != null && 
@@ -210,6 +211,8 @@ object Main extends BaseComp with ComWrapper with JsWrapper with Mgmt:
     val query = new org.scalajs.dom.URLSearchParams(org.scalajs.dom.window.location.search)
     if (query.has("tourney_rp")) { pages.loadPage(pages.PasswordReset.name, "set"); return }
     if (query.has("tourney_pw")) { pages.loadPage(pages.PasswordReset.name, query.get("tourney_pw")); return }
+    // Rückkehr von der Anmeldung mit Google mit Fehlercode (wp-plugin/includes/api/google.php)
+    if (query.has("tourney_google")) { pages.loadPage(pages.UserLogin.name, "google:" + query.get("tourney_google")); return }
     startPage match {
       case "login"    => pages.loadPage(pages.UserLogin.name, "")
       case "register" => pages.loadPage(pages.UserRegistration.name, "")

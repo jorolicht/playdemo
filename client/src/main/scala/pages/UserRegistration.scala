@@ -20,6 +20,7 @@ object UserRegistration extends BasePage with JsWrapper with services.ComWrapper
   val IsAdminCheck:       HtmlId = genId(name)
   val OrganizerId:        HtmlId = genId(name)
   val BtnSubmit:          HtmlId = genId(name)
+  val BtnGoogle:          HtmlId = genId(name)
 
   def render(param: String = ""): Boolean = 
     setMain(cviews.pages.html.UserRegistration())
@@ -39,6 +40,10 @@ object UserRegistration extends BasePage with JsWrapper with services.ComWrapper
       
       case `BtnSubmit` => 
         doRegister()
+
+      case `BtnGoogle` =>
+        event.preventDefault()
+        UserLogin.startGoogleLogin()
       
       case _ => debug(s"UserRegistration Event: ${elem.id}")
 
