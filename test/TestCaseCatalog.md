@@ -564,7 +564,7 @@ Nur Website-Variante (TOURNEY_FWS) und nur mit konfiguriertem OAuth-Client (`WP_
 Bootstrap, Bootstrap Icons und qrcodejs lokal aus `wp-plugin/lib`, Schrift Outfit der Play-Seiten (Anzeigetafel, Schiedsrichter-Eingabe) aus `server/public/fonts/outfit`; Payhip nur als Link; Cloudflare Turnstile erst bei Bedarf.
 ### 46.1 Besucher (🌐)
 - [x] **TC-DS-01 [🌐]:** Startseite, Anmeldung, Preise (de/en) und Datenschutz: keine Anfrage an fremde Hosts, keine Cookies fremder Domains; Bootstrap-JS geladen.
-- [x] **TC-DS-02 [🌐]:** Preise: drei Kauf-Links zu `payhip.com/b/…` mit `target="_blank"`, kein `payhip.js`.
+- [x] **TC-DS-02 [🌐]:** Preise: zwei Kauf-Links (kein kostenloses Testturnier) zu `payhip.com/b/…` mit `target="_blank"`, kein `payhip.js`.
 
 ## 47. UseCase: Rechte eines Turnier-Admins begrenzen (`organizer_field.spec.ts`)
 Der Organizer eines Benutzers bestimmt das Schreibrecht auf Turniere (`tourney_user_can_edit_post`); setzen dürfen ihn nur Administrator und Redakteur. Auf der Website sind `wp-admin` und schreibende Aufrufe von `/wp/v2` nur für Administrator und Redakteur erlaubt; `save-json`/`get-json` (`json.php`) gibt es nicht mehr.
@@ -578,7 +578,9 @@ Jedes Konto ist Turnier-Admin mit Kontingent 0. Vereins-Admins (`pd_org_master`)
 ### 48.1 Turnier-Admin (🌐)
 - [x] **TC-AM-01 [🌐]:** Ohne Kontingent: `create` → 403 `tourney_limit_reached`; in der App Hinweis „Kontingent kaufen oder vom Verein freischalten lassen“ mit Button „Zu den Preisen“; Kurzname als Veranstalter vorgeschlagen.
 - [x] **TC-AM-04 [🌐]:** Kurzname nach Google-Login: `create` → 409 `shortname_required`; zu kurz, vergeben (Kurzname, Benutzername, Verein) abgewiesen; danach nur durch den Administrator änderbar; Turnier unter `/tourney/<Kurzname>/`.
-- [x] **TC-AM-05 [🌐]:** Kurzname-Abfrage in der App beim ersten Turnier ohne Verein (ungültiger Name: erneute Abfrage mit Fehler).
+- [x] **TC-AM-05 [🌐]:** Kurzname-Abfrage gleich nach der Anmeldung; abgebrochen: erneut beim ersten Turnier ohne Verein (ungültiger Name: erneute Abfrage mit Fehler).
+- [x] **TC-AM-11 [🌐]:** Ohne Kontingent: Hinweis gleich bei „Ganzes Turnier“ und „Wettbewerb starten“ (kein Formular); „Demo starten“ legt ein Demo-Turnier ohne Kontingent an, nach der Einrichtung gesperrt (`players-sync`, `clubs-sync`, `tourney-sync`, `meta-data` → 403 `demo_locked`, Stages frei), nicht in der Suche, noindex; ein zweites ersetzt das erste, abgelaufene werden gelöscht.
+- [x] **TC-AM-12 [🌐]:** Neues Konto über Google: Kurzname gleich nach der Anmeldung abgefragt, danach nicht mehr.
 - [x] **TC-AM-08 [🌐]:** Ohne `upload_files`: Logo des eigenen Turniers hochladbar, `/wp/v2/media` → 403.
 ### 48.2 Vereins-Admin (🌐)
 - [x] **TC-AM-02 [🌐]:** Aufnehmen über die E-Mail (eigenes Kontingent geht auf den Verein über); Turnier des Mitglieds unter dem Verein, gebucht beim Verein; Vereins-Admin darf es bearbeiten, fremder Verein nicht; fremde Mitglieder, Spielerkonten und unbekannte Adressen mit derselben Antwort abgewiesen; Vereins-Admin nicht entfernbar; nach dem Entfernen kein Schreibrecht, nichts geht zurück.
@@ -587,4 +589,5 @@ Jedes Konto ist Turnier-Admin mit Kontingent 0. Vereins-Admins (`pd_org_master`)
 - [x] **TC-AM-03 [🌐]:** Payhip-Webhook nur mit gültiger Signatur (SHA-256 des API-Schlüssels, sonst 403) und Typ `paid` (Erstattung ignoriert); Spielerkonto wird Turnier-Admin mit eigenem Kontingent; Kauf eines Mitglieds geht an den Verein.
 - [x] **TC-AM-06 [🌐]:** Umbenennen eines Vereins: Mitglieder und Turniere umgestellt, alte Turnier-Adresse → 301 auf die neue.
 - [x] **TC-AM-07 [🌐]:** Vereinslizenz verhindert die Archivierung von Vereinsturnieren.
+- [x] **TC-AM-13 [🌐]:** Früheres Testturnier (Payhip `TFtlu`) wird nicht mehr gutgeschrieben; Preisseite ohne Testturnier.
 - [x] **TC-AM-10 [🌐]:** Management: Verein (Auswahl), Vereins-Admin und Kurzname setzen; Hinweis „gilt für den Verein“; Vereine mit Kontingent und Lizenz.

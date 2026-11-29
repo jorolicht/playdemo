@@ -120,13 +120,21 @@ object Main extends BaseComp with ComWrapper with JsWrapper with Mgmt:
         if (ui.user_id > 0) {
             Global.user = Some(User(id = ("", ui.user_id), username = ui.username, email = ui.email, firstname = ui.firstname,
               lastname = ui.lastname, org = ui.club, picUrl = ui.avatar_url, description = ui.description, roles = ui.roles,
-              hasPasskey = ui.has_passkey, shortname = ui.shortname, orgMaster = ui.org_master
+              hasPasskey = ui.has_passkey, shortname = ui.shortname, orgMaster = ui.org_master,
+              canCreate = ui.can_create, needsShortname = ui.needs_shortname
             ))
         } 
         
         // Render Framework Structure
         Navbar.render()
         Footer.render()
+
+        // Neues Konto über Google: Kurzname (Adresse der Turniere ohne Verein) gleich nach der Anmeldung abfragen;
+        // abgebrochen: erneut beim nächsten Seitenaufruf bzw. beim ersten Turnier
+        if (Global.fws && Global.user.exists(_.needsShortname)) {
+          org.scalajs.dom.window.setTimeout(() =>
+            services.TourneyDB.askShortname().foreach { r => if (r.isRight) Global.user.foreach(_.needsShortname = false) }, 300)
+        }
         
         // Attempt to restore page state from sessionStorage
         val storage = org.scalajs.dom.window.sessionStorage

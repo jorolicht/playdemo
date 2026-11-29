@@ -109,7 +109,8 @@ function tourney_seo_is_noindex() {
         return false;
     }
     $post = get_queried_object();
-    return in_array($post->ID, tourney_seo_noindex_ids(), true) || has_shortcode($post->post_content, 'tourney_stats');
+    return in_array($post->ID, tourney_seo_noindex_ids(), true) || has_shortcode($post->post_content, 'tourney_stats')
+        || (function_exists('tourney_is_demo') && tourney_is_demo($post->ID));   // Demo-Turnier (includes/demo.php)
 }
 
 /**
@@ -223,6 +224,9 @@ function tourney_seo_robots($robots) {
 function tourney_seo_sitemap_query($args, $post_type) {
     if ($post_type === 'page') {
         $args['post__not_in'] = array_merge($args['post__not_in'] ?? [], tourney_seo_noindex_ids());
+    }
+    if ($post_type === 'tourney') {
+        $args['meta_query'] = array_merge($args['meta_query'] ?? [], [['key' => '_demo', 'compare' => 'NOT EXISTS']]);
     }
     return $args;
 }

@@ -101,8 +101,9 @@ object TourneyDB extends ComWrapper with Debouncer:
    *
    * @param t The tournament to create.
    * @param overwrite True to refill an existing cloud tournament with the same slug instead of failing with 'tourney_already_exists'.
+   * @param demo      True: Demo-Turnier ohne Kontingent (Server sperrt es nach der Einrichtung, siehe demo-lock).
    */
-  def apiCreate(t: Tourney, overwrite: Boolean = false): Future[Either[AppError, String]] =
+  def apiCreate(t: Tourney, overwrite: Boolean = false, demo: Boolean = false): Future[Either[AppError, String]] =
     if (base.Global.isDemoMode || base.Global.isLocalMode) then
       t.wpId = 999999
       base.Global.isLocalMode = true
@@ -111,7 +112,7 @@ object TourneyDB extends ComWrapper with Debouncer:
       Future.successful(Right("demo-slug"))
     else
       val pageParams = if (!Global.fws && Global.hostPageId > 0) List("pageId" -> Global.hostPageId.toString) else List()
-      val params = if (overwrite) pageParams :+ ("overwrite" -> "1") else pageParams
+      val params = (if (overwrite) pageParams :+ ("overwrite" -> "1") else pageParams) ++ (if (demo) List("demo" -> "1") else Nil)
       ajaxPost[Tourney, TourneyCreateResponse](routeCreate, params, t, host = Global.homeUrl).flatMap {
         case Right(res) =>
           t.wpId = res.pageId
@@ -125,7 +126,7 @@ object TourneyDB extends ComWrapper with Debouncer:
         // Konto ohne Kurzname (Google-Login): abfragen, speichern und erneut anlegen
         case Left(err) if err.msgCode == "shortname_required" =>
           askShortname().flatMap {
-            case Right(_)   => apiCreate(t, overwrite)
+            case Right(_)   => apiCreate(t, overwrite, demo)
             case Left(err2) => Future.successful(Left(err2))
           }
         case Left(err) => Future.successful(Left(err))
@@ -138,7 +139,7 @@ object TourneyDB extends ComWrapper with Debouncer:
    * @param hint Fehlermeldung des letzten Versuchs.
    * @return Right nach dem Speichern, Left beim Abbruch.
    */
-  private def askShortname(hint: String = ""): Future[Either[AppError, Unit]] =
+  def askShortname(hint: String = ""): Future[Either[AppError, Unit]] =
     import dialogs.DlgMsgbox
     import shared.BoxButton
     val body = (if (hint.nonEmpty) hint + "\n\n" else "") + base.Messages.gM("shortname.askBody")

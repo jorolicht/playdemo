@@ -497,8 +497,10 @@ function tourney_api_create(WP_REST_Request $request) {
 
         // Check UserProfile available count limit for TourneyAdmin / Author / Subscriber
         // (gilt nur für neue Posts; beim Überschreiben wird erst nach der Existenzprüfung entschieden)
-        // Kontingent bzw. Lizenz des Inhabers: Verein bei Mitgliedern, sonst der Benutzer
-        $limit_reached = !tourney_user_can_create_tourney($current_user);
+        // Kontingent bzw. Lizenz des Inhabers: Verein bei Mitgliedern, sonst der Benutzer; Demo-Turnier (demo=1, nur
+        // Website) ohne Kontingent, dafür eingeschränkt (includes/demo.php)
+        $is_demo = defined('TOURNEY_FWS') && TOURNEY_FWS && $request->get_param('demo') === '1' && function_exists('tourney_demo_mark');
+        $limit_reached = !$is_demo && !tourney_user_can_create_tourney($current_user);
         $limit_error = ApiHelper::error(
             "tourney_limit_reached",
             "Kein Turnier-Kontingent verfügbar: Kontingent kaufen oder vom Verein freischalten lassen.",
@@ -582,8 +584,10 @@ function tourney_api_create(WP_REST_Request $request) {
                 'post_status'  => 'publish',
             ];
 
-            // Neu erstellen
+            // Neu erstellen (Demo: ohne Prüfung und Abbuchung von Kontingent, siehe cpt.php)
+            $GLOBALS['tourney_demo_insert'] = $is_demo;
             $result_id = wp_insert_post($post_data);
+            $GLOBALS['tourney_demo_insert'] = false;
             $action = 'created';
 
             if (is_wp_error($result_id)) {
@@ -592,6 +596,9 @@ function tourney_api_create(WP_REST_Request $request) {
 
             // Full hierarchical slug for the response and stored basic meta
             $full_slug = "tourney/" . $parent_slug . "/" . $turnier_slug;
+        }
+        if ($is_demo) {
+            tourney_demo_mark($result_id, $current_user->ID);
         }
     }
 
@@ -660,7 +667,9 @@ function tourney_api_search(WP_REST_Request $request) {
         'posts_per_page' => -1, // Wir holen alle und filtern/limitieren in PHP für maximale Kompatibilität
         'post_parent__not_in' => [0],
         'orderby'        => 'date',
-        'order'          => 'DESC'
+        'order'          => 'DESC',
+        // Demo-Turniere nicht in der Suche (includes/demo.php)
+        'meta_query'     => [['key' => '_demo', 'compare' => 'NOT EXISTS']],
     ];
 
     if (!empty($q)) {

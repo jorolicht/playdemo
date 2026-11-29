@@ -48,3 +48,4 @@ member_not_possible                                 = Not possible for this addr
 club_name_invalid                                   = This name cannot be used (empty or taken as a short name or user name).
 club_name_taken                                     = A club with this name already exists.
 club_not_found                                      = Club not found.
+demo_locked                                         = In the demo tournament, tournament data, clubs and players cannot be changed. You can try out competitions, draws and results. For your own tournament please buy a quota or ask your club to enable you.

@@ -125,7 +125,13 @@ object DemoManager extends ComWrapper {
             if (!payload.tourney.tourney.name.startsWith(prefix)) {
               payload.tourney.tourney.name = prefix + payload.tourney.tourney.name
             }
-            AdminManager.importTourney(write(payload), overwrite).map {
+            AdminManager.importTourney(write(payload), overwrite, demo = Global.fws).flatMap {
+              case Right(slug) if Global.fws =>
+                // Einrichtung abgeschlossen: Demo-Turnier sperren (Turnierdaten, Vereine, Spieler)
+                ajaxPost[Map[String, String], ujson.Value]("/wp-json/tourney/v1/demo-lock", List("postId" -> TourneyDB.tourney.wpId.toString),
+                                                           Map[String, String](), host = Global.homeUrl).map(_ => Right(slug))
+              case other => Future.successful(other)
+            }.map {
               case Right(slug) =>
                 Global.isLocalMode = false
                 Global.isDemoMode = false

@@ -236,9 +236,14 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     expect((await cr.json()).slug).toContain(`/amgoogle${stamp}/`);
   });
 
-  test('TC-AM-05 [🌐]: Kurzname-Abfrage in der App beim ersten Turnier ohne Verein', async ({ page }) => {
+  test('TC-AM-05 [🌐]: Kurzname-Abfrage nach der Anmeldung; abgebrochen: erneut beim ersten Turnier ohne Verein', async ({ page }) => {
     const g = mkUser('googui', { needsShortname: true, avail: 1 });
     await uiLogin(page, g);
+    // gleich nach der Anmeldung gefragt; abgebrochen: erneut beim ersten Turnier
+    const first = page.locator('#DlgMsgbox_ModalId');
+    await expect(first).toContainText('Kurzname festlegen', { timeout: 10000 });
+    await first.locator('#BoxButton_Cancel').click();
+    await expect(first).not.toBeVisible();
     await page.evaluate(() => (window as any).appLoadPage('TourneyNew', ''));
     await page.locator('#tn-name').fill(`AM Google UI ${stamp}`);
     await page.locator('#tn-organizer').fill('Mein Veranstalter');
@@ -333,5 +338,87 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     expect(wp(`user meta get ${u.id} pd_org_master`)).toBe('1');
     expect(ownAvail(u)).toBe(0);   // Kontingent auf den Verein übertragen
     await expect(page.locator(`[data-testid="mgmt-clubs"] tr[data-club="am-verein-${stamp}"]`)).toBeVisible();
+  });
+
+  test('TC-AM-11 [🌐]: Ohne Kontingent: Hinweis gleich bei „Ganzes Turnier“ und „Wettbewerb starten“; „Demo starten“ legt ein Demo-Turnier ohne Kontingent an', async ({ page, request }) => {
+    const u = mkUser('demo', { shortname: `amdemo${stamp}` });
+    await uiLogin(page, u);
+    const dlg = page.locator('#DlgMsgbox_ModalId');
+    for (const btn of ['#MainView_BtnOption1', '#MainView_BtnOption2']) {
+      await page.goto('/');
+      await page.locator(btn).click();
+      await expect(dlg).toContainText('Kontingent kaufen oder vom Verein freischalten lassen', { timeout: 10000 });
+      await expect(page.locator('#tn-name')).toHaveCount(0);   // kein Formular
+    }
+
+    await page.goto('/');
+    await page.locator('#MainView_BtnDemo').click();
+    await expect(page.locator('body')).toContainText('Demo', { timeout: 20000 });
+    await expect.poll(() => php(`echo count(get_posts(["post_type"=>"tourney","author"=>${u.id},"meta_key"=>"_demo","meta_value"=>"1","post_status"=>"any","fields"=>"ids"]));`), { timeout: 20000 }).toBe('1');
+    const demoId = php(`echo get_posts(["post_type"=>"tourney","author"=>${u.id},"meta_key"=>"_demo","meta_value"=>"1","post_status"=>"any","fields"=>"ids"])[0];`);
+    await expect.poll(() => php(`echo get_post_meta(${demoId}, "_demo_locked", true);`), { timeout: 20000 }).toBe('1');
+    expect(ownAvail(u)).toBe(0);
+    expect(php(`echo tourney_get_user_profile(${u.id})["executed"];`)).toBe('0');   // nichts gebucht
+
+    // Gesperrt: Turnierdaten, Spieler, Vereine; erlaubt: Stages (Ergebnisse)
+    const a = await api(u, test.info().project.use.baseURL!);
+    for (const route of ['players-sync', 'clubs-sync', 'tourney-sync', 'meta-data']) {
+      const r = await a.post(`${route}?postId=${demoId}`, {});
+      expect(r.status(), route).toBe(403);
+      expect((await r.json()).msgCode, route).toBe('demo_locked');
+    }
+    expect((await (await a.post(`stages-sync?postId=${demoId}`, {})).json()).msgCode).not.toBe('demo_locked');
+
+    // Nicht in der Suche, noindex
+    const slug = wp(`post get ${demoId} --field=post_name`);
+    const found = await (await request.get(`/wp-json/tourney/v1/search?q=Demo`)).json();
+    expect(JSON.stringify(found)).not.toContain(`"id":${demoId}`);
+    const link = php(`echo get_permalink(${demoId});`);
+    expect(await (await request.get(link)).text()).toMatch(/<meta name=['"]robots['"][^>]*noindex/);
+
+    // Ein zweites Demo-Turnier ersetzt das erste; abgelaufene werden gelöscht
+    const second = php(`$p = wp_insert_post(["post_title"=>"AM Demo 2","post_name"=>"am-demo2-${stamp}","post_parent"=>wp_get_post_parent_id(${demoId}),"post_type"=>"tourney","post_status"=>"publish","post_author"=>${u.id}]); tourney_demo_mark($p, ${u.id}); echo $p;`);
+    expect(php(`echo get_post(${demoId}) ? 1 : 0;`)).toBe('0');
+    php(`update_post_meta(${second}, "_demo_expires", time() - 10); tourney_demo_cleanup();`);
+    expect(php(`echo get_post(${second}) ? 1 : 0;`)).toBe('0');
+    expect(slug).not.toBe('');
+  });
+
+  test('TC-AM-12 [🌐]: Neues Konto über Google: Kurzname wird gleich nach der Anmeldung abgefragt', async ({ page }) => {
+    const email = `amgnew_${stamp}@example.com`;
+    await page.route(/\/wp-json\/tourney\/v1\/auth\/google\/start/, async route => {
+      const res = await route.fetch({ maxRedirects: 0 });
+      const u = new URL(res.headers()['location']);
+      const state = u.searchParams.get('state')!;
+      await page.context().addCookies([{ name: 'tourney_g_state', value: state, url: new URL(route.request().url()).origin }]);
+      const cb = new URL(u.searchParams.get('redirect_uri')!);
+      cb.searchParams.set('state', state);
+      const claims = { iss: 'https://accounts.google.com', aud: 'dev-test.apps.googleusercontent.com', exp: Math.floor(Date.now() / 1000) + 600,
+                       email_verified: true, nonce: u.searchParams.get('nonce'), sub: `am-${stamp}`, email };
+      cb.searchParams.set('code', 'test:' + Buffer.from(JSON.stringify(claims)).toString('base64url'));
+      await route.fulfill({ status: 302, headers: { location: cb.toString() } });
+    });
+    await page.goto('/login/');
+    await page.locator('[data-testid="google-login"]').click();
+    const dlg = page.locator('#DlgMsgbox_ModalId');
+    await expect(dlg).toContainText('Kurzname festlegen', { timeout: 15000 });
+    const id = wp(`user get ${email} --field=ID`);
+    users.push(id);
+    await dlg.locator('textarea').fill(`amgnew${stamp}`);
+    await dlg.getByRole('button', { name: /OK/i }).click();
+    await expect.poll(() => { try { return wp(`user meta get ${id} pd_shortname`); } catch { return ''; } }, { timeout: 10000 }).toBe(`amgnew${stamp}`);
+    await page.goto('/');
+    await page.waitForTimeout(1000);
+    await expect(dlg).not.toBeVisible();   // nicht erneut gefragt
+  });
+
+  test('TC-AM-13 [🌐]: Früheres Testturnier (Payhip TFtlu) wird nicht mehr gutgeschrieben; Preisseite ohne Testturnier', async ({ page, request }) => {
+    const s = mkUser('tftlu', { shortname: `amtftlu${stamp}` });
+    const r = await request.post('/wp-json/payhip/v1/webhook', { form: { email: s.email, tourneys: '1', type: 'paid', signature: PAYHIP_SIG, product_key: 'TFtlu', product_name: 'Testturnier' } });
+    expect(r.status()).toBe(200);
+    expect(ownAvail(s)).toBe(0);
+    await page.goto('/preise/');
+    await expect(page.locator('a[href*="TFtlu"]')).toHaveCount(0);
+    await expect(page.locator('body')).not.toContainText('Kostenlos testen');
   });
 });

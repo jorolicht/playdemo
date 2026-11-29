@@ -29,7 +29,7 @@ test.describe('UseCase 46: Keine Drittanbieter beim Seitenaufruf', () => {
   test('TC-DS-02 [🌐]: Kauf-Buttons sind einfache Links zu Payhip (neuer Tab, kein payhip.js)', async ({ page }) => {
     await page.goto('/preise/');
     const buy = page.locator('a[href^="https://payhip.com/b/"]');
-    await expect(buy).toHaveCount(3);
+    await expect(buy).toHaveCount(2);   // Einzelturnier, 5er-Paket (kein kostenloses Testturnier mehr)
     for (const a of await buy.all()) await expect(a).toHaveAttribute('target', '_blank');
     expect(await page.locator('script[src*="payhip"]').count()).toBe(0);
   });

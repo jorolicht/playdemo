@@ -47,3 +47,4 @@ member_not_possible                                 = Für diese Adresse nicht m
 club_name_invalid                                   = Dieser Name kann nicht verwendet werden (leer oder als Kurzname bzw. Benutzername vergeben).
 club_name_taken                                     = Ein Verein mit diesem Namen existiert bereits.
 club_not_found                                      = Verein nicht gefunden.
+demo_locked                                         = Im Demo-Turnier lassen sich Turnierdaten, Vereine und Spieler nicht ändern. Wettbewerbe, Auslosung und Ergebnisse können Sie ausprobieren. Für ein eigenes Turnier bitte Kontingent kaufen oder vom Verein freischalten lassen.

@@ -83,6 +83,19 @@ object AuthComWrapper:
 
 trait ComWrapper: 
 
+  /**
+   * Gesperrtes Demo-Turnier (Server: demo_locked, wp-plugin/includes/demo.php): einmalig einen Hinweis zeigen, da
+   * Änderungen sonst still verworfen würden.
+   *
+   * @param err Fehler der Anfrage.
+   * @return derselbe Fehler.
+   */
+  protected def checkDemoLocked(err: AppError): AppError =
+    if err.is("demo_locked") && !ComWrapper.demoLockedShown then
+      ComWrapper.demoLockedShown = true
+      dialogs.DlgMsgbox.show(base.Messages.gM("demo_locked"), base.Messages.gM("msgbox.hintTitle"), List(shared.BoxButton.Close))
+    err
+
   /** True, wenn der Request an den Play-Server ginge, dieser aber nicht genutzt werden darf (siehe Global.usePlayServer). */
   private def isPlayServerBlocked(host: String): Boolean =
     host == Global.playUrl && !Global.usePlayServer
@@ -124,7 +137,7 @@ trait ComWrapper:
         .map(_.responseText).map(content => Return.decode[OUT](content) )
         .recover({
           // Recover from a failed error code into a successful future
-          case dom.ext.AjaxException(req) => Left(parseError(req.responseText, name))   
+          case dom.ext.AjaxException(req) => Left(checkDemoLocked(parseError(req.responseText, name)))   
           case _: Throwable               => Left(AppError("err00001.ajax.post", s"${route}/${params.mkString(":")}", "request status unknown", name))    
         })
 
@@ -153,7 +166,7 @@ trait ComWrapper:
         }
       ))  
       .recover({
-        case dom.ext.AjaxException(req) => Left(parseError(req.responseText, name)) 
+        case dom.ext.AjaxException(req) => Left(checkDemoLocked(parseError(req.responseText, name))) 
         case _: Throwable               => Left(AppError("err00009.ajax.get", s"${route}/${params.mkString(":")}", "request status unknown", name))   
     })
 
@@ -175,7 +188,7 @@ trait ComWrapper:
     ).map(_.responseText)
       .map(content => parseJson[T](content) )  
       .recover({
-        case dom.ext.AjaxException(req) => Left(parseError(req.responseText, name)) 
+        case dom.ext.AjaxException(req) => Left(checkDemoLocked(parseError(req.responseText, name))) 
         case _: Throwable               => Left(AppError("err00010.ajax.delete", s"${route}/${params.mkString(":")}", "request status unknown", name))   
     })
 
@@ -190,3 +203,7 @@ trait ComWrapper:
     }
     val urlParams = params.map(x => s"${x._1}=${x._2}").mkString("&") 
     if (params.isEmpty) s"${activeHost}${route}" else s"${activeHost}${route}?${urlParams}"
+
+/** Zustand für ComWrapper (Hinweis auf gesperrtes Demo-Turnier nur einmal je Seitenaufruf). */
+object ComWrapper:
+  var demoLockedShown = false

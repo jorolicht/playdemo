@@ -173,8 +173,9 @@ add_action('rest_api_init', function () {
  * @return array Processed post data.
  */
 function tourney_check_author_creation_limit( $data, $postarr ) {
-    // Nur Turniere (mit Parent); Vereins- bzw. Parent-Posts verbrauchen kein Kontingent
-    if ( isset( $data['post_type'] ) && $data['post_type'] === 'tourney' && empty( $postarr['ID'] ) && ! empty( $data['post_parent'] ) ) {
+    // Nur Turniere (mit Parent); Vereins- bzw. Parent-Posts und Demo-Turniere verbrauchen kein Kontingent
+    if ( isset( $data['post_type'] ) && $data['post_type'] === 'tourney' && empty( $postarr['ID'] ) && ! empty( $data['post_parent'] )
+         && empty( $GLOBALS['tourney_demo_insert'] ) ) {
         if ( isset( $data['post_status'] ) && $data['post_status'] === 'auto-draft' ) {
             return $data;
         }
@@ -221,8 +222,8 @@ function tourney_decrement_author_creation_counter( $post_id, $post, $update ) {
         return;
     }
 
-    if ( get_post_meta( $post_id, '_counter_decremented', true ) ) {
-        return;
+    if ( get_post_meta( $post_id, '_counter_decremented', true ) || ! empty( $GLOBALS['tourney_demo_insert'] ) ) {
+        return;   // bereits gebucht bzw. Demo-Turnier (kein Kontingent)
     }
 
     $author_id = $post->post_author;

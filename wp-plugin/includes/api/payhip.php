@@ -17,6 +17,9 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // Exit if accessed directly.
 }
 
+/** Payhip-Produkte, deren Kauf nicht (mehr) gutgeschrieben wird: TFtlu = früheres Testturnier für 0 €. */
+const TOURNEY_PAYHIP_BLOCKED_PRODUCTS = array( 'TFtlu' );
+
 /**
  * Registers REST API route for Payhip webhook.
  */
@@ -50,6 +53,12 @@ function handle_payhip_webhook( WP_REST_Request $request ) {
     }
     if ( isset( $params['type'] ) && $params['type'] !== 'paid' ) {
         return new WP_REST_Response( 'Ereignis ignoriert', 200 );
+    }
+    // Früheres kostenloses Testturnier (0 €): nicht mehr gutschreiben (Missbrauch mit immer neuen E-Mail-Adressen)
+    foreach ( TOURNEY_PAYHIP_BLOCKED_PRODUCTS as $key ) {
+        if ( preg_match( '/(^|[^A-Za-z0-9])' . preg_quote( $key, '/' ) . '([^A-Za-z0-9]|$)/', (string) wp_json_encode( $params ) ) ) {
+            return new WP_REST_Response( 'Produkt nicht mehr verfügbar', 200 );
+        }
     }
 
     // 1. Check for customer email address

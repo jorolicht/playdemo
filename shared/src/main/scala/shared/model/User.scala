@@ -17,7 +17,9 @@ case class User(id:               (String, Int),  // (UUID (e.g. from google), w
                 var entryTime:    Long = 0L,
                 var hasPasskey:   Boolean = false,
                 var shortname:    String = "",       // Kurzname (Adresse der Turniere ohne Verein)
-                var orgMaster:    Boolean = false):  // Vereins-Admin (darf Mitglieder aufnehmen/entfernen)
+                var orgMaster:    Boolean = false,   // Vereins-Admin (darf Mitglieder aufnehmen/entfernen)
+                var canCreate:    Boolean = false,   // Kontingent oder Lizenz für neue Cloud-Turniere
+                var needsShortname: Boolean = false): // Kurzname fehlt noch (Google-Login)
 
   def verifyInfo = write[((String, Int), String, Long)]((id, email, entryTime))
   def name = if firstname != "" || lastname != "" then s"$firstname $lastname" else if username != "" then username else email
