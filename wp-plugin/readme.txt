@@ -5,7 +5,7 @@ Tags: tournament, table tennis, sports, scalajs, playframework
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 8.0
-Stable tag: 1.5.14
+Stable tag: 1.5.15
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,11 @@ Das Plugin verwendet Semantic Versioning (SemVer) `MAJOR.MINOR.PATCH`. Datenbank
 Alle JavaScript- und CSS-Dateien werden dynamisch mit dem Änderungszeitstempel (`filemtime`) oder der aktuellen Plugin-Version versioniert, sodass Browser-Caches nach Updates sofort invalidiert werden.
 
 == Changelog ==
+
+= 1.5.15 =
+* Konten: Jedes neue Konto kann Turniere verwalten (Kontingent 0, Hinweis statt Fehler); Kurzname als Adresse der Turniere ohne Verein.
+* Website-Variante: Vereine mit gemeinsamem Kontingent und Lizenz, Vereins-Admins nehmen Mitglieder auf („Mein Verein“); Payhip-Webhook mit Signaturprüfung.
+* Sicherheit: Turnier-Admins ohne Recht zum Hochladen in die Mediathek (Logo-Upload weiterhin möglich).
 
 = 1.5.14 =
 * Sicherheit: Organizer/Verein eines Benutzers nur durch den Administrator änderbar; alte Endpunkte save-json/get-json entfernt; Website: wp-admin und schreibende Aufrufe der WordPress-API nur für Administrator und Redakteur.
