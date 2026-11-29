@@ -41,6 +41,7 @@ test.describe('UseCase 31: Hilfe & Benutzerhandbuch', () => {
 
   test('TC-HELP-03 [🌐]: Englische Fassung mit englischen Screenshots', async ({ page }) => {
     await page.goto('/en/help/');
+    await page.waitForLoadState('networkidle');   // Seite und Übersetzung werden nacheinander geladen (zweites Rendern)
     await expect(page.locator('.hlp-toc a')).toHaveCount(18);
     const imgs = page.locator('.hlp-fig img');
     await expect(imgs).toHaveCount(20);

@@ -1,5 +1,6 @@
 import { test, expect, Browser, BrowserContext, Page } from '@playwright/test';
 import fs from 'fs';
+import { execSync } from 'child_process';
 import path from 'path';
 import { LoginPage } from '../pages/LoginPage';
 
@@ -12,16 +13,22 @@ import { LoginPage } from '../pages/LoginPage';
  * Ergebnisse werden in WordPress protokolliert (TourneyAdmin, Reiter "Änderungen").
  *
  * Für Konflikte unterdrückt B per routeWebSocket die eingehenden Änderungsmeldungen (B arbeitet auf altem Stand).
+ *
+ * A und B melden sich mit einem eigenen, nur für diesen Lauf angelegten Administrator an (wp-cli). Mit dem gemeinsamen
+ * WP_ADMIN_USER gingen bei parallelen Workern Sitzungen verloren: WordPress schreibt bei jeder Anmeldung die gesamte
+ * Sitzungsliste (user_meta session_tokens) neu, überlappende Anmeldungen überschreiben sich gegenseitig.
  */
 
-const USER = process.env.WP_ADMIN_USER || '';
-const PASS = process.env.WP_ADMIN_PASSWORD || '';
+const WP = 'docker exec wp-cli-instance wp --path=/var/www/html --allow-root';
+const LOGIN = `mutest${Date.now()}${Math.floor(Math.random() * 1000)}`;
+const USER = `${LOGIN}@example.com`;
+const PASS = `Mu-${Math.random().toString(36).slice(2)}A1`;
+let uid = '';
 const COMP = 'D-Klasse Damen Einzel';
 
 test.describe.configure({ mode: 'serial' });
 
 test.describe('UseCase 26: Multiuser (Benachrichtigung, Zusammenführen, Protokoll)', () => {
-  test.skip(!USER || !PASS, 'WP_ADMIN_USER/WP_ADMIN_PASSWORD nicht gesetzt');
   test.skip(({ browserName }) => browserName !== 'chromium', 'nur Chromium (gemeinsames Cloud-Turnier)');
 
   let ctxA: BrowserContext, ctxB: BrowserContext;
@@ -36,7 +43,11 @@ test.describe('UseCase 26: Multiuser (Benachrichtigung, Zusammenführen, Protoko
     const page = await ctx.newPage();
     const login = new LoginPage(page);
     await login.goto();
-    if (await login.loginBtn.isVisible()) await login.login(USER, PASS);
+    if (await login.loginBtn.isVisible()) {
+      await login.login(USER, PASS);
+      // Die App lädt nach der Anmeldung die Startseite neu (nach 2 s); erst dann trägt Main_ParamId die gültige Nonce
+      await page.waitForURL(u => !u.pathname.startsWith('/login'), { timeout: 10000 });
+    }
     await expect.poll(async () => (await ctx.cookies()).some(c => c.name.startsWith('wordpress_logged_in')),
                       { timeout: 10000 }).toBe(true);
     return [ctx, page];
@@ -108,6 +119,8 @@ test.describe('UseCase 26: Multiuser (Benachrichtigung, Zusammenführen, Protoko
   }
 
   test.beforeAll(async ({ browser }) => {
+    uid = execSync(`${WP} user create ${LOGIN} ${USER} --role=administrator --user_pass=${PASS} --porcelain`).toString().trim();
+    execSync(`${WP} user meta update ${uid} pd_status active`);
     [ctxA, pageA] = await loggedIn(browser);
     [ctxB, pageB] = await loggedIn(browser);
     // B: eingehende Änderungsmeldungen bei Bedarf unterdrücken (Konflikt-Szenario)
@@ -135,6 +148,7 @@ test.describe('UseCase 26: Multiuser (Benachrichtigung, Zusammenführen, Protoko
     }
     await ctxA?.close();
     await ctxB?.close();
+    if (uid) execSync(`${WP} user delete ${uid} --yes`);
   });
 
   test('TC-MU-01 [👤]: Ergebnis von A erscheint bei B ohne Neuladen, mit Hinweis', async () => {
