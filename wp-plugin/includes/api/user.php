@@ -309,7 +309,10 @@ function pd_api_register_user($request) {
     }
 
     update_user_meta($user_id, 'pd_status', 'email_pending');
-    update_user_meta($user_id, 'organizer', sanitize_text_field($params['organizer']));
+    // Organizer nur als Antrag eines Turnier-Admins (Konto bleibt bis zur Freigabe durch den Administrator gesperrt)
+    if ($user_role === 'tourney_admin') {
+        update_user_meta($user_id, 'organizer', sanitize_text_field($params['organizer'] ?? ''));
+    }
     
     $hash = wp_generate_password(32, false);
     update_user_meta($user_id, 'pd_verify_hash', $hash);

@@ -137,7 +137,6 @@ require_once TOURNEY_PLUGIN_PATH . 'includes/api/competition.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/stage.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/changelog.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/logo.php';
-require_once TOURNEY_PLUGIN_PATH . 'includes/api/json.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/stats.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/stats-mail.php';
 register_deactivation_hook(__FILE__, 'tourney_stats_mail_unschedule');
@@ -384,6 +383,47 @@ function tourney_admin_bar_only_for_admins( $show ) {
     return $show;
 }
 add_filter( 'show_admin_bar', 'tourney_admin_bar_only_for_admins' );
+
+/**
+ * Website (TOURNEY_FWS): wp-admin nur für Administrator und Redakteur; alle anderen (z. B. TourneyAdmin) werden auf die
+ * Startseite umgeleitet. admin-ajax.php und admin-post.php bleiben erreichbar.
+ *
+ * Grund: TourneyAdmin hat edit_posts und upload_files (für die App); ohne Sperre könnte jedes Konto über wp-admin
+ * Beiträge entwerfen und Dateien in die Mediathek laden.
+ *
+ * @return void
+ */
+function tourney_block_wp_admin() {
+    if ( ! TOURNEY_FWS || wp_doing_ajax() || ! is_user_logged_in() || tourney_is_admin_or_editor() ) {
+        return;
+    }
+    if ( basename( (string) ( $_SERVER['SCRIPT_NAME'] ?? '' ) ) === 'admin-post.php' ) {
+        return;
+    }
+    wp_safe_redirect( home_url( '/' ) );
+    exit;
+}
+add_action( 'admin_init', 'tourney_block_wp_admin' );
+
+/**
+ * Website (TOURNEY_FWS): schreibende Aufrufe der WordPress-Standard-API (/wp/v2/…, z. B. posts, media, users) nur für
+ * Administrator und Redakteur. Die App liest /wp/v2 nur (GET) und schreibt über tourney/v1 mit eigener Rechteprüfung.
+ *
+ * @param mixed           $result  Bisheriges Ergebnis (null = weiter).
+ * @param WP_REST_Server  $server  REST-Server.
+ * @param WP_REST_Request $request Anfrage.
+ * @return mixed WP_Error bei gesperrtem Aufruf, sonst $result.
+ */
+function tourney_block_wp_v2_writes( $result, $server, $request ) {
+    if ( ! TOURNEY_FWS || $result !== null || in_array( $request->get_method(), array( 'GET', 'HEAD', 'OPTIONS' ), true ) ) {
+        return $result;
+    }
+    if ( str_starts_with( $request->get_route(), '/wp/v2/' ) && ! tourney_is_admin_or_editor() ) {
+        return new WP_Error( 'rest_forbidden', 'Keine Berechtigung.', array( 'status' => 403 ) );
+    }
+    return $result;
+}
+add_filter( 'rest_pre_dispatch', 'tourney_block_wp_v2_writes', 10, 3 );
 
 /**
  * 3. Das nackte HTML-Gerüst inklusive App-Root ausgeben

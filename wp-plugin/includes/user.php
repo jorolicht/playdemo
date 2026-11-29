@@ -449,8 +449,13 @@ function tourney_add_custom_user_profile_fields( $user ) {
         <tr>
             <th><label for="organizer"><?php esc_html_e( 'Organizer', 'tourney' ); ?></label></th>
             <td>
-                <input type="text" name="organizer" id="organizer" value="<?php echo esc_attr( get_user_meta( $user->ID, 'organizer', true ) ); ?>" class="regular-text" /><br />
-                <span class="description"><?php esc_html_e( 'Bitte Name des Veranstalters eingeben, z.B. Vereinsname.', 'tourney' ); ?></span>
+                <?php if ( $can_edit_counter ) : ?>
+                    <input type="text" name="organizer" id="organizer" value="<?php echo esc_attr( get_user_meta( $user->ID, 'organizer', true ) ); ?>" class="regular-text" /><br />
+                    <span class="description"><?php esc_html_e( 'Bitte Name des Veranstalters eingeben, z.B. Vereinsname.', 'tourney' ); ?></span>
+                <?php else : ?>
+                    <input type="text" id="organizer" value="<?php echo esc_attr( get_user_meta( $user->ID, 'organizer', true ) ); ?>" class="regular-text" disabled="disabled" /><br />
+                    <span class="description"><?php esc_html_e( 'Wird vom Administrator gesetzt (bestimmt, welche Turniere Sie bearbeiten dürfen).', 'tourney' ); ?></span>
+                <?php endif; ?>
             </td>
         </tr>
         <tr>
@@ -555,14 +560,12 @@ function ucfe_save_custom_user_profile_fields( $user_id ) {
         return false;
     }
 
-    if ( isset( $_POST['organizer'] ) ) {
-        $organizer = sanitize_text_field( $_POST['organizer'] );
-        update_user_meta( $user_id, 'organizer', $organizer );
-    } else {
-        delete_user_meta( $user_id, 'organizer' );
-    }
-
     if ( tourney_is_admin_or_editor() ) {
+        // Organizer bestimmt das Schreibrecht auf Turniere (tourney_user_can_edit_post): nur Administrator/Redakteur
+        if ( isset( $_POST['organizer'] ) ) {
+            $organizer = sanitize_text_field( wp_unslash( $_POST['organizer'] ) );
+            $organizer !== '' ? update_user_meta( $user_id, 'organizer', $organizer ) : delete_user_meta( $user_id, 'organizer' );
+        }
         $profile = tourney_get_user_profile( $user_id );
         if ( isset( $_POST['user_profile_available'] ) ) {
             $profile['available'] = max( 0, intval( $_POST['user_profile_available'] ) );

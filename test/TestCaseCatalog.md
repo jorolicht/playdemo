@@ -565,3 +565,10 @@ Bootstrap, Bootstrap Icons und qrcodejs lokal aus `wp-plugin/lib`, Schrift Outfi
 ### 46.1 Besucher (🌐)
 - [x] **TC-DS-01 [🌐]:** Startseite, Anmeldung, Preise (de/en) und Datenschutz: keine Anfrage an fremde Hosts, keine Cookies fremder Domains; Bootstrap-JS geladen.
 - [x] **TC-DS-02 [🌐]:** Preise: drei Kauf-Links zu `payhip.com/b/…` mit `target="_blank"`, kein `payhip.js`.
+
+## 47. UseCase: Rechte eines Turnier-Admins begrenzen (`organizer_field.spec.ts`)
+Der Organizer eines Benutzers bestimmt das Schreibrecht auf Turniere (`tourney_user_can_edit_post`); setzen dürfen ihn nur Administrator und Redakteur. Auf der Website sind `wp-admin` und schreibende Aufrufe von `/wp/v2` nur für Administrator und Redakteur erlaubt; `save-json`/`get-json` (`json.php`) gibt es nicht mehr.
+### 47.1 Turnier-Admin / Besucher (🌐)
+- [x] **TC-ORG-01 [🌐]:** Profil speichern als Turnier-Admin mit fremdem Verein: Organizer unverändert; `wp-admin/profile.php` leitet auf die Startseite.
+- [x] **TC-ORG-02 [🌐]:** Registrierung als Spieler mit Feld `organizer` über die API: kein Organizer gespeichert.
+- [x] **TC-ORG-03 [🌐]:** Turnier-Admin (angemeldet, gültige Nonce): `POST /wp/v2/posts` und `/wp/v2/media` → 403, `save-json` → 404; `GET /wp/v2/pages` → 200.
