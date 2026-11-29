@@ -6,6 +6,10 @@
  * Provides an endpoint for receiving purchase webhooks from Payhip to update
  * the user's allowed_tourneys count and purchase status.
  *
+ * Absicherung: Payhip schickt in jedem Webhook das Feld "signature" = SHA-256 (hex) des API-Schlüssels
+ * (https://help.payhip.com/article/115-webhooks). Der Schlüssel steht in der Umgebungsvariable WP_PAYHIP_API_KEY
+ * (Docker .env); ohne Schlüssel wird jeder Aufruf abgelehnt. Gutgeschrieben werden nur Käufe (type "paid").
+ *
  * @package Tourney
  */
 
@@ -35,6 +39,18 @@ add_action( 'rest_api_init', function () {
  */
 function handle_payhip_webhook( WP_REST_Request $request ) {
     $params = $request->get_params();
+
+    // 0. Herkunft prüfen (Signatur) und nur Käufe verarbeiten
+    $api_key = (string) ( getenv( 'WP_PAYHIP_API_KEY' ) ?: '' );
+    if ( $api_key === '' ) {
+        return new WP_REST_Response( 'Webhook nicht konfiguriert', 503 );
+    }
+    if ( ! hash_equals( hash( 'sha256', $api_key ), strtolower( (string) ( $params['signature'] ?? '' ) ) ) ) {
+        return new WP_REST_Response( 'Ungültige Signatur', 403 );
+    }
+    if ( isset( $params['type'] ) && $params['type'] !== 'paid' ) {
+        return new WP_REST_Response( 'Ereignis ignoriert', 200 );
+    }
 
     // 1. Check for customer email address
     $email = sanitize_email( $params['email'] ?? $params['customer_email'] ?? '' );
@@ -81,8 +97,13 @@ function handle_payhip_webhook( WP_REST_Request $request ) {
         return new WP_REST_Response( 'User nicht gefunden. Kauf in tourney_unmatched_purchases.log gespeichert.', 200 );
     }
 
-    // 5. Update UserProfile (add purchase to history & increment available count)
-    tourney_user_profile_add_purchase( $user->ID, $tourneys_to_add, $price );
+    // 5. Kauf beim Verein (Mitglied bzw. Vereins-Admin) oder beim eigenen Konto gutschreiben
+    tourney_purchase_for_user( $user->ID, $tourneys_to_add, $price );
+
+    // Bisheriges Spielerkonto: mit dem ersten Kauf Turnier-Admin
+    if ( in_array( 'subscriber', (array) $user->roles, true ) && ! tourney_is_admin_or_editor( $user ) ) {
+        $user->set_role( 'tourney_admin' );
+    }
 
     update_user_meta( $user->ID, 'payhip_kauf_status', 'aktiv' );
     update_user_meta( $user->ID, 'payhip_last_purchase_date', current_time( 'mysql' ) );

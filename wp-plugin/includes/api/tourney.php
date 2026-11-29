@@ -497,12 +497,11 @@ function tourney_api_create(WP_REST_Request $request) {
 
         // Check UserProfile available count limit for TourneyAdmin / Author / Subscriber
         // (gilt nur für neue Posts; beim Überschreiben wird erst nach der Existenzprüfung entschieden)
-        $is_admin_or_editor = tourney_is_admin_or_editor($current_user);
-        $limit_reached = !$is_admin_or_editor && !tourney_user_license_valid($current_user->ID)
-            && tourney_get_user_profile($current_user->ID)['available'] <= 0;
+        // Kontingent bzw. Lizenz des Inhabers: Verein bei Mitgliedern, sonst der Benutzer
+        $limit_reached = !tourney_user_can_create_tourney($current_user);
         $limit_error = ApiHelper::error(
             "tourney_limit_reached",
-            "Sie haben keine verfügbaren Turniere mehr (available = 0). Bitte kaufen Sie über die Preisseite weitere Turniere.",
+            "Kein Turnier-Kontingent verfügbar: Kontingent kaufen oder vom Verein freischalten lassen.",
             "",
             "tourney_api_create",
             HttpStatus::FORBIDDEN
@@ -511,10 +510,13 @@ function tourney_api_create(WP_REST_Request $request) {
             return $limit_error;
         }
 
-        // Parent slug selection logic: organizer > username > 'admin'
-        $parent_base = !empty($organizer) ? $organizer : (!empty($username) ? $username : 'admin');
+        // Parent: Verein > Kurzname > Benutzername (ältere Konten) > 'admin'
+        $parent_base = ($current_user && $current_user->exists()) ? tourney_user_parent_name($current_user) : 'admin';
+        if ($parent_base === '') {
+            return ApiHelper::error("shortname_required", "Bitte zuerst einen Kurznamen festlegen.", "", "tourney_api_create", HttpStatus::CONFLICT);
+        }
         $parent_slug = sanitize_title($parent_base);
-        $parent_title = !empty($organizer) ? $organizer : (!empty($username) ? $username : 'admin');
+        $parent_title = $parent_base;
 
         $parent_id = 0;
 
@@ -602,7 +604,12 @@ function tourney_api_create(WP_REST_Request $request) {
     
     // Index meta fields for searching
     update_post_meta($result_id, 'startDate', intval($start_date));
-    update_post_meta($result_id, 'organizer', sanitize_text_field($body['organizer'] ?? $organizer));
+    // Veranstalter (Anzeige): wie eingegeben, sonst Verein, Kurzname bzw. Benutzername
+    $org_meta = trim((string) ($body['organizer'] ?? ''));
+    if ($org_meta === '' && $current_user && $current_user->exists()) {
+        $org_meta = tourney_user_parent_name($current_user);
+    }
+    update_post_meta($result_id, 'organizer', sanitize_text_field($org_meta));
     if (isset($body['endDate'])) {
         update_post_meta($result_id, 'endDate', intval($body['endDate']));
     }

@@ -112,7 +112,7 @@ object TourneyDB extends ComWrapper with Debouncer:
     else
       val pageParams = if (!Global.fws && Global.hostPageId > 0) List("pageId" -> Global.hostPageId.toString) else List()
       val params = if (overwrite) pageParams :+ ("overwrite" -> "1") else pageParams
-      ajaxPost[Tourney, TourneyCreateResponse](routeCreate, params, t, host = Global.homeUrl).map {
+      ajaxPost[Tourney, TourneyCreateResponse](routeCreate, params, t, host = Global.homeUrl).flatMap {
         case Right(res) =>
           t.wpId = res.pageId
           t.version = res.version
@@ -121,9 +121,43 @@ object TourneyDB extends ComWrapper with Debouncer:
           Global.isLocalMode = false
           Global.isDemoMode = false
           Global.tourneySlug = res.slug
-          Right(res.slug)
-        case Left(err) => Left(err)
+          Future.successful(Right(res.slug))
+        // Konto ohne Kurzname (Google-Login): abfragen, speichern und erneut anlegen
+        case Left(err) if err.msgCode == "shortname_required" =>
+          askShortname().flatMap {
+            case Right(_)   => apiCreate(t, overwrite)
+            case Left(err2) => Future.successful(Left(err2))
+          }
+        case Left(err) => Future.successful(Left(err))
       }
+
+  /**
+   * Fragt den Kurznamen ab (Adresse der Turniere ohne Verein) und speichert ihn; bei ungültigem oder vergebenem Namen
+   * erneut.
+   *
+   * @param hint Fehlermeldung des letzten Versuchs.
+   * @return Right nach dem Speichern, Left beim Abbruch.
+   */
+  private def askShortname(hint: String = ""): Future[Either[AppError, Unit]] =
+    import dialogs.DlgMsgbox
+    import shared.BoxButton
+    val body = (if (hint.nonEmpty) hint + "\n\n" else "") + base.Messages.gM("shortname.askBody")
+    DlgMsgbox.showWithInput(body, base.Messages.gM("shortname.askTitle"), List(BoxButton.Ok, BoxButton.Cancel),
+                            DlgMsgbox.InputField(base.Messages.gM("reg.shortname"), "", 40)).flatMap {
+      case (BoxButton.Ok, name) =>
+        ajaxPost[Map[String, String], ujson.Value]("/wp-json/tourney/v1/auth/shortname", List(), Map("name" -> name.trim),
+                                                   host = Global.homeUrl).flatMap {
+          case Right(_) =>
+            Global.user.foreach(_.shortname = name.trim)
+            Future.successful(Right(()))
+          case Left(err) =>
+            // erneut fragen, sobald der vorige Dialog ausgeblendet ist (Bootstrap-Animation)
+            val p = scala.concurrent.Promise[Unit]()
+            setTimeout(500) { p.success(()) }
+            p.future.flatMap(_ => askShortname(base.Messages.getErr(err)))
+        }
+      case _ => Future.successful(Left(AppError("shortname_cancelled", "", "", "TourneyDB.askShortname")))
+    }
 
   /**
    * Synchronizes pending tourney changes with the WordPress server.

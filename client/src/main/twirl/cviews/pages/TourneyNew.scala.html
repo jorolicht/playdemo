@@ -28,7 +28,7 @@
                     </div>
                     <div class="col-md-6">
                         <label for="tn-organizer" class="form-label">@gM("tourneyNew.organizer")</label>
-                        <input type="text" class="form-control" id="tn-organizer" value="@{base.Global.user.map(_.org).getOrElse("")}" required>
+                        <input type="text" class="form-control" id="tn-organizer" value="@{base.Global.user.map(_.defaultOrganizer).getOrElse("")}" required>
                     </div>
                     <div class="col-md-6">
                         <label for="tn-typ" class="form-label">@gM("tourneyNew.category")</label>

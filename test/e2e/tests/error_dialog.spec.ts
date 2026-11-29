@@ -14,7 +14,7 @@ test.describe('Fehlerdialog mit Details', () => {
       route.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify(body) }));
     const regPage = new UserRegistrationPage(page);
     await regPage.goto();
-    await regPage.register({ email: `fehler_${Date.now()}@example.com`, isAdmin: false });
+    await regPage.register({ email: `fehler_${Date.now()}@example.com` });
     await expect(modal(page)).toBeVisible({ timeout: 10000 });
   }
 

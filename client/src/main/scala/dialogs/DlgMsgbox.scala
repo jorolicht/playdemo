@@ -50,6 +50,7 @@ object DlgMsgbox extends BaseDialog with JsWrapper:
    * @return Future mit dem gedrückten Button.
    */
   def showError(err: shared.basic.AppError, context: String = ""): Future[BoxButton] =
+    if (err.msgCode == "tourney_limit_reached") return showLimitReached()
     val translated = Messages.getErr(err)
     val text =
       if (translated != err.msgCode) translated
@@ -58,6 +59,19 @@ object DlgMsgbox extends BaseDialog with JsWrapper:
         case inserts => inserts
     val body = if (context.nonEmpty) s"$context:\n$text" else text
     show(body, gM("msgbox.errorTitle"), List(BoxButton.Close), Some((err.msgCode, err.callStack)))
+
+  /**
+   * Hinweis statt Fehler, wenn kein Turnier-Kontingent vorhanden ist: Kontingent kaufen (Preisseite) oder vom Verein
+   * freischalten lassen.
+   *
+   * @return Future mit dem gedrückten Button (Ok = zur Preisseite).
+   */
+  def showLimitReached(): Future[BoxButton] =
+    show(gM("tourney_limit_reached"), gM("msgbox.hintTitle"), List(BoxButton.Ok, BoxButton.Close),
+         labels = Map(BoxButton.Ok -> gM("msgbox.toPricing"))).map { btn =>
+      if (btn == BoxButton.Ok) pages.loadPage(pages.MainView.name, "pricing")
+      btn
+    }
 
   /**
    * Zeigt eine Meldung mit Buttons.

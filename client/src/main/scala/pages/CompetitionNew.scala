@@ -86,7 +86,7 @@ object CompetitionNew extends BasePage with JsWrapper with services.ComWrapper:
       val dummy = Tourney(
         wpId = 0,
         name = nameStr,
-        organizer = Global.user.map(u => if (u.org.nonEmpty) u.org else u.username).getOrElse("System"),
+        organizer = Global.user.map(_.defaultOrganizer).getOrElse("System"),
         startDate = dateInt,
         endDate = dateInt,
         ident = "SIMPLE",

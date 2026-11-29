@@ -119,6 +119,7 @@ function my_multilingual_registration_msgs( $msgs ) {
 
 // Load required files
 require_once TOURNEY_PLUGIN_PATH . 'includes/user.php';
+require_once TOURNEY_PLUGIN_PATH . 'includes/organizer.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/cpt.php';
 // Tourney-Konfigurator (Einstellungsseite) nur bei Full Web Site
 if (TOURNEY_FWS) {

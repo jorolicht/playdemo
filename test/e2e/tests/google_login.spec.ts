@@ -106,7 +106,7 @@ test.describe('UseCase 45: Anmeldung mit Google', () => {
     expect(u.searchParams.get('state')?.length).toBeGreaterThan(20);
   });
 
-  test('TC-GL-02 [🌐]: Neues Konto über Google (Spieler, aktiv, Name übernommen); erneute Anmeldung über die Google-Kennung', async ({ page }) => {
+  test('TC-GL-02 [🌐]: Neues Konto über Google (Turnier-Admin, aktiv, Name übernommen, Kurzname folgt); erneute Anmeldung über die Google-Kennung', async ({ page }) => {
     const email = `gnew_${stamp}@example.com`;
     created.push(email);
     await fakeGoogle(page, { sub: `sub-new-${stamp}`, email, given_name: 'Greta', family_name: 'Googleson' });
@@ -116,7 +116,8 @@ test.describe('UseCase 45: Anmeldung mit Google', () => {
 
     const id = userId(email);
     expect(id).not.toBe('');
-    expect(wp(`user get ${id} --field=roles`)).toBe('subscriber');
+    expect(wp(`user get ${id} --field=roles`)).toBe('tourney_admin');
+    expect(wp(`user meta get ${id} pd_needs_shortname`)).toBe('1');   // Kurzname wird beim ersten Turnier abgefragt
     expect(wp(`user meta get ${id} pd_status`)).toBe('active');
     expect(wp(`user meta get ${id} pd_google_sub`)).toBe(`sub-new-${stamp}`);
     expect(wp(`user meta get ${id} first_name`)).toBe('Greta');

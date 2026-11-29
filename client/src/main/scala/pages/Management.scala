@@ -19,10 +19,15 @@ object Management extends BasePage with JsWrapper with ComWrapper:
   val BtnAdd10Available:   HtmlId = genId(name)
   val BtnSaveUserProfile:  HtmlId = genId(name)
   val BtnRefreshUnmatched: HtmlId = genId(name)
+  val BtnRefreshClubs:     HtmlId = genId(name)
 
   private var searchResults: List[AdminUserInfo] = Nil
   private var selectedUser: Option[AdminUserInfo] = None
   private var unmatchedList: List[UnmatchedPurchase] = Nil
+  private var clubs: List[ClubInfo] = Nil
+
+  /** Header für JSON-Aufrufe (ersetzen die Standard-Header von ajaxPost, daher mit Content-Type). */
+  private def jsonHdrs = Map("Content-Type" -> "application/json", "X-WP-NONCE" -> Global.wpNonce)
 
   def render(param: String = ""): Boolean =
     if (!Global.user.exists(_.roles.contains("administrator"))) {
@@ -33,6 +38,7 @@ object Management extends BasePage with JsWrapper with ComWrapper:
       // Automatically load users list and unmatched purchases upon rendering
       doSearchUsers("")
       doLoadUnmatchedPurchases()
+      doLoadClubs()
       true
     }
 
@@ -60,6 +66,9 @@ object Management extends BasePage with JsWrapper with ComWrapper:
 
       case `BtnRefreshUnmatched` =>
         doLoadUnmatchedPurchases()
+
+      case `BtnRefreshClubs` =>
+        doLoadClubs()
 
       case _ => ()
 
@@ -143,6 +152,14 @@ object Management extends BasePage with JsWrapper with ComWrapper:
     if (executedInput != null) executedInput.value = u.user_profile.executed.toString
     val licenseInput = dom.document.getElementById("mgmt-license-input").asInstanceOf[dom.html.Input]
     if (licenseInput != null) licenseInput.value = u.license_until
+    inputById("mgmt-club-input").foreach(_.value = u.club)
+    inputById("mgmt-master-check").foreach(_.checked = u.org_master)
+    inputById("mgmt-shortname-input").foreach(_.value = u.shortname)
+    Option(dom.document.getElementById("mgmt-owner-hint")).foreach { hint =>
+      val own = if (u.own_available > 0) s" Eigenes Restkontingent aus der Zeit vor dem Verein: ${u.own_available} (wird genutzt, wenn der Verein keines hat)." else ""
+      hint.textContent = s"Kontingent, Lizenz und Kaufhistorie gelten für den Verein „${u.club}“ (gemeinsam für alle Mitglieder).$own"
+      hint.classList.toggle("d-none", u.quota_owner != "club")
+    }
 
     if (tbody != null) {
       if (u.user_profile.history.isEmpty) {
@@ -183,20 +200,89 @@ object Management extends BasePage with JsWrapper with ComWrapper:
           "user_id" -> u.user_id,
           "available" -> newAvailable,
           "executed" -> newExecuted,
-          "license_until" -> newLicense
+          "license_until" -> newLicense,
+          "club" -> inputById("mgmt-club-input").map(_.value.trim).getOrElse(u.club),
+          "org_master" -> inputById("mgmt-master-check").map(_.checked).getOrElse(u.org_master),
+          "shortname" -> inputById("mgmt-shortname-input").map(_.value.trim).getOrElse(u.shortname)
         )
 
-        ajaxPost[String, ujson.Value]("/wp-json/tourney/v1/admin/update_user_profile", List(), ujson.write(payload), Map("X-WP-NONCE" -> Global.wpNonce), Global.homeUrl).map {
-          case Right(_) =>
-            val updatedProfile = u.user_profile.copy(available = newAvailable, executed = newExecuted)
-            val updatedUser = u.copy(user_profile = updatedProfile, allowed_tourneys = newAvailable, license_until = newLicense)
-            selectedUser = Some(updatedUser)
+        ajaxPost[ujson.Value, ujson.Value]("/wp-json/tourney/v1/admin/update_user_profile", List(), payload, jsonHdrs, Global.homeUrl).map {
+          case Right(res) =>
+            // Antwort enthält die aktuellen Daten (bei Vereinswechsel das Kontingent des neuen Inhabers)
+            val updatedUser = read[AdminUserInfo](res)
             searchResults = searchResults.map(x => if (x.user_id == u.user_id) updatedUser else x)
+            selectUser(updatedUser)
             renderUsersList(searchResults)
-            showStatusAlert(s"UserProfile für ${u.username} erfolgreich gespeichert. Verfügbare Turniere: $newAvailable.", isSuccess = true)
+            doLoadClubs()
+            showStatusAlert(s"UserProfile für ${u.username} erfolgreich gespeichert. Verfügbare Turniere: ${updatedUser.user_profile.available}.", isSuccess = true)
           case Left(err) =>
-            showStatusAlert(s"Fehler beim Speichern von UserProfile: ${err.msgCode}", isSuccess = false)
+            showStatusAlert(s"Fehler beim Speichern von UserProfile: ${Messages.getErr(err)}", isSuccess = false)
         }
+
+  // --- Vereine: gemeinsames Kontingent, Lizenz, Umbenennen ---
+
+  private def inputById(id: String): Option[dom.html.Input] =
+    Option(dom.document.getElementById(id)).map(_.asInstanceOf[dom.html.Input])
+
+  private def doLoadClubs(): Unit =
+    ajaxGet[List[ClubInfo]]("/wp-json/tourney/v1/admin/clubs", List(), Map("X-WP-NONCE" -> Global.wpNonce), Global.homeUrl).map {
+      case Right(list) =>
+        clubs = list
+        renderClubs()
+      case Left(err) =>
+        debug(s"Failed to load clubs: ${err.msgCode}")
+    }
+
+  private def renderClubs(): Unit =
+    Option(dom.document.getElementById("mgmt-clubs-datalist")).foreach { dl =>
+      dl.innerHTML = clubs.map(c => s"""<option value="${escape(c.name)}"></option>""").mkString
+    }
+    val tbody = dom.document.getElementById("mgmt-clubs-tbody")
+    if (tbody == null) return
+    if (clubs.isEmpty) {
+      tbody.innerHTML = """<tr><td colspan="5" class="text-muted small text-center">Keine Vereine vorhanden.</td></tr>"""
+      return
+    }
+    tbody.innerHTML = clubs.map { c =>
+      s"""<tr data-club="${escape(c.slug)}">
+          <td class="fw-bold">${escape(c.name)}<div class="small text-muted">/tourney/${escape(c.slug)}/</div></td>
+          <td class="text-center">${c.members}</td>
+          <td class="text-center"><input type="number" min="0" id="mgmt-club-avail-${c.id}" class="form-control form-control-sm text-center mx-auto" style="max-width: 90px;" value="${c.user_profile.available}"></td>
+          <td><input type="date" id="mgmt-club-license-${c.id}" class="form-control form-control-sm" style="max-width: 160px;" value="${c.license_until}"></td>
+          <td class="text-end text-nowrap">
+            <button type="button" class="btn btn-sm btn-success" id="mgmt-club-save-${c.id}"><i class="bi bi-save"></i> Speichern</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="mgmt-club-rename-${c.id}"><i class="bi bi-pencil"></i> Umbenennen</button>
+          </td>
+        </tr>"""
+    }.mkString
+    clubs.foreach { c =>
+      Option(dom.document.getElementById(s"mgmt-club-save-${c.id}")).foreach(_.addEventListener("click", (_: dom.Event) => doSaveClub(c)))
+      Option(dom.document.getElementById(s"mgmt-club-rename-${c.id}")).foreach(_.addEventListener("click", (_: dom.Event) => doRenameClub(c)))
+    }
+
+  private def doSaveClub(c: ClubInfo): Unit =
+    val payload = ujson.Obj(
+      "club_id" -> c.id,
+      "available" -> inputById(s"mgmt-club-avail-${c.id}").flatMap(_.value.toIntOption).getOrElse(c.user_profile.available),
+      "license_until" -> inputById(s"mgmt-club-license-${c.id}").map(_.value.trim).getOrElse(c.license_until)
+    )
+    ajaxPost[ujson.Value, ujson.Value]("/wp-json/tourney/v1/admin/club", List(), payload, jsonHdrs, Global.homeUrl).map {
+      case Right(_)  => showStatusAlert(s"Verein „${c.name}“ gespeichert.", isSuccess = true); doLoadClubs()
+      case Left(err) => showStatusAlert(s"Fehler beim Speichern des Vereins: ${Messages.getErr(err)}", isSuccess = false)
+    }
+
+  private def doRenameClub(c: ClubInfo): Unit =
+    val newName = Option(dom.window.prompt(s"Neuer Name für „${c.name}“ (Turniere und Mitglieder werden umgestellt, alte Adressen weitergeleitet):", c.name)).map(_.trim).getOrElse("")
+    if (newName.nonEmpty && newName != c.name) {
+      val payload = ujson.Obj("club_id" -> c.id, "name" -> newName)
+      ajaxPost[ujson.Value, ujson.Value]("/wp-json/tourney/v1/admin/rename-club", List(), payload, jsonHdrs, Global.homeUrl).map {
+        case Right(_)  => showStatusAlert(s"Verein „${c.name}“ umbenannt in „$newName“.", isSuccess = true); doLoadClubs(); doSearchUsers("")
+        case Left(err) => showStatusAlert(s"Fehler beim Umbenennen: ${Messages.getErr(err)}", isSuccess = false)
+      }
+    }
+
+  private def escape(s: String): String =
+    s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
   // --- Schritt 3: Unmatched Purchases Handling ---
 
@@ -260,7 +346,7 @@ object Management extends BasePage with JsWrapper with ComWrapper:
         if (dom.window.confirm(confirmMsg)) {
           showStatusAlert(s"Zuweisung des Kaufs an ${u.username}...", isSuccess = true)
           val payload = AssignPayload(u.user_id, purchase.email, index)
-          ajaxPost[String, AssignPayload]("/wp-json/tourney/v1/admin/assign_unmatched_purchase", List(), write(payload), Map("X-WP-NONCE" -> Global.wpNonce), Global.homeUrl).map {
+          ajaxPost[AssignPayload, ujson.Value]("/wp-json/tourney/v1/admin/assign_unmatched_purchase", List(), payload, jsonHdrs, Global.homeUrl).map {
             case Right(_) =>
               showStatusAlert(s"Kauf von ${purchase.email} (${purchase.count} Turniere) erfolgreich an ${u.username} zugewiesen!", isSuccess = true)
               // Refresh selected user profile & unmatched list

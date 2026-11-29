@@ -173,7 +173,8 @@ add_action('rest_api_init', function () {
  * @return array Processed post data.
  */
 function tourney_check_author_creation_limit( $data, $postarr ) {
-    if ( isset( $data['post_type'] ) && $data['post_type'] === 'tourney' && empty( $postarr['ID'] ) ) {
+    // Nur Turniere (mit Parent); Vereins- bzw. Parent-Posts verbrauchen kein Kontingent
+    if ( isset( $data['post_type'] ) && $data['post_type'] === 'tourney' && empty( $postarr['ID'] ) && ! empty( $data['post_parent'] ) ) {
         if ( isset( $data['post_status'] ) && $data['post_status'] === 'auto-draft' ) {
             return $data;
         }
@@ -188,17 +189,13 @@ function tourney_check_author_creation_limit( $data, $postarr ) {
             return $data;
         }
 
-        $is_admin_or_editor = tourney_is_admin_or_editor( $user );
-
-        if ( ! $is_admin_or_editor && ! tourney_user_license_valid( $user_id ) ) {
-            $profile = tourney_get_user_profile( $user_id );
-            if ( $profile['available'] <= 0 ) {
-                wp_die(
-                    esc_html__( 'Sie haben keine verfügbaren Turniere mehr (available = 0). Bitte kaufen Sie weitere Turniere über die Preisseite.', 'tourney' ),
-                    esc_html__( 'Turnier-Erstellung nicht möglich', 'tourney' ),
-                    array( 'response' => 403, 'back_link' => true )
-                );
-            }
+        // Kontingent bzw. Lizenz des Inhabers (Verein bei Mitgliedern, sonst der Benutzer)
+        if ( ! tourney_user_can_create_tourney( $user ) ) {
+            wp_die(
+                esc_html__( 'Sie haben keine verfügbaren Turniere mehr (available = 0). Bitte kaufen Sie weitere Turniere über die Preisseite.', 'tourney' ),
+                esc_html__( 'Turnier-Erstellung nicht möglich', 'tourney' ),
+                array( 'response' => 403, 'back_link' => true )
+            );
         }
     }
     return $data;
@@ -239,13 +236,15 @@ function tourney_decrement_author_creation_counter( $post_id, $post, $update ) {
     }
 
     $is_admin_or_editor = tourney_is_admin_or_editor( $user );
+    $owner              = tourney_booking_owner( $author_id );   // Verein bei Mitgliedern, sonst der Anlegende
 
     // Mit gültiger Lizenz wird kein Guthaben verbraucht
-    if ( ! $is_admin_or_editor && ! tourney_user_license_valid( $author_id ) ) {
-        $expires = tourney_user_reserve_tournament( $author_id );
+    if ( ! $is_admin_or_editor && ! tourney_owner_license_valid( $owner ) ) {
+        $expires = tourney_owner_reserve_tournament( $owner );
         if ( $expires !== false ) {
             update_post_meta( $post_id, '_counter_decremented', 1 );
             update_post_meta( $post_id, '_credit_expires', $expires );
+            update_post_meta( $post_id, '_credit_owner', tourney_owner_key( $owner ) );
         }
     }
 }
@@ -263,8 +262,9 @@ function tourney_refund_unused_tourney( $post_id ) {
         return;
     }
     $author_id = (int) get_post_field( 'post_author', $post_id );
-    if ( $author_id > 0 ) {
-        tourney_user_refund_tournament( $author_id, (string) get_post_meta( $post_id, '_credit_expires', true ) );
+    $owner     = tourney_owner_from_key( (string) get_post_meta( $post_id, '_credit_owner', true ), $author_id );
+    if ( $owner['id'] > 0 ) {
+        tourney_owner_refund_tournament( $owner, (string) get_post_meta( $post_id, '_credit_expires', true ) );
     }
     delete_post_meta( $post_id, '_counter_decremented' );
 }

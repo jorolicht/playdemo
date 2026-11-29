@@ -120,7 +120,7 @@ object Main extends BaseComp with ComWrapper with JsWrapper with Mgmt:
         if (ui.user_id > 0) {
             Global.user = Some(User(id = ("", ui.user_id), username = ui.username, email = ui.email, firstname = ui.firstname,
               lastname = ui.lastname, org = ui.club, picUrl = ui.avatar_url, description = ui.description, roles = ui.roles,
-              hasPasskey = ui.has_passkey
+              hasPasskey = ui.has_passkey, shortname = ui.shortname, orgMaster = ui.org_master
             ))
         } 
         

@@ -282,6 +282,13 @@ function pd_api_register_user($request) {
         }
     }
 
+    // Kurzname (Parent der eigenen Turniere ohne Verein): Pflicht, mind. 8 Zeichen, noch nicht vergeben
+    $shortname = trim((string) ($params['shortname'] ?? ''));
+    $short_err = tourney_shortname_error($shortname);
+    if ($short_err !== '') {
+        return ApiHelper::error($short_err, 'Kurzname zu kurz oder bereits vergeben.', '', 'pd_api_register_user', HttpStatus::BAD_REQUEST);
+    }
+
     $username = pd_normalize_username($params['email']);
     $base_username = $username;
     $suffix = 1;
@@ -293,7 +300,8 @@ function pd_api_register_user($request) {
     // Passwort generieren falls passwortlose Registrierung gewählt wurde
     $password = !empty($params['password']) ? $params['password'] : wp_generate_password(24, true, true);
 
-    $user_role = (isset($params['role']) && ($params['role'] === 'turnier_admin' || $params['role'] === 'tourney_admin')) ? 'tourney_admin' : 'subscriber';
+    // Jedes neue Konto ist Turnier-Admin mit Kontingent 0 (Organizer/Verein setzt nur der Administrator bzw. Vereins-Admin)
+    $user_role = 'tourney_admin';
 
     $user_id = wp_insert_user(array(
         'user_login' => $username,
@@ -309,10 +317,7 @@ function pd_api_register_user($request) {
     }
 
     update_user_meta($user_id, 'pd_status', 'email_pending');
-    // Organizer nur als Antrag eines Turnier-Admins (Konto bleibt bis zur Freigabe durch den Administrator gesperrt)
-    if ($user_role === 'tourney_admin') {
-        update_user_meta($user_id, 'organizer', sanitize_text_field($params['organizer'] ?? ''));
-    }
+    tourney_user_set_shortname($user_id, $shortname);
     
     $hash = wp_generate_password(32, false);
     update_user_meta($user_id, 'pd_verify_hash', $hash);
@@ -347,22 +352,17 @@ function pd_api_verify_handler($request) {
 
     if ($hash === $saved_hash && !empty($hash)) {
         delete_user_meta($uid, 'pd_verify_hash');
-        $role = get_userdata($uid)->roles[0];
-
-        if ($role === 'tourney_admin' || $role === 'turnier_admin') {
-            update_user_meta($uid, 'pd_status', 'organizer_pending');
-            return array('status' => 'success', 'message' => 'E-Mail bestätigt. Dein Account wird nun vom Administrator geprüft.');
-        } else {
-            update_user_meta($uid, 'pd_status', 'active');
-            // Benutzer nach der erfolgreichen Verifizierung direkt einloggen
-            wp_set_current_user($uid);
-            wp_set_auth_cookie($uid, true);
-            return array(
-                'status' => 'success',
-                'logged_in' => 'true',
-                'message' => 'E-Mail erfolgreich bestätigt. Du bist jetzt eingeloggt.'
-            );
-        }
+        // Keine Freigabe durch den Administrator mehr nötig (Kontingent 0); ältere Konten im Status organizer_pending
+        // wurden bereits bestätigt und kommen hier nicht mehr an
+        update_user_meta($uid, 'pd_status', 'active');
+        // Benutzer nach der erfolgreichen Verifizierung direkt einloggen
+        wp_set_current_user($uid);
+        wp_set_auth_cookie($uid, true);
+        return array(
+            'status' => 'success',
+            'logged_in' => 'true',
+            'message' => 'E-Mail erfolgreich bestätigt. Du bist jetzt eingeloggt.'
+        );
     }
     return new WP_Error('verify_failed', 'Ungültiger oder abgelaufener Link.', array('status' => 403));
 }
@@ -393,6 +393,12 @@ function tourney_api_callback_user($request) {
 
     $has_passkey    = false;
     $allowed_tourneys = 0;
+    $quota_owner      = 'user';
+    $license_until    = '';
+    $shortname        = '';
+    $needs_shortname  = false;
+    $org_master       = false;
+    $can_create       = false;
     $user_profile     = array('available' => 0, 'executed' => 0, 'history' => array());
     if ( is_user_logged_in() )  {
         $user_id          = get_current_user_id();
@@ -400,8 +406,16 @@ function tourney_api_callback_user($request) {
         $username         = $current_user->user_login;
         $email            = $current_user->user_email;     
         $organizer        = get_user_meta($user_id, 'organizer' , true );
-        $user_profile     = tourney_get_user_profile($user_id);
+        // Kontingent des Inhabers: Verein bei Mitgliedern, sonst das eigene
+        $owner            = tourney_booking_owner($user_id);
+        $user_profile     = tourney_owner_get_profile($owner);
         $allowed_tourneys = $user_profile['available'];
+        $quota_owner      = $owner['type'];
+        $license_until    = tourney_owner_license_until($owner);
+        $shortname        = (string) get_user_meta($user_id, 'pd_shortname', true);
+        $needs_shortname  = (bool) get_user_meta($user_id, 'pd_needs_shortname', true) && $shortname === '';
+        $org_master       = tourney_user_is_org_master($user_id);
+        $can_create       = tourney_user_can_create_tourney($current_user);
         $firstname        = $current_user->first_name;
         $lastname         = $current_user->last_name;
         $description      = $current_user->description;
@@ -424,6 +438,12 @@ function tourney_api_callback_user($request) {
         'avatar_url'       => $avatar_url,
         'roles'            => array_values($roles), // Ensure numeric array for JSON
         'has_passkey'      => $has_passkey,
+        'quota_owner'      => $quota_owner,      // 'club' (Vereinskontingent) oder 'user'
+        'license_until'    => $license_until,
+        'shortname'        => $shortname,
+        'needs_shortname'  => $needs_shortname,
+        'org_master'       => $org_master,
+        'can_create'       => $can_create,
         'time'             => current_time('mysql'),
     ];
 }
@@ -532,23 +552,37 @@ function tourney_api_admin_search_users( WP_REST_Request $request ) {
         if ( ! $u || ! ( $u instanceof WP_User ) ) {
             continue;
         }
-        $profile = tourney_get_user_profile( $u->ID );
-        $organizer = get_user_meta( $u->ID, 'organizer', true );
-        $roles_list = array_values( array_filter( array_map( 'strval', (array) $u->roles ) ) );
-
-        $result[] = array(
-            'user_id'          => (int) $u->ID,
-            'username'         => (string) ( $u->user_login ? $u->user_login : '' ),
-            'email'            => (string) ( $u->user_email ? $u->user_email : '' ),
-            'club'             => (string) ( $organizer ? $organizer : '' ),
-            'roles'            => $roles_list,
-            'user_profile'     => $profile,
-            'allowed_tourneys' => (int) $profile['available'],
-            'license_until'    => tourney_user_license_until( $u->ID ),
-        );
+        $result[] = tourney_admin_user_info( $u );
     }
 
     return rest_ensure_response( $result );
+}
+
+/**
+ * Benutzerdaten für die Management-Seite; Kontingent und Lizenz des Inhabers (Verein bei Mitgliedern).
+ *
+ * @param WP_User $u Benutzer.
+ * @return array
+ */
+function tourney_admin_user_info( $u ) {
+    $owner     = tourney_credit_owner( $u->ID );
+    $profile   = tourney_owner_get_profile( $owner );
+    $organizer = (string) get_user_meta( $u->ID, 'organizer', true );
+    return array(
+        'user_id'          => (int) $u->ID,
+        'username'         => (string) $u->user_login,
+        'email'            => (string) $u->user_email,
+        'club'             => $organizer,
+        'roles'            => array_values( array_filter( array_map( 'strval', (array) $u->roles ) ) ),
+        'user_profile'     => $profile,
+        'allowed_tourneys' => (int) $profile['available'],
+        'license_until'    => tourney_owner_license_until( $owner ),
+        'quota_owner'      => $owner['type'],
+        'org_master'       => get_user_meta( $u->ID, 'pd_org_master', true ) === '1',
+        'shortname'        => (string) get_user_meta( $u->ID, 'pd_shortname', true ),
+        // Mitglied: eigenes Restkontingent aus der Zeit vor dem Verein (wird genutzt, wenn der Verein keines hat)
+        'own_available'    => $owner['type'] === 'club' ? (int) tourney_get_user_profile( $u->ID )['available'] : 0,
+    );
 }
 
 /**
@@ -569,28 +603,62 @@ function tourney_api_admin_update_user_profile( WP_REST_Request $request ) {
         return new WP_Error( 'user_not_found', 'Benutzer nicht gefunden.', array( 'status' => 404 ) );
     }
 
-    $profile = tourney_get_user_profile( $target_user_id );
+    // Verein, Vereins-Admin und Kurzname (vor dem Kontingent: Beitritt überträgt das eigene Kontingent)
+    $club_changed = false;
+    if ( array_key_exists( 'club', (array) $params ) ) {
+        $club = sanitize_text_field( (string) $params['club'] );
+        if ( $club !== (string) get_user_meta( $target_user_id, 'organizer', true ) ) {
+            if ( ! tourney_user_set_club( $target_user_id, $club ) ) {
+                return ApiHelper::error( 'club_name_invalid', 'Vereinsname ist als Kurzname oder Benutzername vergeben.', '', 'tourney_api_admin_update_user_profile', HttpStatus::BAD_REQUEST );
+            }
+            $club_changed = true;
+        }
+    }
+    if ( array_key_exists( 'org_master', (array) $params ) ) {
+        ! empty( $params['org_master'] ) && get_user_meta( $target_user_id, 'organizer', true ) !== ''
+            ? update_user_meta( $target_user_id, 'pd_org_master', '1' )
+            : delete_user_meta( $target_user_id, 'pd_org_master' );
+    }
+    if ( array_key_exists( 'shortname', (array) $params ) ) {
+        $short = trim( (string) $params['shortname'] );
+        if ( $short !== (string) get_user_meta( $target_user_id, 'pd_shortname', true ) ) {
+            $err = $short === '' ? '' : tourney_shortname_error( $short, $target_user_id );
+            if ( $err !== '' ) {
+                return ApiHelper::error( $err, 'Kurzname zu kurz oder bereits vergeben.', '', 'tourney_api_admin_update_user_profile', HttpStatus::BAD_REQUEST );
+            }
+            if ( $short === '' ) {
+                delete_user_meta( $target_user_id, 'pd_shortname' );
+                delete_user_meta( $target_user_id, 'pd_shortname_slug' );
+            } else {
+                tourney_user_set_shortname( $target_user_id, $short );
+            }
+        }
+    }
 
+    // Kontingent und Lizenz des Inhabers (Verein bei Mitgliedern, sonst der Benutzer); nach einem Vereinswechsel
+    // nicht: die mitgeschickten Werte gehörten zum bisherigen Inhaber
+    if ( $club_changed ) {
+        return rest_ensure_response( tourney_admin_user_info( get_userdata( $target_user_id ) ) + array(
+            'success' => true,
+            'message' => 'Verein geändert.',
+        ) );
+    }
+    $owner   = tourney_credit_owner( $target_user_id );
+    $profile = tourney_owner_get_profile( $owner );
     if ( isset( $params['available'] ) ) {
         $profile['available'] = max( 0, intval( $params['available'] ) );
     }
     if ( isset( $params['executed'] ) ) {
         $profile['executed'] = max( 0, intval( $params['executed'] ) );
     }
-
-    tourney_update_user_profile( $target_user_id, $profile );
+    tourney_owner_update_profile( $owner, $profile );
     if ( array_key_exists( 'license_until', (array) $params ) ) {
-        tourney_user_set_license( $target_user_id, sanitize_text_field( (string) $params['license_until'] ) );
+        tourney_owner_set_license( $owner, sanitize_text_field( (string) $params['license_until'] ) );
     }
-    $profile = tourney_get_user_profile( $target_user_id );
 
-    return rest_ensure_response( array(
-        'success'          => true,
-        'user_id'          => $target_user_id,
-        'user_profile'     => $profile,
-        'allowed_tourneys' => (int) $profile['available'],
-        'license_until'    => tourney_user_license_until( $target_user_id ),
-        'message'          => 'UserProfile erfolgreich aktualisiert.',
+    return rest_ensure_response( tourney_admin_user_info( get_userdata( $target_user_id ) ) + array(
+        'success' => true,
+        'message' => 'UserProfile erfolgreich aktualisiert.',
     ) );
 }
 
@@ -636,7 +704,7 @@ function tourney_api_admin_assign_unmatched_purchase( WP_REST_Request $request )
 
     foreach ( $entries as $i => $entry ) {
         if ( ( $index >= 0 && $i === $index ) || ( $index < 0 && ! empty( $email ) && strtolower( trim( $entry['email'] ) ) === $email ) ) {
-            tourney_user_profile_add_purchase( $target_user_id, $entry['count'], $entry['price'], $entry['date'] );
+            tourney_purchase_for_user( $target_user_id, $entry['count'], $entry['price'], $entry['date'] );
             $assigned_entries[] = $entry;
         } else {
             $remaining_entries[] = $entry;
@@ -650,8 +718,11 @@ function tourney_api_admin_assign_unmatched_purchase( WP_REST_Request $request )
     tourney_save_unmatched_purchases( $remaining_entries );
     update_user_meta( $target_user_id, 'payhip_kauf_status', 'aktiv' );
     update_user_meta( $target_user_id, 'payhip_last_purchase_date', current_time( 'mysql' ) );
+    if ( in_array( 'subscriber', (array) $user->roles, true ) && ! tourney_is_admin_or_editor( $user ) ) {
+        $user->set_role( 'tourney_admin' );   // wie beim Kauf über den Webhook
+    }
 
-    $updated_profile = tourney_get_user_profile( $target_user_id );
+    $updated_profile = tourney_owner_get_profile( tourney_credit_owner( $target_user_id ) );
 
     return rest_ensure_response( array(
         'success'          => true,

@@ -425,7 +425,7 @@ object Navbar extends BaseComp with base.JsWrapper with services.ComWrapper:
     // Set organizer from logged-in user if not already set
     if (currentTourney.organizer.trim.isEmpty && Global.user.isDefined) {
       val u = Global.user.get
-      currentTourney.organizer = if (u.org.nonEmpty) u.org else u.username
+      currentTourney.organizer = u.defaultOrganizer
     }
 
     val jsonString = write(currentTourney)

@@ -12,8 +12,8 @@
  *    Startseite (Erfolg) bzw. auf returnUrl?tourney_google=<Fehlercode> weiter.
  *
  * Konten: zuerst über user_meta pd_google_sub; sonst über die von Google bestätigte E-Mail-Adresse (Verknüpfung);
- * sonst neues Konto mit Rolle subscriber, Status active. Veranstalter-Konten, die noch nicht freigeschaltet sind,
- * bleiben gesperrt.
+ * sonst neues Konto mit Rolle tourney_admin (Kontingent 0), Status active; der Kurzname wird beim ersten Turnier ohne
+ * Verein abgefragt. Ältere Veranstalter-Konten, die noch nicht freigeschaltet sind (organizer_pending), bleiben gesperrt.
  *
  * Konfiguration: Umgebungsvariablen WP_GOOGLE_CLIENT_ID und WP_GOOGLE_CLIENT_SECRET (Docker .env). In der Google Cloud
  * Console muss als Weiterleitungs-URI <home>/wp-json/tourney/v1/auth/google/callback eingetragen sein.
@@ -207,12 +207,13 @@ function tourney_google_user($claims) {
             'first_name'   => sanitize_text_field($claims['given_name'] ?? ''),
             'last_name'    => sanitize_text_field($claims['family_name'] ?? ''),
             'user_pass'    => wp_generate_password(24, true, true),
-            'role'         => 'subscriber',
+            'role'         => 'tourney_admin',   // wie bei der Registrierung: Turnier-Admin mit Kontingent 0
         ]);
         if (is_wp_error($uid)) {
             return 'failed';
         }
         update_user_meta($uid, 'pd_status', 'active');
+        update_user_meta($uid, 'pd_needs_shortname', '1');   // Kurzname wird beim ersten Turnier ohne Verein abgefragt
         $user = get_user_by('id', $uid);
     }
 
@@ -220,7 +221,7 @@ function tourney_google_user($claims) {
     $status = get_user_meta($user->ID, 'pd_status', true);
     if ($status === 'email_pending') {
         delete_user_meta($user->ID, 'pd_verify_hash');
-        $status = in_array('tourney_admin', (array) $user->roles, true) ? 'organizer_pending' : 'active';
+        $status = 'active';
         update_user_meta($user->ID, 'pd_status', $status);
     }
     update_user_meta($user->ID, 'pd_google_sub', $sub);

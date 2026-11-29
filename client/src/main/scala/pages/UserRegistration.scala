@@ -17,8 +17,7 @@ object UserRegistration extends BasePage with JsWrapper with services.ComWrapper
   val PasswordlessSwitch: HtmlId = genId(name)
   val PasswordContainer:  HtmlId = genId(name)
   val PasswordId:         HtmlId = genId(name)
-  val IsAdminCheck:       HtmlId = genId(name)
-  val OrganizerId:        HtmlId = genId(name)
+  val ShortnameId:        HtmlId = genId(name)
   val BtnSubmit:          HtmlId = genId(name)
   val BtnGoogle:          HtmlId = genId(name)
 
@@ -29,11 +28,6 @@ object UserRegistration extends BasePage with JsWrapper with services.ComWrapper
 
   override def handleEvent(elem: HTMLElement, event: dom.Event): Unit = 
     HtmlId(elem.id) match
-      case `IsAdminCheck` => 
-        // Organizer-Feld ein/ausblenden
-        val isChecked = elem.asInstanceOf[dom.html.Input].checked
-        changeClass(gE(OrganizerId).parentElement, !isChecked, "d-none")
-
       case `PasswordlessSwitch` =>
         val isPasswordless = elem.asInstanceOf[dom.html.Input].checked
         changeClass(gE(PasswordContainer), isPasswordless, "d-none")
@@ -51,13 +45,12 @@ object UserRegistration extends BasePage with JsWrapper with services.ComWrapper
     val email   = getInput(gE(EmailId))
     val isPasswordless = gE(PasswordlessSwitch).asInstanceOf[dom.html.Input].checked
     val pwd     = if (!isPasswordless) getInput(gE(PasswordId)) else ""
-    val isAdmin = gE(IsAdminCheck).asInstanceOf[dom.html.Input].checked
-    val org     = if (isAdmin) getInput(gE(OrganizerId)) else ""
+    val shortname = getInput(gE(ShortnameId)).trim
 
     // Validierung
     if (!email.contains("@")) { dom.window.alert("Email ungültig"); return }
     if (!isPasswordless && pwd.length < 8) { dom.window.alert("Passwort muss mind. 8 Zeichen haben"); return }
-    if (isAdmin && org.length < 6) { dom.window.alert("Veranstalter-Name muss mind. 6 Zeichen haben"); return }
+    if (shortname.length < 8) { dom.window.alert(base.Messages.gM("shortname_short")); return }
 
     // Turnstile Token (falls konfiguriert)
     val turnstileElements = dom.document.getElementsByName("cf-turnstile-response")
@@ -70,8 +63,7 @@ object UserRegistration extends BasePage with JsWrapper with services.ComWrapper
     val data = Map(
       "email"     -> email,
       "password"  -> pwd,
-      "role"      -> (if (isAdmin) "tourney_admin" else "subscriber"),
-      "organizer" -> org,
+      "shortname" -> shortname,
       "turnstileToken" -> turnstileToken
     )
 

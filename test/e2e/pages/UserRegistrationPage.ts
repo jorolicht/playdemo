@@ -9,8 +9,7 @@ export class UserRegistrationPage {
   readonly passwordlessSwitch: Locator;
   readonly passwordContainer: Locator;
   readonly passwordInput: Locator;
-  readonly isAdminCheck: Locator;
-  readonly organizerInput: Locator;
+  readonly shortnameInput: Locator;
   readonly submitBtn: Locator;
   readonly successView: Locator;
 
@@ -20,8 +19,7 @@ export class UserRegistrationPage {
     this.passwordlessSwitch = page.locator('input[id*="PasswordlessSwitch"]');
     this.passwordContainer = page.locator('div[id*="PasswordContainer"]');
     this.passwordInput = page.locator('input[id*="PasswordId"]');
-    this.isAdminCheck = page.locator('input[id*="IsAdminCheck"]');
-    this.organizerInput = page.locator('input[id*="OrganizerId"]');
+    this.shortnameInput = page.locator('input[id*="ShortnameId"]');
     this.submitBtn = page.locator('button[id*="BtnSubmit"]');
     this.successView = page.locator('.registration-success-view');
   }
@@ -34,10 +32,11 @@ export class UserRegistrationPage {
   async register(options: {
     email: string;
     password?: string;
-    isAdmin?: boolean;
-    organizer?: string;
+    /** Kurzname (Pflicht, mind. 8 Zeichen); ohne Angabe eindeutig aus Zeitstempel und Zufall. */
+    shortname?: string;
   }) {
     await this.emailInput.fill(options.email);
+    await this.shortnameInput.fill(options.shortname ?? `kurz${Date.now()}${Math.floor(Math.random() * 1000)}`);
 
     if (options.password) {
       if (await this.passwordlessSwitch.isChecked()) {
@@ -45,14 +44,6 @@ export class UserRegistrationPage {
       }
       await expect(this.passwordInput).toBeVisible({ timeout: 3000 });
       await this.passwordInput.fill(options.password);
-    }
-
-    if (options.isAdmin) {
-      if (!(await this.isAdminCheck.isChecked())) {
-        await this.isAdminCheck.click();
-      }
-      await expect(this.organizerInput).toBeVisible({ timeout: 3000 });
-      await this.organizerInput.fill(options.organizer || 'TTC Testverein');
     }
 
     // Ensure Cloudflare Turnstile test token is present

@@ -116,6 +116,7 @@ object DlgClickTT extends BaseDialog with JsWrapper:
                   if (!p.isCompleted) p.success(Right(t))
                   modal.hide()
                 case Left(err) =>
+                  if (err.is("tourney_limit_reached")) DlgMsgbox.showLimitReached()
                   setHtml(gE(ResultId), s"<div class='alert alert-danger'>Server-Erstellung fehlgeschlagen: ${err.msgCode}</div>")
               }
               

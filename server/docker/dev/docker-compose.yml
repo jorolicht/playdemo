@@ -48,6 +48,8 @@ services:
       # Anmeldung mit Google (leer = aus), siehe wp-plugin/includes/api/google.php
       WP_GOOGLE_CLIENT_ID: ${WP_GOOGLE_CLIENT_ID:-}
       WP_GOOGLE_CLIENT_SECRET: ${WP_GOOGLE_CLIENT_SECRET:-}
+      # Payhip-Webhook: API-Schlüssel zur Prüfung der Signatur (leer = Webhook lehnt alles ab)
+      WP_PAYHIP_API_KEY: ${WP_PAYHIP_API_KEY:-}
       # Social-Media-Links im Footer (leer = Button ausgeblendet)
       SOCIAL_FACEBOOK_URL: ${SOCIAL_FACEBOOK_URL:-}
       SOCIAL_X_URL: ${SOCIAL_X_URL:-}

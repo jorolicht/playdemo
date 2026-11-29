@@ -48,8 +48,7 @@ test.describe('UseCase 11: Automatische Benutzer-Registrierung via Mailcatcher (
     // 2. Registrierungsformular ausfüllen (mit Passwort, normaler Benutzer)
     await regPage.register({
       email: testEmail,
-      password: testPassword,
-      isAdmin: false
+      password: testPassword
     });
 
     // 3. Bestätigungsansicht nach Registrierung prüfen
@@ -103,8 +102,7 @@ test.describe('UseCase 11: Automatische Benutzer-Registrierung via Mailcatcher (
 
     // 2. Passwortlos registrieren (Checkbox bleibt aktiv)
     await regPage.register({
-      email: testEmail,
-      isAdmin: false
+      email: testEmail
     });
 
     // 3. Bestätigungsansicht
@@ -131,43 +129,45 @@ test.describe('UseCase 11: Automatische Benutzer-Registrierung via Mailcatcher (
     await expect(page.locator('h2:has-text("Erfolgreich!")')).toBeVisible();
   });
 
-  test('TC-REG-04 [🌐]: Registrierung als Turnierverwalter (turnier_admin) mit Veranstalter & Admin-Prüfung', async ({ page }) => {
+  test('TC-REG-04 [🌐]: Registrierung legt Turnier-Admin mit Kurzname an (Kontingent 0, keine Freigabe nötig); Kurzname Pflicht und eindeutig', async ({ page }) => {
     const timestamp = Date.now();
     const testEmail = `testadmin_${timestamp}@example.com`;
-    const testPassword = 'Password1234!';
-    const testOrganizer = 'TTC Mailcatcher Testclub';
+    const shortname = `kurzreg${timestamp}`;
+    const dialogs: string[] = [];
+    page.on('dialog', d => { dialogs.push(d.message()); });
 
-    // 1. Registrierungsseite aufrufen
+    // 1. Kein Haken „Turniere verwalten“ und kein Feld Veranstalter mehr
     await regPage.goto();
+    await expect(page.locator('input[id*="IsAdminCheck"]')).toHaveCount(0);
+    await expect(page.locator('input[id*="OrganizerId"]')).toHaveCount(0);
 
-    // 2. Als Admin registrieren
-    await regPage.register({
-      email: testEmail,
-      password: testPassword,
-      isAdmin: true,
-      organizer: testOrganizer
-    });
+    // 2. Kurzname zu kurz: Hinweis, keine Registrierung
+    await regPage.register({ email: testEmail, password: 'Password1234!', shortname: 'kurz' });
+    await expect.poll(() => dialogs.join(' ')).toMatch(/mindestens 8 Zeichen|at least 8 characters/);
+    await expect(regPage.successView).toHaveCount(0);
 
-    // 3. Bestätigungsansicht
+    // 3. Gültig registrieren, Mail bestätigen
+    await regPage.register({ email: testEmail, password: 'Password1234!', shortname });
     await expect(regPage.successView).toBeVisible({ timeout: 10000 });
-
-    // 4. Mail abfangen
     const mail = await MailcatcherHelper.waitForMessage(testEmail, 15000);
-    const verifyUrl = MailcatcherHelper.extractVerificationUrl(mail.plainBody);
-    expect(verifyUrl).not.toBeNull();
-
-    const uidMatch = verifyUrl!.match(/uid=(\d+)/);
-    if (uidMatch) {
-      createdUserIds.push(uidMatch[1]);
-    }
-
-    // 5. Verifizierungslink aufrufen
-    await page.goto(verifyUrl!);
-    await page.waitForLoadState('domcontentloaded');
-
-    // 6. Für turnier_admin lautet die Meldung: "Dein Account wird nun vom Administrator geprüft."
+    const verifyUrl = MailcatcherHelper.extractVerificationUrl(mail.plainBody)!;
+    const uid = verifyUrl.match(/uid=(\d+)/)![1];
+    createdUserIds.push(uid);
+    await page.goto(verifyUrl);
     await expect(page.locator('.verify-account-view')).toBeVisible({ timeout: 10000 });
-    await expect(page.locator('text=vom Administrator geprüft')).toBeVisible();
+    await expect(page.locator('text=E-Mail erfolgreich bestätigt')).toBeVisible();
+
+    const wp = (args: string) => execSync(`docker exec wp-cli-instance wp --path=/var/www/html --allow-root ${args}`).toString().trim();
+    expect(wp(`user get ${uid} --field=roles`)).toBe('tourney_admin');
+    expect(wp(`user meta get ${uid} pd_status`)).toBe('active');
+    expect(wp(`user meta get ${uid} pd_shortname`)).toBe(shortname);
+
+    // 4. Derselbe Kurzname ist danach vergeben
+    const r = await page.request.post('/wp-json/tourney/v1/auth/register', {
+      data: { email: `testadmin2_${timestamp}@example.com`, password: 'Password1234!', shortname, turnstileToken: 'XXXX.DUMMY.TOKEN.XXXX' },
+    });
+    expect(r.status()).toBe(400);
+    expect((await r.json()).msgCode ?? (await r.json()).code).toBe('shortname_taken');
   });
 
   test('TC-REG-05 [🌐]: Passwortlose Registrierung mit Passkey nach An- und Abmelden im selben Tab (gültiger Nonce)', async ({ page, browserName }) => {
@@ -202,7 +202,7 @@ test.describe('UseCase 11: Automatische Benutzer-Registrierung via Mailcatcher (
     await page.evaluate(() => (window as any).appLoadPage('UserRegistration', ''));
     await expect(regPage.emailInput).toBeVisible({ timeout: 10000 });
     const testEmail = `testpasskey_${Date.now()}@example.com`;
-    await regPage.register({ email: testEmail, isAdmin: false });
+    await regPage.register({ email: testEmail });
     await expect(regPage.successView).toBeVisible({ timeout: 15000 });
 
     // 3. Kein Fehlerdialog (vorher: "Fehler beim Registrieren des Passkeys: ... rest_cookie_invalid_nonce")

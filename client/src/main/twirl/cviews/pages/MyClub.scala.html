@@ -1,0 +1,53 @@
+@import pages.MyClub.*
+@import cviews.helper.html.*
+@import base.Messages.gM
+
+@(club: String, members: List[shared.model.OrgMember])
+
+@* Mein Verein (siehe pages.MyClub): Mitglieder des eigenen Vereins aufnehmen und entfernen *@
+<div class="container mt-4 mb-5" data-testid="myclub">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow border-0">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0 fw-bold"><i class="bi bi-people-fill me-2"></i>@gM("myclub.title"): @club</h4>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-muted">@gM("myclub.hint")</p>
+
+                    <form class="mb-4" novalidate>
+                        <label class="form-label fw-bold" for="@EmailId.id">@gM("myclub.addLabel")</label>
+                        <div class="input-group">
+                            <input @id(EmailId) type="email" class="form-control" placeholder="name@@beispiel.de" autocomplete="off" data-testid="myclub-email">
+                            <button @id(BtnAdd, "onclick") type="submit" class="btn btn-success fw-bold" data-testid="myclub-add">
+                                <i class="bi bi-person-plus me-1"></i>@gM("myclub.btnAdd")
+                            </button>
+                        </div>
+                    </form>
+                    <div @id(MsgId) class="alert d-none" role="alert" data-testid="myclub-msg"></div>
+
+                    <h6 class="fw-bold text-secondary">@gM("myclub.members") (@members.size)</h6>
+                    <table class="table table-sm align-middle" data-testid="myclub-members">
+                        <tbody>
+                        @for(m <- members) {
+                            <tr data-email="@m.email">
+                                <td>@m.email</td>
+                                <td class="text-muted small">@m.username</td>
+                                <td class="text-end">
+                                    @if(m.master) {
+                                        <span class="badge bg-secondary">@gM("myclub.master")</span>
+                                    } else {
+                                        <button @id(BtnRemove, "onclick", m.user_id.toString) type="button" class="btn btn-sm btn-outline-danger" data-testid="myclub-remove">
+                                            <i class="bi bi-person-dash"></i> @gM("myclub.btnRemove")
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

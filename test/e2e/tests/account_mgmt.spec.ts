@@ -1,0 +1,337 @@
+import { test, expect, request as pwRequest, APIRequestContext, Page } from '@playwright/test';
+import { execSync } from 'child_process';
+import zlib from 'zlib';
+import crypto from 'crypto';
+import { MailcatcherHelper } from '../helpers/MailcatcherHelper';
+
+/**
+ * UseCase 48: Kontoverwaltung mit Vereinen (doc/AccountMgmt.md, wp-plugin/includes/organizer.php).
+ *
+ * - Jedes Konto ist Turnier-Admin mit Kontingent 0; ohne Kontingent erscheint ein Hinweis statt eines Fehlers.
+ * - Vereins-Admin (pd_org_master) nimmt Turnier-Admins ohne Verein auf und entfernt eigene Mitglieder; das eigene
+ *   Kontingent geht beim Beitritt auf den Verein über, Turniere werden beim Verein gebucht.
+ * - Käufe (Payhip) gehen an den Verein bzw. das eigene Konto; Spielerkonten werden dabei Turnier-Admin.
+ * - Kurzname (mind. 8 Zeichen, eindeutig) ist die Adresse der Turniere ohne Verein; nach dem Google-Login wird er beim
+ *   ersten Turnier abgefragt.
+ * - Umbenennen eines Vereins (Administrator) stellt Mitglieder und Turniere um und leitet alte Adressen weiter.
+ *
+ * Konten und Vereine werden per wp-cli angelegt und am Ende gelöscht.
+ */
+const WP = 'docker exec wp-cli-instance wp --path=/var/www/html --allow-root';
+const stamp = `${Date.now()}${Math.floor(Math.random() * 100)}`;
+const PW = `Am-${stamp}-Pw`;
+const CLUB = `AM Verein ${stamp}`;
+const CLUB2 = `AM Andere ${stamp}`;
+const users: string[] = [];
+const clubs: string[] = [CLUB, CLUB2, `AM Neu ${stamp}`];
+
+/** Führt wp-cli aus und liefert die Ausgabe. */
+function wp(args: string): string {
+  return execSync(`${WP} ${args}`, { stdio: ['ignore', 'pipe', 'pipe'] }).toString().trim();
+}
+
+/** Führt PHP im WordPress-Kontext aus (base64, damit Anführungszeichen keine Rolle spielen). */
+function php(code: string): string {
+  return wp(`eval 'eval(base64_decode("${Buffer.from(code).toString('base64')}"));'`);
+}
+
+interface User { id: string; login: string; email: string }
+
+/** Signatur des Payhip-Webhooks: SHA-256 des API-Schlüssels (Dev-Platzhalter aus server/docker/dev/.env). */
+const PAYHIP_SIG = crypto.createHash('sha256').update(process.env.WP_PAYHIP_API_KEY ?? 'dev-payhip-key').digest('hex');
+
+/** Legt ein aktives Konto an; optional Kurzname, Verein, Vereins-Admin und eigenes Kontingent. */
+function mkUser(name: string, o: { role?: string; shortname?: string; club?: string; master?: boolean; avail?: number; needsShortname?: boolean } = {}): User {
+  const login = `am${name}${stamp}`;
+  const email = `${login}@example.com`;
+  const id = wp(`user create ${login} ${email} --role=${o.role ?? 'tourney_admin'} --user_pass=${PW} --porcelain`);
+  users.push(id);
+  wp(`user meta update ${id} pd_status active`);
+  if (o.avail) php(`tourney_user_profile_add_purchase(${id}, ${o.avail}, 0);`);
+  if (o.shortname) php(`tourney_user_set_shortname(${id}, "${o.shortname}");`);
+  if (o.club) php(`tourney_user_set_club(${id}, "${o.club}");`);
+  if (o.master) wp(`user meta update ${id} pd_org_master 1`);
+  if (o.needsShortname) wp(`user meta update ${id} pd_needs_shortname 1`);
+  return { id, login, email };
+}
+
+/** Kontingent des Vereins. */
+function clubAvail(name: string): number {
+  return Number(php(`echo tourney_club_get_profile(tourney_club_post("${name}")->ID)["available"];`));
+}
+
+/** Eigenes Kontingent eines Benutzers. */
+function ownAvail(u: User): number {
+  return Number(php(`echo tourney_get_user_profile(${u.id})["available"];`));
+}
+
+/** Meldet ein Konto über die REST-API an und liefert Aufrufe mit Nonce. */
+async function api(u: User, baseURL: string) {
+  const ctx: APIRequestContext = await pwRequest.newContext({ baseURL, ignoreHTTPSErrors: true });
+  const r = await ctx.post('/wp-json/tourney/v1/auth/login', { data: { email: u.email, password: PW } });
+  expect(r.status()).toBe(200);
+  const headers = { 'X-WP-Nonce': (await r.json()).nonce };
+  return {
+    ctx,
+    get: (p: string) => ctx.get(`/wp-json/tourney/v1/${p}`, { headers }),
+    post: (p: string, data: unknown) => ctx.post(`/wp-json/tourney/v1/${p}`, { headers, data }),
+    create: (name: string) => ctx.post('/wp-json/tourney/v1/create', { headers, data: { name, startDate: 20261212, organizer: '' } }),
+  };
+}
+
+/** Meldet ein Konto im Browser an (Anmeldeseite der App). */
+async function uiLogin(page: Page, u: User) {
+  await page.goto('/login/');
+  await page.locator('input[id*="LoginId"]').fill(u.email);
+  await page.locator('input[id*="PasswordId"]').fill(PW);
+  await page.locator('button[id*="BtnLogin"]').click();
+  await page.waitForURL(url => !url.pathname.startsWith('/login'), { timeout: 10000 });
+  await page.waitForLoadState('networkidle');
+}
+
+/** Kleines gültiges PNG (1×1). */
+function png(): Buffer {
+  const crc = (b: Buffer) => { let c = ~0; for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1)); } return ~c >>> 0; };
+  const chunk = (type: string, data: Buffer) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    const td = Buffer.concat([Buffer.from(type), data]);
+    const c = Buffer.alloc(4); c.writeUInt32BE(crc(td));
+    return Buffer.concat([len, td, c]);
+  };
+  const ihdr = Buffer.from([0, 0, 0, 1, 0, 0, 0, 1, 8, 2, 0, 0, 0]);
+  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', ihdr),
+    chunk('IDAT', zlib.deflateSync(Buffer.from([0, 255, 0, 0]))), chunk('IEND', Buffer.alloc(0))]);
+}
+
+test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
+  test.describe.configure({ mode: 'serial' });
+  test.use({ locale: 'de-DE', serviceWorkers: 'block' });
+  test.skip(({ browserName }) => browserName !== 'chromium', 'nur Chromium (wp-cli, Testkonten)');
+
+  test.afterAll(() => {
+    for (const id of users) { try { wp(`user delete ${id} --yes`); } catch { /* bereits gelöscht */ } }
+    php(`foreach (${JSON.stringify(clubs)} as $n) { $c = tourney_club_post($n); if ($c) { foreach (get_posts(["post_type"=>"tourney","post_parent"=>$c->ID,"post_status"=>"any","posts_per_page"=>-1,"fields"=>"ids"]) as $t) wp_delete_post($t, true); wp_delete_post($c->ID, true); } }
+         $m = (array) get_option("tourney_club_redirects", []); foreach (array_keys($m) as $k) if (strpos($k, "${stamp}") !== false) unset($m[$k]); update_option("tourney_club_redirects", $m, false);`);
+  });
+
+  test('TC-AM-01 [🌐]: Ohne Kontingent: Anlegen abgelehnt, in der App Hinweis „Kontingent kaufen oder vom Verein freischalten lassen“', async ({ page, baseURL }) => {
+    const u = mkUser('zero', { shortname: `amzero${stamp}` });
+    const a = await api(u, baseURL!);
+    const r = await a.create(`AM Zero ${stamp}`);
+    expect(r.status()).toBe(403);
+    expect((await r.json()).msgCode).toBe('tourney_limit_reached');
+    expect((await (await a.get('user/')).json()).can_create).toBe(false);
+
+    await uiLogin(page, u);
+    await page.evaluate(() => (window as any).appLoadPage('TourneyNew', ''));
+    await page.locator('#tn-name').fill(`AM Zero UI ${stamp}`);
+    await expect(page.locator('#tn-organizer')).toHaveValue(`amzero${stamp}`);   // Kurzname als Veranstalter vorgeschlagen
+    await page.locator('#tn-start').fill('2026-12-12');
+    await page.locator('#tn-end').fill('2026-12-12');
+    await page.locator('button[id*="TourneyNew_BtnSave"]').first().click();
+    const dlg = page.locator('#DlgMsgbox_ModalId');
+    await expect(dlg).toBeVisible({ timeout: 10000 });
+    await expect(dlg).toContainText('Hinweis');
+    await expect(dlg).toContainText('Kontingent kaufen oder vom Verein freischalten lassen');
+    await dlg.getByRole('button', { name: 'Zu den Preisen' }).click();
+    await expect(page).toHaveURL(/\/preise\//, { timeout: 10000 });
+  });
+
+  test('TC-AM-02 [🌐]: Vereins-Admin nimmt Turnier-Admin auf (Kontingent geht auf den Verein über) und entfernt ihn; fremde Konten abgewiesen', async ({ baseURL }) => {
+    const master = mkUser('master', { club: CLUB, master: true });
+    const b = mkUser('memb', { shortname: `ammemb${stamp}`, avail: 2 });
+    const other = mkUser('other', { club: CLUB2 });
+    const subscriber = mkUser('subs', { role: 'subscriber' });
+    const m = await api(master, baseURL!);
+    const ab = await api(b, baseURL!);
+    const ao = await api(other, baseURL!);
+
+    // Kein Vereins-Admin: kein Zugriff
+    expect((await ab.get('org/members')).status()).toBe(403);
+    expect((await ao.post('org/member', { email: b.email, action: 'add' })).status()).toBe(403);
+
+    // Abgewiesen mit derselben Antwort: fremdes Vereinsmitglied, Spielerkonto, unbekannte Adresse, Administrator
+    for (const email of [other.email, subscriber.email, `unbekannt_${stamp}@example.com`]) {
+      const r = await m.post('org/member', { email, action: 'add' });
+      expect(r.status()).toBe(400);
+      expect((await r.json()).msgCode).toBe('member_not_possible');
+    }
+
+    // Aufnehmen: eigenes Kontingent (2) geht auf den Verein über
+    const add = await m.post('org/member', { email: b.email, action: 'add' });
+    expect(add.status()).toBe(200);
+    expect((await add.json()).members.map((x: any) => x.email)).toContain(b.email);
+    expect(wp(`user meta get ${b.id} organizer`)).toBe(CLUB);
+    expect(clubAvail(CLUB)).toBe(2);
+    expect(ownAvail(b)).toBe(0);
+    const mail = await MailcatcherHelper.waitForMessage(b.email, 15000);   // Benachrichtigung mit Hinweis auf das Kontingent
+    expect(mail.subject).toContain('Aufnahme');
+    expect(mail.plainBody).toContain('2 Turniere');
+
+    // Mitglied legt ein Turnier unter dem Verein an, gebucht beim Verein
+    const info = await (await ab.get('user/')).json();
+    expect(info.quota_owner).toBe('club');
+    expect(info.allowed_tourneys).toBe(2);
+    const cr = await ab.create(`AM Vereinsturnier ${stamp}`);
+    expect(cr.status()).toBe(200);
+    const created = await cr.json();
+    expect(created.slug).toContain(`/am-verein-${stamp}/`);
+    expect(clubAvail(CLUB)).toBe(1);
+    expect(wp(`post meta get ${created.pageId} _credit_owner`)).toMatch(/^club:\d+$/);
+
+    // Vereins-Admin darf das Turnier des Mitglieds bearbeiten, ein fremder Verein nicht
+    expect((await m.post(`meta-data?postId=${created.pageId}`, { ident: 'AM' })).status()).toBe(200);
+    expect((await ao.post(`meta-data?postId=${created.pageId}`, { ident: 'X' })).status()).toBe(403);
+
+    // Sich selbst (Vereins-Admin) nicht entfernen; Mitglied entfernen: kein Schreibrecht mehr, nichts geht zurück
+    expect((await m.post('org/member', { email: master.email, action: 'remove' })).status()).toBe(400);
+    expect((await m.post('org/member', { email: b.email, action: 'remove' })).status()).toBe(200);
+    expect(wp(`user meta list ${b.id} --keys=organizer --format=count`)).toBe('0');
+    expect((await ab.post(`meta-data?postId=${created.pageId}`, { ident: 'B' })).status()).toBe(403);
+    expect(ownAvail(b)).toBe(0);
+    expect(clubAvail(CLUB)).toBe(1);
+  });
+
+  test('TC-AM-03 [🌐]: Kauf über Payhip nur mit gültiger Signatur und Typ „paid“; Spielerkonto wird Turnier-Admin (eigenes Kontingent), Kauf eines Mitglieds geht an den Verein', async ({ request }) => {
+    const s = mkUser('buyer', { role: 'subscriber' });
+    const hook = (form: Record<string, string>) => request.post('/wp-json/payhip/v1/webhook', { form });
+
+    // Ohne bzw. mit falscher Signatur: abgelehnt, nichts gutgeschrieben
+    expect((await hook({ email: s.email, tourneys: '3', type: 'paid' })).status()).toBe(403);
+    expect((await hook({ email: s.email, tourneys: '3', type: 'paid', signature: 'falsch' })).status()).toBe(403);
+    // Andere Ereignisse (z. B. Erstattung) werden ignoriert
+    expect((await hook({ email: s.email, tourneys: '3', type: 'refunded', signature: PAYHIP_SIG })).status()).toBe(200);
+    expect(ownAvail(s)).toBe(0);
+    expect(wp(`user get ${s.id} --field=roles`)).toBe('subscriber');
+
+    expect((await hook({ email: s.email, tourneys: '3', price: '9.90', type: 'paid', signature: PAYHIP_SIG })).status()).toBe(200);
+    expect(wp(`user get ${s.id} --field=roles`)).toBe('tourney_admin');
+    expect(ownAvail(s)).toBe(3);
+
+    const member = mkUser('buymemb', { club: CLUB });
+    const before = clubAvail(CLUB);
+    expect((await hook({ email: member.email, tourneys: '5', price: '19.90', type: 'paid', signature: PAYHIP_SIG })).status()).toBe(200);
+    expect(clubAvail(CLUB)).toBe(before + 5);
+    expect(ownAvail(member)).toBe(0);
+  });
+
+  test('TC-AM-04 [🌐]: Kurzname: Pflicht beim ersten Turnier nach Google-Login, mind. 8 Zeichen, eindeutig, danach nur durch den Administrator änderbar', async ({ baseURL }) => {
+    const g = mkUser('goog', { needsShortname: true, avail: 1 });
+    const taken = mkUser('taken', { shortname: `amtaken${stamp}` });
+    const a = await api(g, baseURL!);
+    const r = await a.create(`AM Google ${stamp}`);
+    expect(r.status()).toBe(409);
+    expect((await r.json()).msgCode).toBe('shortname_required');
+    expect((await (await a.get('user/')).json()).needs_shortname).toBe(true);
+
+    expect((await (await a.post('auth/shortname', { name: 'kurz' })).json()).msgCode).toBe('shortname_short');
+    expect((await (await a.post('auth/shortname', { name: `amtaken${stamp}` })).json()).msgCode).toBe('shortname_taken');
+    expect((await (await a.post('auth/shortname', { name: taken.login })).json()).msgCode).toBe('shortname_taken');   // Benutzername eines anderen
+    expect((await (await a.post('auth/shortname', { name: CLUB })).json()).msgCode).toBe('shortname_taken');          // Verein
+    expect((await a.post('auth/shortname', { name: `amgoogle${stamp}` })).status()).toBe(200);
+    expect((await a.post('auth/shortname', { name: `amanders${stamp}` })).status()).toBe(409);
+
+    const cr = await a.create(`AM Google ${stamp}`);
+    expect(cr.status()).toBe(200);
+    expect((await cr.json()).slug).toContain(`/amgoogle${stamp}/`);
+  });
+
+  test('TC-AM-05 [🌐]: Kurzname-Abfrage in der App beim ersten Turnier ohne Verein', async ({ page }) => {
+    const g = mkUser('googui', { needsShortname: true, avail: 1 });
+    await uiLogin(page, g);
+    await page.evaluate(() => (window as any).appLoadPage('TourneyNew', ''));
+    await page.locator('#tn-name').fill(`AM Google UI ${stamp}`);
+    await page.locator('#tn-organizer').fill('Mein Veranstalter');
+    await page.locator('#tn-start').fill('2026-12-12');
+    await page.locator('#tn-end').fill('2026-12-12');
+    await page.locator('button[id*="TourneyNew_BtnSave"]').first().click();
+    const dlg = page.locator('#DlgMsgbox_ModalId');
+    await expect(dlg).toContainText('Kurzname festlegen', { timeout: 10000 });
+    await dlg.locator('textarea').fill('zu kurz');
+    await dlg.getByRole('button', { name: /OK/i }).click();
+    await expect(dlg).toContainText('muss mindestens 8 Zeichen lang sein', { timeout: 10000 });   // zweite Abfrage mit Fehler
+    await expect(dlg.locator('textarea')).toHaveValue('');
+    await dlg.locator('textarea').fill(`amgoogui${stamp}`);
+    await dlg.getByRole('button', { name: /OK/i }).click();
+    await expect(page.locator('body')).toContainText('wurde erfolgreich erstellt', { timeout: 15000 });
+    expect(wp(`user meta get ${g.id} pd_shortname`)).toBe(`amgoogui${stamp}`);
+  });
+
+  test('TC-AM-06 [🌐]: Umbenennen eines Vereins: Mitglieder und Turniere umgestellt, alte Adresse leitet weiter', async ({ request }) => {
+    const mem = mkUser('ren', { club: CLUB2, avail: 0 });
+    php(`tourney_club_update_profile(tourney_club_post("${CLUB2}")->ID, ["available" => 1]);`);
+    const tid = php(`wp_set_current_user(${mem.id}); $p = wp_insert_post(["post_title"=>"AM Rename","post_name"=>"am-rename-${stamp}","post_parent"=>tourney_club_post("${CLUB2}")->ID,"post_type"=>"tourney","post_status"=>"publish","post_content"=>"[tourney]"]); update_post_meta($p, "organizer", "${CLUB2}"); echo $p;`);
+    const NEW = `AM Neu ${stamp}`;
+    expect(php(`var_export(tourney_rename_club(tourney_club_post("${CLUB2}")->ID, "${NEW}"));`)).toBe('true');
+    expect(wp(`user meta get ${mem.id} organizer`)).toBe(NEW);
+    expect(wp(`post meta get ${tid} organizer`)).toBe(NEW);
+    const r = await request.get(`/tourney/am-andere-${stamp}/am-rename-${stamp}/`, { maxRedirects: 0 });
+    expect(r.status()).toBe(301);
+    expect(r.headers()['location']).toContain(`/tourney/am-neu-${stamp}/am-rename-${stamp}/`);
+    clubs.push(NEW);
+  });
+
+  test('TC-AM-07 [🌐]: Vereinslizenz verhindert die Archivierung von Vereinsturnieren', async () => {
+    const tid = php(`$c = tourney_club_post("${CLUB}"); $p = wp_insert_post(["post_title"=>"AM Archiv","post_name"=>"am-archiv-${stamp}","post_parent"=>$c->ID,"post_type"=>"tourney","post_status"=>"publish","post_date"=>"2020-01-01 10:00:00"]); update_post_meta($p, "endDate", 20200101); echo $p;`);
+    expect(php(`var_export(tourney_is_archived(${tid}));`)).toBe('true');
+    php(`tourney_club_set_license(tourney_club_post("${CLUB}")->ID, "${new Date().getFullYear() + 1}-12-31");`);
+    expect(php(`var_export(tourney_is_archived(${tid}));`)).toBe('false');
+    php(`tourney_club_set_license(tourney_club_post("${CLUB}")->ID, "");`);
+  });
+
+  test('TC-AM-08 [🌐]: Turnier-Admin ohne upload_files kann das Logo seines Turniers hochladen', async ({ baseURL }) => {
+    expect(wp('cap list tourney_admin')).not.toContain('upload_files');
+    const u = mkUser('logo', { shortname: `amlogo${stamp}`, avail: 1 });
+    const a = await api(u, baseURL!);
+    const cr = await (await a.create(`AM Logo ${stamp}`)).json();
+    const login = await a.ctx.post('/wp-json/tourney/v1/auth/login', { data: { email: u.email, password: PW } });
+    const nonce = (await login.json()).nonce;
+    const up = await a.ctx.post(`/wp-json/tourney/v1/logo?postId=${cr.pageId}`, {
+      headers: { 'X-WP-Nonce': nonce }, multipart: { file: { name: 'logo.png', mimeType: 'image/png', buffer: png() } },
+    });
+    expect(up.status()).toBe(200);
+    // Mediathek über /wp/v2/media bleibt gesperrt
+    const media = await a.ctx.post('/wp-json/wp/v2/media', { headers: { 'X-WP-Nonce': nonce, 'Content-Disposition': 'attachment; filename="x.png"', 'Content-Type': 'image/png' }, data: png() });
+    expect(media.status()).toBe(403);
+  });
+
+  test('TC-AM-09 [🌐]: Seite „Mein Verein“: Mitglied über die E-Mail aufnehmen und entfernen', async ({ page }) => {
+    const master = mkUser('uimaster', { club: CLUB, master: true });
+    const cand = mkUser('uicand', { shortname: `amuicand${stamp}` });
+    page.on('dialog', d => d.accept());
+    await uiLogin(page, master);
+    await page.locator('#userDropdown').click();
+    await page.locator('#navbarMyClub').click();
+    const view = page.locator('[data-testid="myclub"]');
+    await expect(view).toContainText(CLUB, { timeout: 10000 });
+    await page.locator('[data-testid="myclub-email"]').fill(cand.email);
+    await page.locator('[data-testid="myclub-add"]').click();
+    await expect(page.locator('[data-testid="myclub-msg"]')).toContainText('wurde aufgenommen', { timeout: 10000 });
+    const row = page.locator(`tr[data-email="${cand.email}"]`);
+    await expect(row).toBeVisible();
+    await expect(page.locator(`tr[data-email="${master.email}"]`)).toContainText('Vereins-Admin');
+    await row.locator('[data-testid="myclub-remove"]').click();
+    await expect(page.locator('[data-testid="myclub-msg"]')).toContainText('wurde entfernt', { timeout: 10000 });
+    await expect(row).toHaveCount(0);
+  });
+
+  test('TC-AM-10 [🌐]: Management: Administrator setzt Verein, Vereins-Admin und Kurzname; Vereine mit Kontingent', async ({ page }) => {
+    const admin = mkUser('admin', { role: 'administrator' });
+    const u = mkUser('mgmt', { shortname: `ammgmt${stamp}`, avail: 4 });
+    await uiLogin(page, admin);
+    await page.evaluate(() => (window as any).appLoadPage('Management', ''));
+    await page.locator('#mgmt-user-search-input').fill(u.login);
+    await page.locator('button[id*="Management_BtnSearchUser"]').click();
+    await page.locator('#mgmt-users-list-container button', { hasText: u.login }).click();
+    await expect(page.locator('#mgmt-shortname-input')).toHaveValue(`ammgmt${stamp}`);
+    await page.locator('#mgmt-club-input').fill(CLUB);
+    await page.locator('#mgmt-master-check').check();
+    await page.locator('button[id*="Management_BtnSaveUserProfile"]').click();
+    await expect(page.locator('#mgmt-status-alert')).toContainText('erfolgreich gespeichert', { timeout: 10000 });
+    await expect(page.locator('[data-testid="mgmt-owner-hint"]')).toContainText(CLUB);
+    expect(wp(`user meta get ${u.id} organizer`)).toBe(CLUB);
+    expect(wp(`user meta get ${u.id} pd_org_master`)).toBe('1');
+    expect(ownAvail(u)).toBe(0);   // Kontingent auf den Verein übertragen
+    await expect(page.locator(`[data-testid="mgmt-clubs"] tr[data-club="am-verein-${stamp}"]`)).toBeVisible();
+  });
+});

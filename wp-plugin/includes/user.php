@@ -25,8 +25,9 @@ function tourney_is_admin_or_editor( $user = null ) {
  * Prüft, ob der aktuelle Benutzer Schreibrechte auf eine Seite bzw. ein Turnier hat.
  *
  * Schreibrecht besteht bei WordPress-Recht 'edit_post' für den Post oder, für Benutzer mit
- * 'edit_posts' (z. B. TourneyAdmin), wenn der Veranstalter des Turniers dem eigenen
- * Veranstalter, Benutzernamen oder der E-Mail-Adresse entspricht.
+ * 'edit_posts' (z. B. TourneyAdmin), wenn das Turnier unter dem eigenen Parent liegt (Verein, Kurzname bzw.
+ * Benutzername, siehe tourney_user_parent_name) oder der Veranstalter des Turniers dem eigenen Veranstalter,
+ * Benutzernamen oder der E-Mail-Adresse entspricht (Altbestand).
  *
  * @param int $post_id Die WordPress Post-ID.
  * @return bool True, wenn der aktuelle Benutzer den Post bearbeiten darf.
@@ -42,12 +43,18 @@ function tourney_user_can_edit_post( $post_id ) {
     if ( ! current_user_can( 'edit_posts' ) ) {
         return false;
     }
+    $user   = wp_get_current_user();
+    $parent = (int) get_post_field( 'post_parent', $post_id );
+    $own    = sanitize_title( tourney_user_parent_name( $user ) );
+    if ( $parent > 0 && $own !== '' && get_post_field( 'post_name', $parent ) === $own ) {
+        return true;
+    }
     $organizer = get_post_meta( $post_id, 'organizer', true );
     if ( empty( $organizer ) ) {
         return false;
     }
-    $user = wp_get_current_user();
-    return in_array( $organizer, array( get_user_meta( $user->ID, 'organizer', true ), $user->user_login, $user->user_email ), true );
+    $own_org = (string) get_user_meta( $user->ID, 'organizer', true );
+    return in_array( $organizer, array_filter( array( $own_org, $user->user_login, $user->user_email ) ), true );
 }
 
 /**
@@ -94,6 +101,12 @@ function tourney_is_archived( $post_id ) {
     if ( $limit >= wp_date( 'Y-m-d' ) ) {
         return false;
     }
+    // Vereinsturnier: Lizenz des Vereins (Parent); außerdem weiterhin die des Anlegenden (Altbestand)
+    $parent = (int) get_post_field( 'post_parent', $post_id );
+    $club   = $parent > 0 ? tourney_club_license_until( $parent ) : '';
+    if ( $club !== '' && $club >= wp_date( 'Y-m-d' ) ) {
+        return false;
+    }
     return ! tourney_user_license_valid( (int) get_post_field( 'post_author', $post_id ) );
 }
 
@@ -105,10 +118,14 @@ function tourney_register_custom_roles() {
     $subscriber_role = get_role( 'subscriber' );
     $tourney_admin_caps = $subscriber_role ? $subscriber_role->capabilities : array( 'read' => true );
     $tourney_admin_caps['edit_posts'] = true;
-    $tourney_admin_caps['upload_files'] = true;
 
     if ( null === get_role( 'tourney_admin' ) ) {
         add_role( 'tourney_admin', __( 'TourneyAdmin', 'tourney' ), $tourney_admin_caps );
+    }
+    // Jeder Registrierte ist TourneyAdmin: kein upload_files (Mediathek); der Logo-Upload prüft eigene Rechte
+    $role = get_role( 'tourney_admin' );
+    if ( $role && $role->has_cap( 'upload_files' ) ) {
+        $role->remove_cap( 'upload_files' );
     }
 
     $editor_role = get_role( 'editor' );
@@ -146,7 +163,17 @@ function tourney_get_user_profile( $user_id ) {
     if ( empty( $meta ) ) {
         $meta = get_user_meta( $user_id, 'UserProfile', true );
     }
+    return tourney_normalize_profile( $meta );
+}
 
+/**
+ * Wandelt gespeicherte Kontingent-Daten (Array oder JSON) in die Struktur available/executed/history/lots um
+ * (gemeinsam für Benutzer- und Vereinskontingent).
+ *
+ * @param mixed $meta Gespeicherter Wert.
+ * @return array Array with keys: available, executed, history, lots.
+ */
+function tourney_normalize_profile( $meta ) {
     $profile = null;
     if ( is_array( $meta ) ) {
         $profile = $meta;
@@ -281,6 +308,22 @@ function tourney_credit_take( array &$lots ) {
  * @return bool True on success.
  */
 function tourney_update_user_profile( $user_id, array $profile ) {
+    $json_string = wp_json_encode( tourney_clean_profile( $profile ) );
+    update_user_meta( $user_id, 'user_profile', $json_string );
+    update_user_meta( $user_id, 'UserProfile', $json_string );
+    return true;
+}
+
+/**
+ * Bereinigt ein Kontingent vor dem Speichern (gemeinsam für Benutzer- und Vereinskontingent).
+ *
+ * Wurde "available" vom Aufrufer geändert, wird die Differenz als unbefristeter Posten gutgeschrieben bzw. von den
+ * gültigen Posten abgebucht.
+ *
+ * @param array $profile Array containing available, executed, history and lots.
+ * @return array Bereinigtes Kontingent.
+ */
+function tourney_clean_profile( array $profile ) {
     $lots = tourney_clean_credit_lots( isset( $profile['lots'] ) && is_array( $profile['lots'] ) ? $profile['lots'] : array() );
     if ( isset( $profile['available'] ) ) {
         $delta = max( 0, intval( $profile['available'] ) ) - tourney_credit_available( $lots );
@@ -295,17 +338,12 @@ function tourney_update_user_profile( $user_id, array $profile ) {
         $lots = tourney_clean_credit_lots( $lots );
     }
 
-    $clean_profile = array(
+    return array(
         'available' => tourney_credit_available( $lots ),
         'executed'  => isset( $profile['executed'] ) ? max( 0, intval( $profile['executed'] ) ) : 0,
         'history'   => isset( $profile['history'] ) && is_array( $profile['history'] ) ? array_values( $profile['history'] ) : array(),
         'lots'      => array_values( $lots ),
     );
-
-    $json_string = wp_json_encode( $clean_profile );
-    update_user_meta( $user_id, 'user_profile', $json_string );
-    update_user_meta( $user_id, 'UserProfile', $json_string );
-    return true;
 }
 
 /**
@@ -441,23 +479,51 @@ function tourney_get_user_allowed_tourneys( $user_id ) {
 function tourney_add_custom_user_profile_fields( $user ) {
     $current_user = wp_get_current_user();
     $can_edit_counter = tourney_is_admin_or_editor( $current_user );
-    $profile = tourney_get_user_profile( $user->ID );
+    // Kontingent und Lizenz des Inhabers: Verein bei Mitgliedern, sonst der Benutzer
+    $owner   = tourney_credit_owner( $user->ID );
+    $profile = tourney_owner_get_profile( $owner );
+    $org     = (string) get_user_meta( $user->ID, 'organizer', true );
     ?>
     <h3><?php esc_html_e( 'Zusätzliche Profil-Informationen (UserProfile)', 'tourney' ); ?></h3>
 
     <table class="form-table">
         <tr>
-            <th><label for="organizer"><?php esc_html_e( 'Organizer', 'tourney' ); ?></label></th>
+            <th><label for="organizer"><?php esc_html_e( 'Organizer/Verein', 'tourney' ); ?></label></th>
             <td>
                 <?php if ( $can_edit_counter ) : ?>
-                    <input type="text" name="organizer" id="organizer" value="<?php echo esc_attr( get_user_meta( $user->ID, 'organizer', true ) ); ?>" class="regular-text" /><br />
-                    <span class="description"><?php esc_html_e( 'Bitte Name des Veranstalters eingeben, z.B. Vereinsname.', 'tourney' ); ?></span>
+                    <input type="text" name="organizer" id="organizer" list="tourney_clubs" value="<?php echo esc_attr( $org ); ?>" class="regular-text" autocomplete="off" />
+                    <datalist id="tourney_clubs">
+                        <?php foreach ( tourney_clubs_list() as $c ) : ?>
+                            <option value="<?php echo esc_attr( $c['name'] ); ?>"></option>
+                        <?php endforeach; ?>
+                    </datalist><br />
+                    <span class="description"><?php esc_html_e( 'Verein aus der Liste wählen (feste Schreibweise); ein neuer Name legt einen neuen Verein an. Leer = kein Verein. Umbenennen eines Vereins nur in der App (Management).', 'tourney' ); ?></span>
                 <?php else : ?>
-                    <input type="text" id="organizer" value="<?php echo esc_attr( get_user_meta( $user->ID, 'organizer', true ) ); ?>" class="regular-text" disabled="disabled" /><br />
-                    <span class="description"><?php esc_html_e( 'Wird vom Administrator gesetzt (bestimmt, welche Turniere Sie bearbeiten dürfen).', 'tourney' ); ?></span>
+                    <input type="text" id="organizer" value="<?php echo esc_attr( $org ); ?>" class="regular-text" disabled="disabled" /><br />
+                    <span class="description"><?php esc_html_e( 'Wird vom Administrator bzw. Vereins-Admin gesetzt (bestimmt, welche Turniere Sie bearbeiten dürfen).', 'tourney' ); ?></span>
                 <?php endif; ?>
             </td>
         </tr>
+        <tr>
+            <th><label for="pd_org_master"><?php esc_html_e( 'Organizer/Verein Master', 'tourney' ); ?></label></th>
+            <td>
+                <input type="checkbox" name="pd_org_master" id="pd_org_master" value="1" <?php checked( get_user_meta( $user->ID, 'pd_org_master', true ), '1' ); ?> <?php disabled( ! $can_edit_counter ); ?> />
+                <span class="description"><?php esc_html_e( 'Vereins-Admin: darf Turnier-Admins in den eigenen Verein aufnehmen bzw. entfernen (nur mit Organizer/Verein).', 'tourney' ); ?></span>
+            </td>
+        </tr>
+        <tr>
+            <th><label for="pd_shortname"><?php esc_html_e( 'Kurzname', 'tourney' ); ?></label></th>
+            <td>
+                <input type="text" <?php echo $can_edit_counter ? 'name="pd_shortname"' : 'disabled="disabled"'; ?> id="pd_shortname" value="<?php echo esc_attr( get_user_meta( $user->ID, 'pd_shortname', true ) ); ?>" class="regular-text" /><br />
+                <span class="description"><?php esc_html_e( 'Adresse der Turniere ohne Verein (mind. 8 Zeichen, eindeutig). Ändern nur durch den Administrator; bestehende Turniere bleiben unter der bisherigen Adresse.', 'tourney' ); ?></span>
+            </td>
+        </tr>
+        <?php if ( $owner['type'] === 'club' ) : ?>
+        <tr>
+            <th><?php esc_html_e( 'Kontingent', 'tourney' ); ?></th>
+            <td><span class="description"><?php echo esc_html( sprintf( __( 'Die folgenden Angaben gelten für den Verein „%s“ (gemeinsames Kontingent und Lizenz).', 'tourney' ), $owner['name'] ) ); ?></span></td>
+        </tr>
+        <?php endif; ?>
         <tr>
             <th><label for="user_profile_available"><?php esc_html_e( 'Verfügbare Turniere (available)', 'tourney' ); ?></label></th>
             <td>
@@ -505,7 +571,7 @@ function tourney_add_custom_user_profile_fields( $user ) {
         <tr>
             <th><label for="tourney_license_until"><?php esc_html_e( 'Vereins-/Verbandslizenz gültig bis', 'tourney' ); ?></label></th>
             <td>
-                <?php $license_until = tourney_user_license_until( $user->ID ); ?>
+                <?php $license_until = tourney_owner_license_until( $owner ); ?>
                 <?php if ( $can_edit_counter ) : ?>
                     <input type="date" name="tourney_license_until" id="tourney_license_until" value="<?php echo esc_attr( $license_until ); ?>" /><br />
                     <span class="description"><?php esc_html_e( 'Solange die Lizenz gilt: Turniere ohne Guthaben anlegen, keine Archivfrist. Leer = keine Lizenz.', 'tourney' ); ?></span>
@@ -562,11 +628,27 @@ function ucfe_save_custom_user_profile_fields( $user_id ) {
 
     if ( tourney_is_admin_or_editor() ) {
         // Organizer bestimmt das Schreibrecht auf Turniere (tourney_user_can_edit_post): nur Administrator/Redakteur
+        $club_changed = false;
         if ( isset( $_POST['organizer'] ) ) {
             $organizer = sanitize_text_field( wp_unslash( $_POST['organizer'] ) );
-            $organizer !== '' ? update_user_meta( $user_id, 'organizer', $organizer ) : delete_user_meta( $user_id, 'organizer' );
+            if ( $organizer !== (string) get_user_meta( $user_id, 'organizer', true ) ) {
+                $club_changed = tourney_user_set_club( $user_id, $organizer );
+            }
         }
-        $profile = tourney_get_user_profile( $user_id );
+        ! empty( $_POST['pd_org_master'] ) && get_user_meta( $user_id, 'organizer', true ) !== ''
+            ? update_user_meta( $user_id, 'pd_org_master', '1' )
+            : delete_user_meta( $user_id, 'pd_org_master' );
+        if ( isset( $_POST['pd_shortname'] ) ) {
+            $short = trim( sanitize_text_field( wp_unslash( $_POST['pd_shortname'] ) ) );
+            if ( $short !== (string) get_user_meta( $user_id, 'pd_shortname', true ) && $short !== '' && tourney_shortname_error( $short, $user_id ) === '' ) {
+                tourney_user_set_shortname( $user_id, $short );
+            }
+        }
+        if ( $club_changed ) {
+            return;   // mitgeschickte Kontingent-Werte gehörten zum bisherigen Inhaber
+        }
+        $owner   = tourney_credit_owner( $user_id );
+        $profile = tourney_owner_get_profile( $owner );
         if ( isset( $_POST['user_profile_available'] ) ) {
             $profile['available'] = max( 0, intval( $_POST['user_profile_available'] ) );
         } elseif ( isset( $_POST['allowed_tourneys'] ) ) {
@@ -575,9 +657,9 @@ function ucfe_save_custom_user_profile_fields( $user_id ) {
         if ( isset( $_POST['user_profile_executed'] ) ) {
             $profile['executed'] = max( 0, intval( $_POST['user_profile_executed'] ) );
         }
-        tourney_update_user_profile( $user_id, $profile );
+        tourney_owner_update_profile( $owner, $profile );
         if ( isset( $_POST['tourney_license_until'] ) ) {
-            tourney_user_set_license( $user_id, sanitize_text_field( wp_unslash( $_POST['tourney_license_until'] ) ) );
+            tourney_owner_set_license( $owner, sanitize_text_field( wp_unslash( $_POST['tourney_license_until'] ) ) );
         }
     }
 }

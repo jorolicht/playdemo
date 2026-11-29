@@ -209,6 +209,9 @@
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userDropdown">
                                 <li><a class="dropdown-item" href="javascript:appLoadPage('UserLogin', '')">@gM("navbar.profilePasskeys")</a></li>
+                                @if(Global.user.exists(_.orgMaster)) {
+                                    <li><a class="dropdown-item" href="javascript:appLoadPage('MyClub', '')" id="navbarMyClub"><i class="bi bi-people me-1"></i>@gM("navbar.myClub")</a></li>
+                                }
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item text-danger" @id(DoLogoutId, "onclick")>@gM("navbar.logout")</a></li>
                             </ul>
