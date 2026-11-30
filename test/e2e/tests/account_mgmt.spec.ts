@@ -339,6 +339,8 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
       expect((await r.json()).msgCode, route).toBe('demo_locked');
     }
     expect((await (await a.post(`stages-sync?postId=${demoId}`, {})).json()).msgCode).not.toBe('demo_locked');
+    // Durchsagen lassen sich im Demo-Turnier ausprobieren
+    expect((await a.post(`announcements?postId=${demoId}`, { text: 'Demo-Durchsage' })).status()).toBe(200);
 
     // Nicht in der Suche, noindex
     const slug = wp(`post get ${demoId} --field=post_name`);

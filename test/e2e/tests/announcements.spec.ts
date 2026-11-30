@@ -1,4 +1,5 @@
 import { test, expect, Browser, BrowserContext, Page } from '@playwright/test';
+import { MainViewPage } from '../pages/MainViewPage';
 
 /**
  * UseCase 37: Durchsagen der Turnierleitung (includes/api/announcement.php, services.Announcements).
@@ -11,6 +12,14 @@ const USER = process.env.WP_ADMIN_USER || '';
 const PASS = process.env.WP_ADMIN_PASSWORD || '';
 
 test.describe.configure({ mode: 'serial' });
+
+test('TC-ANN-00 [🌐]: Lokales Demo-Turnier (ohne Anmeldung): statt der Durchsagen-Box ein Hinweis auf die Cloud', async ({ page }) => {
+  const main = new MainViewPage(page);
+  await main.goto();
+  await main.startDemo();
+  await expect(page.locator('[data-testid="announce-hint"]')).toContainText('Melden Sie sich an', { timeout: 10000 });
+  await expect(page.locator('[data-testid="announce-card"]')).toHaveCount(0);
+});
 
 test.describe('UseCase 37: Durchsagen der Turnierleitung', () => {
   test.skip(!USER || !PASS, 'WP_ADMIN_USER/WP_ADMIN_PASSWORD nicht gesetzt');

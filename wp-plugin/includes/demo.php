@@ -6,8 +6,8 @@
  * - Anlegen mit create?demo=1: kein Kontingent, Post-Meta _demo = 1, höchstens ein Demo-Turnier je Konto (ein
  *   vorhandenes wird gelöscht), automatisches Löschen nach TOURNEY_DEMO_DAYS Tagen (täglicher Cron).
  * - Nach der Einrichtung (Client ruft demo-lock auf, spätestens nach TOURNEY_DEMO_SETUP_SECONDS) sind Turnierdaten,
- *   Vereine, Spieler, Einstellungen, Logo, Ankündigungen und Online-Anmeldung gesperrt; Wettbewerbe, Stages und
- *   Ergebnisse bleiben änderbar, damit sich die Funktionen ausprobieren lassen.
+ *   Vereine, Spieler, Einstellungen, Logo und Online-Anmeldung gesperrt; Wettbewerbe, Stages, Ergebnisse und
+ *   Durchsagen bleiben änderbar, damit sich die Funktionen ausprobieren lassen.
  * - Nicht in der Suche, noindex, nicht in der Sitemap.
  * Administratoren und Redakteure sind von der Sperre ausgenommen.
  */
@@ -27,7 +27,6 @@ const TOURNEY_DEMO_LOCKED_ROUTES = array(
     '/tourney/v1/save-aci',
     '/tourney/v1/logo',
     '/tourney/v1/logo-copy',
-    '/tourney/v1/announcements',
     '/tourney/v1/waitlist-notify',
     '/tourney/v1/public-register',
 );

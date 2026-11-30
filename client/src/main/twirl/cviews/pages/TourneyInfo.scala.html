@@ -123,6 +123,13 @@
                 <div @id(AnnounceListId)>@cviews.comps.html.AnnouncementList(services.Announcements.cached(tourney), Some(BtnAnnounceDelete))</div>
             </div>
         </div>
+    } else if (base.Global.fws && !base.Global.isApp && tourney.wpId == 999999) {
+        @* Lokales Turnier bzw. Demo ohne Anmeldung: Durchsagen gibt es nur in der Cloud *@
+        <div class="card shadow-sm mb-4 border-0 bg-body-tertiary" data-testid="announce-hint">
+            <div class="card-body py-2 small text-muted">
+                <i class="bi bi-megaphone me-2 text-primary"></i><strong>@gM("announce.title"):</strong> @gM("announce.localHint")
+            </div>
+        </div>
     }
 
     <!-- Competition List Section -->

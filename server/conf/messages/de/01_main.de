@@ -758,6 +758,7 @@ announce.hint                                       = Erscheint sofort auf dem M
 announce.empty                                      = Noch keine Durchsagen.
 announce.delete                                     = Durchsage löschen
 announce.error                                      = Die Durchsage konnte nicht gespeichert werden
+announce.localHint                                  = Durchsagen (Matchboard, „Mein Turnier“, Push-Nachrichten) gibt es für Turniere in der Cloud. Melden Sie sich an, um sie auszuprobieren – auch im Demo-Turnier.
 
 push.enable                                         = Durchsagen als Benachrichtigung erhalten
 push.on                                             = Benachrichtigungen an

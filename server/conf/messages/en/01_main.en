@@ -758,6 +758,7 @@ announce.hint                                       = Appears immediately on the
 announce.empty                                      = No announcements yet.
 announce.delete                                     = Delete announcement
 announce.error                                      = The announcement could not be saved
+announce.localHint                                  = Announcements (matchboard, “My tournament”, push notifications) are available for tournaments in the cloud. Log in to try them out – also in the demo tournament.
 
 push.enable                                         = Get announcements as notifications
 push.on                                             = Notifications on

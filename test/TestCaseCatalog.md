@@ -503,6 +503,7 @@ Tabellenberechnung: Unit-Tests `shared/src/test/scala/shared/format/HeadToHeadSu
 
 ## 37. UseCase: Durchsagen der Turnierleitung (`includes/api/announcement.php`, `services.Announcements`; `announcements.spec.ts`)
 ### 37.1 Turnierverwalter (👤) / Besucher (🌐)
+- [x] **TC-ANN-00 [🌐]:** Lokales Demo-Turnier ohne Anmeldung: statt der Durchsagen-Box ein Hinweis, dass es Durchsagen in der Cloud gibt (Anmelden, auch im Demo-Turnier).
 - [x] **TC-ANN-01 [👤]:** Durchsage in der Turnierübersicht (Karte „Durchsagen“, höchstens 200 Zeichen) senden: erscheint in der Liste, ist in WordPress gespeichert (`GET announcements`) und steht als Info-Eintrag auf dem Matchboard (Play-Server).
 - [x] **TC-ANN-02 [🌐]:** „Mein Turnier“ zeigt die Durchsage oben ohne Anmeldung (ohne Lösch-Button).
 - [x] **TC-ANN-03 [🌐]:** Ohne Schreibrecht kein Senden/Löschen (401/403); mehr als 200 Zeichen werden abgelehnt (400); Lesen ist öffentlich.
@@ -578,7 +579,7 @@ Jedes Konto ist Turnier-Admin mit Kontingent 0. Vereins-Admins (`pd_org_master`)
 ### 48.1 Turnier-Admin (🌐)
 - [x] **TC-AM-01 [🌐]:** Ohne Kontingent: `create` → 403 `tourney_limit_reached`; in der App Hinweis „Kontingent kaufen oder vom Verein freischalten lassen“ mit Button „Zu den Preisen“; Kurzname als Veranstalter vorgeschlagen.
 - [x] **TC-AM-04 [🌐]:** Älteres Google-Konto ohne Kurzname bekommt beim ersten Turnier einen neutralen Code, Turnier unter `/tourney/<Code>/`; kein Endpunkt zum Selbstsetzen; Prüfung für Änderungen durch den Administrator (zu kurz, vergeben als Kurzname, Benutzername oder Verein).
-- [x] **TC-AM-11 [🌐]:** Ohne Kontingent: Hinweis gleich bei „Ganzes Turnier“ und „Wettbewerb starten“ (kein Formular); „Demo starten“ legt ein Demo-Turnier ohne Kontingent an, nach der Einrichtung gesperrt (`players-sync`, `clubs-sync`, `tourney-sync`, `meta-data` → 403 `demo_locked`, Stages frei), nicht in der Suche, noindex; ein zweites ersetzt das erste, abgelaufene werden gelöscht.
+- [x] **TC-AM-11 [🌐]:** Ohne Kontingent: Hinweis gleich bei „Ganzes Turnier“ und „Wettbewerb starten“ (kein Formular); „Demo starten“ legt ein Demo-Turnier ohne Kontingent an, nach der Einrichtung gesperrt (`players-sync`, `clubs-sync`, `tourney-sync`, `meta-data` → 403 `demo_locked`, Stages und Durchsagen frei), nicht in der Suche, noindex; ein zweites ersetzt das erste, abgelaufene werden gelöscht.
 - [x] **TC-AM-12 [🌐]:** Neues Konto über Google: neutraler Kurzname automatisch vergeben, keine Abfrage.
 - [x] **TC-AM-08 [🌐]:** Ohne `upload_files`: Logo des eigenen Turniers hochladbar, `/wp/v2/media` → 403.
 ### 48.2 Vereins-Admin (🌐)
