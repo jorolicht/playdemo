@@ -601,3 +601,7 @@ WO-Regeln (`shared.format.Walkover`): Aufgabe während des Spiels wird bis zum S
 - [x] **TC-WO-03 [👤]:** click-TT-Export: Prüfung vor dem Export, Liste „Nach dem Import in click-TT kennzeichnen“ (Aufgabe und automatisch kampflose Folgespiele), neu berechnet bei geänderter Auswahl, Anleitung „So kommen die Ergebnisse in click-TT“; Ergebnis der Aufgabe in der XML.
 - [x] **TC-WO-04 [👤]:** click-TT-Export: jede Spieler- bzw. Paar-ID gehört zur Konkurrenz, in der das Spiel steht (Suche der Konkurrenz wie bei der Zuordnung, kein Rückgriff auf andere Konkurrenzen).
 
+## 50. Layout: Buttons bei schmalem Fenster (`responsive_buttons.spec.ts`)
+Rechts ausgerichtete Buttons brechen bei schmalem Fenster um, statt über den Rand hinauszuragen.
+- [x] **TC-LAY-01 [👤]:** Breiten 1280, 992, 768, 576, 400 px: Untermenü der Kopfleiste (Anmeldung, Spieler, Ergebnisse, Administration) und Kopf der Turnierübersicht (ClickTT, Kopieren, Bearbeiten, Löschen, Speichern/Verlassen) vollständig im Fenster, kein seitliches Scrollen.
+
