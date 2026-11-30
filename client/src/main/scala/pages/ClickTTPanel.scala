@@ -148,28 +148,6 @@ object ClickTTPanel:
           if (tourney.clicktt == null || tourney.clicktt.trim.isEmpty) {
             dom.window.alert("Keine ClickTT XML-Datei im Turnier vorhanden. Bitte laden Sie zuerst eine ClickTT XML-Datei über „ClickTT → Update“ hoch.")
           } else {
-            // Find all players missing a ClickTT ID mapping
-            val missingPlayers = tourney.competitions.filter(_ != null).flatMap { comp =>
-              comp.pants1Stage
-                .filter(p => p != null && !p.id.isBye && !p.id.isNN)
-                .filter(p => !comp.cttSNO2Ident.contains(p.id) || comp.cttSNO2Ident(p.id).trim.isEmpty)
-                .map(p => (comp.name, p.name))
-            }.distinct
-
-            val warningBox = dom.document.getElementById("ctt-export-warning-box").asInstanceOf[dom.html.Div]
-            val warningList = dom.document.getElementById("ctt-export-warning-players-list").asInstanceOf[dom.html.UList]
-            if (warningBox != null && warningList != null) {
-              if (missingPlayers.nonEmpty) {
-                warningBox.style.display = "block"
-                val listItems = missingPlayers.map { case (compName, pName) =>
-                  s"<li>$pName ($compName)</li>"
-                }.mkString("\n")
-                warningList.innerHTML = listItems
-              } else {
-                warningBox.style.display = "none"
-              }
-            }
-
             // Show dynamic list of competitions and stages
             val selectionContainer = dom.document.getElementById("ctt-export-selection").asInstanceOf[dom.html.Div]
             val listContainer = dom.document.getElementById("ctt-export-competitions-list").asInstanceOf[dom.html.Div]
@@ -202,6 +180,10 @@ object ClickTTPanel:
               } else {
                 listContainer.innerHTML = listHtml.toString()
               }
+              // Prüfung vor dem Export, bei Änderung der Auswahl neu
+              renderExportCheck(tourney)
+              val cbs = dom.document.querySelectorAll(".ctt-stage-checkbox")
+              (0 until cbs.length).foreach(i => cbs.item(i).addEventListener("change", (_: dom.Event) => renderExportCheck(tourney)))
             }
           }
         }
@@ -219,6 +201,26 @@ object ClickTTPanel:
         }
       }
 
+
+  /**
+   * Konkurrenz der click-TT-Datei zu einem Wettbewerb: über Altersklasse, TTR-Grenzen, TTR-Hinweis und Geschlecht
+   * (aus dem Import, `cttInfo`), ersatzweise über die Position. Zuordnung der Spieler und Ergebnisexport verwenden
+   * dieselbe Suche.
+   *
+   * @param comp Wettbewerb
+   * @param ctt  eingelesene click-TT-Datei
+   * @return (Index der Konkurrenz in der Datei, Konkurrenz) oder None
+   */
+  def findCttCompetition(comp: Competition, ctt: CttTournament): Option[(Int, CttCompetition)] =
+    comp.cttInfo.flatMap { info =>
+      ctt.competitions.zipWithIndex.find { (cc, _) =>
+        cc.ageGroup == info.ageGroup &&
+        cc.ttrRemarks.getOrElse("") == info.ratingRemark &&
+        cc.ttrFrom.getOrElse(0) == info.ratingLowLevel &&
+        cc.ttrTo.getOrElse(0) == info.ratingUpperLevel &&
+        cc.sex.getOrElse(0) == info.sex
+      }.map((cc, i) => (i, cc))
+    }.orElse(ctt.competitions.lift(comp.id.value - 1).map(cc => (comp.id.value - 1, cc)))
 
   // --- ClickTT Update Alignment Helper Methods ---
 
@@ -328,15 +330,7 @@ object ClickTTPanel:
     // Step 2: Update Competition.cttSNO2Ident
     parsedCtt.foreach { ctt =>
       tourney.competitions.filter(_ != null).foreach { comp =>
-        val cttCompOpt = comp.cttInfo.flatMap { info =>
-          ctt.competitions.find { cc =>
-            cc.ageGroup == info.ageGroup &&
-            cc.ttrRemarks.getOrElse("") == info.ratingRemark &&
-            cc.ttrFrom.getOrElse(0) == info.ratingLowLevel &&
-            cc.ttrTo.getOrElse(0) == info.ratingUpperLevel &&
-            cc.sex.getOrElse(0) == info.sex
-          }
-        }.orElse(ctt.competitions.lift(comp.id.value - 1))
+        val cttCompOpt = findCttCompetition(comp, ctt).map(_._2)
 
         // Clear existing mappings to completely rebuild them
         comp.cttSNO2Ident.clear()
@@ -371,23 +365,9 @@ object ClickTTPanel:
               } else {
                 None
               }
-            }.orElse {
-              // Global fallback
-              if (licenceNrs.length == 1) {
-                val lic = licenceNrs.head
-                ctt.competitions.flatMap(_.players)
-                  .find(cp => cp.persons.length == 1 && cp.persons.head.licenceNr == lic)
-              } else if (licenceNrs.length == 2) {
-                val lic1 = licenceNrs(0)
-                val lic2 = licenceNrs(1)
-                ctt.competitions.flatMap(_.players)
-                  .find(cp => cp.persons.length == 2 && 
-                              cp.persons.exists(_.licenceNr == lic1) && 
-                              cp.persons.exists(_.licenceNr == lic2))
-              } else {
-                None
-              }
             }
+            // Kein Rückgriff auf andere Wettbewerbe: deren IDs gehören zu einer anderen Konkurrenz (z. B. dasselbe
+            // Paar im Mixed) und würden beim Ergebnisimport in click-TT falsch zugeordnet
 
             matchedCttPlayerOpt.foreach { cttPlayer =>
               comp.cttSNO2Ident(p.id) = cttPlayer.id
@@ -428,6 +408,79 @@ object ClickTTPanel:
     mode = ""
     TourneyInfo.render()
 
+  /**
+   * Gewählte Abschnitte je Wettbewerb (Checkboxen der Export-Auswahl).
+   *
+   * @return Wettbewerbsnummer → Stage-Nummern
+   */
+  private def selectedStages(): Map[Int, Seq[Int]] =
+    val cbs = dom.document.querySelectorAll(".ctt-stage-checkbox")
+    (0 until cbs.length).map(i => cbs.item(i).asInstanceOf[dom.html.Input]).filter(_.checked)
+      .map(cb => (cb.getAttribute("data-comp-id").toInt, cb.getAttribute("data-stage-id").toInt))
+      .groupBy(_._1).view.mapValues(_.map(_._2)).toMap
+
+  /**
+   * Prüfung vor dem Export für die gewählten Abschnitte:
+   * - Wettbewerb ohne passende Konkurrenz in der click-TT-Datei,
+   * - Spieler bzw. Paare ohne click-TT-Zuordnung (ihre Spiele werden nicht exportiert),
+   * - noch offene Spiele,
+   * - Ergebnisse, die nicht zur Zahl der Gewinnsätze passen,
+   * sowie die Liste der Spiele mit Aufgabe bzw. kampflos, die nach dem Import in click-TT zu kennzeichnen sind.
+   *
+   * @param tourney Turnier
+   * @return (Hinweise, Spiele mit Aufgabe/kampflos)
+   */
+  def exportCheck(tourney: Tourney, selected: Map[Int, Seq[Int]]): (Seq[String], Seq[String]) =
+    val ctt    = services.ClickTTParser.parse(tourney.clicktt).toOption
+    val issues = scala.collection.mutable.ListBuffer[String]()
+    val wos    = scala.collection.mutable.ListBuffer[String]()
+    tourney.competitions.filter(c => c != null && selected.get(c.id.value).exists(_.nonEmpty)).foreach { comp =>
+      val pants = comp.pants1Stage.toSeq
+      def name(s: SNO): String = pants.find(_.id == s).map(_.name).getOrElse(s.toString)
+      if (ctt.flatMap(findCttCompetition(comp, _)).isEmpty) issues += gM("ctt.checkNoComp", comp.name)
+      val missing = pants.filter(p => p != null && !p.id.isBye && !p.id.isNN && comp.cttSNO2Ident.get(p.id).forall(_.trim.isEmpty))
+      missing.foreach(p => issues += gM("ctt.checkNoId", p.name, comp.name))
+      tourney.stages.filter(s => s != null && s.coId == comp.id && selected(comp.id.value).contains(s.id.value)).foreach { stage =>
+        val real = stage.matches.toSeq.filter(m => !m.stNoA.isBye && !m.stNoB.isBye && !m.stNoA.isNN && !m.stNoB.isNN)
+        val open = real.count(!_.finished)
+        if (open > 0) issues += gM("ctt.checkOpen", comp.name, stage.name, open.toString)
+        real.filter(_.finished).foreach { m =>
+          val ballsOk = scala.util.Try(m.getBalls.length == m.sets._1 + m.sets._2).getOrElse(false)
+          val setsOk  = stage.noWinSets <= 0 || math.max(m.sets._1, m.sets._2) == stage.noWinSets
+          if (!ballsOk || !setsOk) issues += gM("ctt.checkResult", comp.name, stage.name, m.gameNo.toString, s"${m.sets._1}:${m.sets._2}")
+        }
+        shared.format.Walkover.walkoverMatches(stage).foreach { m =>
+          shared.format.Walkover.parse(m.wo).foreach { (kind, loserA) =>
+            val (lo, wi) = if loserA then (m.stNoA, m.stNoB) else (m.stNoB, m.stNoA)
+            val key = if kind == shared.format.Walkover.Retired then "ctt.woRetired" else "ctt.woNoShow"
+            wos += gM(key, comp.name, stage.name, name(m.stNoA), name(m.stNoB), name(lo), name(wi))
+          }
+        }
+      }
+    }
+    (issues.toList, wos.toList)
+
+  /**
+   * Zeigt die Prüfung vor dem Export (siehe [[exportCheck]]) für die gewählten Abschnitte.
+   *
+   * @param tourney Turnier
+   */
+  def renderExportCheck(tourney: Tourney): Unit =
+    val (issues, wos) = exportCheck(tourney, selectedStages())
+    Option(dom.document.getElementById("ctt-export-check")).map(_.asInstanceOf[dom.html.Div]).foreach { box =>
+      val ok = issues.isEmpty
+      box.style.display = "block"
+      box.className = s"alert mt-3 mb-0 small ${if ok then "alert-success" else "alert-warning"}"
+      dom.document.getElementById("ctt-export-check-title").textContent = gM(if ok then "ctt.checkOk" else "ctt.checkWarn")
+      dom.document.getElementById("ctt-export-check-list").innerHTML = issues.map(i => s"<li>${esc(i)}</li>").mkString
+    }
+    Option(dom.document.getElementById("ctt-export-wo")).foreach { box =>
+      box.asInstanceOf[dom.html.Div].style.display = if wos.isEmpty then "none" else "block"
+      dom.document.getElementById("ctt-export-wo-list").innerHTML = wos.map(w => s"<li>${esc(w)}</li>").mkString
+    }
+
+  private def esc(s: String): String = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
   private def generateCttResultsXml(tourney: Tourney): Unit = {
     if (tourney.clicktt == null || tourney.clicktt.trim.isEmpty) {
       dom.window.alert("Fehler: Keine ClickTT XML-Datei vorhanden.")
@@ -439,6 +492,7 @@ object ClickTTPanel:
       val parser = new dom.DOMParser()
       val doc = parser.parseFromString(tourney.clicktt, dom.MIMEType.`application/xml`)
       val xmlComps = doc.getElementsByTagName("competition")
+      val ctt      = services.ClickTTParser.parse(tourney.clicktt).toOption
 
       // 2. Read selected stage checkboxes
       val checkboxes = dom.document.querySelectorAll(".ctt-stage-checkbox")
@@ -457,7 +511,8 @@ object ClickTTPanel:
       tourney.competitions.filter(_ != null).foreach { comp =>
         val selectedStageIds = selectedStages.get(comp.id.value).map(_.toSeq).getOrElse(Seq.empty)
         if (selectedStageIds.nonEmpty) {
-          val xmlComp = xmlComps.item(comp.id.value - 1).asInstanceOf[dom.Element]
+          // dieselbe Konkurrenz wie bei der Zuordnung der Spieler (nicht nach Position)
+          val xmlComp = ctt.flatMap(findCttCompetition(comp, _)).map(ci => xmlComps.item(ci._1).asInstanceOf[dom.Element]).orNull
           if (xmlComp != null) {
             // Remove existing <matches> element direct children to avoid duplicates
             val childNodes = xmlComp.childNodes
@@ -478,7 +533,9 @@ object ClickTTPanel:
             selectedStageIds.foreach { stageId =>
               val stageOpt = tourney.stages.find(s => s != null && s.id.value == stageId)
               stageOpt.foreach { stage =>
-                val playedMatches = stage.matches.filter(m => m.finished && !m.stNoA.isBye && !m.stNoB.isBye && !m.stNoA.isNN && !m.stNoB.isNN)
+                // nur Spiele, deren beide Teilnehmer in click-TT zugeordnet sind (sonst lehnt der Ergebnis-Importer ab)
+                val playedMatches = stage.matches.filter(m => m.finished && !m.stNoA.isBye && !m.stNoB.isBye && !m.stNoA.isNN && !m.stNoB.isNN &&
+                  comp.cttSNO2Ident.get(m.stNoA).exists(_.trim.nonEmpty) && comp.cttSNO2Ident.get(m.stNoB).exists(_.trim.nonEmpty))
                 playedMatches.foreach { m =>
                   val xmlMatch = doc.createElement("match")
                   xmlMatch.setAttribute("nr", matchCounter.toString)

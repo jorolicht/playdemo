@@ -75,6 +75,11 @@
                                     @if(m.remark.nonEmpty) {
                                         <span id="remark-@m.gameNo" class="badge rounded-pill bg-warning text-dark ms-1" title="@m.remark" data-testid="remark-flag">!</span>
                                     }
+                                    @* Aufgabe / kampflos (WO-Regeln, shared.format.Walkover) *@
+                                    @shared.format.Walkover.parse(m.wo).map { case (kind, loserA) =>
+                                        <span class="badge rounded-pill bg-secondary ms-1" data-testid="wo-flag" data-wo="@m.wo"
+                                              title="@gM(if (kind == shared.format.Walkover.Retired) "wo.flagRetiredTitle" else "wo.flagNoShowTitle", if (loserA) "A" else "B")">@gM(if (kind == shared.format.Walkover.Retired) "wo.flagRetired" else "wo.flagNoShow")</span>
+                                    }
                                 </td>
                                 <td class="text-center fw-bold font-monospace" 
                                     id="running-time-@m.gameNo" 

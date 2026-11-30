@@ -12,7 +12,7 @@ import shared.DialogTypes.DialogId
 
 
 // dlgMap maps dialog names to dialog objects   
-val dlgMap = List(DlgMsgbox, DlgPrompt, DlgClickTT, DlgCompetition, DlgStageStart, DlgAddSingle, DlgAddDouble, DlgAddPlayer, DlgEditPlayer, DlgPublicRegistration, DlgExportTourney, DlgStartDemo, DlgStartTourney, DlgStartCompetition, DlgTeam, DlgLineup, DlgCsvInfo, DlgCopyTourney)
+val dlgMap = List(DlgMsgbox, DlgPrompt, DlgClickTT, DlgCompetition, DlgStageStart, DlgAddSingle, DlgAddDouble, DlgAddPlayer, DlgEditPlayer, DlgPublicRegistration, DlgExportTourney, DlgStartDemo, DlgStartTourney, DlgStartCompetition, DlgTeam, DlgLineup, DlgCsvInfo, DlgCopyTourney, DlgWalkover)
                     .map(dlg => dlg.name -> dlg).toMap
 
 object Ids:

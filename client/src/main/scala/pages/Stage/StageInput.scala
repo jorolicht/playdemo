@@ -44,8 +44,11 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
 
   def render(param: String = ""): Boolean = 
     Global.currentSelection.stage match
-      case Some(r) => 
+      case Some(r0) => 
         comps.ContextHeader.render()
+        // Ausgeschiedene Spieler (Aufgabe/kampflos) in offenen Spielen kampflos werten (WO-Regeln)
+        Global.currentSelection.competition.foreach(applyAutoWalkovers)
+        val r = Global.currentSelection.stage.getOrElse(r0)
         val comp = Global.currentSelection.competition
         val pants = comp.map(_.pants1Stage.toSeq).getOrElse(Seq.empty)
         
@@ -1261,6 +1264,12 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
             (if (infoText.nonEmpty) s"\nMeldung:        $infoText" else "")
 
           val hasResult = infoText.startsWith("Result")
+          // Aufgabe / kampflos (WO-Regeln): eigener Dialog
+          val woBtn = if (canEditWalkover(comp, stage, m)) List(shared.BoxButton.Walkover) else Nil
+          val woStr = Walkover.parse(m.wo).map { (kind, loserA) =>
+            val who = if loserA then nameA else nameB
+            if kind == Walkover.Retired then gM("wo.infoRetired", who) else gM("wo.infoNoShow", who)
+          }.getOrElse("")
           // Bemerkung bearbeiten: Schreibrecht auf das Turnier, Wettbewerb nicht abgeschlossen
           val canEditRemark = base.Global.hasTourneyAccess(services.TourneyDB.tourney) && comp.status != CompStatus.FIN
           val title = s"Spiel-Information (Spiel ${m.gameNo})"
@@ -1268,18 +1277,23 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
 
           if (canEditRemark || m.remark.nonEmpty) {
             val input   = DlgMsgbox.InputField(gM("StageInput.remark"), m.remark, MEntry.RemarkMaxLen, readOnly = !canEditRemark)
-            val buttons = if (canEditRemark) List(shared.BoxButton.Cancel, shared.BoxButton.Ok) ++ accept else List(shared.BoxButton.Ok) ++ accept
-            val labels  = if (canEditRemark) Map(shared.BoxButton.Ok -> gM("StageInput.remarkSave")) else Map.empty[shared.BoxButton, String]
-            DlgMsgbox.showWithInput(body, title, buttons, input, labels).map {
+            val buttons = (if (canEditRemark) List(shared.BoxButton.Cancel, shared.BoxButton.Ok) ++ accept else List(shared.BoxButton.Ok) ++ accept) ++ woBtn
+            val labels  = (if (canEditRemark) Map(shared.BoxButton.Ok -> gM("StageInput.remarkSave")) else Map.empty[shared.BoxButton, String]) +
+                          (shared.BoxButton.Walkover -> gM("wo.button"))
+            DlgMsgbox.showWithInput(body + woInfo(woStr), title, buttons, input, labels).map {
               case (shared.BoxButton.Ok, text) if canEditRemark => saveRemark(stage, gameNo, text)
+              case (shared.BoxButton.Walkover, text) =>
+                if (canEditRemark) saveRemark(stage, gameNo, text)
+                org.scalajs.dom.window.setTimeout(() => editWalkover(gameNo), 400)   // nach dem Ausblenden des Dialogs
               case (shared.BoxButton.AcceptResult, text) =>
                 if (canEditRemark) saveRemark(stage, gameNo, text)
                 acceptMatchResult(gameNo, infoText)
               case _ => ()
             }
           } else {
-            DlgMsgbox.show(body, title, List(shared.BoxButton.Ok) ++ accept).map {
+            DlgMsgbox.show(body + woInfo(woStr), title, List(shared.BoxButton.Ok) ++ accept ++ woBtn, labels = Map(shared.BoxButton.Walkover -> gM("wo.button"))).map {
               case shared.BoxButton.AcceptResult => acceptMatchResult(gameNo, infoText)
+              case shared.BoxButton.Walkover     => org.scalajs.dom.window.setTimeout(() => editWalkover(gameNo), 400)
               case _                             => ()
             }
           }
@@ -1287,6 +1301,104 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
           error(s"StageInput: Match not found for info: $gameNo")
       }
     }
+
+  /**
+   * Darf zu einem Spiel Aufgabe bzw. kampflos erfasst werden? Schreibrecht, Wettbewerb nicht abgeschlossen, Stage in
+   * der Ergebniseingabe, Einzel bzw. Doppel (keine Mannschaften), beide Spieler bekannt.
+   *
+   * @param comp  Wettbewerb
+   * @param stage Stage
+   * @param m     Spiel
+   * @return true, wenn der Button „Aufgabe / kampflos“ angeboten wird
+   */
+  private def canEditWalkover(comp: Competition, stage: Stage, m: MEntry): Boolean =
+    base.Global.hasTourneyAccess(services.TourneyDB.tourney) && comp.status != CompStatus.FIN && stage.status == StageStatus.EIN &&
+      !TeamEncounter.isTeam(comp.typ) && Seq(m.stNoA, m.stNoB).forall(s => !s.isBye && !s.isNN) && stage.noWinSets > 0
+
+  /**
+   * Öffnet den Dialog „Aufgabe / kampflos“ und übernimmt die Auswahl (siehe [[Walkover]]):
+   * - Aufgabe: Ergebnis aus den eingetragenen vollständigen Sätzen und den Punkten im laufenden Satz bis zum Sieg des
+   *   Gegners auffüllen (ist das Spiel schon eingetragen, bleibt das Ergebnis; der Gegner muss gewonnen haben),
+   * - nicht angetreten: 0:11 je Satz für den Gegner,
+   * - danach offene Spiele ausgeschiedener Spieler kampflos werten.
+   *
+   * @param gameNo Spielnummer
+   */
+  def editWalkover(gameNo: Int): Unit =
+    for
+      stage <- Global.currentSelection.stage
+      comp  <- Global.currentSelection.competition
+      m     <- stage.matches.find(_.gameNo == gameNo)
+    do
+      val pants   = comp.pants1Stage.toSeq
+      val winSets = stage.noWinSets
+      var balls: Seq[String] = Nil
+      def played: Seq[(Int, Int)] =
+        (1 to (winSets * 2) - 1).flatMap { setNo =>
+          Option(dom.document.getElementById(s"input_${gameNo}_$setNo")).map(_.asInstanceOf[dom.html.Input].value.trim)
+        }.filter(_.nonEmpty).flatMap(parseSetInput).filter(StageHelper.validBalls)
+      def check(c: dialogs.DlgWalkover.Choice): Option[String] =
+        Walkover.parse(c.wo) match
+          case None => balls = Nil; None
+          case Some((kind, loserA)) if kind == Walkover.Retired && m.finished =>
+            val winnerOk = m.getWinner() == (if loserA then m.stNoB else m.stNoA)
+            if winnerOk then { balls = Nil; None } else Some(gM("wo.winner"))
+          case Some((kind, loserA)) if kind == Walkover.Retired =>
+            Walkover.retireBalls(played, loserA, c.points, winSets) match
+              case Right(b)   => balls = b; None
+              case Left(code) => Some(gM(code))
+          case Some((_, loserA)) =>
+            balls = Walkover.walkoverBalls(loserA, winSets); None
+      dialogs.DlgWalkover.show(fullSnoName(m.stNoA, pants), fullSnoName(m.stNoB, pants), m.wo, !m.finished, check).foreach {
+        case Some(choice) =>
+          if (balls.nonEmpty) {
+            val sets = balls.flatMap(parseSetInput).foldLeft((0, 0)) { case ((a, b), (x, y)) => if x > y then (a + 1, b) else (a, b + 1) }
+            val playfieldVal = Option(dom.document.getElementById(s"table_$gameNo")).map(_.asInstanceOf[dom.html.Input].value.trim).getOrElse(m.playfield)
+            stage.inputMatch(gameNo, sets, balls.mkString("·"), m.info, playfieldVal) match
+              case Left(err) => error(s"StageInput: walkover inputMatch failed: ${err.msgCode}")
+              case Right(_)  => ()
+          }
+          stage.matches.find(_.gameNo == gameNo).foreach { fm =>
+            fm.wo = choice.wo
+            if (fm.finished) {
+              if (fm.startTime == null || fm.startTime.trim.isEmpty) fm.startTime = nowTimestamp()
+              if (fm.endTime == null || fm.endTime.trim.isEmpty) fm.endTime = nowTimestamp()
+            }
+          }
+          services.TourneyDB.tourney.updateStage(stage) match
+            case Right(updatedStage) =>
+              Global.currentSelection = Global.currentSelection.copy(stage = Some(updatedStage))
+              render()
+            case Left(err) =>
+              error(s"StageInput: Failed to save walkover: ${err.msgCode}")
+        case None => ()
+      }
+
+  /**
+   * Wertet offene Spiele ausgeschiedener Spieler (Aufgabe bzw. nicht angetreten) in den Stages des Wettbewerbs
+   * kampflos und nimmt überholte automatische Wertungen zurück (siehe [[Walkover.applyAuto]]). Nur mit Schreibrecht
+   * und für Einzel bzw. Doppel.
+   *
+   * @param comp Wettbewerb
+   */
+  private def applyAutoWalkovers(comp: Competition): Unit =
+    if (base.Global.hasTourneyAccess(services.TourneyDB.tourney) && comp.status != CompStatus.FIN && !TeamEncounter.isTeam(comp.typ)) {
+      val tourney    = services.TourneyDB.tourney
+      val compStages = tourney.stages.filter(s => s != null && s.coId == comp.id).toSeq
+      val out        = Walkover.outPlayers(compStages.flatMap(_.matches))
+      compStages.filter(s => s.status == StageStatus.EIN && s.noWinSets > 0).foreach { st =>
+        if (Walkover.applyAuto(st, out).nonEmpty) {
+          tourney.updateStage(st) match
+            case Right(updated) =>
+              if (Global.currentSelection.stage.exists(_.id == updated.id))
+                Global.currentSelection = Global.currentSelection.copy(stage = Some(updated))
+            case Left(err) => error(s"StageInput: auto walkover failed: ${err.msgCode}")
+        }
+      }
+    }
+
+  /** Zeile „Aufgabe/kampflos“ für den Spielinfo-Dialog. */
+  private def woInfo(text: String): String = if (text.isEmpty) "" else s"\nWO:             $text"
 
   /**
    * Speichert die Bemerkung zu einem Spiel (bereinigt, siehe [[MEntry.cleanRemark]]) und zeigt die Eingabe neu an

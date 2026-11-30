@@ -16,6 +16,7 @@ enum BoxButton(val value: String):
   case No     extends BoxButton("No")
   case Close  extends BoxButton("Close")
   case AcceptResult extends BoxButton("AcceptResult")
+  case Walkover extends BoxButton("Walkover")   // Spielinfo: Aufgabe / kampflos (DlgWalkover)
   case DemoMode extends BoxButton("DemoMode")
   case LocalMode extends BoxButton("LocalMode")
   case LoginMode extends BoxButton("LoginMode")

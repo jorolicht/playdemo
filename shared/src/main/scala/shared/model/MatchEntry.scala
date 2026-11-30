@@ -47,6 +47,12 @@ sealed trait MEntry {
   /** Bemerkung zum Spiel (Spielinfo-Dialog der Ergebniseingabe), leer = keine. */
   def remark: String
   def remark_=(value: String): Unit
+  /**
+   * Aufgabe bzw. kampfloses Spiel nach den WO-Regeln (siehe [[shared.format.Walkover]]), leer = normal gespielt.
+   * Format "<Art>:<A|B>" mit dem aufgebenden bzw. nicht angetretenen Spieler, z. B. "ret:A", "wo:B", "awo:A".
+   */
+  def wo: String
+  def wo_=(value: String): Unit
 
   def setPantA(sNoA: SNO):Unit
   def setPantB(sNoB: SNO):Unit
@@ -116,6 +122,7 @@ sealed trait MEntry {
     startTime = ""
     endTime = ""
     remark = ""
+    wo = ""
     this
   } 
 
@@ -165,7 +172,8 @@ case class MEntryBase(coId: CompId,
                       var stNoB: SNO=SNO.nn,
                       var startTime: String = "",
                       var endTime: String = "",
-                      var remark: String = ""
+                      var remark: String = "",
+                      var wo: String = ""
                        
 ) extends MEntry { 
     
@@ -210,10 +218,11 @@ case class MEntryKo(
   var sets:       (Int,Int),              //(12)(13) sets e.g. (3,1)
   val winSets:    Int,                    //(14) number of sets to win the match or 0 for draw             
   var result:     String,                 //(15) result details, depending on kind of sport
-  var remark:     String = ""             // Bemerkung (nach dem Abschluss "_" gespeichert, siehe MEntry.remarkSuffix)
+  var remark:     String = "",            // Bemerkung (nach dem Abschluss "_" gespeichert, siehe MEntry.remarkSuffix)
+  var wo:         String = ""             // Aufgabe/kampflos (nach der Bemerkung gespeichert, siehe Walkover)
 
 ) extends MEntry {
-  def toTx = MEntryTx(coId, coTyp, stageId, stageFormat, s"${gameNo}^${stNoA}^${stNoB}^${round}^${maNo}^${winPos}^${looPos}^${playfield}^${info}^${startTime}^${endTime}^${status}^${sets._1}^${sets._2}^${winSets}^${result}^_${MEntry.remarkSuffix(remark)}")
+  def toTx = MEntryTx(coId, coTyp, stageId, stageFormat, s"${gameNo}^${stNoA}^${stNoB}^${round}^${maNo}^${winPos}^${looPos}^${playfield}^${info}^${startTime}^${endTime}^${status}^${sets._1}^${sets._2}^${winSets}^${result}^_${MEntry.extraSuffix(remark, wo)}")
   override def toString(): String = s"""
     |  Ko-Match: SnoA: ${stNoA} - SnoB: ${stNoB} Winner->${winPos} Looser->${looPos}
     |    gameNo: ${gameNo} round: ${round} maNo: ${maNo} info: ${info} winSets: ${winSets}
@@ -316,10 +325,11 @@ case class MEntryGr(
   var sets:      (Int,Int),              //(14)(15) sets e.g. (3,1)
   val winSets:   Int,                    //(16) number of sets to win the match or 0 for draw                                         
   var result:    String,                 //(17) result details, depending on kind of sport
-  var remark:     String = ""             // Bemerkung (nach dem Abschluss "_" gespeichert, siehe MEntry.remarkSuffix)
+  var remark:     String = "",            // Bemerkung (nach dem Abschluss "_" gespeichert, siehe MEntry.remarkSuffix)
+  var wo:         String = ""             // Aufgabe/kampflos (nach der Bemerkung gespeichert, siehe Walkover)
 ) extends MEntry {
 
-  def toTx = MEntryTx(coId, coTyp, stageId, stageFormat, s"${gameNo}^${stNoA}^${stNoB}^${round}^${grId}^${wgw._1}^${wgw._2}^${depend}^${trigger}^${playfield}^${info}^${startTime}^${endTime}^${status}^${sets._1}^${sets._2}^${winSets}^${result}^_${MEntry.remarkSuffix(remark)}")
+  def toTx = MEntryTx(coId, coTyp, stageId, stageFormat, s"${gameNo}^${stNoA}^${stNoB}^${round}^${grId}^${wgw._1}^${wgw._2}^${depend}^${trigger}^${playfield}^${info}^${startTime}^${endTime}^${status}^${sets._1}^${sets._2}^${winSets}^${result}^_${MEntry.extraSuffix(remark, wo)}")
   override def toString(): String = s"""
       |  Group-Match: ${wgw._1}-${wgw._2} SnoA: ${stNoA} - SnoB: ${stNoB} 
       |    gameNo: ${gameNo} round: ${round} grId: ${grId} info: ${info} winSets: ${winSets}
@@ -373,9 +383,10 @@ case class MEntrySw(
   var sets:       (Int,Int),              //(10)(11) sets e.g. (3,1)
   val winSets:    Int,                    //(12) number of sets to win the match or 0 for draw             
   var result:     String,                 //(13) result details, depending on kind of sport
-  var remark:     String = ""             // Bemerkung (nach dem Abschluss "_" gespeichert, siehe MEntry.remarkSuffix)
+  var remark:     String = "",            // Bemerkung (nach dem Abschluss "_" gespeichert, siehe MEntry.remarkSuffix)
+  var wo:         String = ""             // Aufgabe/kampflos (nach der Bemerkung gespeichert, siehe Walkover)
 ) extends MEntry {
-  def toTx = MEntryTx(coId, coTyp, stageId, stageFormat, s"${gameNo}^${stNoA}^${stNoB}^${round}^${maNo}^${playfield}^${info}^${startTime}^${endTime}^${status}^${sets._1}^${sets._2}^${winSets}^${result}^_${MEntry.remarkSuffix(remark)}")
+  def toTx = MEntryTx(coId, coTyp, stageId, stageFormat, s"${gameNo}^${stNoA}^${stNoB}^${round}^${maNo}^${playfield}^${info}^${startTime}^${endTime}^${status}^${sets._1}^${sets._2}^${winSets}^${result}^_${MEntry.extraSuffix(remark, wo)}")
   override def toString(): String = s"""
     |  Sw-Match: SnoA: ${stNoA} - SnoB: ${stNoB}
     |    gameNo: ${gameNo} round: ${round} maNo: ${maNo} info: ${info} winSets: ${winSets}
@@ -434,7 +445,7 @@ object MEntry {
             val sets2 = m(15).toInt
             val winSets = m(16).toInt
             val result = m(17)
-            MEntryGr(tx.coId, tx.coTyp, tx.stageId, tx.stageFormat, gameNo, stNoA, stNoB, round, grId, (wgw1, wgw2), depend, trigger, playfield, info, startTime, endTime, status, (sets1, sets2), winSets, result, m.lift(19).getOrElse(""))
+            MEntryGr(tx.coId, tx.coTyp, tx.stageId, tx.stageFormat, gameNo, stNoA, stNoB, round, grId, (wgw1, wgw2), depend, trigger, playfield, info, startTime, endTime, status, (sets1, sets2), winSets, result, m.lift(19).getOrElse(""), m.lift(20).getOrElse(""))
 
           case StageFormat.KO =>
            val m = tx.content.split("\\^", -1)
@@ -454,7 +465,7 @@ object MEntry {
             val sets2 = m(13).toInt
             val winSets = m(14).toInt
             val result = m(15)
-            MEntryKo(tx.coId, tx.coTyp, tx.stageId, tx.stageFormat, gameNo, stNoA, stNoB, round, maNo, winPos, looPos, playfield, info, startTime, endTime, status, (sets1, sets2), winSets, result, m.lift(17).getOrElse(""))
+            MEntryKo(tx.coId, tx.coTyp, tx.stageId, tx.stageFormat, gameNo, stNoA, stNoB, round, maNo, winPos, looPos, playfield, info, startTime, endTime, status, (sets1, sets2), winSets, result, m.lift(17).getOrElse(""), m.lift(18).getOrElse(""))
 
           case StageFormat.SW =>
            val m = tx.content.split("\\^", -1)
@@ -472,7 +483,7 @@ object MEntry {
             val sets2 = m(11).toInt
             val winSets = m(12).toInt
             val result = m(13)
-            MEntrySw(tx.coId, tx.coTyp, tx.stageId, tx.stageFormat, gameNo, stNoA, stNoB, round, maNo, playfield, info, startTime, endTime, status, (sets1, sets2), winSets, result, m.lift(15).getOrElse(""))
+            MEntrySw(tx.coId, tx.coTyp, tx.stageId, tx.stageFormat, gameNo, stNoA, stNoB, round, maNo, playfield, info, startTime, endTime, status, (sets1, sets2), winSets, result, m.lift(15).getOrElse(""), m.lift(16).getOrElse(""))
 
           case _ =>
             MEntryBase(tx.coId, tx.coTyp, tx.stageId, tx.stageFormat)
@@ -525,6 +536,18 @@ object MEntry {
   def remarkSuffix(remark: String): String =
     val r = cleanRemark(remark)
     if r.isEmpty then "" else s"^$r"
+
+  /**
+   * Anhang an den gespeicherten Text eines Spiels: Bemerkung wie [[remarkSuffix]], bei Aufgabe/kampflos zusätzlich
+   * "^<wo>" (dann mit leerer Bemerkung "^^<wo>"). Ältere Versionen ignorieren die zusätzlichen Felder.
+   *
+   * @param remark Bemerkung
+   * @param wo     Aufgabe/kampflos (siehe [[MEntry.wo]])
+   * @return Anhang
+   */
+  def extraSuffix(remark: String, wo: String): String =
+    val w = Option(wo).getOrElse("").replace('^', ' ').trim
+    if w.isEmpty then remarkSuffix(remark) else s"^${cleanRemark(remark)}^$w"
 
   // Match Status Values
   val MS_RESET = -3   // match not yet configured

@@ -590,3 +590,12 @@ Jedes Konto ist Turnier-Admin mit Kontingent 0. Vereins-Admins (`pd_org_master`)
 - [x] **TC-AM-07 [🌐]:** Vereinslizenz verhindert die Archivierung von Vereinsturnieren.
 - [x] **TC-AM-13 [🌐]:** Früheres Testturnier (Payhip `TFtlu`) wird nicht mehr gutgeschrieben; Preisseite ohne Testturnier.
 - [x] **TC-AM-10 [🌐]:** Management: Verein (Auswahl), Vereins-Admin und Kurzname setzen; Hinweis „gilt für den Verein“; Vereine mit Kontingent und Lizenz.
+
+## 49. UseCase: Aufgabe und kampflose Spiele, click-TT-Export (`walkover.spec.ts`, `WalkoverSuite`)
+WO-Regeln (`shared.format.Walkover`): Aufgabe während des Spiels wird bis zum Sieg des Gegners aufgefüllt (TTR-relevant), nicht angetreten = 0:11 je Satz (nicht TTR-relevant); danach scheidet der Spieler aus, seine offenen Spiele werden automatisch kampflos gewertet. Erfassung im Spielinfo-Dialog über „Aufgabe / kampflos …“ (`DlgWalkover`). Kennzeichnung in click-TT nach dem Import von Hand (Liste beim Export).
+### 49.1 Turnierleitung (👤)
+- [x] **TC-WO-01 [👤]:** Aufgabe von B im 2. Satz bei 6 Punkten nach 11:5: Ergebnis 11:5, 11:6, 11:0, Kennzeichnung „Aufg.“; offene Spiele der Aufgebenden „w.o.“; Kennzeichnung entfernen nimmt die automatischen Wertungen zurück.
+- [x] **TC-WO-02 [👤]:** Nicht angetreten: 0:11 je Satz für den Gegner, „w.o.“; Aufgabe bei entschiedenem Spiel nur für den Verlierer möglich (sonst Hinweis im Dialog).
+- [x] **TC-WO-03 [👤]:** click-TT-Export: Prüfung vor dem Export, Liste „Nach dem Import in click-TT kennzeichnen“ (Aufgabe und automatisch kampflose Folgespiele), neu berechnet bei geänderter Auswahl, Anleitung „So kommen die Ergebnisse in click-TT“; Ergebnis der Aufgabe in der XML.
+- [x] **TC-WO-04 [👤]:** click-TT-Export: jede Spieler- bzw. Paar-ID gehört zur Konkurrenz, in der das Spiel steht (Suche der Konkurrenz wie bei der Zuordnung, kein Rückgriff auf andere Konkurrenzen).
+
