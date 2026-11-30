@@ -508,6 +508,7 @@ Tabellenberechnung: Unit-Tests `shared/src/test/scala/shared/format/HeadToHeadSu
 - [x] **TC-ANN-02 [🌐]:** „Mein Turnier“ zeigt die Durchsage oben ohne Anmeldung (ohne Lösch-Button).
 - [x] **TC-ANN-03 [🌐]:** Ohne Schreibrecht kein Senden/Löschen (401/403); mehr als 200 Zeichen werden abgelehnt (400); Lesen ist öffentlich.
 - [x] **TC-ANN-04 [👤]:** Durchsage löschen: verschwindet aus Liste, WordPress, Matchboard und „Mein Turnier“.
+- [x] **TC-ANN-05 [👤]:** Durchsagen-Karte über die Kopfzeile auf- und zuklappbar, Zustand bleibt beim Neuladen; Abstand zwischen der letzten Karte (Wettbewerbe) und dem Footer mindestens 24 px.
 
 ## 38. UseCase: Kopfleiste des Matchboards (`server/app/views/MatchboardView.scala.html`; `matchboard_header.spec.ts`)
 ### 38.1 Besucher (🌐)

@@ -152,4 +152,26 @@ test.describe('UseCase 37: Durchsagen der Turnierleitung', () => {
     await expect(page.locator('[data-testid="my-tourney"]')).toBeVisible({ timeout: 15000 });
     await expect(page.locator('[data-testid="my-announcements"]')).toHaveCount(0);
   });
+
+  test('TC-ANN-05 [👤]: Durchsagen-Karte auf- und zuklappbar (Zustand bleibt beim Neuladen); Abstand zwischen Wettbewerben und Footer', async () => {
+    await openTourneyInfo();
+    const body = adminPage.locator('[data-testid="announce-body"]');
+    await expect(body).toBeVisible();
+    await adminPage.locator('[data-testid="announce-toggle"]').click();
+    await expect(body).toBeHidden();
+    await expect(adminPage.locator('[data-testid="announce-toggle"]')).toHaveAttribute('aria-expanded', 'false');
+    await openTourneyInfo();
+    await expect(adminPage.locator('[data-testid="announce-body"]')).toBeHidden();
+    await adminPage.locator('[data-testid="announce-toggle"]').click();
+    await expect(adminPage.locator('[data-testid="announce-body"]')).toBeVisible();
+
+    // Abstand: Unterkante des Inhalts (Container der Übersicht) bis Footer mindestens 24 px
+    const gap = await adminPage.evaluate(() => {
+      const cards = [...document.querySelectorAll('.card')] as HTMLElement[];
+      const last = cards[cards.length - 1].getBoundingClientRect();
+      const footer = document.querySelector('#Main_FooterId footer')!.getBoundingClientRect();
+      return footer.top - last.bottom;
+    });
+    expect(gap).toBeGreaterThanOrEqual(24);
+  });
 });

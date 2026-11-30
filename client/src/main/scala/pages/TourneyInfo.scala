@@ -39,6 +39,22 @@ object TourneyInfo extends BasePage with JsWrapper:
   val InputAnnounce:     HtmlId = genId(name)
   val BtnAnnounce:       HtmlId = genId(name)
   val BtnAnnounceDelete: HtmlId = genId(name)
+  val BtnAnnounceToggle: HtmlId = genId(name)
+  val AnnounceBodyId:    HtmlId = genId(name)
+
+  /** Durchsagen-Karte aufgeklappt (je Browser gemerkt, Standard: aufgeklappt). */
+  def announceOpen: Boolean =
+    try Option(dom.window.localStorage.getItem("tourney.announceOpen")).forall(_ != "0") catch { case _: Throwable => true }
+
+  /** Klappt die Durchsagen-Karte auf bzw. zu und merkt den Zustand. */
+  private def toggleAnnounce(): Unit =
+    val open = !announceOpen
+    try dom.window.localStorage.setItem("tourney.announceOpen", if open then "1" else "0") catch { case _: Throwable => () }
+    Option(gE(AnnounceBodyId)).foreach(_.classList.toggle("d-none", !open))
+    Option(gE(BtnAnnounceToggle)).foreach { b =>
+      b.setAttribute("aria-expanded", open.toString)
+      Option(b.querySelector(".announce-caret")).foreach(_.setAttribute("class", s"announce-caret bi ${if open then "bi-chevron-up" else "bi-chevron-down"} text-secondary"))
+    }
   val AnnounceListId:    HtmlId = genId(name)
 
   /** Stage-Reiter im Baum der Wettbewerbsliste: (Seitenname, Bootstrap-Icon, Message-Key), wie in StageLayout. */
@@ -296,6 +312,9 @@ object TourneyInfo extends BasePage with JsWrapper:
             loadPage(MainView.name, "")
           }
         }
+
+      case `BtnAnnounceToggle` =>
+        toggleAnnounce()
 
       case `BtnAnnounce` =>
         sendAnnouncement()

@@ -17,7 +17,7 @@
   if (tourney.endDate != 0) tourney.getEndDate(base.Global.lang, 1) else ""
 }
 
-<div class="container mt-4">
+<div class="container mt-4 mb-5">
     <!-- Compact Tourney Info Card -->
     <div class="card shadow-sm mb-4 card-hero">
         <div class="card-header card-header-hero d-flex justify-content-between align-items-center">
@@ -108,10 +108,13 @@
     @* Durchsagen der Turnierleitung (nur Cloud-Turniere, nur Bearbeiter), siehe services.Announcements *@
     @if(services.Announcements.available(tourney) && base.Global.hasTourneyAccess(tourney)) {
         <div class="card shadow-sm mb-4" data-testid="announce-card">
-            <div class="card-header bg-white">
+            @* Kopfzeile klappt die Karte auf bzw. zu (Zustand je Browser, pages.TourneyInfo.announceOpen) *@
+            <div class="card-header bg-white d-flex justify-content-between align-items-center" role="button" style="cursor: pointer;"
+                 @id(BtnAnnounceToggle, "onclick") aria-expanded="@announceOpen" data-testid="announce-toggle">
                 <h4 class="h6 mb-0 text-dark"><i class="bi bi-megaphone me-2 text-primary"></i>@gM("announce.title")</h4>
+                <i class="announce-caret bi @{if (announceOpen) "bi-chevron-up" else "bi-chevron-down"} text-secondary"></i>
             </div>
-            <div class="card-body">
+            <div class="card-body @if(!announceOpen){d-none}" @id(AnnounceBodyId) data-testid="announce-body">
                 <div class="input-group">
                     <input type="text" class="form-control" @id(InputAnnounce) maxlength="@services.Announcements.MaxLen"
                            placeholder="@gM("announce.placeholder")" aria-label="@gM("announce.title")">
