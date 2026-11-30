@@ -5,7 +5,7 @@ Tags: tournament, table tennis, sports, scalajs, playframework
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 8.0
-Stable tag: 1.5.16
+Stable tag: 1.5.17
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,9 @@ Das Plugin verwendet Semantic Versioning (SemVer) `MAJOR.MINOR.PATCH`. Datenbank
 Alle JavaScript- und CSS-Dateien werden dynamisch mit dem Änderungszeitstempel (`filemtime`) oder der aktuellen Plugin-Version versioniert, sodass Browser-Caches nach Updates sofort invalidiert werden.
 
 == Changelog ==
+
+= 1.5.17 =
+* Konten: Kurzname (Adresse der Turniere ohne Verein) wird automatisch als neutraler Code vergeben; keine Abfrage mehr bei Registrierung und Google-Login.
 
 = 1.5.16 =
 * Website-Variante: Demo-Turnier in der Cloud ohne Kontingent (eingeschränkt, nach 7 Tagen gelöscht); Hinweis auf fehlendes Kontingent gleich beim Start.
