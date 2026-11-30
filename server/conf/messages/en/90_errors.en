@@ -43,7 +43,6 @@ err0269.encounter.started                           = Tie {0} has started, the l
 tourney_limit_reached                               = No quota available for new tournaments. Please buy a quota or ask your club to enable you.
 shortname_short                                     = The short name must be at least 8 characters long.
 shortname_taken                                     = This short name is already taken.
-shortname_exists                                    = The short name is already set; only the administrator can change it.
 member_not_possible                                 = Not possible for this address (no account without a club or not a member of your club).
 club_name_invalid                                   = This name cannot be used (empty or taken as a short name or user name).
 club_name_taken                                     = A club with this name already exists.

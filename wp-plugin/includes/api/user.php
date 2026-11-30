@@ -282,13 +282,6 @@ function pd_api_register_user($request) {
         }
     }
 
-    // Kurzname (Parent der eigenen Turniere ohne Verein): Pflicht, mind. 8 Zeichen, noch nicht vergeben
-    $shortname = trim((string) ($params['shortname'] ?? ''));
-    $short_err = tourney_shortname_error($shortname);
-    if ($short_err !== '') {
-        return ApiHelper::error($short_err, 'Kurzname zu kurz oder bereits vergeben.', '', 'pd_api_register_user', HttpStatus::BAD_REQUEST);
-    }
-
     $username = pd_normalize_username($params['email']);
     $base_username = $username;
     $suffix = 1;
@@ -317,7 +310,7 @@ function pd_api_register_user($request) {
     }
 
     update_user_meta($user_id, 'pd_status', 'email_pending');
-    tourney_user_set_shortname($user_id, $shortname);
+    tourney_user_assign_shortname($user_id);   // neutraler Code als Adresse der Turniere ohne Verein
     
     $hash = wp_generate_password(32, false);
     update_user_meta($user_id, 'pd_verify_hash', $hash);
@@ -396,7 +389,6 @@ function tourney_api_callback_user($request) {
     $quota_owner      = 'user';
     $license_until    = '';
     $shortname        = '';
-    $needs_shortname  = false;
     $org_master       = false;
     $can_create       = false;
     $user_profile     = array('available' => 0, 'executed' => 0, 'history' => array());
@@ -413,7 +405,6 @@ function tourney_api_callback_user($request) {
         $quota_owner      = $owner['type'];
         $license_until    = tourney_owner_license_until($owner);
         $shortname        = (string) get_user_meta($user_id, 'pd_shortname', true);
-        $needs_shortname  = (bool) get_user_meta($user_id, 'pd_needs_shortname', true) && $shortname === '';
         $org_master       = tourney_user_is_org_master($user_id);
         $can_create       = tourney_user_can_create_tourney($current_user);
         $firstname        = $current_user->first_name;
@@ -441,7 +432,6 @@ function tourney_api_callback_user($request) {
         'quota_owner'      => $quota_owner,      // 'club' (Vereinskontingent) oder 'user'
         'license_until'    => $license_until,
         'shortname'        => $shortname,
-        'needs_shortname'  => $needs_shortname,
         'org_master'       => $org_master,
         'can_create'       => $can_create,
         'time'             => current_time('mysql'),

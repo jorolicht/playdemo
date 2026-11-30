@@ -60,7 +60,7 @@ test.describe('UseCase 47: Rechte eines Turnier-Admins begrenzen', () => {
   test('TC-ORG-02 [🌐]: Registrierung übernimmt keinen Organizer aus der Anfrage', async ({ request }) => {
     const email = `orgreg_${stamp}@example.com`;
     const r = await request.post('/wp-json/tourney/v1/auth/register', {
-      data: { email, password: PW, shortname: `orgkurz${stamp}`, organizer: 'Fremder Verein', turnstileToken: 'XXXX.DUMMY.TOKEN.XXXX' },
+      data: { email, password: PW, organizer: 'Fremder Verein', turnstileToken: 'XXXX.DUMMY.TOKEN.XXXX' },
     });
     expect(r.status()).toBe(200);
     const id = String((await r.json()).user_id);

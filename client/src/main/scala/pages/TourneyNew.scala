@@ -209,8 +209,6 @@ object TourneyNew extends BasePage with JsWrapper:
             } else if (err.is("tourney_limit_reached")) {
               dialogs.DlgMsgbox.showLimitReached()   // Hinweis: Kontingent kaufen oder vom Verein freischalten lassen
               base.Messages.gM("tourney_limit_reached")
-            } else if (err.is("shortname_cancelled")) {
-              base.Messages.gM("shortname.askBody")
             } else {
               s"Fehler beim Erstellen des Turniers: ${err.msgCode}"
             }

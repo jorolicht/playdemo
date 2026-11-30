@@ -514,9 +514,6 @@ function tourney_api_create(WP_REST_Request $request) {
 
         // Parent: Verein > Kurzname > Benutzername (ältere Konten) > 'admin'
         $parent_base = ($current_user && $current_user->exists()) ? tourney_user_parent_name($current_user) : 'admin';
-        if ($parent_base === '') {
-            return ApiHelper::error("shortname_required", "Bitte zuerst einen Kurznamen festlegen.", "", "tourney_api_create", HttpStatus::CONFLICT);
-        }
         $parent_slug = sanitize_title($parent_base);
         $parent_title = $parent_base;
 

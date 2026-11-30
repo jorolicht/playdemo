@@ -230,7 +230,7 @@ Die Testfälle sind nach **UseCases / Seiten** strukturiert und berücksichtigen
 - [x] **TC-REG-01 [🌐]:** Mailcatcher REST-API ist erreichbar und einsatzbereit.
 - [x] **TC-REG-02 [🌐]:** Passwortbasierte Registrierung (`subscriber`), Empfang der Aktivierungsmail via Mailcatcher SMTP, Verifizierung per E-Mail-Link, Auto-Login & anschließender Passwort-Login.
 - [x] **TC-REG-03 [🌐]:** Passwortlose Registrierung, E-Mail-Empfang und Aktivierung via Verifizierungslink.
-- [x] **TC-REG-04 [🌐]:** Registrierung legt einen Turnier-Admin (`tourney_admin`) mit Kurzname und Kontingent 0 an, ohne Haken „Turniere verwalten“ und ohne Veranstalter; nach der Bestätigung aktiv (keine Freigabe). Kurzname Pflicht (mind. 8 Zeichen) und eindeutig.
+- [x] **TC-REG-04 [🌐]:** Registrierung legt einen Turnier-Admin (`tourney_admin`, Kontingent 0) mit automatisch vergebenem neutralem Kurznamen (`t-xxxxxxxx`) an, ohne Haken „Turniere verwalten“, Veranstalter- oder Kurzname-Feld; nach der Bestätigung aktiv (keine Freigabe).
 
 ---
 
@@ -555,7 +555,7 @@ Statt der WordPress-Standardseiten: Antrag und neues Passwort in der App, eigene
 Nur Website-Variante (TOURNEY_FWS) und nur mit konfiguriertem OAuth-Client (`WP_GOOGLE_CLIENT_ID/SECRET`). OAuth 2.0 / OpenID Connect mit PKCE als Weiterleitung, kein JavaScript von Google. Google selbst wird im Test simuliert (Test-Codes nur auf Dev).
 ### 45.1 Besucher (🌐)
 - [x] **TC-GL-01 [🌐]:** Button „Mit Google anmelden“ auf der Anmeldung, „Mit Google registrieren“ auf der Registrierung; beim Seitenaufruf keine Anfrage der Seite an Google; Weiterleitung mit Client-ID, Callback-Adresse, Scope `openid email profile`, PKCE S256 und state; Abbruch bei Google → Meldung „abgebrochen“, Parameter aus der Adresszeile entfernt.
-- [x] **TC-GL-02 [🌐]:** Neues Konto über Google: Turnier-Admin (`tourney_admin`, Kontingent 0), Status aktiv, Kurzname wird beim ersten Turnier abgefragt, Vorname übernommen, Google-Kennung gespeichert, Weiterleitung auf die Startseite angemeldet; erneute Anmeldung über die Google-Kennung (auch bei geänderter Adresse) ohne neues Konto.
+- [x] **TC-GL-02 [🌐]:** Neues Konto über Google: Turnier-Admin (`tourney_admin`, Kontingent 0), Status aktiv, neutraler Kurzname automatisch vergeben, Vorname übernommen, Google-Kennung gespeichert, Weiterleitung auf die Startseite angemeldet; erneute Anmeldung über die Google-Kennung (auch bei geänderter Adresse) ohne neues Konto.
 - [x] **TC-GL-03 [🌐]:** Bestehendes Konto mit derselben, von Google bestätigten Adresse wird verknüpft (offene E-Mail-Bestätigung erledigt); ein anderes Google-Konto mit derselben Adresse wird abgewiesen.
 - [x] **TC-GL-04 [🌐]:** Nicht freigeschaltetes Veranstalter-Konto bleibt gesperrt (Meldung, nicht angemeldet).
 - [x] **TC-GL-05 [🌐]:** Server prüft nonce, Zielgruppe (aud) und bestätigte Adresse (jeweils „fehlgeschlagen“, kein Konto angelegt); Callback ohne state-Cookie → „abgelaufen“.
@@ -574,13 +574,12 @@ Der Organizer eines Benutzers bestimmt das Schreibrecht auf Turniere (`tourney_u
 - [x] **TC-ORG-03 [🌐]:** Turnier-Admin (angemeldet, gültige Nonce): `POST /wp/v2/posts` und `/wp/v2/media` → 403, `save-json` → 404; `GET /wp/v2/pages` → 200.
 
 ## 48. UseCase: Kontoverwaltung mit Vereinen (`account_mgmt.spec.ts`, `doc/AccountMgmt.md`)
-Jedes Konto ist Turnier-Admin mit Kontingent 0. Vereins-Admins (`pd_org_master`) nehmen Turnier-Admins ohne Verein auf und entfernen eigene Mitglieder; Kontingent und Lizenz gelten gemeinsam für den Verein (`club_profile`, `club_license_until` am Vereins-Post). Ohne Verein liegen Turniere unter dem Kurznamen.
+Jedes Konto ist Turnier-Admin mit Kontingent 0. Vereins-Admins (`pd_org_master`) nehmen Turnier-Admins ohne Verein auf und entfernen eigene Mitglieder; Kontingent und Lizenz gelten gemeinsam für den Verein (`club_profile`, `club_license_until` am Vereins-Post). Ohne Verein liegen Turniere unter dem Kurznamen (neutraler Code `t-xxxxxxxx`, automatisch vergeben).
 ### 48.1 Turnier-Admin (🌐)
 - [x] **TC-AM-01 [🌐]:** Ohne Kontingent: `create` → 403 `tourney_limit_reached`; in der App Hinweis „Kontingent kaufen oder vom Verein freischalten lassen“ mit Button „Zu den Preisen“; Kurzname als Veranstalter vorgeschlagen.
-- [x] **TC-AM-04 [🌐]:** Kurzname nach Google-Login: `create` → 409 `shortname_required`; zu kurz, vergeben (Kurzname, Benutzername, Verein) abgewiesen; danach nur durch den Administrator änderbar; Turnier unter `/tourney/<Kurzname>/`.
-- [x] **TC-AM-05 [🌐]:** Kurzname-Abfrage gleich nach der Anmeldung; abgebrochen: erneut beim ersten Turnier ohne Verein (ungültiger Name: erneute Abfrage mit Fehler).
+- [x] **TC-AM-04 [🌐]:** Älteres Google-Konto ohne Kurzname bekommt beim ersten Turnier einen neutralen Code, Turnier unter `/tourney/<Code>/`; kein Endpunkt zum Selbstsetzen; Prüfung für Änderungen durch den Administrator (zu kurz, vergeben als Kurzname, Benutzername oder Verein).
 - [x] **TC-AM-11 [🌐]:** Ohne Kontingent: Hinweis gleich bei „Ganzes Turnier“ und „Wettbewerb starten“ (kein Formular); „Demo starten“ legt ein Demo-Turnier ohne Kontingent an, nach der Einrichtung gesperrt (`players-sync`, `clubs-sync`, `tourney-sync`, `meta-data` → 403 `demo_locked`, Stages frei), nicht in der Suche, noindex; ein zweites ersetzt das erste, abgelaufene werden gelöscht.
-- [x] **TC-AM-12 [🌐]:** Neues Konto über Google: Kurzname gleich nach der Anmeldung abgefragt, danach nicht mehr.
+- [x] **TC-AM-12 [🌐]:** Neues Konto über Google: neutraler Kurzname automatisch vergeben, keine Abfrage.
 - [x] **TC-AM-08 [🌐]:** Ohne `upload_files`: Logo des eigenen Turniers hochladbar, `/wp/v2/media` → 403.
 ### 48.2 Vereins-Admin (🌐)
 - [x] **TC-AM-02 [🌐]:** Aufnehmen über die E-Mail (eigenes Kontingent geht auf den Verein über); Turnier des Mitglieds unter dem Verein, gebucht beim Verein; Vereins-Admin darf es bearbeiten, fremder Verein nicht; fremde Mitglieder, Spielerkonten und unbekannte Adressen mit derselben Antwort abgewiesen; Vereins-Admin nicht entfernbar; nach dem Entfernen kein Schreibrecht, nichts geht zurück.

@@ -110,7 +110,6 @@ object StartManager extends ComWrapper:
     res match {
       case Right(_)  => comps.Navbar.openTourneyView(TourneyDB.tourney)
       case Left(err) if err.is("tourney_limit_reached") => dialogs.DlgMsgbox.showLimitReached()
-      case Left(err) if err.is("shortname_cancelled")   => ()   // Kurzname-Abfrage abgebrochen
       case Left(err) => dialogs.DlgMsgbox.show(gM("startNew.demoFailed", err.msgCode), gM("startNew.demoFailedTitle"), List(BoxButton.Ok))
     }
 

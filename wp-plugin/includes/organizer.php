@@ -7,7 +7,9 @@
  *   Post-Meta am Vereins-Post.
  * - Vereins-Admin: Benutzer-Meta `pd_org_master` = '1' (setzt nur der Administrator); darf bei Turnier-Admins ohne
  *   Verein den eigenen Verein eintragen und bei eigenen Mitgliedern wieder löschen.
- * - Kurzname: Benutzer-Meta `pd_shortname` (mind. 8 Zeichen, eindeutig); Parent der Turniere ohne Verein.
+ * - Kurzname: Benutzer-Meta `pd_shortname`, neutraler Code (t-xxxxxxxx), automatisch bei Registrierung bzw. erstem
+ *   Google-Login vergeben (keine Personendaten in der URL, keine Vereinsnamen); Parent der Turniere ohne Verein.
+ *   Ändern nur durch den Administrator (mind. 8 Zeichen, eindeutig).
  * - Kontingent-Inhaber ("owner"): Verein, wenn der Benutzer einen Organizer hat, sonst der Benutzer selbst.
  */
 
@@ -435,6 +437,37 @@ function tourney_shortname_error( $name, $user_id = 0 ) {
 }
 
 /**
+ * Erzeugt einen neutralen, noch nicht vergebenen Kurznamen: "t-" und 8 Zeichen ohne verwechselbare (0/o, 1/l/i).
+ *
+ * @return string Kurzname.
+ */
+function tourney_generate_shortname() {
+    $chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+    do {
+        $code = 't-';
+        for ( $i = 0; $i < 8; $i++ ) {
+            $code .= $chars[ random_int( 0, strlen( $chars ) - 1 ) ];
+        }
+    } while ( tourney_shortname_error( $code ) !== '' );
+    return $code;
+}
+
+/**
+ * Vergibt einem Benutzer ohne Kurznamen einen neutralen Code.
+ *
+ * @param int $user_id Benutzer-ID.
+ * @return string Kurzname.
+ */
+function tourney_user_assign_shortname( $user_id ) {
+    $short = (string) get_user_meta( $user_id, 'pd_shortname', true );
+    if ( $short === '' ) {
+        $short = tourney_generate_shortname();
+        tourney_user_set_shortname( $user_id, $short );
+    }
+    return $short;
+}
+
+/**
  * Setzt den Kurznamen eines Benutzers (ohne Prüfung, siehe tourney_shortname_error).
  *
  * @param int    $user_id Benutzer-ID.
@@ -452,7 +485,7 @@ function tourney_user_set_shortname( $user_id, $name ) {
  * Name, unter dem die Turniere eines Benutzers angelegt werden: Verein > Kurzname > Benutzername.
  *
  * @param WP_User $user Benutzer.
- * @return string Name ("" = Kurzname fehlt noch, z. B. nach dem Google-Login).
+ * @return string Name.
  */
 function tourney_user_parent_name( $user ) {
     $org = (string) get_user_meta( $user->ID, 'organizer', true );
@@ -463,22 +496,18 @@ function tourney_user_parent_name( $user ) {
     if ( $short !== '' ) {
         return $short;
     }
+    // Konten aus der Zeit der Kurzname-Abfrage (Google-Login 1.5.15/1.5.16): jetzt automatisch vergeben
     if ( get_user_meta( $user->ID, 'pd_needs_shortname', true ) ) {
-        return '';
+        return tourney_user_assign_shortname( $user->ID );
     }
     return (string) $user->user_login;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// REST: Kurzname, Mitglieder (Vereins-Admin), Vereine und Umbenennen (Administrator)
+// REST: Mitglieder (Vereins-Admin), Vereine und Umbenennen (Administrator)
 // ---------------------------------------------------------------------------------------------------------------
 
 add_action( 'rest_api_init', function () {
-    register_rest_route( 'tourney/v1', '/auth/shortname', array(
-        'methods'             => 'POST',
-        'callback'            => 'tourney_api_set_shortname',
-        'permission_callback' => 'is_user_logged_in',
-    ) );
     register_rest_route( 'tourney/v1', '/org/members', array(
         'methods'             => 'GET',
         'callback'            => 'tourney_api_org_members',
@@ -505,26 +534,6 @@ add_action( 'rest_api_init', function () {
         'permission_callback' => function () { return current_user_can( 'manage_options' ); },
     ) );
 } );
-
-/**
- * POST auth/shortname {name}: Kurzname setzen, nur wenn noch keiner gesetzt ist (ändern nur durch den Administrator).
- *
- * @param WP_REST_Request $request Anfrage.
- * @return array|WP_Error
- */
-function tourney_api_set_shortname( WP_REST_Request $request ) {
-    $uid  = get_current_user_id();
-    $name = (string) ( $request->get_json_params()['name'] ?? '' );
-    if ( (string) get_user_meta( $uid, 'pd_shortname', true ) !== '' ) {
-        return ApiHelper::error( 'shortname_exists', 'Der Kurzname ist bereits gesetzt.', '', 'tourney_api_set_shortname', HttpStatus::CONFLICT );
-    }
-    $err = tourney_shortname_error( $name, $uid );
-    if ( $err !== '' ) {
-        return ApiHelper::error( $err, 'Kurzname ungültig oder vergeben.', '', 'tourney_api_set_shortname', HttpStatus::BAD_REQUEST );
-    }
-    tourney_user_set_shortname( $uid, $name );
-    return array( 'success' => true, 'shortname' => (string) get_user_meta( $uid, 'pd_shortname', true ) );
-}
 
 /**
  * GET org/members: Mitglieder des eigenen Vereins.

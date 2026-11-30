@@ -475,9 +475,6 @@ reg.displayName                                     = Anzeigename
 reg.displayNamePlh                                  = Max Mustermann
 reg.email                                           = E-Mail Adresse
 reg.password                                        = Passwort (min. 8 Zeichen)
-reg.shortname                                       = Kurzname (Adresse Ihrer Turniere)
-reg.shortnamePlh                                    = z. B. tt-mustermann
-reg.shortnameHint                                   = Mindestens 8 Zeichen, noch nicht vergeben. Ihre Turniere ohne Verein erscheinen unter /tourney/<Kurzname>/. Ändern nur durch den Administrator.
 reg.btnSubmit                                       = Registrieren & Verifizierungsemail senden
 
 ###
@@ -632,8 +629,6 @@ msgbox.code                                         = Code:
 msgbox.callStack                                    = CallStack:
 msgbox.hintTitle                                    = Hinweis
 msgbox.toPricing                                    = Zu den Preisen
-shortname.askTitle                                  = Kurzname festlegen
-shortname.askBody                                   = Turniere ohne Verein erscheinen unter /tourney/<Kurzname>/. Bitte einen Kurznamen mit mindestens 8 Zeichen wählen (später nur durch den Administrator änderbar).
 myclub.title                                        = Mein Verein
 myclub.noAccess                                     = Diese Seite steht nur Vereins-Admins zur Verfügung.
 myclub.hint                                         = Mitglieder bearbeiten alle Turniere des Vereins und nutzen sein gemeinsames Kontingent. Aufnehmen lassen sich Konten ohne Verein (bisheriges Kontingent geht auf den Verein über).

@@ -9,7 +9,6 @@ export class UserRegistrationPage {
   readonly passwordlessSwitch: Locator;
   readonly passwordContainer: Locator;
   readonly passwordInput: Locator;
-  readonly shortnameInput: Locator;
   readonly submitBtn: Locator;
   readonly successView: Locator;
 
@@ -19,7 +18,6 @@ export class UserRegistrationPage {
     this.passwordlessSwitch = page.locator('input[id*="PasswordlessSwitch"]');
     this.passwordContainer = page.locator('div[id*="PasswordContainer"]');
     this.passwordInput = page.locator('input[id*="PasswordId"]');
-    this.shortnameInput = page.locator('input[id*="ShortnameId"]');
     this.submitBtn = page.locator('button[id*="BtnSubmit"]');
     this.successView = page.locator('.registration-success-view');
   }
@@ -32,11 +30,8 @@ export class UserRegistrationPage {
   async register(options: {
     email: string;
     password?: string;
-    /** Kurzname (Pflicht, mind. 8 Zeichen); ohne Angabe eindeutig aus Zeitstempel und Zufall. */
-    shortname?: string;
   }) {
     await this.emailInput.fill(options.email);
-    await this.shortnameInput.fill(options.shortname ?? `kurz${Date.now()}${Math.floor(Math.random() * 1000)}`);
 
     if (options.password) {
       if (await this.passwordlessSwitch.isChecked()) {

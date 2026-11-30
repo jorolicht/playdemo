@@ -17,7 +17,6 @@ object UserRegistration extends BasePage with JsWrapper with services.ComWrapper
   val PasswordlessSwitch: HtmlId = genId(name)
   val PasswordContainer:  HtmlId = genId(name)
   val PasswordId:         HtmlId = genId(name)
-  val ShortnameId:        HtmlId = genId(name)
   val BtnSubmit:          HtmlId = genId(name)
   val BtnGoogle:          HtmlId = genId(name)
 
@@ -45,12 +44,10 @@ object UserRegistration extends BasePage with JsWrapper with services.ComWrapper
     val email   = getInput(gE(EmailId))
     val isPasswordless = gE(PasswordlessSwitch).asInstanceOf[dom.html.Input].checked
     val pwd     = if (!isPasswordless) getInput(gE(PasswordId)) else ""
-    val shortname = getInput(gE(ShortnameId)).trim
 
     // Validierung
     if (!email.contains("@")) { dom.window.alert("Email ungültig"); return }
     if (!isPasswordless && pwd.length < 8) { dom.window.alert("Passwort muss mind. 8 Zeichen haben"); return }
-    if (shortname.length < 8) { dom.window.alert(base.Messages.gM("shortname_short")); return }
 
     // Turnstile Token (falls konfiguriert)
     val turnstileElements = dom.document.getElementsByName("cf-turnstile-response")
@@ -63,7 +60,6 @@ object UserRegistration extends BasePage with JsWrapper with services.ComWrapper
     val data = Map(
       "email"     -> email,
       "password"  -> pwd,
-      "shortname" -> shortname,
       "turnstileToken" -> turnstileToken
     )
 

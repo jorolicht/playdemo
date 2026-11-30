@@ -12,8 +12,7 @@
  *    Startseite (Erfolg) bzw. auf returnUrl?tourney_google=<Fehlercode> weiter.
  *
  * Konten: zuerst über user_meta pd_google_sub; sonst über die von Google bestätigte E-Mail-Adresse (Verknüpfung);
- * sonst neues Konto mit Rolle tourney_admin (Kontingent 0), Status active; der Kurzname wird beim ersten Turnier ohne
- * Verein abgefragt. Ältere Veranstalter-Konten, die noch nicht freigeschaltet sind (organizer_pending), bleiben gesperrt.
+ * sonst neues Konto mit Rolle tourney_admin (Kontingent 0), Status active, mit automatisch vergebenem Kurznamen. Ältere Veranstalter-Konten, die noch nicht freigeschaltet sind (organizer_pending), bleiben gesperrt.
  *
  * Konfiguration: Umgebungsvariablen WP_GOOGLE_CLIENT_ID und WP_GOOGLE_CLIENT_SECRET (Docker .env). In der Google Cloud
  * Console muss als Weiterleitungs-URI <home>/wp-json/tourney/v1/auth/google/callback eingetragen sein.
@@ -213,7 +212,7 @@ function tourney_google_user($claims) {
             return 'failed';
         }
         update_user_meta($uid, 'pd_status', 'active');
-        update_user_meta($uid, 'pd_needs_shortname', '1');   // Kurzname wird beim ersten Turnier ohne Verein abgefragt
+        tourney_user_assign_shortname($uid);   // neutraler Code als Adresse der Turniere ohne Verein
         $user = get_user_by('id', $uid);
     }
 

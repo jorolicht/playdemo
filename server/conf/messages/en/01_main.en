@@ -475,9 +475,6 @@ reg.displayName                                     = Display Name
 reg.displayNamePlh                                  = John Doe
 reg.email                                           = Email Address
 reg.password                                        = Password (min. 8 characters)
-reg.shortname                                       = Short name (address of your tournaments)
-reg.shortnamePlh                                    = e.g. tt-smithson
-reg.shortnameHint                                   = At least 8 characters, not yet taken. Your tournaments without a club appear under /tourney/<short name>/. Can only be changed by the administrator.
 reg.btnSubmit                                       = Register & Send Verification Email
 
 ###
@@ -632,8 +629,6 @@ msgbox.code                                         = Code:
 msgbox.callStack                                    = CallStack:
 msgbox.hintTitle                                    = Note
 msgbox.toPricing                                    = To pricing
-shortname.askTitle                                  = Choose a short name
-shortname.askBody                                   = Tournaments without a club appear under /tourney/<short name>/. Please choose a short name with at least 8 characters (can later only be changed by the administrator).
 myclub.title                                        = My club
 myclub.noAccess                                     = This page is only available to club admins.
 myclub.hint                                         = Members edit all tournaments of the club and use its shared quota. Accounts without a club can be added (their previous quota is transferred to the club).

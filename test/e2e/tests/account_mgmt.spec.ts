@@ -215,51 +215,22 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     expect(ownAvail(member)).toBe(0);
   });
 
-  test('TC-AM-04 [🌐]: Kurzname: Pflicht beim ersten Turnier nach Google-Login, mind. 8 Zeichen, eindeutig, danach nur durch den Administrator änderbar', async ({ baseURL }) => {
+  test('TC-AM-04 [🌐]: Kurzname: älteres Google-Konto ohne Kurzname bekommt beim ersten Turnier einen neutralen Code; Änderung nur durch den Administrator', async ({ baseURL }) => {
     const g = mkUser('goog', { needsShortname: true, avail: 1 });
-    const taken = mkUser('taken', { shortname: `amtaken${stamp}` });
     const a = await api(g, baseURL!);
-    const r = await a.create(`AM Google ${stamp}`);
-    expect(r.status()).toBe(409);
-    expect((await r.json()).msgCode).toBe('shortname_required');
-    expect((await (await a.get('user/')).json()).needs_shortname).toBe(true);
-
-    expect((await (await a.post('auth/shortname', { name: 'kurz' })).json()).msgCode).toBe('shortname_short');
-    expect((await (await a.post('auth/shortname', { name: `amtaken${stamp}` })).json()).msgCode).toBe('shortname_taken');
-    expect((await (await a.post('auth/shortname', { name: taken.login })).json()).msgCode).toBe('shortname_taken');   // Benutzername eines anderen
-    expect((await (await a.post('auth/shortname', { name: CLUB })).json()).msgCode).toBe('shortname_taken');          // Verein
-    expect((await a.post('auth/shortname', { name: `amgoogle${stamp}` })).status()).toBe(200);
-    expect((await a.post('auth/shortname', { name: `amanders${stamp}` })).status()).toBe(409);
-
     const cr = await a.create(`AM Google ${stamp}`);
     expect(cr.status()).toBe(200);
-    expect((await cr.json()).slug).toContain(`/amgoogle${stamp}/`);
-  });
+    const short = wp(`user meta get ${g.id} pd_shortname`);
+    expect(short).toMatch(/^t-[a-hj-km-np-z2-9]{8}$/);
+    expect((await cr.json()).slug).toContain(`/${short}/`);
+    expect((await a.post('auth/shortname', { name: `amanders${stamp}` })).status()).toBe(404);   // kein Endpunkt mehr
 
-  test('TC-AM-05 [🌐]: Kurzname-Abfrage nach der Anmeldung; abgebrochen: erneut beim ersten Turnier ohne Verein', async ({ page }) => {
-    const g = mkUser('googui', { needsShortname: true, avail: 1 });
-    await uiLogin(page, g);
-    // gleich nach der Anmeldung gefragt; abgebrochen: erneut beim ersten Turnier
-    const first = page.locator('#DlgMsgbox_ModalId');
-    await expect(first).toContainText('Kurzname festlegen', { timeout: 10000 });
-    await first.locator('#BoxButton_Cancel').click();
-    await expect(first).not.toBeVisible();
-    await page.evaluate(() => (window as any).appLoadPage('TourneyNew', ''));
-    await page.locator('#tn-name').fill(`AM Google UI ${stamp}`);
-    await page.locator('#tn-organizer').fill('Mein Veranstalter');
-    await page.locator('#tn-start').fill('2026-12-12');
-    await page.locator('#tn-end').fill('2026-12-12');
-    await page.locator('button[id*="TourneyNew_BtnSave"]').first().click();
-    const dlg = page.locator('#DlgMsgbox_ModalId');
-    await expect(dlg).toContainText('Kurzname festlegen', { timeout: 10000 });
-    await dlg.locator('textarea').fill('zu kurz');
-    await dlg.getByRole('button', { name: /OK/i }).click();
-    await expect(dlg).toContainText('muss mindestens 8 Zeichen lang sein', { timeout: 10000 });   // zweite Abfrage mit Fehler
-    await expect(dlg.locator('textarea')).toHaveValue('');
-    await dlg.locator('textarea').fill(`amgoogui${stamp}`);
-    await dlg.getByRole('button', { name: /OK/i }).click();
-    await expect(page.locator('body')).toContainText('wurde erfolgreich erstellt', { timeout: 15000 });
-    expect(wp(`user meta get ${g.id} pd_shortname`)).toBe(`amgoogui${stamp}`);
+    // Administrator (Prüfung): zu kurz, vergeben (Kurzname, Benutzername, Verein)
+    const taken = mkUser('taken', { shortname: `amtaken${stamp}` });
+    expect(php(`echo tourney_shortname_error("kurz", ${g.id});`)).toBe('shortname_short');
+    expect(php(`echo tourney_shortname_error("amtaken${stamp}", ${g.id});`)).toBe('shortname_taken');
+    expect(php(`echo tourney_shortname_error("${taken.login}", ${g.id});`)).toBe('shortname_taken');
+    expect(php(`echo tourney_shortname_error("${CLUB}", ${g.id});`)).toBe('shortname_taken');
   });
 
   test('TC-AM-06 [🌐]: Umbenennen eines Vereins: Mitglieder und Turniere umgestellt, alte Adresse leitet weiter', async ({ request }) => {
@@ -384,7 +355,7 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     expect(slug).not.toBe('');
   });
 
-  test('TC-AM-12 [🌐]: Neues Konto über Google: Kurzname wird gleich nach der Anmeldung abgefragt', async ({ page }) => {
+  test('TC-AM-12 [🌐]: Neues Konto über Google: neutraler Kurzname automatisch, keine Abfrage', async ({ page }) => {
     const email = `amgnew_${stamp}@example.com`;
     await page.route(/\/wp-json\/tourney\/v1\/auth\/google\/start/, async route => {
       const res = await route.fetch({ maxRedirects: 0 });
@@ -400,16 +371,13 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     });
     await page.goto('/login/');
     await page.locator('[data-testid="google-login"]').click();
-    const dlg = page.locator('#DlgMsgbox_ModalId');
-    await expect(dlg).toContainText('Kurzname festlegen', { timeout: 15000 });
+    await page.waitForURL(u => !u.pathname.includes('/wp-json/'), { timeout: 15000 });
+    await page.waitForLoadState('networkidle');
     const id = wp(`user get ${email} --field=ID`);
     users.push(id);
-    await dlg.locator('textarea').fill(`amgnew${stamp}`);
-    await dlg.getByRole('button', { name: /OK/i }).click();
-    await expect.poll(() => { try { return wp(`user meta get ${id} pd_shortname`); } catch { return ''; } }, { timeout: 10000 }).toBe(`amgnew${stamp}`);
-    await page.goto('/');
+    expect(wp(`user meta get ${id} pd_shortname`)).toMatch(/^t-[a-hj-km-np-z2-9]{8}$/);
     await page.waitForTimeout(1000);
-    await expect(dlg).not.toBeVisible();   // nicht erneut gefragt
+    await expect(page.locator('#DlgMsgbox_ModalId')).not.toBeVisible();   // keine Abfrage
   });
 
   test('TC-AM-13 [🌐]: Früheres Testturnier (Payhip TFtlu) wird nicht mehr gutgeschrieben; Preisseite ohne Testturnier', async ({ page, request }) => {

@@ -33,11 +33,6 @@
                         <input @id(PasswordId) type="password" class="form-control" placeholder="Mindestens 8 Zeichen">
                     </div>
                     
-                    <div class="mb-3">
-                        <label class="form-label">@gM("reg.shortname")</label>
-                        <input @id(ShortnameId) type="text" class="form-control" minlength="8" maxlength="40" placeholder="@gM("reg.shortnamePlh")" data-testid="reg-shortname">
-                        <div class="form-text text-muted small">@gM("reg.shortnameHint")</div>
-                    </div>
 
                     <!-- Optional: Cloudflare Turnstile -->
                     @if(base.Global.turnstileSitekey.nonEmpty) {
