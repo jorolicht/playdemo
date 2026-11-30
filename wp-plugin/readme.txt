@@ -5,7 +5,7 @@ Tags: tournament, table tennis, sports, scalajs, playframework
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 8.0
-Stable tag: 1.5.17
+Stable tag: 1.5.18
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,10 @@ Das Plugin verwendet Semantic Versioning (SemVer) `MAJOR.MINOR.PATCH`. Datenbank
 Alle JavaScript- und CSS-Dateien werden dynamisch mit dem Änderungszeitstempel (`filemtime`) oder der aktuellen Plugin-Version versioniert, sodass Browser-Caches nach Updates sofort invalidiert werden.
 
 == Changelog ==
+
+= 1.5.18 =
+* Ergebniseingabe: Aufgabe und kampflose Spiele nach den WO-Regeln (Auffüllen bis zum Sieg, 0:11 je Satz, offene Spiele Ausgeschiedener automatisch kampflos).
+* click-TT-Export: Prüfung vor dem Export, Liste der in click-TT zu kennzeichnenden Spiele, Kurzanleitung; Zuordnung der Konkurrenz und der Doppel korrigiert.
 
 = 1.5.17 =
 * Konten: Kurzname (Adresse der Turniere ohne Verein) wird automatisch als neutraler Code vergeben; keine Abfrage mehr bei Registrierung und Google-Login.
