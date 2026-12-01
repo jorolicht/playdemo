@@ -73,6 +73,16 @@ services:
       - "traefik.http.routers.wordpress.rule=Host(`${MY_DOMAIN}`) && PathPrefix(`/`)"
       - "traefik.http.routers.wordpress.tls=true"
       - "traefik.http.services.wordpress.loadbalancer.server.port=80"
+      # XML-RPC sperren, bevor WordPress startet (Passwort-Raten per system.multicall): eigener Router für
+      # /xmlrpc.php mit einer IP-Freigabe, die niemand erfüllt -> Traefik antwortet selbst mit 403
+      - "traefik.http.routers.xmlrpc.entrypoints=websecure"
+      - "traefik.http.routers.xmlrpc.tls.certresolver=myresolver"
+      - "traefik.http.routers.xmlrpc.rule=Host(`${MY_DOMAIN}`) && Path(`/xmlrpc.php`)"
+      - "traefik.http.routers.xmlrpc.priority=1000"
+      - "traefik.http.routers.xmlrpc.tls=true"
+      - "traefik.http.routers.xmlrpc.service=wordpress"
+      - "traefik.http.routers.xmlrpc.middlewares=xmlrpc-deny"
+      - "traefik.http.middlewares.xmlrpc-deny.ipallowlist.sourcerange=127.0.0.1/32"
       - "traefik.docker.network=proxy"
     networks:
       - proxy

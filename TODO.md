@@ -87,4 +87,4 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 
 ## Sicherheit
 - [x] `xmlrpc.php` abschalten: 403 im Plugin, nur Website (1.5.28, E2E TC-ORG-04)
-- [ ] optional: `xmlrpc.php` schon im Reverse-Proxy sperren (kein PHP-Start für Bot-Anfragen)
+- [x] `xmlrpc.php` zusätzlich im Reverse-Proxy (Traefik) gesperrt, kein PHP-Start für Bot-Anfragen (docker-compose.yml, beide Server 01.12.2026)
