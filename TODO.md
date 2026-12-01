@@ -1,0 +1,74 @@
+# TODO Liste
+
+Stand: 01.12.2026 (rolicht.de und turnier-service.info 1.5.23)
+
+Verweise auf `doc/…` (AccountMgmt.md, Competitor.md, OfflineSwitching.md) sind lokale Notizen und nicht im Repository.
+
+## Features
+
+- [x] Schiri
+- [x] Schweizer System
+- [x] Test Ko nach Gruppe
+- [x] Urkunden
+- [x] ClickTT Update 
+- [x] ClickTT XML erzeugen mit Matches
+- [x] Life View aktuelle Spiele
+- [x] Spieler Ergebnis Selbsteingabe
+- [x] Turnierhomepage mit Zusatzinfo (Checkbox in TurnierInfo)
+- [x] Schweizer-System mit WASM
+- [ ] Master/Slave Konzept
+- [x] Mannschaftswettbewerbe
+- [x] Password Reset ersetzen durch eigenes Reset (1.5.12)
+- [x] Social Media (Instagramm/Facebook)
+- [x] Google Login/Registration (1.5.13, Website)
+- [x] News, History
+- [x] Private Tourney
+- [x] PWA Standalone WebApp
+- [x] Web Page Counter
+- [x] SEO Search Engine Optimization
+- [x] TreeView für Stage/SubReiter
+- [ ] Allgemeines App Gerüst
+- [x] Keine Drittanbieter beim Seitenaufruf (Bootstrap, Icons, Schrift lokal; Payhip als Link) (1.5.13)
+- [x] Account Management: Vereine, Vereins-Admin („Mein Verein“), gemeinsames Kontingent/Lizenz, Registrierung als Turnier-Admin mit Kontingent 0, Kurzname als neutraler Code (1.5.15–1.5.17, siehe doc/AccountMgmt.md)
+- [x] Payhip-Webhook mit Signaturprüfung, kein kostenloses Testturnier mehr (1.5.15/1.5.16)
+- [x] Demo-Turnier in der Cloud ohne Kontingent, eingeschränkt (1.5.16)
+- [x] Aufgabe und w.o. nach den WO-Regeln (1.5.18)
+- [x] click-TT-Export: Prüfung, Kennzeichnungsliste, Kurzanleitung, Konkurrenz-/Doppel-Zuordnung (1.5.18)
+
+### click-TT / DTTB-Schnittstelle (siehe doc/Competitor.md, Punkt 1)
+- [ ] Nachweis: Testturnier mit echtem Ergebnis-Importer in click-TT einspielen
+- [ ] Referenzdatei (MKTT-Export) beschaffen und vergleichen (Golden-File-Test)
+- [ ] Export-Dateiname = Name der eingelesenen Teilnehmer-XML
+- [ ] Rundennamen im Export fest auf Deutsch
+- [ ] Export mit Doppel-Ergebnissen testen (Demo hat keine Doppel-Spiele)
+- [ ] optional: Datei „Ergebnisse löschen“
+- [ ] DTTB-Ausschreibung Schnittstelle Turnierwelt (Anfang 2027) verfolgen, Zertifizierung
+
+### Wettbewerb (siehe doc/Competitor.md)
+- [ ] Halle ohne Internet: mehrere Geräte lokal, Abgleich bei Netz (Skizze: doc/OfflineSwitching.md)
+  - [x] Stufe 0: Hilfe „Internet in der Halle“ (mobiler Router/Hotspot)
+- [ ] Tischplan der Halle und Hallenmonitor (Anzeigemodus mit Bildwechsel)
+- [ ] Bezahlstatus („bezahlt“/„anwesend“) vor der Auslosung
+- [ ] Turnierserien (Wertung über mehrere Turniere)
+
+## Test
+- [x] PassKey passwordlose Authentisierung und Registrierung
+- [x] Nutzung ohne Anmeldung
+- [ ] TTR-Veränderung Berechnung
+- [x] Doppel-Spiele
+- [x] 3 bzw. 7 Gewinnsätze
+- [x] Limit bei pay per use
+- [x] Pay 1 = 0, € 3 = 19,90€, 10 = 59,90€ (kostenloses Testturnier seit 1.5.16 entfallen)
+- [x] Test Turnier/Wettbewerb Tage/Zeiten
+- [x] Kontoverwaltung, Vereine, Demo (E2E TC-AM-01..13)
+- [x] Aufgabe/w.o., click-TT-Export (E2E TC-WO-01..04, WalkoverSuite)
+
+## Manuelle Tests
+- [x] PassKey passwordlose Authentisierung und Registrierung
+- [ ] Payhip - Testkauf (mit Signaturprüfung, rolicht.de und turnier-service.info)
+- [x] Google-Login auf turnier-service.info
+- [ ] click-TT Ergebnisimport mit echtem Turniermodul
+- [ ] Plugin-Test
+
+## Deploy
+- [x] 1.5.23 auf turnier-service.info (01.12.2026)
