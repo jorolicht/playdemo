@@ -1,6 +1,6 @@
 # TODO Liste
 
-Stand: 01.12.2026 (rolicht.de und turnier-service.info 1.5.27)
+Stand: 01.12.2026 (rolicht.de und turnier-service.info 1.5.28)
 
 Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md, HallPlan.md, OfflineSwitching.md) sind lokale Notizen und nicht im Repository.
 
@@ -83,7 +83,8 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [ ] Plugin-Test
 
 ## Deploy
-- [x] 1.5.27 auf rolicht.de und turnier-service.info (01.12.2026)
+- [x] 1.5.28 auf rolicht.de und turnier-service.info (01.12.2026)
 
 ## Sicherheit
-- [ ] `xmlrpc.php` abschalten (Brute-Force-Versuche auf turnier-service.info am 01.12.2026, App braucht XML-RPC nicht)
+- [x] `xmlrpc.php` abschalten: 403 im Plugin, nur Website (1.5.28, E2E TC-ORG-04)
+- [ ] optional: `xmlrpc.php` schon im Reverse-Proxy sperren (kein PHP-Start für Bot-Anfragen)
