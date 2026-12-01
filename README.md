@@ -455,6 +455,11 @@ Entwicklungsumgebung.
    docker exec wp-cli-instance chown -R 33:33 /var/www/html
    ```
 
+**Kurzweg für Plugin-Releases** (Schritte 4–5 ohne Änderungen an Compose oder Images):
+`server/docker/prod/deploy_plugin.sh <ssh-ziel> <version>` im Projektverzeichnis. Das Skript sichert per `backup.sh`,
+überträgt beide ZIPs mit Prüfsumme, installiert das Plugin (als `www-data`), veröffentlicht das Embed-ZIP samt
+`tourney-embed-latest.zip` und setzt `MINOR`/`PATCH`/`APP_DATE` in der Server-`.env`.
+
 Der **Download-Bereich** (`/downloads/`) wird von einem eigenen nginx-Container ausgeliefert und enthält nur die
 Plugin-Variante zum Einbetten (`tourney-embed-*.zip`). `tourney-embed-latest.zip` ist die feste Adresse für externe Links.
 
