@@ -1,6 +1,6 @@
 # TODO Liste
 
-Stand: 01.12.2026 (rolicht.de und turnier-service.info 1.5.23)
+Stand: 01.12.2026 (rolicht.de und turnier-service.info 1.5.24)
 
 Verweise auf `doc/…` (AccountMgmt.md, API.md, Competitor.md, OfflineSwitching.md) sind lokale Notizen und nicht im Repository.
 
@@ -50,7 +50,7 @@ Verweise auf `doc/…` (AccountMgmt.md, API.md, Competitor.md, OfflineSwitching.
 - [ ] Tischplan der Halle und Hallenmonitor (Anzeigemodus mit Bildwechsel)
 - [ ] Bezahlstatus („bezahlt“/„anwesend“) vor der Auslosung
 - [ ] Turnierserien (Wertung über mehrere Turniere)
-- [x] Hallenaushang zum Ausdrucken: Turniername, QR-Code, Hinweis auf „Mein Turnier“ (nur Cloud-Turniere, E2E TC-MT-07/08)
+- [x] Hallenaushang zum Ausdrucken: Turniername, QR-Code, Hinweis auf „Mein Turnier“ (nur Cloud-Turniere, 1.5.24, E2E TC-MT-07/08)
 
 ### Architektur / Play-Server (siehe doc/API.md)
 - [x] Schnittstellen Client ↔ WordPress-API beschrieben, inkl. Messung und Einschätzung Cache im Play-Server (doc/API.md, Abschnitte 12/13)
@@ -79,4 +79,4 @@ Verweise auf `doc/…` (AccountMgmt.md, API.md, Competitor.md, OfflineSwitching.
 - [ ] Plugin-Test
 
 ## Deploy
-- [x] 1.5.23 auf turnier-service.info (01.12.2026)
+- [x] 1.5.24 auf rolicht.de und turnier-service.info (01.12.2026)
