@@ -577,6 +577,7 @@ Der Organizer eines Benutzers bestimmt das Schreibrecht auf Turniere (`tourney_u
 - [x] **TC-ORG-01 [🌐]:** Profil speichern als Turnier-Admin mit fremdem Verein: Organizer unverändert; `wp-admin/profile.php` leitet auf die Startseite.
 - [x] **TC-ORG-02 [🌐]:** Registrierung mit Feld `organizer` über die API: kein Organizer gespeichert.
 - [x] **TC-ORG-03 [🌐]:** Turnier-Admin (angemeldet, gültige Nonce): `POST /wp/v2/posts` und `/wp/v2/media` → 403, `save-json` → 404; `GET /wp/v2/pages` → 200.
+- [x] **TC-ORG-04 [🌐]:** XML-RPC abgeschaltet (Website): `xmlrpc.php` antwortet auf GET und POST (`system.multicall`) mit 403; Startseite ohne `X-Pingback`-Header und ohne RSD-Link.
 
 ## 48. UseCase: Kontoverwaltung mit Vereinen (`account_mgmt.spec.ts`, `doc/AccountMgmt.md`)
 Jedes Konto ist Turnier-Admin mit Kontingent 0. Vereins-Admins (`pd_org_master`) nehmen Turnier-Admins ohne Verein auf und entfernen eigene Mitglieder; Kontingent und Lizenz gelten gemeinsam für den Verein (`club_profile`, `club_license_until` am Vereins-Post). Ohne Verein liegen Turniere unter dem Kurznamen (neutraler Code `t-xxxxxxxx`, automatisch vergeben).

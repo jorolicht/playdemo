@@ -83,4 +83,18 @@ test.describe('UseCase 47: Rechte eines Turnier-Admins begrenzen', () => {
     expect((await page.request.post('/wp-json/tourney/v1/save-json/irgendwas/person', { headers: hdrs, data: { inhalt: { person: { name: 'x' } } } })).status()).toBe(404);
     expect((await page.request.get('/wp-json/wp/v2/pages?per_page=1', { headers: hdrs })).status()).toBe(200);
   });
+
+  test('TC-ORG-04 [🌐]: XML-RPC abgeschaltet: xmlrpc.php antwortet mit 403 (auch system.multicall), kein Pingback-Header, kein RSD-Link', async ({ request }) => {
+    const body = '<?xml version="1.0"?><methodCall><methodName>system.multicall</methodName><params><param><value><array><data>'
+      + '<value><struct><member><name>methodName</name><value><string>wp.getUsersBlogs</string></value></member>'
+      + '<member><name>params</name><value><array><data><value><string>admin</string></value><value><string>x</string></value></data></array></value></member>'
+      + '</struct></value></data></array></value></param></params></methodCall>';
+    const post = await request.post('/xmlrpc.php', { headers: { 'Content-Type': 'text/xml' }, data: body });
+    expect(post.status()).toBe(403);
+    expect(await post.text()).not.toContain('methodResponse');
+    expect((await request.get('/xmlrpc.php')).status()).toBe(403);
+    const home = await request.get('/');
+    expect(home.headers()['x-pingback']).toBeUndefined();
+    expect(await home.text()).not.toContain('EditURI');
+  });
 });

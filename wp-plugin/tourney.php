@@ -429,6 +429,33 @@ function tourney_block_wp_v2_writes( $result, $server, $request ) {
 add_filter( 'rest_pre_dispatch', 'tourney_block_wp_v2_writes', 10, 3 );
 
 /**
+ * Website (TOURNEY_FWS): XML-RPC abschalten. Die App nutzt es nicht; xmlrpc.php wird aber für Passwort-Raten
+ * (system.multicall) und Pingback-Missbrauch angegriffen. Aufrufe von xmlrpc.php enden mit 403, Pingback-Header und
+ * RSD-Link entfallen. Das Embed-Plugin auf fremden Websites lässt XML-RPC unverändert (z. B. Jetpack, WordPress-App).
+ *
+ * @return void
+ */
+function tourney_disable_xmlrpc() {
+    if ( ! TOURNEY_FWS ) {
+        return;
+    }
+    add_filter( 'xmlrpc_enabled', '__return_false' );
+    add_filter( 'xmlrpc_methods', '__return_empty_array' );
+    add_filter( 'wp_headers', function ( $headers ) {
+        unset( $headers['X-Pingback'] );
+        return $headers;
+    } );
+    remove_action( 'wp_head', 'rsd_link' );
+    if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
+        status_header( 403 );
+        header( 'Content-Type: text/plain; charset=utf-8' );
+        echo 'XML-RPC ist deaktiviert.';
+        exit;
+    }
+}
+add_action( 'plugins_loaded', 'tourney_disable_xmlrpc' );
+
+/**
  * 3. Das nackte HTML-Gerüst inklusive App-Root ausgeben
  */
 function tourney_render_direct_blank_page() {
