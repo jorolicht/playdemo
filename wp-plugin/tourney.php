@@ -149,6 +149,7 @@ require_once TOURNEY_PLUGIN_PATH . 'includes/lang.php';
 if (TOURNEY_FWS) {
     require_once TOURNEY_PLUGIN_PATH . 'includes/api/payhip.php';
     require_once TOURNEY_PLUGIN_PATH . 'includes/api/google.php';
+    require_once TOURNEY_PLUGIN_PATH . 'includes/api/hallplan.php';
     require_once TOURNEY_PLUGIN_PATH . 'includes/demo.php';
     register_deactivation_hook(__FILE__, 'tourney_demo_unschedule');
 }

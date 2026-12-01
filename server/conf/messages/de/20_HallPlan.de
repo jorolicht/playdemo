@@ -1,0 +1,26 @@
+tourneyAdmin.tabHallPlan = Hallenplan
+tourneyHomepage.hallPlan = Hallenplan
+hallPlan.desc = Zeigt den Spielern auf der Turnierseite, wo welcher Tisch steht. Bild der Halle hochladen (Foto oder Skizze) oder ein Raster erzeugen und die Tische setzen.
+hallPlan.image = Bild der Halle
+hallPlan.imageNone = Kein Bild – die Tische stehen auf einer leeren Fläche.
+hallPlan.upload = Bild hochladen
+hallPlan.deleteImage = Bild entfernen
+hallPlan.imageDesc = PNG, JPG oder WebP, höchstens 5 MB; wird auf 1600 px verkleinert, Ortsangaben und andere Metadaten von Handyfotos werden entfernt. Die Tische bleiben beim Entfernen des Bilds erhalten.
+hallPlan.grid = Raster (Reihen × Spalten)
+hallPlan.rows = Reihen
+hallPlan.cols = Spalten
+hallPlan.gridCreate = Tische im Raster
+hallPlan.gridDesc = Erzeugt die Tische zeilenweise von links oben (1, 2, 3 …); danach lassen sich Nummern und Positionen ändern.
+hallPlan.gridInvalid = Bitte Reihen und Spalten zwischen 1 und 20 angeben.
+hallPlan.gridConfirm = Die vorhandenen Tische werden durch das Raster ersetzt. Fortfahren?
+hallPlan.editHint = Tippen: Tisch setzen · Marke ziehen: verschieben · Marke antippen: Nummer ändern oder löschen
+hallPlan.editPrompt = Nummer von Tisch {0} (leer = Tisch löschen):
+hallPlan.duplicate = Die Nummer {0} ist schon vergeben.
+hallPlan.count = {0} Tische
+hallPlan.unsaved = nicht gespeichert
+hallPlan.clear = Alle Tische löschen
+hallPlan.clearConfirm = Alle Tische löschen?
+hallPlan.saved = Hallenplan gespeichert.
+hallPlan.err.hallplan_type = Bitte eine PNG-, JPG- oder WebP-Datei wählen.
+hallPlan.err.hallplan_too_large = Die Datei ist größer als 5 MB.
+hallPlan.err.hallplan_save = Das Bild konnte nicht gespeichert werden.

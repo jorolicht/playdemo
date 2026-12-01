@@ -1,0 +1,26 @@
+tourneyAdmin.tabHallPlan = Hall plan
+tourneyHomepage.hallPlan = Hall plan
+hallPlan.desc = Shows players on the tournament page where each table is. Upload a picture of the hall (photo or sketch) or create a grid and place the tables.
+hallPlan.image = Picture of the hall
+hallPlan.imageNone = No picture – the tables are placed on a blank area.
+hallPlan.upload = Upload picture
+hallPlan.deleteImage = Remove picture
+hallPlan.imageDesc = PNG, JPG or WebP, max. 5 MB; resized to 1600 px, location data and other metadata of phone photos are removed. The tables are kept when the picture is removed.
+hallPlan.grid = Grid (rows × columns)
+hallPlan.rows = Rows
+hallPlan.cols = Columns
+hallPlan.gridCreate = Tables in grid
+hallPlan.gridDesc = Creates the tables row by row from the top left (1, 2, 3 …); numbers and positions can be changed afterwards.
+hallPlan.gridInvalid = Please enter rows and columns between 1 and 20.
+hallPlan.gridConfirm = The existing tables will be replaced by the grid. Continue?
+hallPlan.editHint = Tap: place table · Drag marker: move · Tap marker: change number or delete
+hallPlan.editPrompt = Number of table {0} (empty = delete table):
+hallPlan.duplicate = The number {0} is already used.
+hallPlan.count = {0} tables
+hallPlan.unsaved = not saved
+hallPlan.clear = Delete all tables
+hallPlan.clearConfirm = Delete all tables?
+hallPlan.saved = Hall plan saved.
+hallPlan.err.hallplan_type = Please choose a PNG, JPG or WebP file.
+hallPlan.err.hallplan_too_large = The file is larger than 5 MB.
+hallPlan.err.hallplan_save = The picture could not be saved.

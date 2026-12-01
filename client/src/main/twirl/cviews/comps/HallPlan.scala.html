@@ -1,0 +1,21 @@
+@import shared.model.HallPlan
+
+@*
+  Hallenplan: Bild (bzw. leere Fläche mit dem Seitenverhältnis des Rasters) mit Tischmarken. Die Positionen der
+  Tische sind Anteile von Breite und Höhe (siehe shared.model.HallPlan), daher passt der Plan bei jeder Größe.
+  editable: Editor in der Turnier-Administration (Reiter "Hallenplan", comps.HallPlanEditor).
+*@
+@(plan: HallPlan, editable: Boolean)
+
+@pct(v: Double) = @{ f"${v * 100}%.3f%%" }
+
+<div class="hall-plan @if(plan.imageUrl.isEmpty){hall-plan-blank} @if(editable){hall-plan-edit}" id="@if(editable){hall-plan-canvas}else{hall-plan-view}" data-testid="hall-plan">
+    @if(plan.imageUrl.nonEmpty) {
+        <img src="@plan.imageUrl" alt="Hallenplan" draggable="false">
+    } else {
+        <div style="padding-bottom: @pct(plan.blankAspect);"></div>
+    }
+    @for(t <- plan.tables) {
+        <div class="hall-table" data-no="@t.no" style="left: @pct(t.x); top: @pct(t.y);">@t.no</div>
+    }
+</div>

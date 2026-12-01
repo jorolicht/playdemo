@@ -53,7 +53,7 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
     }
   }
 
-  private var activeTab = "CERT" // Tabs: "IMPEXP" (nur Embed-Plugin), "CERT", "MESSAGES", "CHANGELOG", "MATCHBOARD", "HOMEPAGE", "DATEFORMAT"
+  private var activeTab = "CERT" // Tabs: "IMPEXP" (nur Embed-Plugin), "CERT", "MESSAGES", "CHANGELOG", "MATCHBOARD", "HOMEPAGE", "HALLPLAN", "DATEFORMAT"
 
   /** Multiuser: zuletzt geladenes Änderungsprotokoll (neueste Einträge zuerst), Reiter "CHANGELOG". */
   var changelog: Seq[services.MultiUser.ChangeLogEntry] = Seq.empty
@@ -94,6 +94,15 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
    */
   def logoSupported(t: Tourney): Boolean =
     !Global.isDemoMode && !Global.isLocalMode && t.wpId > 0 && t.wpId != 999999
+
+  /**
+   * Hallenplan nur für Cloud-Turniere der Website (nicht im Embed-Plugin, nicht lokal bzw. Demo im Browser) und nicht
+   * für einzelne Wettbewerbe (ident "SIMPLE", ohne Turnierseite).
+   *
+   * @param t Turnier
+   */
+  def hallPlanSupported(t: Tourney): Boolean =
+    Global.fws && logoSupported(t) && t.ident != "SIMPLE"
 
   /**
    * Bindet Hochladen und Entfernen des Logos im Reiter "Homepage" an. Die Datei wird vor dem Hochladen auf Format
@@ -151,7 +160,7 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
   def render(param: String = ""): Boolean =
     Global.currentSelection.tourney match
       case Some(tourney) =>
-        val tabParam = param.nonEmpty && List("IMPEXP", "CERT", "MESSAGES", "CHANGELOG", "MATCHBOARD", "HOMEPAGE", "DATEFORMAT").contains(param.toUpperCase)
+        val tabParam = param.nonEmpty && List("IMPEXP", "CERT", "MESSAGES", "CHANGELOG", "MATCHBOARD", "HOMEPAGE", "HALLPLAN", "DATEFORMAT").contains(param.toUpperCase)
         if (tabParam) {
           activeTab = param.toUpperCase
         }
@@ -169,6 +178,11 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
         if (tourney.ident == "SIMPLE" && activeTab == "HOMEPAGE") {
           activeTab = "CERT"
         }
+        if (activeTab == "HALLPLAN" && !hallPlanSupported(tourney)) {
+          activeTab = "CERT"
+        }
+        // Hallenplan: gespeicherten Plan beim Öffnen des Reiters übernehmen (nicht nach Hochladen des Bilds)
+        if (activeTab == "HALLPLAN") comps.HallPlanEditor.load(tourney, force = tabParam)
         if (!Global.currentAci.showMessagesTab && activeTab == "MESSAGES") {
           activeTab = "CERT"
         }
@@ -209,6 +223,8 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
           }
         }
         
+        if (activeTab == "HALLPLAN") comps.HallPlanEditor.wire(tourney, () => render())
+
         if (activeTab == "DATEFORMAT") {
           val btn = dom.document.getElementById("dateformat-save-btn").asInstanceOf[dom.html.Button]
           val deRadio = dom.document.getElementById("date-format-de").asInstanceOf[dom.html.Input]

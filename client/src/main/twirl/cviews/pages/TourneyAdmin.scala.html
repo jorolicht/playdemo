@@ -61,6 +61,13 @@
             </a>
         </li>
         }
+        @if(pages.TourneyAdmin.hallPlanSupported(tourney)) {
+        <li class="nav-item">
+            <a class="nav-link @{if(activeTab == "HALLPLAN") "active fw-bold text-primary" else ""}" href="javascript:appLoadPage('TourneyAdmin', 'HALLPLAN')" data-testid="tab-hallplan">
+                <i class="bi bi-grid-3x3-gap me-1"></i>@gM("tourneyAdmin.tabHallPlan")
+            </a>
+        </li>
+        }
         <li class="nav-item">
             <a class="nav-link @{if(activeTab == "DATEFORMAT") "active fw-bold text-primary" else ""}" href="javascript:appLoadPage('TourneyAdmin', 'DATEFORMAT')">
                 <i class="bi bi-gear me-1"></i>@gM("tourneyAdmin.tabDateFormat")
@@ -380,6 +387,66 @@
                     </button>
                 </div>
             </div>
+        }
+        @if(activeTab == "HALLPLAN" && pages.TourneyAdmin.hallPlanSupported(tourney)) {
+            @defining(comps.HallPlanEditor.plan) { plan =>
+            <div class="card shadow-sm border-start border-4 border-primary mb-4 animate-fade-in" data-testid="hall-plan-editor">
+                <div class="card-body">
+                    <h5 class="card-title text-secondary fw-bold mb-2">
+                        <i class="bi bi-grid-3x3-gap me-2 text-primary"></i>@gM("tourneyAdmin.tabHallPlan")
+                    </h5>
+                    <p class="text-muted small mb-3">@gM("hallPlan.desc")</p>
+
+                    @* Hallenbild (Mediathek, siehe includes/api/hallplan.php) *@
+                    <div class="mb-3">
+                        <label class="form-label fw-bold mb-1">@gM("hallPlan.image")</label>
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            @if(plan.imageUrl.isEmpty) {
+                                <span class="text-muted small me-2" data-testid="hall-plan-no-image">@gM("hallPlan.imageNone")</span>
+                            }
+                            <input type="file" id="hall-plan-file" accept="image/png,image/jpeg,image/webp" class="d-none">
+                            <button type="button" class="btn btn-outline-primary btn-sm" id="hall-plan-upload-btn">
+                                <i class="bi bi-upload me-1"></i>@gM("hallPlan.upload")
+                            </button>
+                            @if(plan.imageUrl.nonEmpty) {
+                                <button type="button" class="btn btn-outline-danger btn-sm" id="hall-plan-delete-image-btn">
+                                    <i class="bi bi-trash me-1"></i>@gM("hallPlan.deleteImage")
+                                </button>
+                            }
+                        </div>
+                        <div class="form-text">@gM("hallPlan.imageDesc")</div>
+                    </div>
+
+                    @* Raster ohne Bild bzw. als Startpunkt *@
+                    <div class="mb-3">
+                        <label class="form-label fw-bold mb-1">@gM("hallPlan.grid")</label>
+                        <div class="d-flex align-items-center flex-wrap gap-2">
+                            <input type="number" min="1" max="20" class="form-control form-control-sm" style="width: 5.5rem;" id="hall-plan-rows" placeholder="@gM("hallPlan.rows")" value="@plan.grid.map(_.rows.toString).getOrElse("")">
+                            <span>×</span>
+                            <input type="number" min="1" max="20" class="form-control form-control-sm" style="width: 5.5rem;" id="hall-plan-cols" placeholder="@gM("hallPlan.cols")" value="@plan.grid.map(_.cols.toString).getOrElse("")">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="hall-plan-grid-btn">
+                                <i class="bi bi-grid me-1"></i>@gM("hallPlan.gridCreate")
+                            </button>
+                        </div>
+                        <div class="form-text">@gM("hallPlan.gridDesc")</div>
+                    </div>
+
+                    <div class="small text-muted mb-2"><i class="bi bi-hand-index me-1"></i>@gM("hallPlan.editHint")</div>
+                    <div id="hall-plan-wrap" class="mb-2" style="max-width: 900px;"></div>
+                    <div class="small fw-bold text-secondary mb-3" id="hall-plan-status" data-testid="hall-plan-status"></div>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-success fw-bold" id="hall-plan-save-btn">
+                            <i class="bi bi-save me-1"></i>@gM("btn.save")
+                        </button>
+                        <button type="button" class="btn btn-outline-danger" id="hall-plan-clear-btn">
+                            <i class="bi bi-x-circle me-1"></i>@gM("hallPlan.clear")
+                        </button>
+                    </div>
+                    <div id="hall-plan-msg" class="d-none" data-testid="hall-plan-msg"></div>
+                </div>
+            </div>
+            }
         }
         @if(activeTab == "DATEFORMAT") {
             <div class="card shadow-sm border-start border-4 border-warning mb-4 animate-fade-in">

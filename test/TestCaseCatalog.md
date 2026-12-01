@@ -612,3 +612,13 @@ WO-Regeln (`shared.format.Walkover`): Aufgabe während des Spiels wird bis zum S
 Rechts ausgerichtete Buttons brechen bei schmalem Fenster um, statt über den Rand hinauszuragen.
 - [x] **TC-LAY-01 [👤]:** Breiten 1280, 992, 768, 576, 400 px: Untermenü der Kopfleiste (Anmeldung, Spieler, Ergebnisse, Administration) und Kopf der Turnierübersicht (ClickTT, Kopieren, Bearbeiten, Löschen, Speichern/Verlassen) vollständig im Fenster, kein seitliches Scrollen.
 
+
+## 51. UseCase: Hallenplan, Stufe 1 (`tourney_hallplan.spec.ts`, `HallPlanSuite`, `doc/HallPlan.md`)
+
+- [x] **TC-HALL-01 [👤]:** Reiter „Hallenplan“ (Cloud-Turnier der Website): Raster 2×3 erzeugt Tische 1–6, Status „6 Tische · nicht gespeichert“; Speichern legt `hallPlan` (Tische, Raster) im ACI ab; ohne Plan keine Karte auf der Turnierseite.
+- [x] **TC-HALL-02 [👤]:** Tippen auf eine freie Stelle setzt Tisch 7; Ziehen verschiebt Tisch 1; Antippen benennt um (2 → 12) bzw. löscht (leer); doppelte Nummer wird abgelehnt; nach Neuladen unverändert.
+- [x] **TC-HALL-03 [👤]:** Hallenbild (JPEG 2000×1000 mit EXIF) hochladen: auf 1600 px verkleinert, gespeicherte Datei ohne EXIF, Tische bleiben; Adresse über `read-aci` (`hallPlan.imageUrl`).
+- [x] **TC-HALL-04 [🌐]:** Turnierseite zeigt die Karte „Hallenplan“ mit Bild und Tischmarken (nicht bearbeitbar).
+- [x] **TC-HALL-05 [👤]:** Falsches Format abgelehnt (Client-Hinweis, Server `hallplan_type`); ohne Anmeldung 401; „Bild entfernen“ behält die Tische.
+- [x] **TC-HALL-06 [🌐]:** Lokales Demo-Turnier: kein Reiter „Hallenplan“.
+- [x] **HallPlanSuite (munit):** Raster, nächste freie Nummer, Setzen/Verschieben, Umbenennen/Löschen, Seitenverhältnis, ACI mit und ohne Hallenplan.

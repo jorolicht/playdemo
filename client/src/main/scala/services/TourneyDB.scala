@@ -462,10 +462,43 @@ object TourneyDB extends ComWrapper with Debouncer:
     ).asInstanceOf[org.scalajs.dom.RequestInit]
     logoRequest(wpId, init).map(_.map(_ => ()))
 
-  /** Aufruf von tourney/v1/logo; Fehlerantworten des Servers (msgCode) werden zu AppError. */
-  private def logoRequest(wpId: Int, init: org.scalajs.dom.RequestInit): Future[Either[AppError, js.Dynamic]] =
+  /**
+   * Lädt das Hallenbild eines Cloud-Turniers hoch (Turnier-Administration, Reiter "Hallenplan"); ersetzt ein
+   * vorhandenes. Der Server prüft Größe (höchstens 5 MB) und Format (PNG, JPG, WebP), entfernt Metadaten (EXIF) und
+   * verkleinert auf höchstens 1600 px.
+   *
+   * @param wpId Post-ID des Turniers
+   * @param file Bilddatei
+   * @return Right(Adresse des Bilds) oder Left(Fehler, z. B. hallplan_too_large, hallplan_type)
+   */
+  def uploadHallPlan(wpId: Int, file: org.scalajs.dom.File): Future[Either[AppError, String]] =
+    val form = new org.scalajs.dom.FormData()
+    form.append("file", file)
+    val init = js.Dynamic.literal(
+      method = "POST", body = form, credentials = "include",
+      headers = js.Dictionary("X-WP-Nonce" -> Global.wpNonce)
+    ).asInstanceOf[org.scalajs.dom.RequestInit]
+    logoRequest(wpId, init, "hall-plan").map(_.flatMap { json =>
+      val url = json.imageUrl
+      if (js.isUndefined(url) || url == null) Left(AppError("hallplan_save")) else Right(url.toString)
+    })
+
+  /**
+   * Entfernt das Hallenbild eines Cloud-Turniers (die Tische im ACI bleiben).
+   *
+   * @param wpId Post-ID des Turniers
+   * @return Right(()) oder Left(Fehler)
+   */
+  def deleteHallPlan(wpId: Int): Future[Either[AppError, Unit]] =
+    val init = js.Dynamic.literal(
+      method = "DELETE", credentials = "include", headers = js.Dictionary("X-WP-Nonce" -> Global.wpNonce)
+    ).asInstanceOf[org.scalajs.dom.RequestInit]
+    logoRequest(wpId, init, "hall-plan").map(_.map(_ => ()))
+
+  /** Aufruf von tourney/v1/logo bzw. hall-plan; Fehlerantworten des Servers (msgCode) werden zu AppError. */
+  private def logoRequest(wpId: Int, init: org.scalajs.dom.RequestInit, route: String = "logo"): Future[Either[AppError, js.Dynamic]] =
     import scala.scalajs.js.Thenable.Implicits.*
-    val url = s"${Global.homeUrl.stripSuffix("/")}/wp-json/tourney/v1/logo?postId=$wpId"
+    val url = s"${Global.homeUrl.stripSuffix("/")}/wp-json/tourney/v1/$route?postId=$wpId"
     (for
       resp <- org.scalajs.dom.fetch(url, init).toFuture
       json <- resp.json().toFuture

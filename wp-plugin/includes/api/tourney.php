@@ -779,6 +779,13 @@ function tourney_read_aci(WP_REST_Request $request)
     // Logo des Turniers (Mediathek, siehe includes/api/logo.php) und Archivstatus; werden nicht im ACI gespeichert
     $aci->logoUrl = tourney_logo_url($post_id);
     $aci->archived = tourney_is_archived($post_id);
+    // Hallenbild (includes/api/hallplan.php, nur Website): Adresse im Hallenplan ergänzen
+    $hall_url = function_exists('tourney_hallplan_url') ? tourney_hallplan_url($post_id) : '';
+    if (isset($aci->hallPlan) && is_object($aci->hallPlan)) {
+        $aci->hallPlan->imageUrl = $hall_url;
+    } elseif ($hall_url !== '') {
+        $aci->hallPlan = (object) ['tables' => [], 'imageUrl' => $hall_url];
+    }
     
     return new WP_REST_Response($aci, 200);
 }
@@ -801,6 +808,9 @@ function tourney_save_aci(WP_REST_Request $request)
     // logoUrl ergibt sich aus dem Logo-Anhang (tourney_logo_url) und wird nicht gespeichert
     if (is_array($aci)) {
         unset($aci['logoUrl'], $aci['archived']);
+        if (isset($aci['hallPlan']) && is_array($aci['hallPlan'])) {
+            unset($aci['hallPlan']['imageUrl']);   // ergibt sich aus dem Anhang (tourney_hallplan_url)
+        }
     }
     
     update_post_meta($post_id, 'aci', wp_slash(json_encode($aci, JSON_UNESCAPED_UNICODE)));

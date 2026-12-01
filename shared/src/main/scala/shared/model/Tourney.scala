@@ -1095,6 +1095,7 @@ object Tourney:
  * @param logoUrl           Adresse des eigenen Logos (Turnierseite, Urkunden), "" = kein Logo; wird vom Server
  *                          aus dem Logo-Anhang ermittelt (read-aci) und nicht gespeichert
  * @param archived          Turnier archiviert (1 Jahr nach Turnierende, schreibgeschützt); vom Server ermittelt
+ * @param hallPlan          Hallenplan (Tische auf Bild bzw. Raster), nur Cloud-Turniere der Website; None = keiner
  */
 case class ACI(
   homepageInfo: String = "",
@@ -1103,7 +1104,87 @@ case class ACI(
   showMessagesTab: Boolean = true,
   registrationHint: Option[String] = None,
   logoUrl: String = "",
-  archived: Boolean = false
+  archived: Boolean = false,
+  hallPlan: Option[HallPlan] = None
 ) derives ReadWriter
+
+/**
+ * Tisch auf dem Hallenplan.
+ *
+ * @param no Tischnummer wie in MEntry.playfield (Text, z. B. "12" oder "H2-5")
+ * @param x  waagrechte Position als Anteil 0..1 der Breite (Mitte des Tisches)
+ * @param y  senkrechte Position als Anteil 0..1 der Höhe
+ */
+case class HallTable(no: String, x: Double, y: Double) derives ReadWriter
+
+/**
+ * Raster für einen Hallenplan ohne Bild.
+ *
+ * @param rows Reihen
+ * @param cols Spalten
+ */
+case class HallGrid(rows: Int, cols: Int) derives ReadWriter
+
+/**
+ * Hallenplan eines Turniers (siehe doc/HallPlan.md): Tische mit Position auf einem Hallenbild bzw. einem Raster.
+ * Positionen sind Anteile von Breite und Höhe, damit der Plan bei jeder Anzeigegröße passt.
+ *
+ * @param tables   Tische
+ * @param grid     Raster für den Plan ohne Bild (bestimmt das Seitenverhältnis), None = freie Positionen
+ * @param imageUrl Adresse des Hallenbilds, "" = kein Bild; vom Server aus dem Anhang ermittelt, nicht gespeichert
+ */
+case class HallPlan(tables: Seq[HallTable] = Seq(), grid: Option[HallGrid] = None, imageUrl: String = "") derives ReadWriter:
+
+  /** Kein Bild und keine Tische: auf der Turnierseite nicht anzeigen. */
+  def isEmpty: Boolean = tables.isEmpty && imageUrl.isEmpty
+
+  /** Kleinste noch nicht vergebene Nummer ab 1 (als Vorschlag für einen neuen Tisch). */
+  def nextNo: String =
+    val used = tables.map(_.no.trim).toSet
+    Iterator.from(1).map(_.toString).find(n => !used.contains(n)).get
+
+  /** Höhe des Plans ohne Bild im Verhältnis zur Breite (Raster: Reihen/Spalten, Zellen 4:3; sonst 3:5). */
+  def blankAspect: Double =
+    grid.filter(g => g.rows > 0 && g.cols > 0).map(g => g.rows.toDouble / g.cols * 0.75).getOrElse(0.6).max(0.25).min(1.5)
+
+  /**
+   * Tisch hinzufügen bzw. verschieben (Position auf 0..1 begrenzt).
+   *
+   * @param no Tischnummer
+   * @param x  waagrechte Position
+   * @param y  senkrechte Position
+   * @return Plan mit dem Tisch an der neuen Position
+   */
+  def place(no: String, x: Double, y: Double): HallPlan =
+    val t = HallTable(no, x.max(0).min(1), y.max(0).min(1))
+    if tables.exists(_.no == no) then copy(tables = tables.map(o => if o.no == no then t else o))
+    else copy(tables = tables :+ t)
+
+  /**
+   * Tischnummer ändern; "" entfernt den Tisch. Eine schon vergebene Nummer wird nicht übernommen.
+   *
+   * @param no    bisherige Nummer
+   * @param newNo neue Nummer
+   * @return Right(Plan) bzw. Left("duplicate"), wenn die neue Nummer schon vergeben ist
+   */
+  def rename(no: String, newNo: String): Either[String, HallPlan] =
+    val n = newNo.trim
+    if n.isEmpty then Right(copy(tables = tables.filterNot(_.no == no)))
+    else if n != no && tables.exists(_.no == n) then Left("duplicate")
+    else Right(copy(tables = tables.map(t => if t.no == no then t.copy(no = n) else t)))
+
+object HallPlan:
+
+  /**
+   * Tische in einem Raster, zeilenweise von links oben nummeriert (1, 2, …), jeweils in der Mitte der Zelle.
+   *
+   * @param rows Reihen (1..20)
+   * @param cols Spalten (1..20)
+   * @return Tische
+   */
+  def gridTables(rows: Int, cols: Int): Seq[HallTable] =
+    val r = rows.max(1).min(20)
+    val c = cols.max(1).min(20)
+    for i <- 0 until r; j <- 0 until c yield HallTable((i * c + j + 1).toString, (j + 0.5) / c, (i + 0.5) / r)
 
 case class SaveAciResponse(success: Boolean) derives ReadWriter
