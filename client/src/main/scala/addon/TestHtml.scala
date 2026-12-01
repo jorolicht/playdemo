@@ -29,7 +29,7 @@ object TestHtml extends BasePage with Authentication with JsWrapper:
         Future(Left(AppError("unknonw test number")))
 
  
-  // http://localhost:9000/usecase/Console?param=test_--group_html_--number_1_--param_TestString
+  // Konsole: test --group html --number 1 --param TestString
   def testHtml_welcome(group: String, number: Int, param: String): Future[Either[AppError, String]] = 
     val NAME = "testHtml_welcome"
     //setMain(s"""<div class='d-flex mt-5 justify-content-center'><h5>${param}</h5></div>""")

@@ -12,7 +12,7 @@ import shared.PageNameTyp.PageName
 import pages.Stage.*
 
 // pagesMap maps page names to page objecpts   
-val pagesMap = List(Auth, Console, PgError,
+val pagesMap = List(Auth, PgError,
                     ChatExample, Goodbye, RegistrationSuccess,
                     ViewOrganizer, MainView, PureView, AppView, TourneyNotice, TourneyNew, CompetitionNew, TourneyInfo, TourneyWelcome, MyTourney, TourneyAdmin, Mockup, CompetitionInfo, CompetitionWelcome,
                     PlayerRegistration, UserRegistration, UserLogin, PasswordReset, VerifyAccount, StageAdmin, StageDraw, StageInput, StageResult, StageScoreSheet, StageCertificate, 

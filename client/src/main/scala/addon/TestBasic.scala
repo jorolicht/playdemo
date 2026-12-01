@@ -54,7 +54,7 @@ object TestBasic extends Authentication:
 
 
 
-  // http://localhost:9555/main/Console?param=test_--group_basic_--number_3
+  // Konsole: test --group basic --number 3
   def testBasic_parseJson(group: String, number: Int, param: String): Future[Either[AppError, String]] = 
     import shared.basic.Pickle._
 
@@ -62,7 +62,7 @@ object TestBasic extends Authentication:
       case Left(err)  => addOutput(s"ERROR: ${err}"); Future(Right("ERROR")) 
       case Right(res) => addOutput(s"RESULT: ${res.toString}"); Future(Right("RESULT"))  
  
-  // http://localhost:9555/main/Console?param=test_--group_basic_--number_4_--param_TestString
+  // Konsole: test --group basic --number 4 --param TestString
   def testBasic_parseString(group: String, number: Int, param: String): Future[Either[AppError, String]] = 
     
     val jsonExample = toJson[String](param)
@@ -73,7 +73,7 @@ object TestBasic extends Authentication:
       case Right(res) => addOutput(s"RESULT: ${res.toString}"); Future(Right("RESULT")) 
   
   // Scala 3 Macro creating a variable that assigns the variable's name as its value     
-  // http://localhost:9555/main/Console?param=test_--group_basic_--number_5_--param_TestString
+  // Konsole: test --group basic --number 5 --param TestString
   def testBasic_varName(group: String, number: Int, param: String): Future[Either[AppError, String]] = 
 
     object getMethodName: 
@@ -84,7 +84,7 @@ object TestBasic extends Authentication:
 
 
   // Test getMsg  
-  // http://localhost:9555/main/Console?param=test_--group_basic_--number_6_--param_app.date
+  // Konsole: test --group basic --number 6 --param app.date
   def testBasic_getMsg(group: String, number: Int, param: String): Future[Either[AppError, String]] = 
 
     ajaxGet[String]("/helper/getMsg", List(("msgCode", param))).map {

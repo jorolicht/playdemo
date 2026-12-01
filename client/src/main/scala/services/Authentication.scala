@@ -58,17 +58,6 @@ trait Authentication extends ComWrapper:
       usr   <- EitherT[Future,AppError,User](doBasicLogin("Basic " + utob(s"${email}:${pwEnc}")))
     yield usr).value
 
-  /** regUser a user, returns auto generated id email have to be unique
-    * 
-    * @param user 
-    * @return usr with auto generated user id
-    */ 
-  def regUser(user: User, password: String): FuEiErr[User] = 
-    (for 
-      pwEnc <- EitherT[Future,AppError,String](sha256(password))
-      usr   <- EitherT[Future,AppError,User]( ajaxPost[String, User]("/auth/regUser", List(), toJson(user.copy(password=pwEnc))) )   
-    yield usr).value  
-    
   /** logout a user
     * 
     * @param user 
@@ -76,24 +65,3 @@ trait Authentication extends ComWrapper:
     */ 
   def logout(user: Option[User]): FuEiErr[Boolean] = 
     ajaxPost[String, Boolean]("/auth/logout", List(), toJson(user))
-
-
-  /** setUserPassword - set users password
-    * 
-    * @param email
-    * @param password
-    * @return
-    */ 
-  def setUserPassword(email: String, password: String): FuEiErr[Int] = 
-    (for 
-      pwEnc <- EitherT[Future,AppError,String](sha256(password))
-      res   <- EitherT[Future,AppError,Int]( ajaxPost[String, Int]("/auth/setUserPassword", List(("email", email)), pwEnc) )
-    yield res).value
-
-  /** setUserVerify set users verify flag
-    * 
-    * @param email 
-    * @return result of sql statment
-    */ 
-  def setUserVerify(email: String, value: Boolean=true): FuEiErr[Int] = 
-    ajaxPost[String, Int]("/auth/setUserVerify", List(("value", value.toString)), email)

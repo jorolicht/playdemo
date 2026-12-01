@@ -2,7 +2,7 @@
 
 Stand: 01.12.2026 (rolicht.de und turnier-service.info 1.5.24)
 
-Verweise auf `doc/…` (AccountMgmt.md, API.md, Competitor.md, OfflineSwitching.md) sind lokale Notizen und nicht im Repository.
+Verweise auf `doc/…` (AccountMgmt.md, API.md, Competitor.md, HallPlan.md, OfflineSwitching.md) sind lokale Notizen und nicht im Repository.
 
 ## Features
 
@@ -47,7 +47,7 @@ Verweise auf `doc/…` (AccountMgmt.md, API.md, Competitor.md, OfflineSwitching.
 ### Wettbewerb (siehe doc/Competitor.md)
 - [ ] Halle ohne Internet: mehrere Geräte lokal, Abgleich bei Netz (Skizze: doc/OfflineSwitching.md)
   - [x] Stufe 0: Hilfe „Internet in der Halle“ (mobiler Router/Hotspot)
-- [ ] Tischplan der Halle und Hallenmonitor (Anzeigemodus mit Bildwechsel)
+- [ ] Tischplan der Halle und Hallenmonitor (Anzeigemodus mit Bildwechsel; Konzept Hallenplan: doc/HallPlan.md)
 - [ ] Bezahlstatus („bezahlt“/„anwesend“) vor der Auslosung
 - [ ] Turnierserien (Wertung über mehrere Turniere)
 - [x] Hallenaushang zum Ausdrucken: Turniername, QR-Code, Hinweis auf „Mein Turnier“ (nur Cloud-Turniere, 1.5.24, E2E TC-MT-07/08)
