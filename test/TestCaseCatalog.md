@@ -460,6 +460,7 @@ Statische Seiten `/hilfe/` und `/en/help/` (`hilfe_en.html`), Menüpunkt „Hilf
 - [x] **TC-HELP-01 [🌐]:** Der Menüpunkt „Hilfe“ öffnet das Handbuch; alle 18 Einträge des Inhaltsverzeichnisses haben ein Ziel, alle 20 Screenshots werden geladen.
 - [x] **TC-HELP-02 [🌐]:** `/hilfe/` und `/en/help/` sind indexierbar (Canonical, kein noindex), per hreflang verknüpft und stehen in der Sitemap.
 - [x] **TC-HELP-03 [🌐]:** Die englische Fassung hat 18 Abschnitte und lädt alle 20 englischen Screenshots (`pages/help/`).
+- [x] **TC-HELP-04 [🌐]:** Abschnitt 1 „Offline oder Cloud?“ enthält „Internet in der Halle“ mit der Empfehlung mobiler Router (LTE/5G) bzw. Smartphone-Hotspot (deutsch und englisch).
 
 ---
 

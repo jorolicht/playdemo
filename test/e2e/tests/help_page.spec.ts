@@ -24,6 +24,14 @@ test.describe('UseCase 31: Hilfe & Benutzerhandbuch', () => {
     }
   });
 
+  test('TC-HELP-04 [🌐]: Abschnitt 1 empfiehlt mobiles Internet für die Halle (deutsch und englisch)', async ({ request }) => {
+    for (const [url, head, router] of [['/hilfe/', 'Internet in der Halle', 'Mobiler Router (LTE/5G)'], ['/en/help/', 'Internet in the hall', 'Mobile router (LTE/5G)']]) {
+      const html = await (await request.get(url)).text();
+      expect(html, url).toContain(head);
+      expect(html, url).toContain(router);
+    }
+  });
+
   test('TC-HELP-02 [🌐]: /hilfe/ und /en/help/ indexierbar, per hreflang verknüpft und in der Sitemap', async ({ request }) => {
     for (const [url, title, other] of [['/hilfe/', 'Hilfe &amp; Benutzerhandbuch', '/en/help/'], ['/en/help/', 'Help &amp; User Guide', '/hilfe/']]) {
       const res = await request.get(url);
