@@ -1,6 +1,7 @@
 import { test, expect, Browser, BrowserContext, Page } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
+import { MainViewPage } from '../pages/MainViewPage';
 
 /**
  * UseCase 28: „Mein Turnier“ – persönliche Ansicht für Spieler (pages.MyTourney).
@@ -186,5 +187,33 @@ test.describe('UseCase 28: Mein Turnier', () => {
     await choose('Fehr, Luzie');
     await expect(page.locator('[data-testid="my-results"]')).toBeVisible();
     await expect(page.locator('[data-testid="my-stats"]')).toHaveCount(0);
+  });
+
+  test('TC-MT-07 [🌐]: Hallenaushang: Turniername, QR-Code und Link auf „Mein Turnier“; Link öffnet „Mein Turnier“', async () => {
+    await adminPage.goto(`/${slug}/`);
+    const btn = adminPage.locator('[data-testid="hall-poster-btn"]');
+    await expect(btn).toBeVisible({ timeout: 15000 });
+    const [poster] = await Promise.all([admin.waitForEvent('page'), btn.click()]);
+    const sheet = poster.locator('[data-testid="hall-poster"]');
+    await expect(sheet).toContainText(/Mein-Turnier-Test \d+/);
+    await expect(sheet).toContainText('Mein Turnier');
+    await expect(sheet).toContainText('QR-Code mit der Handykamera scannen');
+    // QR-Code gezeichnet (qrcodejs: Canvas bzw. Bild)
+    await expect.poll(() => poster.locator('#qr canvas, #qr img').evaluateAll(es =>
+      es.some(e => (e as HTMLCanvasElement).width > 0 || (e as HTMLImageElement).naturalWidth > 0))).toBe(true);
+    const url = (await poster.locator('.url').textContent())!.trim();
+    expect(url).toMatch(new RegExp(`/${slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/#mein-turnier$`));
+    await poster.close();
+
+    await page.goto(url);
+    await expect(page.locator('[data-testid="my-tourney"]')).toBeVisible({ timeout: 15000 });
+  });
+
+  test('TC-MT-08 [🌐]: Lokales Demo-Turnier: kein Hallenaushang', async () => {
+    const main = new MainViewPage(page);
+    await main.goto();
+    await main.startDemo();
+    await expect(page.locator('[data-testid="tourney-actions"]')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('[data-testid="hall-poster-btn"]')).toHaveCount(0);
   });
 });

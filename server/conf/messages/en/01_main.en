@@ -741,6 +741,15 @@ myTourney.statsHint                                 = All singles and doubles of
 # Copy tournament (template)
 tourneyInfo.copy                                    = Copy
 tourneyInfo.copyHint                                = Create a new tournament with the same competitions (without players and results)
+tourneyInfo.poster                                  = Poster
+tourneyInfo.posterHint                              = Printable hall poster with QR code for “My Tournament”
+poster.title                                        = My Tournament
+poster.lead                                         = Your matches, tables, results and announcements on your phone
+poster.step1                                        = Scan the QR code with your phone camera
+poster.step2                                        = Select your name
+poster.step3                                        = See your next matches, table and results – announcements as notifications if you like
+poster.print                                        = Print
+poster.popup                                        = The poster opens in a new window. Please allow pop-ups for this site.
 dlg.copyTourney.title                               = Copy tournament
 dlg.copyTourney.text                                = A new tournament is created from “{0}”: competitions with stages, start times, venue, contact and homepage texts are copied, players and results are not. Start times and registration periods are moved to the new date.
 dlg.copyTourney.name                                = Name of the new tournament

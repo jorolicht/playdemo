@@ -58,6 +58,11 @@
                     </ul>
                 </div>
                 }
+                @if(services.HallPoster.link(tourney).isDefined) {
+                <button class="btn btn-hero btn-sm" @id(BtnHallPoster, "onclick") @if(!base.Global.hasTourneyAccess(tourney)){disabled} title="@gM("tourneyInfo.posterHint")" data-testid="hall-poster-btn">
+                    <i class="bi bi-qr-code me-1"></i>@gM("tourneyInfo.poster")
+                </button>
+                }
                 <button class="btn btn-hero btn-sm" @id(BtnCopyTourney, "onclick") @if(!base.Global.hasTourneyAccess(tourney)){disabled} title="@gM("tourneyInfo.copyHint")">
                     <i class="bi bi-copy me-1"></i>@gM("tourneyInfo.copy")
                 </button>

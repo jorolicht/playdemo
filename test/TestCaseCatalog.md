@@ -421,6 +421,8 @@ Button „Mein Turnier“ auf der Turnierseite (`TourneyWelcome`, bei Einzel-Wet
 - [x] **TC-MT-04 [🌐]:** Die Auswahl bleibt nach erneutem Aufruf erhalten; „Anderer Name“ setzt sie zurück.
 - [x] **TC-MT-05 [🌐]:** Ruft die Turnierleitung ein Spiel auf, erscheint „Aufgerufen – Tisch n“ ohne Neuladen nach spätestens 30 Sekunden.
 - [x] **TC-MT-06 [🌐]:** Eigene Statistik („Meine Statistik“): Spiele, Siege:Niederlagen, Sätze, TTR ± und längstes Spiel wie im Reiter „Spielerstatistik“; ohne beendetes Spiel keine Statistik.
+- [x] **TC-MT-07 [🌐]:** Hallenaushang (Turnierübersicht, Button „Aushang“): neues Fenster mit Turniername, Datum, Veranstalter, QR-Code und Link `<Turnierseite>/#mein-turnier`; der Link öffnet „Mein Turnier“.
+- [x] **TC-MT-08 [🌐]:** Lokales Demo-Turnier: kein Button „Aushang“ (nur Cloud-Turniere).
 
 ---
 

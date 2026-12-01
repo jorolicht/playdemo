@@ -2,7 +2,7 @@
 
 Stand: 01.12.2026 (rolicht.de und turnier-service.info 1.5.23)
 
-Verweise auf `doc/…` (AccountMgmt.md, Competitor.md, OfflineSwitching.md) sind lokale Notizen und nicht im Repository.
+Verweise auf `doc/…` (AccountMgmt.md, API.md, Competitor.md, OfflineSwitching.md) sind lokale Notizen und nicht im Repository.
 
 ## Features
 
@@ -50,6 +50,14 @@ Verweise auf `doc/…` (AccountMgmt.md, Competitor.md, OfflineSwitching.md) sind
 - [ ] Tischplan der Halle und Hallenmonitor (Anzeigemodus mit Bildwechsel)
 - [ ] Bezahlstatus („bezahlt“/„anwesend“) vor der Auslosung
 - [ ] Turnierserien (Wertung über mehrere Turniere)
+- [x] Hallenaushang zum Ausdrucken: Turniername, QR-Code, Hinweis auf „Mein Turnier“ (nur Cloud-Turniere, E2E TC-MT-07/08)
+
+### Architektur / Play-Server (siehe doc/API.md)
+- [x] Schnittstellen Client ↔ WordPress-API beschrieben, inkl. Messung und Einschätzung Cache im Play-Server (doc/API.md, Abschnitte 12/13)
+- [x] Tote Client-Aufrufe entfernt (addon TestWp `get-meta`/`set-meta`, Beispiel `tourney/v1/player`)
+- [ ] Turnierdaten über den Play-Server (TourneyActor mit Cache, Einzeländerungen, Write-behind nach WordPress, Rechte per JWT)
+- [ ] Einheitliches Fehler- und Antwortformat der REST-API
+- [ ] Unbenutzte Server-Routen prüfen/entfernen (`rounds`, `rounds-sync`, `convert-to-page`, `convert-to-cpt`, `GET meta-data`)
 
 ## Test
 - [x] PassKey passwordlose Authentisierung und Registrierung

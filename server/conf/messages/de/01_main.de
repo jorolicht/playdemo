@@ -741,6 +741,15 @@ myTourney.statsHint                                 = Alle Einzel und Doppel die
 # Turnier kopieren (Turniervorlage)
 tourneyInfo.copy                                    = Kopieren
 tourneyInfo.copyHint                                = Neues Turnier mit denselben Wettbewerben anlegen (ohne Spieler und Ergebnisse)
+tourneyInfo.poster                                  = Aushang
+tourneyInfo.posterHint                              = Hallenaushang mit QR-Code auf „Mein Turnier“ zum Ausdrucken
+poster.title                                        = Mein Turnier
+poster.lead                                         = Ihre Spiele, Tische, Ergebnisse und Durchsagen auf dem Handy
+poster.step1                                        = QR-Code mit der Handykamera scannen
+poster.step2                                        = Eigenen Namen auswählen
+poster.step3                                        = Nächste Spiele, Tisch und Ergebnisse sehen – Durchsagen auf Wunsch als Benachrichtigung
+poster.print                                        = Drucken
+poster.popup                                        = Der Aushang wird in einem neuen Fenster geöffnet. Bitte Pop-ups für diese Seite erlauben.
 dlg.copyTourney.title                               = Turnier kopieren
 dlg.copyTourney.text                                = Aus „{0}“ wird ein neues Turnier angelegt: Wettbewerbe mit Spielphasen, Startzeiten, Ort, Kontakt und Homepage-Texte werden übernommen, Spieler und Ergebnisse nicht. Startzeiten und Anmeldezeiträume werden auf das neue Datum verschoben.
 dlg.copyTourney.name                                = Name des neuen Turniers
