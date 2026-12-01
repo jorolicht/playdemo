@@ -1,6 +1,6 @@
 # TODO Liste
 
-Stand: 01.12.2026 (rolicht.de und turnier-service.info 1.5.29)
+Stand: 02.12.2026 (rolicht.de und turnier-service.info 1.5.30)
 
 Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md, HallPlan.md, OfflineSwitching.md) sind lokale Notizen und nicht im Repository.
 
@@ -49,6 +49,10 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [ ] Halle ohne Internet: mehrere Geräte lokal, Abgleich bei Netz (Skizze: doc/OfflineSwitching.md)
   - [x] Stufe 0: Hilfe „Internet in der Halle“ (mobiler Router/Hotspot)
 - [ ] Tischplan der Halle und Hallenmonitor (Anzeigemodus mit Bildwechsel; Konzept Hallenplan: doc/HallPlan.md)
+  - [x] Stufe 1: Hallenplan mit Bild bzw. Raster, Tische setzen/verschieben/nummerieren, Anzeige auf der Turnierseite (nur Cloud-Turniere der Website, 1.5.30, E2E TC-HALL-01..06)
+  - [ ] Stufe 2: „Mein Turnier“: „Wo ist Tisch n?“ mit Hervorhebung
+  - [ ] Stufe 3: Aufruf-Dialog mit freien Tischen, Übernahme des Plans beim Kopieren eines Turniers
+  - [ ] Stufe 4: Hallenmonitor mit Belegung
 - [ ] Bezahlstatus („bezahlt“/„anwesend“) vor der Auslosung
 - [ ] Turnierserien (Wertung über mehrere Turniere)
 - [x] Hallenaushang zum Ausdrucken: Turniername, QR-Code, Hinweis auf „Mein Turnier“ (nur Cloud-Turniere, 1.5.24, E2E TC-MT-07/08)
@@ -83,7 +87,7 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [ ] Plugin-Test
 
 ## Deploy
-- [x] 1.5.29 auf rolicht.de und turnier-service.info (01.12.2026)
+- [x] 1.5.30 auf rolicht.de und turnier-service.info (02.12.2026)
 
 ## Sicherheit
 - [x] `xmlrpc.php` abschalten: 403 im Plugin, nur Website (1.5.28, E2E TC-ORG-04)
