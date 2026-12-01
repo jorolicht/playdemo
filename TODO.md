@@ -59,7 +59,7 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [ ] Turnierdaten über den Play-Server (TourneyActor mit Cache, Einzeländerungen, Write-behind nach WordPress, Rechte per JWT)
 - [ ] Einheitliches Fehler- und Antwortformat der REST-API
 - [x] Diagnose-Konsole: Befehle dokumentiert (doc/AddonCommands.md), tote Tests `auth` 3–9 und Seite `pages.Console` entfernt (1.5.25)
-- [ ] Seite `pages.Auth` samt `basicLogin`/`logout` entfernen (Play-Routen gibt es nicht mehr)
+- [x] Seite `pages.Auth` samt `basicLogin`/`logout` und Export `handleGoogleCredential` entfernt (Play-Routen gab es nicht mehr; ab dem nächsten Release auf den Servern)
 - [ ] Konsole `test --group auth --number 1` (sha256) reparieren oder entfernen
 - [ ] Unbenutzte Server-Routen prüfen/entfernen (`rounds`, `rounds-sync`, `convert-to-page`, `convert-to-cpt`, `GET meta-data`)
 

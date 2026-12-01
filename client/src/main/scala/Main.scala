@@ -311,8 +311,6 @@ object Main extends BaseComp with ComWrapper with JsWrapper with Mgmt:
     else if (Global.canEditPage) pages.loadPage(pages.PureView.name, "")
     else pages.loadPage(pages.TourneyNotice.name, "comingSoon")
 
-  def handleGoogleCredential(credentials: String): Unit = pages.Auth.googleLogin(credentials)
-
   def appLoadPage(pageName: String, param: String): Unit = 
     pages.loadPage(PageNameTyp(pageName), param)
 

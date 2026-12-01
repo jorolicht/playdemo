@@ -29,8 +29,6 @@ trait Mgmt extends JsWrapper:
   def getUser = Global.user
 
   def ucError(err: AppError): Unit =
-    pages.Auth.hide()
-
     removeClass(gE(ContentId), "d-none")
     if pages.PgError.render(err) then
       Sidebar.setNavLink("Error")
