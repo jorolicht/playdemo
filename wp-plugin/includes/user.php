@@ -528,7 +528,8 @@ function tourney_add_custom_user_profile_fields( $user ) {
             <th><label for="user_profile_available"><?php esc_html_e( 'Verfügbare Turniere (available)', 'tourney' ); ?></label></th>
             <td>
                 <?php if ( $can_edit_counter ) : ?>
-                    <input type="number" min="0" name="user_profile_available" id="user_profile_available" value="<?php echo esc_attr( $profile['available'] ); ?>" class="regular-text" /><br />
+                    <input type="number" min="0" name="user_profile_available" id="user_profile_available" value="<?php echo esc_attr( $profile['available'] ); ?>" class="regular-text" />
+                    <input type="hidden" name="user_profile_available_orig" value="<?php echo esc_attr( $profile['available'] ); ?>" /><br />
                     <span class="description"><?php esc_html_e( 'Anzahl der Turniere, die dieser Benutzer noch erstellen kann.', 'tourney' ); ?></span>
                 <?php else : ?>
                     <input type="number" id="user_profile_available" value="<?php echo esc_attr( $profile['available'] ); ?>" class="regular-text" disabled="disabled" /><br />
@@ -540,7 +541,8 @@ function tourney_add_custom_user_profile_fields( $user ) {
             <th><label for="user_profile_executed"><?php esc_html_e( 'Durchgeführte Turniere (executed)', 'tourney' ); ?></label></th>
             <td>
                 <?php if ( $can_edit_counter ) : ?>
-                    <input type="number" min="0" name="user_profile_executed" id="user_profile_executed" value="<?php echo esc_attr( $profile['executed'] ); ?>" class="regular-text" /><br />
+                    <input type="number" min="0" name="user_profile_executed" id="user_profile_executed" value="<?php echo esc_attr( $profile['executed'] ); ?>" class="regular-text" />
+                    <input type="hidden" name="user_profile_executed_orig" value="<?php echo esc_attr( $profile['executed'] ); ?>" /><br />
                     <span class="description"><?php esc_html_e( 'Anzahl der vom Benutzer bereits durchgeführten Turniere.', 'tourney' ); ?></span>
                 <?php else : ?>
                     <input type="number" id="user_profile_executed" value="<?php echo esc_attr( $profile['executed'] ); ?>" class="regular-text" disabled="disabled" /><br />
@@ -573,7 +575,8 @@ function tourney_add_custom_user_profile_fields( $user ) {
             <td>
                 <?php $license_until = tourney_owner_license_until( $owner ); ?>
                 <?php if ( $can_edit_counter ) : ?>
-                    <input type="date" name="tourney_license_until" id="tourney_license_until" value="<?php echo esc_attr( $license_until ); ?>" /><br />
+                    <input type="date" name="tourney_license_until" id="tourney_license_until" value="<?php echo esc_attr( $license_until ); ?>" />
+                    <input type="hidden" name="tourney_license_until_orig" value="<?php echo esc_attr( $license_until ); ?>" /><br />
                     <span class="description"><?php esc_html_e( 'Solange die Lizenz gilt: Turniere ohne Guthaben anlegen, keine Archivfrist. Leer = keine Lizenz.', 'tourney' ); ?></span>
                 <?php else : ?>
                     <input type="date" id="tourney_license_until" value="<?php echo esc_attr( $license_until ); ?>" disabled="disabled" />
@@ -647,19 +650,39 @@ function ucfe_save_custom_user_profile_fields( $user_id ) {
         if ( $club_changed ) {
             return;   // mitgeschickte Kontingent-Werte gehörten zum bisherigen Inhaber
         }
+        // Kontingent und Lizenz nur als Änderung gegenüber dem Stand beim Öffnen der Seite übernehmen
+        // (*_orig): ein Kauf (Payhip-Webhook) zwischen Öffnen und Speichern bleibt so erhalten.
         $owner   = tourney_credit_owner( $user_id );
         $profile = tourney_owner_get_profile( $owner );
-        if ( isset( $_POST['user_profile_available'] ) ) {
-            $profile['available'] = max( 0, intval( $_POST['user_profile_available'] ) );
-        } elseif ( isset( $_POST['allowed_tourneys'] ) ) {
+        $changed = false;
+        foreach ( array( 'available' => 'user_profile_available', 'executed' => 'user_profile_executed' ) as $key => $field ) {
+            if ( ! isset( $_POST[ $field ] ) ) {
+                continue;
+            }
+            $new = max( 0, intval( $_POST[ $field ] ) );
+            if ( isset( $_POST[ $field . '_orig' ] ) ) {
+                $delta = $new - intval( $_POST[ $field . '_orig' ] );
+                if ( $delta !== 0 ) {
+                    $profile[ $key ] = max( 0, intval( $profile[ $key ] ?? 0 ) + $delta );
+                    $changed         = true;
+                }
+            } else {
+                $profile[ $key ] = $new;
+                $changed         = true;
+            }
+        }
+        if ( ! isset( $_POST['user_profile_available'] ) && isset( $_POST['allowed_tourneys'] ) ) {
             $profile['available'] = max( 0, intval( $_POST['allowed_tourneys'] ) );
+            $changed              = true;
         }
-        if ( isset( $_POST['user_profile_executed'] ) ) {
-            $profile['executed'] = max( 0, intval( $_POST['user_profile_executed'] ) );
+        if ( $changed ) {
+            tourney_owner_update_profile( $owner, $profile );
         }
-        tourney_owner_update_profile( $owner, $profile );
         if ( isset( $_POST['tourney_license_until'] ) ) {
-            tourney_owner_set_license( $owner, sanitize_text_field( wp_unslash( $_POST['tourney_license_until'] ) ) );
+            $license = sanitize_text_field( wp_unslash( $_POST['tourney_license_until'] ) );
+            if ( ! isset( $_POST['tourney_license_until_orig'] ) || $license !== sanitize_text_field( wp_unslash( $_POST['tourney_license_until_orig'] ) ) ) {
+                tourney_owner_set_license( $owner, $license );
+            }
         }
     }
 }

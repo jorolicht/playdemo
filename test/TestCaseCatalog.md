@@ -595,6 +595,7 @@ Jedes Konto ist Turnier-Admin mit Kontingent 0. Vereins-Admins (`pd_org_master`)
 - [x] **TC-AM-07 [🌐]:** Vereinslizenz verhindert die Archivierung von Vereinsturnieren.
 - [x] **TC-AM-13 [🌐]:** Früheres Testturnier (Payhip `TFtlu`) wird nicht mehr gutgeschrieben; Preisseite ohne Testturnier.
 - [x] **TC-AM-14 [🌐]:** Kauf in einem anderen Tab: Beim Zurückkehren in den Tab (`visibilitychange`, höchstens einmal pro Minute) lädt die App Benutzer und Anlegerecht neu; „Ganzes Turnier“ öffnet dann ohne Neuladen das Formular statt des Kontingent-Hinweises.
+- [x] **TC-AM-15 [🌐]:** WordPress-Profil (wp-admin): Speichern übernimmt Kontingent, durchgeführte Turniere und Lizenz nur als Änderung gegenüber dem Stand beim Öffnen; ein Kauf zwischen Öffnen und Speichern bleibt erhalten (0 → Kauf 5 → Speichern = 5; 5 → Kauf 5 → Eingabe 7 = 12).
 - [x] **TC-AM-10 [🌐]:** Management: Verein (Auswahl), Vereins-Admin und Kurzname setzen; Hinweis „gilt für den Verein“; Vereine mit Kontingent und Lizenz.
 
 ## 49. UseCase: Aufgabe und kampflose Spiele, click-TT-Export (`walkover.spec.ts`, `WalkoverSuite`)

@@ -346,6 +346,31 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     await expect(page.locator('#tn-name')).toBeVisible({ timeout: 10000 });   // Formular statt Hinweis
   });
 
+  test('TC-AM-15 [🌐]: WordPress-Profil: Speichern übernimmt nur Änderungen, ein Kauf zwischen Öffnen und Speichern bleibt erhalten', async ({ page }) => {
+    const admin = mkUser('wpadm', { role: 'administrator' });
+    const u = mkUser('wpprof', { shortname: `amwpprof${stamp}` });
+    await uiLogin(page, admin);
+    const avail = page.locator('#user_profile_available');
+    const save = page.locator('#submit');
+
+    // Seite offen, dann Kauf von 5; Speichern ohne Änderung lässt die 5 stehen
+    await page.goto(`/wp-admin/user-edit.php?user_id=${u.id}`);
+    await expect(avail).toHaveValue('0');
+    php(`tourney_user_profile_add_purchase(${u.id}, 5, 34.90);`);
+    await save.click();
+    await expect(page.locator('#message, .notice-success').first()).toBeVisible({ timeout: 10000 });
+    expect(ownAvail(u)).toBe(5);
+
+    // Seite offen (5), Kauf von 5, Administrator setzt 5 → 7 (+2): Ergebnis 12
+    await page.goto(`/wp-admin/user-edit.php?user_id=${u.id}`);
+    await expect(avail).toHaveValue('5');
+    php(`tourney_user_profile_add_purchase(${u.id}, 5, 34.90);`);
+    await avail.fill('7');
+    await save.click();
+    await expect(page.locator('#message, .notice-success').first()).toBeVisible({ timeout: 10000 });
+    expect(ownAvail(u)).toBe(12);
+  });
+
   test('TC-AM-11 [🌐]: Ohne Kontingent: Hinweis gleich bei „Ganzes Turnier“ und „Wettbewerb starten“; „Demo starten“ legt ein Demo-Turnier ohne Kontingent an', async ({ page, request }) => {
     const u = mkUser('demo', { shortname: `amdemo${stamp}` });
     await uiLogin(page, u);
