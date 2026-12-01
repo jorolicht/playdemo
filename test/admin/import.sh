@@ -109,7 +109,7 @@ sync_data "competitions-sync" "$PAYLOAD"
 # 5. Runden (Rounds)
 echo "Aktualisiere Runden..."
 PAYLOAD=$(jq -n --argjson events "$(jq '(.tourney.tourney.stages // []) | map(select(. != null))' "$INPUT_FILE")" '{events: $events}')
-sync_data "rounds-sync" "$PAYLOAD"
+sync_data "stages-sync" "$PAYLOAD"
 
 # 6. Extra-Metafelder (StartDatum, EndDatum, Ident, Category, Organisator)
 echo "Aktualisiere Extra-Metafelder..."

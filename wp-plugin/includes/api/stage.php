@@ -19,20 +19,6 @@ add_action('rest_api_init', function () {
         'permission_callback' => 'tourney_api_can_edit_request_post'
     ]);
 
-    // GET /tourney/v1/rounds (Alias for /stages)
-    register_rest_route('tourney/v1', '/rounds', [
-        'methods' => 'GET',
-        'callback' => 'tourney_get_stages',
-        'permission_callback' => '__return_true'
-    ]);
-
-    // POST /tourney/v1/rounds-sync (Alias for /stages-sync)
-    register_rest_route('tourney/v1', '/rounds-sync', [
-        'methods' => 'POST',
-        'callback' => 'tourney_sync_stages',
-        'permission_callback' => 'tourney_api_can_edit_request_post'
-    ]);
-
 });
 
 /**

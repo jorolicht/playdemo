@@ -40,17 +40,17 @@ CLUBS=$(curl -s -u "$USER:$PASS" "$BASE_URL/wp-json/tourney/v1/clubs?postId=$PAG
 PLAYERS=$(curl -s -u "$USER:$PASS" "$BASE_URL/wp-json/tourney/v1/players?postId=$PAGE_ID")
 # Competitions
 COMPS=$(curl -s -u "$USER:$PASS" "$BASE_URL/wp-json/tourney/v1/competitions?postId=$PAGE_ID")
-# Rounds
-ROUNDS=$(curl -s -u "$USER:$PASS" "$BASE_URL/wp-json/tourney/v1/rounds?postId=$PAGE_ID")
+# Stages
+STAGES=$(curl -s -u "$USER:$PASS" "$BASE_URL/wp-json/tourney/v1/stages?postId=$PAGE_ID")
 
 # 3. Consolidate and Output
-jq -n   --argjson basic "$BASIC"   --argjson clubs "$CLUBS"   --argjson players "$PLAYERS"   --argjson comps "$COMPS"   --argjson rounds "$ROUNDS"   '{
+jq -n   --argjson basic "$BASIC"   --argjson clubs "$CLUBS"   --argjson players "$PLAYERS"   --argjson comps "$COMPS"   --argjson stages "$STAGES"   '{
     tournament: $basic.tourney,
     version: $basic.version,
     data: {
       clubs: $clubs.clubs,
       players: $players.players,
       competitions: $comps.competitions,
-      rounds: $rounds.rounds
+      stages: $stages.stages
     }
   }'

@@ -61,7 +61,7 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [x] Diagnose-Konsole: Befehle dokumentiert (doc/AddonCommands.md), tote Tests `auth` 3–9 und Seite `pages.Console` entfernt (1.5.25)
 - [x] Seite `pages.Auth` samt `basicLogin`/`logout` und Export `handleGoogleCredential` entfernt (Play-Routen gab es nicht mehr; ab dem nächsten Release auf den Servern)
 - [x] Konsole `test --group auth --number 1` (sha256) repariert: Web Crypto über `base.CryptoUtils`
-- [ ] Unbenutzte Server-Routen prüfen/entfernen (`rounds`, `rounds-sync`, `convert-to-page`, `convert-to-cpt`, `GET meta-data`)
+- [x] Unbenutzte Server-Routen geprüft: `rounds`/`rounds-sync` entfernt (Admin-Skripte auf `stages` umgestellt); `convert-to-page`, `convert-to-cpt` und `GET meta-data` bleiben als Admin-Werkzeuge (ab dem nächsten Release auf den Servern)
 
 ## Test
 - [x] PassKey passwordlose Authentisierung und Registrierung
