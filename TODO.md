@@ -1,6 +1,6 @@
 # TODO Liste
 
-Stand: 01.12.2026 (rolicht.de und turnier-service.info 1.5.28)
+Stand: 01.12.2026 (rolicht.de und turnier-service.info 1.5.29)
 
 Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md, HallPlan.md, OfflineSwitching.md) sind lokale Notizen und nicht im Repository.
 
@@ -59,9 +59,9 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [ ] Turnierdaten über den Play-Server (TourneyActor mit Cache, Einzeländerungen, Write-behind nach WordPress, Rechte per JWT)
 - [ ] Einheitliches Fehler- und Antwortformat der REST-API
 - [x] Diagnose-Konsole: Befehle dokumentiert (doc/AddonCommands.md), tote Tests `auth` 3–9 und Seite `pages.Console` entfernt (1.5.25)
-- [x] Seite `pages.Auth` samt `basicLogin`/`logout` und Export `handleGoogleCredential` entfernt (Play-Routen gab es nicht mehr; ab dem nächsten Release auf den Servern)
+- [x] Seite `pages.Auth` samt `basicLogin`/`logout` und Export `handleGoogleCredential` entfernt (Play-Routen gab es nicht mehr; 1.5.29)
 - [x] Konsole `test --group auth --number 1` (sha256) repariert: Web Crypto über `base.CryptoUtils`
-- [x] Unbenutzte Server-Routen geprüft: `rounds`/`rounds-sync` entfernt (Admin-Skripte auf `stages` umgestellt); `convert-to-page`, `convert-to-cpt` und `GET meta-data` bleiben als Admin-Werkzeuge (ab dem nächsten Release auf den Servern)
+- [x] Unbenutzte Server-Routen geprüft: `rounds`/`rounds-sync` entfernt (Admin-Skripte auf `stages` umgestellt); `convert-to-page`, `convert-to-cpt` und `GET meta-data` bleiben als Admin-Werkzeuge (1.5.29)
 
 ## Test
 - [x] PassKey passwordlose Authentisierung und Registrierung
@@ -83,7 +83,7 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [ ] Plugin-Test
 
 ## Deploy
-- [x] 1.5.28 auf rolicht.de und turnier-service.info (01.12.2026)
+- [x] 1.5.29 auf rolicht.de und turnier-service.info (01.12.2026)
 
 ## Sicherheit
 - [x] `xmlrpc.php` abschalten: 403 im Plugin, nur Website (1.5.28, E2E TC-ORG-04)
