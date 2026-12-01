@@ -28,15 +28,6 @@ import shared.basic.*
 //     println(err)
 // }
 
-// Example of how to use the ComWrapper for an authenticated POST request
-// case class CreatePlayer(name: String)
-// case class Player(id: Int, name: String)
-
-// AuthComWrapper.ajaxPostAuth[CreatePlayer, Player](
-//   "/wp-json/tourney/v1/player",
-//   data = CreatePlayer("Roger")
-// )
-
 object AuthComWrapper:
 
   def ajaxGetAuth[T](
