@@ -1,8 +1,8 @@
 # TODO Liste
 
-Stand: 01.12.2026 (rolicht.de und turnier-service.info 1.5.24)
+Stand: 01.12.2026 (rolicht.de und turnier-service.info 1.5.27)
 
-Verweise auf `doc/…` (AccountMgmt.md, API.md, Competitor.md, HallPlan.md, OfflineSwitching.md) sind lokale Notizen und nicht im Repository.
+Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md, HallPlan.md, OfflineSwitching.md) sind lokale Notizen und nicht im Repository.
 
 ## Features
 
@@ -31,6 +31,7 @@ Verweise auf `doc/…` (AccountMgmt.md, API.md, Competitor.md, HallPlan.md, Offl
 - [x] Keine Drittanbieter beim Seitenaufruf (Bootstrap, Icons, Schrift lokal; Payhip als Link) (1.5.13)
 - [x] Account Management: Vereine, Vereins-Admin („Mein Verein“), gemeinsames Kontingent/Lizenz, Registrierung als Turnier-Admin mit Kontingent 0, Kurzname als neutraler Code (1.5.15–1.5.17, siehe doc/AccountMgmt.md)
 - [x] Payhip-Webhook mit Signaturprüfung, kein kostenloses Testturnier mehr (1.5.15/1.5.16)
+- [x] Payhip: Anzahl aus der Produktliste `items` (5er-Paket = 5), Kontingent nach Kauf ohne Neuladen, Verwaltung und WordPress-Profil überschreiben keinen Kauf (1.5.25–1.5.27, E2E TC-AM-03/14/15/16)
 - [x] Demo-Turnier in der Cloud ohne Kontingent, eingeschränkt (1.5.16)
 - [x] Aufgabe und w.o. nach den WO-Regeln (1.5.18)
 - [x] click-TT-Export: Prüfung, Kennzeichnungsliste, Kurzanleitung, Konkurrenz-/Doppel-Zuordnung (1.5.18)
@@ -57,6 +58,9 @@ Verweise auf `doc/…` (AccountMgmt.md, API.md, Competitor.md, HallPlan.md, Offl
 - [x] Tote Client-Aufrufe entfernt (addon TestWp `get-meta`/`set-meta`, Beispiel `tourney/v1/player`)
 - [ ] Turnierdaten über den Play-Server (TourneyActor mit Cache, Einzeländerungen, Write-behind nach WordPress, Rechte per JWT)
 - [ ] Einheitliches Fehler- und Antwortformat der REST-API
+- [x] Diagnose-Konsole: Befehle dokumentiert (doc/AddonCommands.md), tote Tests `auth` 3–9 und Seite `pages.Console` entfernt (1.5.25)
+- [ ] Seite `pages.Auth` samt `basicLogin`/`logout` entfernen (Play-Routen gibt es nicht mehr)
+- [ ] Konsole `test --group auth --number 1` (sha256) reparieren oder entfernen
 - [ ] Unbenutzte Server-Routen prüfen/entfernen (`rounds`, `rounds-sync`, `convert-to-page`, `convert-to-cpt`, `GET meta-data`)
 
 ## Test
@@ -73,10 +77,13 @@ Verweise auf `doc/…` (AccountMgmt.md, API.md, Competitor.md, HallPlan.md, Offl
 
 ## Manuelle Tests
 - [x] PassKey passwordlose Authentisierung und Registrierung
-- [ ] Payhip - Testkauf (mit Signaturprüfung, rolicht.de und turnier-service.info)
+- [x] Payhip - Testkauf mit Coupon auf turnier-service.info (2 × 5er-Paket, 01.12.2026; Webhook geht nur an turnier-service.info)
 - [x] Google-Login auf turnier-service.info
 - [ ] click-TT Ergebnisimport mit echtem Turniermodul
 - [ ] Plugin-Test
 
 ## Deploy
-- [x] 1.5.24 auf rolicht.de und turnier-service.info (01.12.2026)
+- [x] 1.5.27 auf rolicht.de und turnier-service.info (01.12.2026)
+
+## Sicherheit
+- [ ] `xmlrpc.php` abschalten (Brute-Force-Versuche auf turnier-service.info am 01.12.2026, App braucht XML-RPC nicht)
