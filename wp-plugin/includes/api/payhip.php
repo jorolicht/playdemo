@@ -20,6 +20,63 @@ if ( ! defined( 'ABSPATH' ) ) {
 /** Payhip-Produkte, deren Kauf nicht (mehr) gutgeschrieben wird: TFtlu = früheres Testturnier für 0 €. */
 const TOURNEY_PAYHIP_BLOCKED_PRODUCTS = array( 'TFtlu' );
 
+/** Payhip-Produkte (product_key) und Anzahl Turniere je Stück: 7Fnpb = Einzelturnier, GynIk = 5er-Paket. */
+const TOURNEY_PAYHIP_PRODUCTS = array( '7Fnpb' => 1, 'GynIk' => 5 );
+
+/**
+ * Anzahl gekaufter Turniere aus einem Payhip-Webhook.
+ *
+ * Payhip schickt die Produkte als Liste "items" (je product_key, product_name, quantity). Je Position zählt die
+ * Anzahl aus TOURNEY_PAYHIP_PRODUCTS, sonst aus dem Produktnamen („5er-Paket“, „5 Turniere“, „5-pack“), sonst 1,
+ * jeweils mal quantity. Ohne "items" werden die Felder auf oberster Ebene wie eine Position behandelt; die Felder
+ * tourneys, allowed_tourneys bzw. count geben die Anzahl direkt vor (manuelle Aufrufe, Tests).
+ *
+ * @param array $params Parameter des Webhooks.
+ * @return int Anzahl Turniere (mindestens 1).
+ */
+function tourney_payhip_count( $params ) {
+    foreach ( array( 'tourneys', 'allowed_tourneys', 'count' ) as $key ) {
+        if ( isset( $params[ $key ] ) && intval( $params[ $key ] ) > 0 ) {
+            return intval( $params[ $key ] );
+        }
+    }
+    $items = ( isset( $params['items'] ) && is_array( $params['items'] ) ) ? $params['items'] : array( $params );
+    $total = 0;
+    foreach ( $items as $item ) {
+        if ( ! is_array( $item ) ) {
+            continue;
+        }
+        $key  = (string) ( $item['product_key'] ?? '' );
+        $name = (string) ( $item['product_name'] ?? $item['item_name'] ?? '' );
+        if ( isset( TOURNEY_PAYHIP_PRODUCTS[ $key ] ) ) {
+            $per = TOURNEY_PAYHIP_PRODUCTS[ $key ];
+        } elseif ( preg_match( '/(\d+)\s*(?:er\b|-?\s*pack|turnier|tournament)/i', $name, $m ) ) {
+            $per = intval( $m[1] );
+        } else {
+            $per = 1;
+        }
+        $total += max( 1, $per ) * max( 1, intval( $item['quantity'] ?? 1 ) );
+    }
+    return max( 1, $total );
+}
+
+/**
+ * Produktnamen eines Payhip-Webhooks (für die Liste nicht zugeordneter Käufe).
+ *
+ * @param array $params Parameter des Webhooks.
+ * @return string Namen, durch Komma getrennt.
+ */
+function tourney_payhip_product_names( $params ) {
+    $items = ( isset( $params['items'] ) && is_array( $params['items'] ) ) ? $params['items'] : array( $params );
+    $names = array();
+    foreach ( $items as $item ) {
+        if ( is_array( $item ) ) {
+            $names[] = (string) ( $item['product_name'] ?? $item['item_name'] ?? '' );
+        }
+    }
+    return sanitize_text_field( implode( ', ', array_filter( $names ) ) );
+}
+
 /**
  * Registers REST API route for Payhip webhook.
  */
@@ -67,26 +124,8 @@ function handle_payhip_webhook( WP_REST_Request $request ) {
         return new WP_REST_Response( 'Keine E-Mail übergeben', 400 );
     }
 
-    // 2. Determine number of purchased tournaments
-    $tourneys_to_add = 0;
-    if ( isset( $params['tourneys'] ) && intval( $params['tourneys'] ) > 0 ) {
-        $tourneys_to_add = intval( $params['tourneys'] );
-    } elseif ( isset( $params['allowed_tourneys'] ) && intval( $params['allowed_tourneys'] ) > 0 ) {
-        $tourneys_to_add = intval( $params['allowed_tourneys'] );
-    } elseif ( isset( $params['count'] ) && intval( $params['count'] ) > 0 ) {
-        $tourneys_to_add = intval( $params['count'] );
-    } else {
-        $product_name = $params['product_name'] ?? $params['item_name'] ?? '';
-        if ( preg_match( '/(\d+)\s*Turnier/i', $product_name, $matches ) ) {
-            $tourneys_to_add = intval( $matches[1] );
-        } elseif ( ! empty( $params['quantity'] ) && intval( $params['quantity'] ) > 0 ) {
-            $tourneys_to_add = intval( $params['quantity'] );
-        }
-    }
-
-    if ( $tourneys_to_add <= 0 ) {
-        $tourneys_to_add = 1;
-    }
+    // 2. Anzahl gekaufter Turniere (Produkte in "items")
+    $tourneys_to_add = tourney_payhip_count( $params );
 
     // 3. Determine purchase price
     $price = 0.0;
@@ -96,7 +135,7 @@ function handle_payhip_webhook( WP_REST_Request $request ) {
         $price = floatval( $params['amount'] );
     }
 
-    $product_name = sanitize_text_field( $params['product_name'] ?? $params['item_name'] ?? '' );
+    $product_name = tourney_payhip_product_names( $params );
 
     // 4. Search WordPress user by email address
     $user = get_user_by( 'email', $email );

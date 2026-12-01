@@ -590,7 +590,7 @@ Jedes Konto ist Turnier-Admin mit Kontingent 0. Vereins-Admins (`pd_org_master`)
 - [x] **TC-AM-02 [🌐]:** Aufnehmen über die E-Mail (eigenes Kontingent geht auf den Verein über); Turnier des Mitglieds unter dem Verein, gebucht beim Verein; Vereins-Admin darf es bearbeiten, fremder Verein nicht; fremde Mitglieder, Spielerkonten und unbekannte Adressen mit derselben Antwort abgewiesen; Vereins-Admin nicht entfernbar; nach dem Entfernen kein Schreibrecht, nichts geht zurück.
 - [x] **TC-AM-09 [🌐]:** Seite „Mein Verein“ (Benutzermenü): Mitglied aufnehmen und entfernen.
 ### 48.3 Kauf, Administrator (🌐)
-- [x] **TC-AM-03 [🌐]:** Payhip-Webhook nur mit gültiger Signatur (SHA-256 des API-Schlüssels, sonst 403) und Typ `paid` (Erstattung ignoriert); Spielerkonto wird Turnier-Admin mit eigenem Kontingent; Kauf eines Mitglieds geht an den Verein.
+- [x] **TC-AM-03 [🌐]:** Payhip-Webhook nur mit gültiger Signatur (SHA-256 des API-Schlüssels, sonst 403) und Typ `paid` (Erstattung ignoriert); Spielerkonto wird Turnier-Admin mit eigenem Kontingent; Kauf eines Mitglieds geht an den Verein. Anzahl aus der Produktliste `items` wie von Payhip (5er-Paket `GynIk` = 5, Einzelturnier `7Fnpb` × Menge, unbekanntes Produkt aus dem Namen).
 - [x] **TC-AM-06 [🌐]:** Umbenennen eines Vereins: Mitglieder und Turniere umgestellt, alte Turnier-Adresse → 301 auf die neue.
 - [x] **TC-AM-07 [🌐]:** Vereinslizenz verhindert die Archivierung von Vereinsturnieren.
 - [x] **TC-AM-13 [🌐]:** Früheres Testturnier (Payhip `TFtlu`) wird nicht mehr gutgeschrieben; Preisseite ohne Testturnier.

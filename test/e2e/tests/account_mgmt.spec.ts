@@ -213,6 +213,20 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     expect((await hook({ email: member.email, tourneys: '5', price: '19.90', type: 'paid', signature: PAYHIP_SIG })).status()).toBe(200);
     expect(clubAvail(CLUB)).toBe(before + 5);
     expect(ownAvail(member)).toBe(0);
+
+    // Webhook wie von Payhip (JSON, Produkte in "items"): 5er-Paket (GynIk) zählt 5, Menge 2 beim Einzelturnier 2
+    const json = (data: any) => request.post('/wp-json/payhip/v1/webhook', { data });
+    const buyer = mkUser('buypack', { role: 'subscriber' });
+    expect((await json({ email: buyer.email, price: 0, type: 'paid', signature: PAYHIP_SIG,
+      items: [{ product_key: 'GynIk', product_name: '5er-Paket', quantity: '1', used_coupon: true }] })).status()).toBe(200);
+    expect(ownAvail(buyer)).toBe(5);
+    expect((await json({ email: buyer.email, price: 1980, type: 'paid', signature: PAYHIP_SIG,
+      items: [{ product_key: '7Fnpb', product_name: 'Einzelturnier', quantity: '2' }] })).status()).toBe(200);
+    expect(ownAvail(buyer)).toBe(7);
+    // Unbekanntes Produkt: Anzahl aus dem Namen
+    expect((await json({ email: buyer.email, type: 'paid', signature: PAYHIP_SIG,
+      items: [{ product_key: 'xxxxx', product_name: '10er-Paket', quantity: 1 }] })).status()).toBe(200);
+    expect(ownAvail(buyer)).toBe(17);
   });
 
   test('TC-AM-04 [🌐]: Kurzname: älteres Google-Konto ohne Kurzname bekommt beim ersten Turnier einen neutralen Code; Änderung nur durch den Administrator', async ({ baseURL }) => {
