@@ -198,9 +198,13 @@ object Management extends BasePage with JsWrapper with ComWrapper:
 
         val payload = ujson.Obj(
           "user_id" -> u.user_id,
+          // Stand beim Öffnen (*_orig): der Server übernimmt nur die Änderung, ein Kauf in der Zwischenzeit bleibt erhalten
           "available" -> newAvailable,
+          "available_orig" -> u.user_profile.available,
           "executed" -> newExecuted,
+          "executed_orig" -> u.user_profile.executed,
           "license_until" -> newLicense,
+          "license_until_orig" -> u.license_until,
           "club" -> inputById("mgmt-club-input").map(_.value.trim).getOrElse(u.club),
           "org_master" -> inputById("mgmt-master-check").map(_.checked).getOrElse(u.org_master),
           "shortname" -> inputById("mgmt-shortname-input").map(_.value.trim).getOrElse(u.shortname)
@@ -264,7 +268,9 @@ object Management extends BasePage with JsWrapper with ComWrapper:
     val payload = ujson.Obj(
       "club_id" -> c.id,
       "available" -> inputById(s"mgmt-club-avail-${c.id}").flatMap(_.value.toIntOption).getOrElse(c.user_profile.available),
-      "license_until" -> inputById(s"mgmt-club-license-${c.id}").map(_.value.trim).getOrElse(c.license_until)
+      "available_orig" -> c.user_profile.available,
+      "license_until" -> inputById(s"mgmt-club-license-${c.id}").map(_.value.trim).getOrElse(c.license_until),
+      "license_until_orig" -> c.license_until
     )
     ajaxPost[ujson.Value, ujson.Value]("/wp-json/tourney/v1/admin/club", List(), payload, jsonHdrs, Global.homeUrl).map {
       case Right(_)  => showStatusAlert(s"Verein „${c.name}“ gespeichert.", isSuccess = true); doLoadClubs()

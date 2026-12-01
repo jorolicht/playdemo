@@ -650,40 +650,25 @@ function ucfe_save_custom_user_profile_fields( $user_id ) {
         if ( $club_changed ) {
             return;   // mitgeschickte Kontingent-Werte gehörten zum bisherigen Inhaber
         }
-        // Kontingent und Lizenz nur als Änderung gegenüber dem Stand beim Öffnen der Seite übernehmen
-        // (*_orig): ein Kauf (Payhip-Webhook) zwischen Öffnen und Speichern bleibt so erhalten.
-        $owner   = tourney_credit_owner( $user_id );
-        $profile = tourney_owner_get_profile( $owner );
-        $changed = false;
-        foreach ( array( 'available' => 'user_profile_available', 'executed' => 'user_profile_executed' ) as $key => $field ) {
-            if ( ! isset( $_POST[ $field ] ) ) {
-                continue;
-            }
-            $new = max( 0, intval( $_POST[ $field ] ) );
-            if ( isset( $_POST[ $field . '_orig' ] ) ) {
-                $delta = $new - intval( $_POST[ $field . '_orig' ] );
-                if ( $delta !== 0 ) {
-                    $profile[ $key ] = max( 0, intval( $profile[ $key ] ?? 0 ) + $delta );
-                    $changed         = true;
+        // Kontingent und Lizenz nur als Änderung gegenüber dem Stand beim Öffnen der Seite übernehmen (*_orig)
+        $post   = wp_unslash( $_POST );
+        $values = array();
+        foreach ( array( 'available', 'executed' ) as $key ) {
+            foreach ( array( '', '_orig' ) as $suffix ) {
+                if ( isset( $post[ 'user_profile_' . $key . $suffix ] ) ) {
+                    $values[ $key . $suffix ] = $post[ 'user_profile_' . $key . $suffix ];
                 }
-            } else {
-                $profile[ $key ] = $new;
-                $changed         = true;
             }
         }
-        if ( ! isset( $_POST['user_profile_available'] ) && isset( $_POST['allowed_tourneys'] ) ) {
-            $profile['available'] = max( 0, intval( $_POST['allowed_tourneys'] ) );
-            $changed              = true;
+        if ( ! isset( $values['available'] ) && isset( $post['allowed_tourneys'] ) ) {
+            $values['available'] = $post['allowed_tourneys'];
         }
-        if ( $changed ) {
-            tourney_owner_update_profile( $owner, $profile );
-        }
-        if ( isset( $_POST['tourney_license_until'] ) ) {
-            $license = sanitize_text_field( wp_unslash( $_POST['tourney_license_until'] ) );
-            if ( ! isset( $_POST['tourney_license_until_orig'] ) || $license !== sanitize_text_field( wp_unslash( $_POST['tourney_license_until_orig'] ) ) ) {
-                tourney_owner_set_license( $owner, $license );
+        foreach ( array( 'tourney_license_until' => 'license_until', 'tourney_license_until_orig' => 'license_until_orig' ) as $field => $key ) {
+            if ( isset( $post[ $field ] ) ) {
+                $values[ $key ] = $post[ $field ];
             }
         }
+        tourney_owner_apply_edit( tourney_credit_owner( $user_id ), $values );
     }
 }
 if ( TOURNEY_FWS ) {

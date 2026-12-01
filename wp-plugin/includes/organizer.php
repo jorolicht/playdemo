@@ -327,6 +327,46 @@ function tourney_owner_set_license( array $owner, $until ) {
 }
 
 /**
+ * Übernimmt bearbeitete Werte in Kontingent und Lizenz eines Inhabers (Verwaltungsseite, WordPress-Profil).
+ *
+ * Ist zu einem Wert der Stand beim Öffnen der Eingabe mitgeschickt ("<name>_orig"), zählt nur die Änderung:
+ * ein Kauf (Payhip-Webhook) zwischen Öffnen und Speichern bleibt erhalten. Ohne "_orig" wird der Wert gesetzt.
+ *
+ * @param array $owner  Inhaber (tourney_credit_owner).
+ * @param array $values Werte available, executed, license_until und optional available_orig, executed_orig,
+ *                      license_until_orig.
+ * @return void
+ */
+function tourney_owner_apply_edit( array $owner, array $values ) {
+    $profile = tourney_owner_get_profile( $owner );
+    $changed = false;
+    foreach ( array( 'available', 'executed' ) as $key ) {
+        if ( ! isset( $values[ $key ] ) || $values[ $key ] === '' ) {
+            continue;
+        }
+        $new = max( 0, intval( $values[ $key ] ) );
+        if ( isset( $values[ $key . '_orig' ] ) && $values[ $key . '_orig' ] !== '' ) {
+            $delta = $new - intval( $values[ $key . '_orig' ] );
+            if ( $delta === 0 ) {
+                continue;
+            }
+            $new = max( 0, intval( $profile[ $key ] ?? 0 ) + $delta );
+        }
+        $profile[ $key ] = $new;
+        $changed         = true;
+    }
+    if ( $changed ) {
+        tourney_owner_update_profile( $owner, $profile );
+    }
+    if ( array_key_exists( 'license_until', $values ) ) {
+        $license = sanitize_text_field( (string) $values['license_until'] );
+        if ( ! isset( $values['license_until_orig'] ) || $license !== sanitize_text_field( (string) $values['license_until_orig'] ) ) {
+            tourney_owner_set_license( $owner, $license );
+        }
+    }
+}
+
+/**
  * Bucht 1 Turnier beim Inhaber ab und zählt es als durchgeführt.
  *
  * @param array $owner Inhaber.
@@ -656,17 +696,7 @@ function tourney_api_admin_club_update( WP_REST_Request $request ) {
     if ( ! $post || $post->post_type !== 'tourney' || (int) $post->post_parent !== 0 ) {
         return ApiHelper::error( 'club_not_found', 'Verein nicht gefunden.', '', 'tourney_api_admin_club_update', HttpStatus::NOT_FOUND );
     }
-    $profile = tourney_club_get_profile( $id );
-    if ( isset( $p['available'] ) ) {
-        $profile['available'] = max( 0, intval( $p['available'] ) );
-    }
-    if ( isset( $p['executed'] ) ) {
-        $profile['executed'] = max( 0, intval( $p['executed'] ) );
-    }
-    tourney_club_update_profile( $id, $profile );
-    if ( array_key_exists( 'license_until', $p ) ) {
-        tourney_club_set_license( $id, sanitize_text_field( (string) $p['license_until'] ) );
-    }
+    tourney_owner_apply_edit( array( 'type' => 'club', 'id' => $id ), $p );
     return array( 'success' => true, 'user_profile' => tourney_club_get_profile( $id ), 'license_until' => tourney_club_license_until( $id ) );
 }
 

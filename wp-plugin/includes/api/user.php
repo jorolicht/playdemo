@@ -633,18 +633,7 @@ function tourney_api_admin_update_user_profile( WP_REST_Request $request ) {
             'message' => 'Verein geändert.',
         ) );
     }
-    $owner   = tourney_credit_owner( $target_user_id );
-    $profile = tourney_owner_get_profile( $owner );
-    if ( isset( $params['available'] ) ) {
-        $profile['available'] = max( 0, intval( $params['available'] ) );
-    }
-    if ( isset( $params['executed'] ) ) {
-        $profile['executed'] = max( 0, intval( $params['executed'] ) );
-    }
-    tourney_owner_update_profile( $owner, $profile );
-    if ( array_key_exists( 'license_until', (array) $params ) ) {
-        tourney_owner_set_license( $owner, sanitize_text_field( (string) $params['license_until'] ) );
-    }
+    tourney_owner_apply_edit( tourney_credit_owner( $target_user_id ), (array) $params );
 
     return rest_ensure_response( tourney_admin_user_info( get_userdata( $target_user_id ) ) + array(
         'success' => true,

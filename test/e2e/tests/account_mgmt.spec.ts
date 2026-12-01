@@ -371,6 +371,36 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     expect(ownAvail(u)).toBe(12);
   });
 
+  test('TC-AM-16 [🌐]: Management: Speichern übernimmt nur Änderungen, ein Kauf während die Seite offen ist bleibt erhalten (Benutzer und Verein)', async ({ page }) => {
+    const admin = mkUser('mgadm', { role: 'administrator' });
+    const u = mkUser('mgbuy', { shortname: `ammgbuy${stamp}` });
+    const member = mkUser('mgmemb', { club: CLUB });
+    await uiLogin(page, admin);
+    await page.evaluate(() => (window as any).appLoadPage('Management', ''));
+    await page.locator('#mgmt-user-search-input').fill(u.login);
+    await page.locator('button[id*="Management_BtnSearchUser"]').click();
+    await page.locator('#mgmt-users-list-container button', { hasText: u.login }).click();
+    const avail = page.locator('#mgmt-available-input');
+    await expect(avail).toHaveValue('0');
+
+    // Kauf von 5 bei offener Seite, Eingabe 0 → 2: Ergebnis 7
+    php(`tourney_user_profile_add_purchase(${u.id}, 5, 34.90);`);
+    await avail.fill('2');
+    await page.locator('button[id*="Management_BtnSaveUserProfile"]').click();
+    await expect(page.locator('#mgmt-status-alert')).toContainText('erfolgreich gespeichert', { timeout: 10000 });
+    expect(ownAvail(u)).toBe(7);
+    await expect(avail).toHaveValue('7');
+
+    // Verein: Zeile geladen, dann Kauf eines Mitglieds (+5); Speichern ohne Änderung lässt ihn stehen
+    const row = page.locator(`[data-testid="mgmt-clubs"] tr[data-club="am-verein-${stamp}"]`);
+    await expect(row).toBeVisible({ timeout: 10000 });
+    const before = clubAvail(CLUB);
+    php(`tourney_purchase_for_user(${member.id}, 5, 34.90);`);
+    await row.locator('[id^="mgmt-club-save-"]').click();
+    await expect(page.locator('#mgmt-status-alert')).toContainText('gespeichert', { timeout: 10000 });
+    expect(clubAvail(CLUB)).toBe(before + 5);
+  });
+
   test('TC-AM-11 [🌐]: Ohne Kontingent: Hinweis gleich bei „Ganzes Turnier“ und „Wettbewerb starten“; „Demo starten“ legt ein Demo-Turnier ohne Kontingent an', async ({ page, request }) => {
     const u = mkUser('demo', { shortname: `amdemo${stamp}` });
     await uiLogin(page, u);
