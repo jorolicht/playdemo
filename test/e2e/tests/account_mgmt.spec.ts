@@ -325,6 +325,27 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     await expect(page.locator(`[data-testid="mgmt-clubs"] tr[data-club="am-verein-${stamp}"]`)).toBeVisible();
   });
 
+  test('TC-AM-14 [🌐]: Kauf in anderem Tab: beim Zurückkehren in den Tab gilt das neue Kontingent ohne Neuladen', async ({ page }) => {
+    const u = mkUser('refresh', { shortname: `amrefresh${stamp}` });
+    await uiLogin(page, u);
+    const dlg = page.locator('#DlgMsgbox_ModalId');
+    await page.locator('#MainView_BtnOption1').click();
+    await expect(dlg).toContainText('Kontingent kaufen oder vom Verein freischalten lassen', { timeout: 10000 });
+    await page.locator('#BoxButton_Cancel, #DlgMsgbox_ModalId .btn-close').first().click();
+    await expect(dlg).toBeHidden();
+
+    // Kauf (wie Payhip-Webhook) und Rückkehr in den Tab nach mehr als einer Minute
+    php(`tourney_user_profile_add_purchase(${u.id}, 5, 34.90);`);
+    const user = page.waitForResponse(r => r.url().includes('/wp-json/tourney/v1/user'));
+    await page.evaluate(() => {
+      const now = Date.now(); Date.now = () => now + 61000;   // Mindestabstand überspringen
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await user;
+    await page.locator('#MainView_BtnOption1').click();
+    await expect(page.locator('#tn-name')).toBeVisible({ timeout: 10000 });   // Formular statt Hinweis
+  });
+
   test('TC-AM-11 [🌐]: Ohne Kontingent: Hinweis gleich bei „Ganzes Turnier“ und „Wettbewerb starten“; „Demo starten“ legt ein Demo-Turnier ohne Kontingent an', async ({ page, request }) => {
     const u = mkUser('demo', { shortname: `amdemo${stamp}` });
     await uiLogin(page, u);

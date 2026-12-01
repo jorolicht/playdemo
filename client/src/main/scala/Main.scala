@@ -92,6 +92,9 @@ object Main extends BaseComp with ComWrapper with JsWrapper with Mgmt:
       dbs.foreach(_.flushSync())
     })
 
+    // Kontingent/Anlegerecht nach einem Kauf in einem anderen Tab aktualisieren
+    dom.document.addEventListener("visibilitychange", (_: dom.Event) => refreshUserOnVisible())
+
     // Nachrichten und Wertungssysteme (data/sport_*.json) laden, danach die App starten
     Messages.initMsg(effectiveVersion, Global.dataUrl, Global.lang)
       .flatMap(ok => SportData.init(Global.dataUrl).map(_ => ok))
@@ -100,6 +103,39 @@ object Main extends BaseComp with ComWrapper with JsWrapper with Mgmt:
       case false => println("Main program failed to initialize")  
     }
 
+
+  /**
+   * Benutzer aus der Antwort von `tourney/v1/user`.
+   *
+   * @param ui Antwort des Servers (angemeldet: user_id > 0)
+   * @return Benutzer für Global.user
+   */
+  def userFromInfo(ui: shared.model.UserInfo): shared.model.User =
+    shared.model.User(id = ("", ui.user_id), username = ui.username, email = ui.email, firstname = ui.firstname,
+      lastname = ui.lastname, org = ui.club, picUrl = ui.avatar_url, description = ui.description, roles = ui.roles,
+      hasPasskey = ui.has_passkey, shortname = ui.shortname, orgMaster = ui.org_master,
+      canCreate = ui.can_create
+    )
+
+  /** Zeitpunkt (ms) des letzten Ladens der Benutzerinformationen. */
+  private var lastUserRefresh: Double = 0
+
+  /** Mindestabstand (ms) zwischen zwei Aktualisierungen beim Zurückkehren in den Tab. */
+  val UserRefreshMs = 60000
+
+  /**
+   * Lädt die Benutzerinformationen neu, wenn der Tab wieder sichtbar wird und ein Benutzer angemeldet ist, höchstens
+   * einmal pro Minute. Typischer Fall: Kauf bei Payhip in einem anderen Tab; der Webhook bucht das Kontingent, und
+   * danach stimmt das Anlegerecht (`canCreate`) ohne Neuladen der Seite.
+   */
+  def refreshUserOnVisible(): Unit =
+    val visible = dom.document.asInstanceOf[js.Dynamic].visibilityState.asInstanceOf[String] == "visible"
+    if visible && Global.user.isDefined && js.Date.now() - lastUserRefresh > UserRefreshMs then
+      lastUserRefresh = js.Date.now()
+      ajaxGet[shared.model.UserInfo]("/wp-json/tourney/v1/user", List(), Map("X-WP-NONCE"->Global.wpNonce), Global.homeUrl).map {
+        case Right(ui) if ui.user_id > 0 && Global.user.isDefined => Global.user = Some(userFromInfo(ui))
+        case _ => ()
+      }
 
   /**
    * Lädt die Benutzerinformationen, rendert Navbar/Footer und stellt den letzten Seitenzustand
@@ -118,11 +154,8 @@ object Main extends BaseComp with ComWrapper with JsWrapper with Mgmt:
     ajaxGet[UserInfo]("/wp-json/tourney/v1/user", List(), Map("X-WP-NONCE"->Global.wpNonce), Global.homeUrl).map {
       case Right(ui) => 
         if (ui.user_id > 0) {
-            Global.user = Some(User(id = ("", ui.user_id), username = ui.username, email = ui.email, firstname = ui.firstname,
-              lastname = ui.lastname, org = ui.club, picUrl = ui.avatar_url, description = ui.description, roles = ui.roles,
-              hasPasskey = ui.has_passkey, shortname = ui.shortname, orgMaster = ui.org_master,
-              canCreate = ui.can_create
-            ))
+            Global.user = Some(userFromInfo(ui))
+            lastUserRefresh = js.Date.now()
         } 
         
         // Render Framework Structure
