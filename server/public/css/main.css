@@ -559,3 +559,12 @@ td.boto {
 .modal .modal-header .btn-close { filter: invert(1) grayscale(100%) brightness(200%); }
 .dlg-btns { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5rem; }
 .dlg-btns > .btn { min-width: 6rem; }
+
+/* Hallenplan (comps/HallPlan.scala.html): Bild bzw. leere Fläche mit Tischmarken; Positionen in Prozent */
+.hall-plan { position: relative; width: 100%; border: 1px solid #ced4da; border-radius: .5rem; overflow: hidden; background-color: #f8f9fa; user-select: none; }
+.hall-plan > img { display: block; width: 100%; height: auto; pointer-events: none; }
+.hall-plan-blank { background-image: linear-gradient(#e9ecef 1px, transparent 1px), linear-gradient(90deg, #e9ecef 1px, transparent 1px); background-size: 24px 24px; }
+.hall-table { position: absolute; transform: translate(-50%, -50%); min-width: 2rem; padding: .15rem .4rem; border-radius: .4rem; background-color: #336699; color: #fff; font-weight: 700; font-size: .85rem; line-height: 1.3; text-align: center; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); white-space: nowrap; }
+.hall-plan-edit { cursor: crosshair; touch-action: none; }
+.hall-plan-edit .hall-table { cursor: grab; }
+.hall-plan-edit .hall-table.dragging { cursor: grabbing; background-color: #CD0000; }
