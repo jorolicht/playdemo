@@ -25,8 +25,13 @@ trait Authentication extends ComWrapper:
     (password.length >= 6) && password.matches(".*[a-z].*") &&
     password.matches(".*[A-Z].*") && password.matches(".*[0-9].*")
 
-  def sha256(text: String): FuEiErr[String]  = 
-    js.Dynamic.global.sha256(text.asInstanceOf[js.Any]).asInstanceOf[js.Promise[String]]
-      .toFuture
-      .map { res => Right(res) }
-      .recover { case error => Left(AppError("", error)) }
+  /**
+   * SHA-256 eines Textes als Hex-String (Web Crypto, siehe base.CryptoUtils; nur in sicherem Kontext, also https).
+   *
+   * @param text Text
+   * @return Hash bzw. AppError, wenn Web Crypto nicht verfügbar ist
+   */
+  def sha256(text: String): FuEiErr[String] =
+    Future(CryptoUtils.sha256(text)).flatten
+      .map(hash => Right(hash): Either[AppError, String])
+      .recover { case error => Left(AppError("", error.toString)) }

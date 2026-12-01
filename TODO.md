@@ -60,7 +60,7 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [ ] Einheitliches Fehler- und Antwortformat der REST-API
 - [x] Diagnose-Konsole: Befehle dokumentiert (doc/AddonCommands.md), tote Tests `auth` 3–9 und Seite `pages.Console` entfernt (1.5.25)
 - [x] Seite `pages.Auth` samt `basicLogin`/`logout` und Export `handleGoogleCredential` entfernt (Play-Routen gab es nicht mehr; ab dem nächsten Release auf den Servern)
-- [ ] Konsole `test --group auth --number 1` (sha256) reparieren oder entfernen
+- [x] Konsole `test --group auth --number 1` (sha256) repariert: Web Crypto über `base.CryptoUtils`
 - [ ] Unbenutzte Server-Routen prüfen/entfernen (`rounds`, `rounds-sync`, `convert-to-page`, `convert-to-cpt`, `GET meta-data`)
 
 ## Test
