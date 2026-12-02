@@ -98,6 +98,30 @@
         text-align: center;
         margin-top: 20px;
     }
+    .cnt-person {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin: 8px 0 20px;
+        flex-wrap: wrap;
+    }
+    /* contact.gif (300×300) hat links/rechts einen hellen Rand; das Foto liegt bei x 48–250, y 25–274:
+       Ausschnitt im runden Rahmen vergrößert und verschoben */
+    .cnt-photo {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 3px solid rgba(99, 102, 241, 0.25);
+        flex-shrink: 0;
+    }
+    .cnt-photo img {
+        display: block;
+        width: 178px;
+        height: 178px;
+        max-width: none;
+        margin: -15px 0 0 -29px;
+    }
 </style>
 
 <div class="cnt-container">
@@ -118,6 +142,13 @@
             Do you have questions about the tournament software, need support, or want to give feedback? Contact us through any of the channels below:
         </p>
 
+        <div class="cnt-person">
+            <div class="cnt-photo"><img src="/wp-content/plugins/tourney/img/contact.gif" alt="Robert Lichtenegger" width="178" height="178" loading="lazy"></div>
+            <div>
+                <strong style="display: block; font-size: 1.1rem;">Robert Lichtenegger</strong>
+                <span style="font-size: 0.9rem; color: var(--bs-secondary-color, #64748b);">Owner · development and support</span>
+            </div>
+        </div>
         <div class="cnt-grid">
             <div class="cnt-item">
                 <div class="cnt-icon"><i class="bi bi-telephone-fill"></i></div>
