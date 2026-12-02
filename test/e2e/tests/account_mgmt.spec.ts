@@ -481,4 +481,63 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     await expect(page.locator('a[href*="TFtlu"]')).toHaveCount(0);
     await expect(page.locator('body')).not.toContainText('Kostenlos testen');
   });
+
+  test('TC-AM-17 [🌐]: Neues Cloud-Turnier steht sofort oben in „Meine Turniere“ (auch bei schon drei Einträgen)', async ({ page }) => {
+    const u = mkUser('recent', { shortname: `amrecent${stamp}`, avail: 1 });
+    clubs.push(`amrecent${stamp}`);   // Seite des Veranstalters samt Turnier in afterAll löschen
+    await uiLogin(page, u);
+    // drei ältere Einträge (Liste zeigt höchstens drei)
+    await page.evaluate(() => localStorage.setItem('App.recent_tourneys', JSON.stringify(
+      [1, 2, 3].map(i => ({ kind: 'cloud', key: `alt-${i}`, name: `Altes Turnier ${i}`, ts: i })))));
+    await page.evaluate(() => (window as any).appLoadPage('TourneyNew', ''));
+    const name = `AM Recent ${stamp}`;
+    await page.locator('#tn-name').fill(name);
+    await page.locator('#tn-start').fill('2026-12-12');
+    await page.locator('#tn-end').fill('2026-12-12');
+    await page.locator('button[id*="TourneyNew_BtnSave"]').first().click();
+    await expect(page.locator('[data-testid="tourney-actions"]')).toBeVisible({ timeout: 15000 });   // Turnierübersicht
+
+    // ohne Neuladen: Menü zeigt das neue Turnier als ersten Eintrag
+    await page.locator('#myTourneysDropdown').click();
+    const items = page.locator('a.recent-tourney');
+    await expect(items).toHaveCount(3);
+    await expect(items.first()).toContainText(name);
+    // nach Neuladen weiterhin
+    await page.reload();
+    await page.locator('#myTourneysDropdown').click();
+    await expect(page.locator('a.recent-tourney').first()).toContainText(name, { timeout: 10000 });
+
+    // aufräumen: Turnier löschen
+    const slug = await page.evaluate(() => sessionStorage.getItem('tourney_slug') || localStorage.getItem('tourney_slug') || '');
+    expect(slug).not.toBe('');
+    const del = await page.evaluate(async (slug: string) => {
+      const el = document.getElementById('Main_ParamId')!;
+      const home = (el.dataset.homeurl || '').replace(/\/$/, '');
+      const r = await fetch(`${home}/wp-json/tourney/v1/delete?slug=${encodeURIComponent(slug.split('/').filter(x => x).pop()!)}`,
+        { method: 'DELETE', credentials: 'include', headers: { 'X-WP-Nonce': el.dataset.nonce || '' } });
+      return r.status;
+    }, slug);
+    expect(del).toBe(200);
+  });
+
+  test('TC-AM-18 [🌐]: Neuer einzelner Cloud-Wettbewerb öffnet die Wettbewerbsseite und steht sofort oben in „Meine Turniere“', async ({ page }) => {
+    const u = mkUser('recentc', { shortname: `amrecentc${stamp}`, avail: 1 });
+    clubs.push(`amrecentc${stamp}`);   // Seite des Veranstalters samt Turnier in afterAll löschen
+    await uiLogin(page, u);
+    await page.evaluate(() => localStorage.setItem('App.recent_tourneys', JSON.stringify(
+      [1, 2, 3].map(i => ({ kind: 'cloud', key: `alt-${i}`, name: `Altes Turnier ${i}`, ts: i })))));
+    await page.evaluate(() => (window as any).appLoadPage('CompetitionNew', ''));
+    const name = `AM Wettbewerb ${stamp}`;
+    await page.locator('input[id*="CompetitionNew_CompNameId"]').fill(name);
+    const created = page.waitForResponse(r => r.url().includes('/tourney/v1/create'));
+    await page.locator('button[id*="CompetitionNew_BtnSave"]').click();
+    expect((await created).status()).toBe(200);
+    await expect(page.locator('.card-header', { hasText: `Wettbewerb: ${name}` })).toBeVisible({ timeout: 15000 });
+
+    await page.locator('#myTourneysDropdown').click();
+    const first = page.locator('a.recent-tourney').first();
+    await expect(first).toContainText(name);
+    await expect(first.locator('i.bi-cloud')).toHaveCount(1);
+  });
 });
+

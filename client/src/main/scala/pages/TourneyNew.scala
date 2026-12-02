@@ -192,8 +192,9 @@ object TourneyNew extends BasePage with JsWrapper:
             comps.ContextHeader.render()
 
             feedback.innerHTML = s"""<div class='alert alert-success mt-3'>Turnier '${tourney.name}' wurde erfolgreich erstellt.</div>"""
+            // wie beim Öffnen eines Turniers: in "Meine Turniere" vermerken, Navbar neu zeichnen, Turnierübersicht
             dom.window.setTimeout(() => {
-              pages.loadPage(pages.TourneyInfo.name, "")
+              comps.Navbar.openTourneyView(tourney)
             }, 1000)
             
           case Left(err) =>

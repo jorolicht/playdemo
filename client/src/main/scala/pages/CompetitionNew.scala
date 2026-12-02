@@ -114,7 +114,8 @@ object CompetitionNew extends BasePage with JsWrapper with services.ComWrapper:
                 _ <- services.CompetitionDB.sync(Seq(newComp))
                 _ <- services.TourneyDB.sync()
               } yield {
-                loadPage(PageNameTyp("CompetitionInfo"), "")
+                // wie beim Öffnen: in "Meine Turniere" vermerken, Navbar neu zeichnen, Wettbewerb öffnen (ident SIMPLE)
+                comps.Navbar.openTourneyView(services.TourneyDB.tourney)
               }
             case Left(err) =>
               dialogs.DlgMsgbox.showError(err, "Fehler beim Erstellen des Wettbewerbs")
