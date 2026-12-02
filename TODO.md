@@ -1,6 +1,6 @@
 # TODO Liste
 
-Stand: 02.12.2026 (rolicht.de und turnier-service.info 1.5.34)
+Stand: 02.12.2026 (rolicht.de und turnier-service.info 1.5.35)
 
 Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md, Einstellungen.md, HallPlan.md, OfflineSwitching.md) sind lokale Notizen und nicht im Repository.
 
@@ -75,7 +75,7 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [x] Hinweise und Fehlerdialoge im Client über Meldungstexte statt fest auf Deutsch (21_Notices; 1.5.33, E2E TC-AU-05)
 - [x] Typfehler in test/e2e/pages/MainViewPage.ts behoben (doppelte Felder btnOption1/btnOption2/btnSearch; `tsc --noEmit` fehlerfrei)
 - [x] Feste deutsche Texte in Templates übersetzt (rund 110 Texte in 22_Templates, 20 Templates; 1.5.34, E2E TC-I18N-01)
-- [ ] Optional: Verwaltungsseite `Management` (nur Betreiber) übersetzen; totes Template `ViewTourney` entfernen
+- [x] Verwaltungsseite `Management` übersetzt (23_Management, auch in Scala erzeugte Texte), totes Template `ViewTourney` entfernt (1.5.35, E2E TC-I18N-02)
 - [x] Demo: Wettbewerbe ohne abgeschlossenen Abschnitt mit direktem Vergleich (tt_003; 1.5.33, TC-H2H-02/03)
 - [x] Debug-Ausgaben `console.log` in ClickTTPanel auf `Logging.debug` (1.5.33)
 - [x] Diagnose-Konsole: Befehle dokumentiert (doc/AddonCommands.md), tote Tests `auth` 3–9 und Seite `pages.Console` entfernt (1.5.25)
@@ -109,7 +109,7 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [ ] Plugin-Test
 
 ## Deploy
-- [x] 1.5.34 auf rolicht.de und turnier-service.info (02.12.2026)
+- [x] 1.5.35 auf rolicht.de und turnier-service.info (02.12.2026)
 
 ## Sicherheit
 - [x] `/wp-json/batch/v1` (auch `?rest_route=/batch/`) im Reverse-Proxy ohne Anmelde-Cookie gesperrt (Scanner lösten PHP-Fatal im WordPress-Kern 7.1.5 aus; Block-Editor angemeldet weiter möglich; docker-compose.yml, beide Server 02.12.2026)
