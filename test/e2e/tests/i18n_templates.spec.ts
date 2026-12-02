@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { MainViewPage } from '../pages/MainViewPage';
+import { ADMIN_STATE, ADMIN_USER } from '../helpers/adminAuth';
 
 /**
  * Englische Oberfläche: Texte der Templates kommen aus den Meldungsdateien (22_Templates), nicht mehr fest auf
@@ -22,3 +23,19 @@ test('TC-I18N-01 [🌐]: Ergebniseingabe und Ergebnistabelle auf Englisch', asyn
   await page.evaluate(() => (window as any).appLoadPage('StageResult', ''));
   await expect(page.locator('table thead').first()).toContainText('Place', { timeout: 10000 });
 });
+
+test('TC-I18N-02 [👑]: Verwaltungsseite (Management) auf Englisch, auch die per Scala erzeugten Teile', async ({ browser, browserName }) => {
+  test.skip(!ADMIN_USER, 'WP_ADMIN_USER nicht gesetzt');
+  test.skip(browserName !== 'chromium', 'nur Chromium');
+  const ctx = await browser.newContext({ ignoreHTTPSErrors: true, storageState: ADMIN_STATE });
+  await ctx.addInitScript(() => localStorage.setItem('tourney_lang', 'en'));   // Seite ohne eigene Sprach-URL
+  const page = await ctx.newPage();
+  await page.goto('/login/');
+  await page.getByRole('link', { name: 'Management' }).click();   // Navbar (erscheint, sobald die Rolle geladen ist)
+  await expect(page.getByText('User management')).toBeVisible({ timeout: 10000 });
+  await expect(page.locator('body')).not.toContainText('Benutzer Suchen');
+  // Vereinsliste wird per Scala erzeugt (Buttons „Rename“)
+  await expect(page.getByRole('button', { name: 'Rename' }).first()).toBeVisible({ timeout: 10000 });
+  await ctx.close();
+});
+

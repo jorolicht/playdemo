@@ -31,7 +31,7 @@ object Management extends BasePage with JsWrapper with ComWrapper:
 
   def render(param: String = ""): Boolean =
     if (!Global.user.exists(_.roles.contains("administrator"))) {
-      pages.loadPage(PageNameTyp("PgError"), "Zugriff verweigert: Die Management-Seite steht nur Administratoren zur Verfügung.")
+      pages.loadPage(PageNameTyp("PgError"), gM("mgmt.denied"))
       false
     } else {
       setMain(cviews.pages.html.Management(Global.user))
@@ -81,7 +81,7 @@ object Management extends BasePage with JsWrapper with ComWrapper:
     }
 
   private def doSearchUsers(query: String): Unit =
-    showStatusAlert("Lade Benutzer...", isSuccess = true)
+    showStatusAlert(gM("mgmt.loadingUsers"), isSuccess = true)
     val encodedQuery = scala.scalajs.js.URIUtils.encodeURIComponent(query.trim)
     val url = if (query.trim.nonEmpty) s"/wp-json/tourney/v1/admin/users?query=$encodedQuery" else "/wp-json/tourney/v1/admin/users"
     
@@ -91,7 +91,7 @@ object Management extends BasePage with JsWrapper with ComWrapper:
         renderUsersList(list)
         hideStatusAlert()
       case Left(err) =>
-        showStatusAlert(s"Fehler beim Suchen von Benutzern: ${err.msgCode}", isSuccess = false)
+        showStatusAlert(gM("mgmt.searchError", Messages.errText(err)), isSuccess = false)
     }
 
   private def renderUsersList(users: List[AdminUserInfo]): Unit =
@@ -99,7 +99,7 @@ object Management extends BasePage with JsWrapper with ComWrapper:
     if (container == null) return
 
     if (users.isEmpty) {
-      container.innerHTML = """<div class="text-muted small p-3 text-center bg-light rounded border">Keine Benutzer gefunden.</div>"""
+      container.innerHTML = s"""<div class="text-muted small p-3 text-center bg-light rounded border">${gM("mgmt.noUsersFound")}</div>"""
       return
     }
 
@@ -156,14 +156,14 @@ object Management extends BasePage with JsWrapper with ComWrapper:
     inputById("mgmt-master-check").foreach(_.checked = u.org_master)
     inputById("mgmt-shortname-input").foreach(_.value = u.shortname)
     Option(dom.document.getElementById("mgmt-owner-hint")).foreach { hint =>
-      val own = if (u.own_available > 0) s" Eigenes Restkontingent aus der Zeit vor dem Verein: ${u.own_available} (wird genutzt, wenn der Verein keines hat)." else ""
-      hint.textContent = s"Kontingent, Lizenz und Kaufhistorie gelten für den Verein „${u.club}“ (gemeinsam für alle Mitglieder).$own"
+      val own = if (u.own_available > 0) " " + gM("mgmt.ownQuota", u.own_available.toString) else ""
+      hint.textContent = gM("mgmt.clubQuota", u.club) + own
       hint.classList.toggle("d-none", u.quota_owner != "club")
     }
 
     if (tbody != null) {
       if (u.user_profile.history.isEmpty) {
-        tbody.innerHTML = """<tr><td colspan="3" class="text-muted small text-center">Keine Käufe vorhanden.</td></tr>"""
+        tbody.innerHTML = s"""<tr><td colspan="3" class="text-muted small text-center">${gM("mgmt.noPurchases")}</td></tr>"""
       } else {
         val hSb = new StringBuilder()
         u.user_profile.history.foreach { p =>
@@ -184,14 +184,14 @@ object Management extends BasePage with JsWrapper with ComWrapper:
   private def doSaveUserProfile(): Unit =
     selectedUser match
       case None =>
-        showStatusAlert("Bitte wählen Sie zuerst einen Benutzer aus.", isSuccess = false)
+        showStatusAlert(gM("mgmt.selectUserFirst"), isSuccess = false)
       case Some(u) =>
         val availableInput = dom.document.getElementById("mgmt-available-input").asInstanceOf[dom.html.Input]
         val executedInput = dom.document.getElementById("mgmt-executed-input").asInstanceOf[dom.html.Input]
         val newAvailable = if (availableInput != null) availableInput.value.toIntOption.getOrElse(0) else u.user_profile.available
         val newExecuted = if (executedInput != null) executedInput.value.toIntOption.getOrElse(0) else u.user_profile.executed
 
-        showStatusAlert("Speichere UserProfile...", isSuccess = true)
+        showStatusAlert(gM("mgmt.savingProfile"), isSuccess = true)
 
         val licenseInput = dom.document.getElementById("mgmt-license-input").asInstanceOf[dom.html.Input]
         val newLicense = if (licenseInput != null) licenseInput.value.trim else u.license_until
@@ -218,9 +218,9 @@ object Management extends BasePage with JsWrapper with ComWrapper:
             selectUser(updatedUser)
             renderUsersList(searchResults)
             doLoadClubs()
-            showStatusAlert(s"UserProfile für ${u.username} erfolgreich gespeichert. Verfügbare Turniere: ${updatedUser.user_profile.available}.", isSuccess = true)
+            showStatusAlert(gM("mgmt.profileSaved", u.username, updatedUser.user_profile.available.toString), isSuccess = true)
           case Left(err) =>
-            showStatusAlert(s"Fehler beim Speichern von UserProfile: ${Messages.errText(err)}", isSuccess = false)
+            showStatusAlert(gM("mgmt.profileError", Messages.errText(err)), isSuccess = false)
         }
 
   // --- Vereine: gemeinsames Kontingent, Lizenz, Umbenennen ---
@@ -244,7 +244,7 @@ object Management extends BasePage with JsWrapper with ComWrapper:
     val tbody = dom.document.getElementById("mgmt-clubs-tbody")
     if (tbody == null) return
     if (clubs.isEmpty) {
-      tbody.innerHTML = """<tr><td colspan="5" class="text-muted small text-center">Keine Vereine vorhanden.</td></tr>"""
+      tbody.innerHTML = s"""<tr><td colspan="5" class="text-muted small text-center">${gM("mgmt.noClubs")}</td></tr>"""
       return
     }
     tbody.innerHTML = clubs.map { c =>
@@ -254,8 +254,8 @@ object Management extends BasePage with JsWrapper with ComWrapper:
           <td class="text-center"><input type="number" min="0" id="mgmt-club-avail-${c.id}" class="form-control form-control-sm text-center mx-auto" style="max-width: 90px;" value="${c.user_profile.available}"></td>
           <td><input type="date" id="mgmt-club-license-${c.id}" class="form-control form-control-sm" style="max-width: 160px;" value="${c.license_until}"></td>
           <td class="text-end text-nowrap">
-            <button type="button" class="btn btn-sm btn-success" id="mgmt-club-save-${c.id}"><i class="bi bi-save"></i> Speichern</button>
-            <button type="button" class="btn btn-sm btn-outline-secondary" id="mgmt-club-rename-${c.id}"><i class="bi bi-pencil"></i> Umbenennen</button>
+            <button type="button" class="btn btn-sm btn-success" id="mgmt-club-save-${c.id}"><i class="bi bi-save"></i> ${gM("btn.save")}</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="mgmt-club-rename-${c.id}"><i class="bi bi-pencil"></i> ${gM("mgmt.rename")}</button>
           </td>
         </tr>"""
     }.mkString
@@ -273,17 +273,17 @@ object Management extends BasePage with JsWrapper with ComWrapper:
       "license_until_orig" -> c.license_until
     )
     ajaxPost[ujson.Value, ujson.Value]("/wp-json/tourney/v1/admin/club", List(), payload, jsonHdrs, Global.homeUrl).map {
-      case Right(_)  => showStatusAlert(s"Verein „${c.name}“ gespeichert.", isSuccess = true); doLoadClubs()
-      case Left(err) => showStatusAlert(s"Fehler beim Speichern des Vereins: ${Messages.errText(err)}", isSuccess = false)
+      case Right(_)  => showStatusAlert(gM("mgmt.clubSaved", c.name), isSuccess = true); doLoadClubs()
+      case Left(err) => showStatusAlert(gM("mgmt.clubError", Messages.errText(err)), isSuccess = false)
     }
 
   private def doRenameClub(c: ClubInfo): Unit =
-    val newName = Option(dom.window.prompt(s"Neuer Name für „${c.name}“ (Turniere und Mitglieder werden umgestellt, alte Adressen weitergeleitet):", c.name)).map(_.trim).getOrElse("")
+    val newName = Option(dom.window.prompt(gM("mgmt.renamePrompt", c.name), c.name)).map(_.trim).getOrElse("")
     if (newName.nonEmpty && newName != c.name) {
       val payload = ujson.Obj("club_id" -> c.id, "name" -> newName)
       ajaxPost[ujson.Value, ujson.Value]("/wp-json/tourney/v1/admin/rename-club", List(), payload, jsonHdrs, Global.homeUrl).map {
-        case Right(_)  => showStatusAlert(s"Verein „${c.name}“ umbenannt in „$newName“.", isSuccess = true); doLoadClubs(); doSearchUsers("")
-        case Left(err) => showStatusAlert(s"Fehler beim Umbenennen: ${Messages.errText(err)}", isSuccess = false)
+        case Right(_)  => showStatusAlert(gM("mgmt.renamed", c.name, newName), isSuccess = true); doLoadClubs(); doSearchUsers("")
+        case Left(err) => showStatusAlert(gM("mgmt.renameError", Messages.errText(err)), isSuccess = false)
       }
     }
 
@@ -306,7 +306,7 @@ object Management extends BasePage with JsWrapper with ComWrapper:
     if (tbody == null) return
 
     if (list.isEmpty) {
-      tbody.innerHTML = """<tr><td colspan="6" class="text-muted small text-center">Keine nicht zugewiesenen Käufe vorhanden.</td></tr>"""
+      tbody.innerHTML = s"""<tr><td colspan="6" class="text-muted small text-center">${gM("mgmt.noUnmatched")}</td></tr>"""
       return
     }
 
@@ -325,7 +325,7 @@ object Management extends BasePage with JsWrapper with ComWrapper:
           <td><span class="badge bg-light text-dark border">$productName</span></td>
           <td class="text-end">
             <button type="button" class="btn btn-sm btn-outline-success fw-bold" id="mgmt-assign-btn-$idx">
-              <i class="bi bi-person-check me-1"></i>Zuweisen
+              <i class="bi bi-person-check me-1"></i>${gM("mgmt.assign")}
             </button>
           </td>
         </tr>
@@ -348,18 +348,18 @@ object Management extends BasePage with JsWrapper with ComWrapper:
       case None =>
         dom.window.alert(gM("notice.selectTargetUser", purchase.email))
       case Some(u) =>
-        val confirmMsg = s"Möchten Sie den Kauf über ${purchase.count} Turnier(e) (${f"${purchase.price}%.2f €"}) von E-Mail '${purchase.email}' wirklich dem Benutzer '${u.username}' (ID: ${u.user_id}) zuweisen?"
+        val confirmMsg = gM("mgmt.assignConfirm", purchase.count.toString, f"${purchase.price}%.2f €", purchase.email, u.username, u.user_id.toString)
         if (dom.window.confirm(confirmMsg)) {
-          showStatusAlert(s"Zuweisung des Kaufs an ${u.username}...", isSuccess = true)
+          showStatusAlert(gM("mgmt.assigning", u.username), isSuccess = true)
           val payload = AssignPayload(u.user_id, purchase.email, index)
           ajaxPost[AssignPayload, ujson.Value]("/wp-json/tourney/v1/admin/assign_unmatched_purchase", List(), payload, jsonHdrs, Global.homeUrl).map {
             case Right(_) =>
-              showStatusAlert(s"Kauf von ${purchase.email} (${purchase.count} Turniere) erfolgreich an ${u.username} zugewiesen!", isSuccess = true)
+              showStatusAlert(gM("mgmt.assigned", purchase.email, purchase.count.toString, u.username), isSuccess = true)
               // Refresh selected user profile & unmatched list
               doSearchUsers(u.username)
               doLoadUnmatchedPurchases()
             case Left(err) =>
-              showStatusAlert(s"Fehler bei der Zuweisung: ${err.msgCode}", isSuccess = false)
+              showStatusAlert(gM("mgmt.assignError", Messages.errText(err)), isSuccess = false)
           }
         }
     }

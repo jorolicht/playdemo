@@ -17,12 +17,12 @@
                         @gM("navbar.management")
                     </h4>
                     <span class="badge bg-warning text-dark px-3 py-2 fw-bold fs-6">
-                        <i class="bi bi-shield-lock-fill me-1"></i>Administrator
+                        <i class="bi bi-shield-lock-fill me-1"></i>@gM("mgmt.admin")
                     </span>
                 </div>
                 <div class="card-body p-4">
                     <p class="text-muted mb-0 fs-5">
-                        Willkommen im Administrations- und Management-Bereich. Hier können Sie Benutzer verwalten, verfügbare Turnierguthaben anpassen und System-Informationen einsehen.
+                        @gM("mgmt.welcome")
                     </p>
                 </div>
             </div>
@@ -30,8 +30,8 @@
             <!-- User Management Section (User Verwaltung) -->
             <div class="card shadow-sm border-0 mb-4">
                 <div class="card-header bg-primary text-white py-3 d-flex align-items-center justify-content-between">
-                    <h5 class="mb-0 fw-bold"><i class="bi bi-people-fill me-2"></i>User Verwaltung / User Management</h5>
-                    <span class="badge bg-light text-primary fw-bold">Benutzer & Guthaben</span>
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-people-fill me-2"></i>@gM("mgmt.userMgmt")</h5>
+                    <span class="badge bg-light text-primary fw-bold">@gM("mgmt.usersCredits")</span>
                 </div>
                 <div class="card-body p-4">
                     <!-- Status Notification Alert -->
@@ -42,20 +42,20 @@
                     <div class="row g-4">
                         <!-- Left Column: Search & Select User -->
                         <div class="col-lg-5 border-end">
-                            <h6 class="fw-bold mb-3 text-secondary"><i class="bi bi-search me-1"></i>Benutzer Suchen</h6>
+                            <h6 class="fw-bold mb-3 text-secondary"><i class="bi bi-search me-1"></i>@gM("mgmt.searchUsers")</h6>
                             <div class="input-group mb-3">
-                                <input type="text" id="mgmt-user-search-input" class="form-control" placeholder="Name, E-Mail oder ID..." aria-label="Benutzer suchen">
+                                <input type="text" id="mgmt-user-search-input" class="form-control" placeholder="@gM("mgmt.searchPlh")" aria-label="@gM("mgmt.searchUsersLower")">
                                 <button @id(BtnSearchUser, "onclick") class="btn btn-primary" type="button">
-                                    <i class="bi bi-search me-1"></i>Suchen
+                                    <i class="bi bi-search me-1"></i>@gM("mgmt.search")
                                 </button>
                             </div>
-                            <div class="form-text text-muted mb-3">Leeres Suchfeld zeigt alle Benutzer an.</div>
+                            <div class="form-text text-muted mb-3">@gM("mgmt.searchHint")</div>
 
                             <!-- Found Users Select / List -->
-                            <h6 class="fw-bold mb-2 text-secondary"><i class="bi bi-list-ul me-1"></i>Suchergebnisse</h6>
+                            <h6 class="fw-bold mb-2 text-secondary"><i class="bi bi-list-ul me-1"></i>@gM("mgmt.results")</h6>
                             <div id="mgmt-users-list-container" class="list-group mb-3 overflow-auto" style="max-height: 350px;">
                                 <div class="text-muted small p-3 text-center bg-light rounded border">
-                                    <i class="bi bi-info-circle me-1"></i>Klicken Sie auf "Suchen", um Benutzer zu laden.
+                                    <i class="bi bi-info-circle me-1"></i>@gM("mgmt.clickSearch")
                                 </div>
                             </div>
                         </div>
@@ -64,8 +64,8 @@
                         <div class="col-lg-7">
                             <div id="mgmt-user-details-placeholder" class="text-center py-5 text-muted">
                                 <i class="bi bi-person-bounding-box display-4 d-block mb-3 opacity-50"></i>
-                                <h5>Kein Benutzer ausgewählt</h5>
-                                <p class="small">Wählen Sie links einen Benutzer aus, um dessen UserProfile und Guthaben einzusehen und zu bearbeiten.</p>
+                                <h5>@gM("mgmt.noUser")</h5>
+                                <p class="small">@gM("mgmt.selectUser")</p>
                             </div>
 
                             <div id="mgmt-user-details-card" class="d-none">
@@ -80,35 +80,35 @@
                                 @* Verein (feste Schreibweise aus der Liste), Vereins-Admin und Kurzname (doc/AccountMgmt.md) *@
                                 <div class="bg-light p-3 rounded border mb-3" data-testid="mgmt-club-block">
                                     <label for="mgmt-club-input" class="form-label fw-bold text-dark mb-1">
-                                        <i class="bi bi-building me-1"></i>Organizer/Verein:
+                                        <i class="bi bi-building me-1"></i>@gM("mgmt.club")
                                     </label>
                                     <input type="text" id="mgmt-club-input" class="form-control" list="mgmt-clubs-datalist" autocomplete="off" style="max-width: 360px;">
                                     <datalist id="mgmt-clubs-datalist"></datalist>
-                                    <div class="form-text">Verein aus der Liste wählen; ein neuer Name legt einen neuen Verein an. Leer = kein Verein. Beim Beitritt geht das eigene Kontingent auf den Verein über.</div>
+                                    <div class="form-text">@gM("mgmt.clubHint")</div>
                                     <div class="form-check mt-2">
                                         <input class="form-check-input" type="checkbox" id="mgmt-master-check">
-                                        <label class="form-check-label" for="mgmt-master-check">Organizer/Verein Master (Vereins-Admin: nimmt Mitglieder auf und entfernt sie)</label>
+                                        <label class="form-check-label" for="mgmt-master-check">@gM("mgmt.master")</label>
                                     </div>
-                                    <label for="mgmt-shortname-input" class="form-label fw-bold text-dark mb-1 mt-3">Kurzname:</label>
+                                    <label for="mgmt-shortname-input" class="form-label fw-bold text-dark mb-1 mt-3">@gM("mgmt.shortname")</label>
                                     <input type="text" id="mgmt-shortname-input" class="form-control" style="max-width: 360px;">
-                                    <div class="form-text">Adresse der Turniere ohne Verein (mind. 8 Zeichen, eindeutig). Bestehende Turniere bleiben unter der bisherigen Adresse.</div>
+                                    <div class="form-text">@gM("mgmt.shortnameHint")</div>
                                 </div>
                                 <div id="mgmt-owner-hint" class="alert alert-info py-2 small d-none" data-testid="mgmt-owner-hint"></div>
 
                                 @* Vereins-/Verbandslizenz (Vergabe auf Anfrage): Turniere ohne Guthaben, keine Archivfrist *@
                                 <div class="bg-light p-3 rounded border mb-3">
                                     <label for="mgmt-license-input" class="form-label fw-bold text-dark mb-1">
-                                        <i class="bi bi-patch-check-fill text-success me-1"></i>Vereins-/Verbandslizenz gültig bis:
+                                        <i class="bi bi-patch-check-fill text-success me-1"></i>@gM("mgmt.license")
                                     </label>
                                     <input type="date" id="mgmt-license-input" class="form-control" style="max-width: 220px;">
-                                    <div class="form-text">Leer = keine Lizenz. Solange sie gilt, werden Turniere ohne Guthaben angelegt und nicht archiviert.</div>
+                                    <div class="form-text">@gM("mgmt.licenseHint")</div>
                                 </div>
 
                                 <div class="row g-3 mb-4">
                                     <div class="col-md-6">
                                         <div class="bg-light p-3 rounded border">
                                             <label for="mgmt-available-input" class="form-label fw-bold text-dark mb-1">
-                                                <i class="bi bi-trophy-fill text-warning me-1"></i>Verfügbare Turniere (available):
+                                                <i class="bi bi-trophy-fill text-warning me-1"></i>@gM("mgmt.available")
                                             </label>
                                             <div class="input-group mb-2">
                                                 <button @id(BtnDecAvailable, "onclick") class="btn btn-outline-secondary" type="button">-1</button>
@@ -125,12 +125,12 @@
                                         <div class="bg-light p-3 rounded border h-100 d-flex flex-column justify-content-between">
                                             <div>
                                                 <label for="mgmt-executed-input" class="form-label fw-bold text-dark mb-1">
-                                                    <i class="bi bi-check-circle-fill text-success me-1"></i>Durchgeführte Turniere (executed):
+                                                    <i class="bi bi-check-circle-fill text-success me-1"></i>@gM("mgmt.executed")
                                                 </label>
                                                 <input type="number" min="0" id="mgmt-executed-input" class="form-control text-center fw-bold fs-5" value="0">
                                             </div>
                                             <div class="text-muted small mt-2">
-                                                Anzahl der vom Benutzer bereits erstellten/durchgeführten Turniere.
+                                                @gM("mgmt.executedHint")
                                             </div>
                                         </div>
                                     </div>
@@ -139,23 +139,23 @@
                                 <!-- Save Profile Button -->
                                 <div class="d-grid mb-4">
                                     <button @id(BtnSaveUserProfile, "onclick") class="btn btn-success btn-lg fw-bold shadow-sm">
-                                        <i class="bi bi-save me-2"></i>UserProfile Speichern / Guthaben Aktualisieren
+                                        <i class="bi bi-save me-2"></i>@gM("mgmt.saveProfile")
                                     </button>
                                 </div>
 
                                 <!-- Purchase History Table -->
-                                <h6 class="fw-bold mb-2 text-secondary"><i class="bi bi-receipt me-1"></i>Kaufhistorie (history)</h6>
+                                <h6 class="fw-bold mb-2 text-secondary"><i class="bi bi-receipt me-1"></i>@gM("mgmt.history")</h6>
                                 <div id="mgmt-history-container" class="table-responsive">
                                     <table class="table table-sm table-striped border align-middle">
                                         <thead class="table-light">
                                             <tr>
-                                                <th>Datum</th>
-                                                <th class="text-center">Anzahl</th>
-                                                <th class="text-end">Preis (€)</th>
+                                                <th>@gM("mgmt.date")</th>
+                                                <th class="text-center">@gM("mgmt.count")</th>
+                                                <th class="text-end">@gM("mgmt.price")</th>
                                             </tr>
                                         </thead>
                                         <tbody id="mgmt-history-tbody">
-                                            <tr><td colspan="3" class="text-muted small text-center">Keine Käufe vorhanden.</td></tr>
+                                            <tr><td colspan="3" class="text-muted small text-center">@gM("mgmt.noPurchases")</td></tr>
                                         </tbody>
                                     </table>
                                 </div>
@@ -168,28 +168,28 @@
             <!-- Vereine: gemeinsames Kontingent und Lizenz, Umbenennen (nur Administrator) -->
             <div class="card shadow-sm border-0 mb-4" data-testid="mgmt-clubs">
                 <div class="card-header bg-info text-dark py-3 d-flex align-items-center justify-content-between">
-                    <h5 class="mb-0 fw-bold"><i class="bi bi-building me-2"></i>Vereine</h5>
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-building me-2"></i>@gM("mgmt.clubs")</h5>
                     <button @id(BtnRefreshClubs, "onclick") class="btn btn-sm btn-outline-dark fw-bold">
-                        <i class="bi bi-arrow-clockwise me-1"></i>Aktualisieren
+                        <i class="bi bi-arrow-clockwise me-1"></i>@gM("mgmt.refresh")
                     </button>
                 </div>
                 <div class="card-body p-4">
                     <p class="text-muted small mb-3">
-                        Kontingent und Lizenz gelten gemeinsam für alle Mitglieder eines Vereins. Umbenennen stellt Turniere und Mitglieder um; alte Turnier-Adressen werden weitergeleitet.
+                        @gM("mgmt.clubsHint")
                     </p>
                     <div class="table-responsive">
                         <table class="table table-sm table-hover border align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Verein</th>
-                                    <th class="text-center">Mitglieder</th>
-                                    <th class="text-center">Verfügbar</th>
-                                    <th>Lizenz bis</th>
-                                    <th class="text-end">Aktion</th>
+                                    <th>@gM("table.club")</th>
+                                    <th class="text-center">@gM("mgmt.members")</th>
+                                    <th class="text-center">@gM("mgmt.availableCol")</th>
+                                    <th>@gM("mgmt.licenseCol")</th>
+                                    <th class="text-end">@gM("PlayerRegistration.action_header")</th>
                                 </tr>
                             </thead>
                             <tbody id="mgmt-clubs-tbody">
-                                <tr><td colspan="5" class="text-muted small text-center">Keine Vereine vorhanden.</td></tr>
+                                <tr><td colspan="5" class="text-muted small text-center">@gM("mgmt.noClubs")</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -199,29 +199,29 @@
             <!-- Unmatched Purchases Card (Schritt 3: Nicht zugewiesene Käufe) -->
             <div class="card shadow-sm border-0 mb-4">
                 <div class="card-header bg-warning text-dark py-3 d-flex align-items-center justify-content-between">
-                    <h5 class="mb-0 fw-bold"><i class="bi bi-cart-x-fill me-2"></i>Nicht zugewiesene Käufe (tourney_unmatched_purchases.log)</h5>
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-cart-x-fill me-2"></i>@gM("mgmt.unmatched")</h5>
                     <button @id(BtnRefreshUnmatched, "onclick") class="btn btn-sm btn-outline-dark fw-bold">
-                        <i class="bi bi-arrow-clockwise me-1"></i>Aktualisieren
+                        <i class="bi bi-arrow-clockwise me-1"></i>@gM("mgmt.refresh")
                     </button>
                 </div>
                 <div class="card-body p-4">
                     <p class="text-muted small mb-3">
-                        Käufe von Payhip mit E-Mail-Adressen, die bisher keinem bestehenden Benutzerkonto zugeordnet werden konnten. Bei Neuregistrierung werden passende Käufe automatisch zugewiesen. Sie können Käufe hier auch manuell einem ausgewählten Benutzer zuweisen.
+                        @gM("mgmt.unmatchedHint")
                     </p>
                     <div id="mgmt-unmatched-container" class="table-responsive">
                         <table class="table table-sm table-hover border align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>E-Mail</th>
-                                    <th>Kaufdatum</th>
-                                    <th class="text-center">Anzahl</th>
-                                    <th class="text-end">Preis (€)</th>
-                                    <th>Produkt</th>
-                                    <th class="text-end">Aktion</th>
+                                    <th>@gM("reg.email")</th>
+                                    <th>@gM("mgmt.purchaseDate")</th>
+                                    <th class="text-center">@gM("mgmt.count")</th>
+                                    <th class="text-end">@gM("mgmt.price")</th>
+                                    <th>@gM("mgmt.product")</th>
+                                    <th class="text-end">@gM("PlayerRegistration.action_header")</th>
                                 </tr>
                             </thead>
                             <tbody id="mgmt-unmatched-tbody">
-                                <tr><td colspan="6" class="text-muted small text-center">Keine nicht zugewiesenen Käufe vorhanden.</td></tr>
+                                <tr><td colspan="6" class="text-muted small text-center">@gM("mgmt.noUnmatched")</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -234,32 +234,32 @@
                 <div class="col-md-6">
                     <div class="card shadow-sm border-0 h-100">
                         <div class="card-header bg-secondary text-white py-3">
-                            <h5 class="mb-0 fw-bold"><i class="bi bi-person-badge me-2"></i>Administrator Profil</h5>
+                            <h5 class="mb-0 fw-bold"><i class="bi bi-person-badge me-2"></i>@gM("mgmt.adminProfile")</h5>
                         </div>
                         <div class="card-body p-4">
                             @user.map { u =>
                                 <ul class="list-group list-group-flush mb-3">
                                     <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                        <span class="text-muted">Benutzername:</span>
+                                        <span class="text-muted">@gM("mgmt.username")</span>
                                         <span class="fw-bold text-dark">@u.username</span>
                                     </li>
                                     <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                        <span class="text-muted">E-Mail:</span>
+                                        <span class="text-muted">@gM("tpl.welcome.email")</span>
                                         <span class="fw-bold text-dark">@u.email</span>
                                     </li>
                                     <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                        <span class="text-muted">Rollen:</span>
+                                        <span class="text-muted">@gM("mgmt.roles")</span>
                                         <span class="badge bg-secondary">@u.roles.mkString(", ")</span>
                                     </li>
                                     @if(u.org.nonEmpty) {
                                         <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                            <span class="text-muted">Veranstalter / Verein:</span>
+                                            <span class="text-muted">@gM("mgmt.organizer")</span>
                                             <span class="fw-bold text-dark">@u.org</span>
                                         </li>
                                     }
                                 </ul>
                             }.getOrElse {
-                                <div class="alert alert-warning mb-0">Keine Benutzerdaten vorhanden.</div>
+                                <div class="alert alert-warning mb-0">@gM("mgmt.noUserData")</div>
                             }
                         </div>
                     </div>
@@ -269,22 +269,22 @@
                 <div class="col-md-6">
                     <div class="card shadow-sm border-0 h-100">
                         <div class="card-header bg-dark text-white py-3">
-                            <h5 class="mb-0 fw-bold"><i class="bi bi-cpu me-2"></i>System & Status</h5>
+                            <h5 class="mb-0 fw-bold"><i class="bi bi-cpu me-2"></i>@gM("mgmt.system")</h5>
                         </div>
                         <div class="card-body p-4">
                             <ul class="list-group list-group-flush mb-3">
                                 <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                    <span class="text-muted">Plugin-Variante:</span>
+                                    <span class="text-muted">@gM("mgmt.variant")</span>
                                     <span class="badge bg-info text-dark fs-6">@if(Global.fws){Full Web Site}else{Eingebettet}</span>
                                 </li>
                                 <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                    <span class="text-muted">WP-REST API:</span>
+                                    <span class="text-muted">@gM("mgmt.rest")</span>
                                     <span class="fw-bold text-success">
                                         <i class="bi bi-check-circle-fill me-1"></i>Aktiv (@if(Global.homeUrl.nonEmpty) { @Global.homeUrl } else { "Local" })
                                     </span>
                                 </li>
                                 <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                                    <span class="text-muted">Aktive Sprache:</span>
+                                    <span class="text-muted">@gM("mgmt.lang")</span>
                                     <span class="fw-bold">@Global.lang.toUpperCase</span>
                                 </li>
                             </ul>

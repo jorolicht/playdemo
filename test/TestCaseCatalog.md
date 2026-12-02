@@ -665,4 +665,5 @@ Nur mit eingebundener Konsole (`APP_ADDON=true`, Standard bei `APP_ENV=dev`); lo
 ## 55. Englische Oberfläche: Texte der Templates (`i18n_templates.spec.ts`, Meldungsdatei `22_Templates`)
 
 - [x] **TC-I18N-01 [🌐]:** Demo von `/en/`: Ergebniseingabe mit „Player B“, „Actions“, „Back to overview“, Titel „Referee sheet“; Ergebnistabelle mit „Place“.
+- [x] **TC-I18N-02 [👑]:** Verwaltungsseite (`Management`, Meldungsdatei `23_Management`) auf Englisch: „User management“, Vereinsliste mit Buttons „Rename“ (in Scala erzeugt); kein „Benutzer Suchen“.
 
