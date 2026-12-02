@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import path from 'path';
 import { MainViewPage } from '../pages/MainViewPage';
 
 /**
@@ -86,4 +87,49 @@ test.describe('UseCase 53: Addon-Konsole, Demo-Spieler und direkter Vergleich', 
         await expect(tables.nth(g).locator('tbody tr td:last-child')).toHaveText(expected[n]);
     });
   }
+
+  test('TC-ADDON-05 [🌐]: competition 9 meldet die Nachmeldungen aus CTTTestUpdate.xml mit Tippfehlern an; Update ordnet sie zu', async ({ page }) => {
+    let msg = '';
+    page.on('dialog', d => { msg = d.message(); d.accept(); });
+    const out = await consoleCmd(page, 'test --group competition --number 9', /Added late entries to 2 competition/);
+    expect(out).toContain('Lichteneger, Robert (TTC Freisng) in S-Klasse Herren Einzel');
+    expect(out).toContain('Lichtennegger, Josef (TTC Freising) in S-Klasse Herren Einzel');
+    expect(out).toContain('Lichtenegger, Alfonz (TC Freising) in S-Klasse Herren Einzel');
+    expect(out).toContain('Petzet, Michela (TSV Vatterstetten) in B-Klasse Damen Einzel');
+    // zweiter Aufruf: nichts doppelt
+    const out2 = await consoleCmd(page, 'test --group competition --number 9', /Added late entries to 0 competition/);
+    expect((out2.match(/already registered/g) || []).length).toBe(4);
+    await page.locator('#DlgPrompt_CancelId').click();
+
+    // ClickTT → Update mit der Datei der Nachmeldungen: Vorbelegung trifft die richtige Person
+    await page.evaluate(() => (window as any).appLoadPage('TourneyInfo', ''));
+    await page.locator('#TourneyInfo_BtnClickTT').click();
+    await page.locator('#TourneyInfo_BtnCttUpdate').click();
+    await expect(page.locator('#ctt-panel')).toHaveAttribute('data-mode', 'UPDATE', { timeout: 5000 });
+    await page.locator('#clickttUpdateFile').setInputFiles(path.resolve(__dirname, '../../CTT/CTTTestUpdate.xml'));
+    const sel = page.locator('#ctt-panel select[id^="select-assign-"]');
+    await expect(sel).toHaveCount(4, { timeout: 5000 });
+    const chosen = await sel.evaluateAll(els => els.map(e => (e as HTMLSelectElement).selectedOptions[0]?.textContent?.trim() || ''));
+    for (const who of ['Robert Lichtenegger (1963) (TTC Freising', 'Josef Lichtenegger (1969) (TTC Freising',
+                       'Alfons Lichtenegger (1958) (TTC Freising', 'Michaela Petzet'])
+      expect(chosen.some(c => c.startsWith(who)), `${who} in ${JSON.stringify(chosen)}`).toBe(true);
+    await page.locator('#save-assignments-btn').click();
+    await expect.poll(() => msg, { timeout: 5000 }).toContain('Erfolgreich');
+
+    // Namen und Vereine aus click-TT übernommen
+    await expect(page.locator('#ctt-panel')).toHaveCount(0);
+    await page.locator('tr', { hasText: 'S-Klasse Herren Einzel' }).locator('.comp-link').click();
+    const list = page.locator('table', { hasText: 'Name, Vorname' }).last();
+    for (const n of ['Lichtenegger, Robert', 'Lichtenegger, Josef', 'Lichtenegger, Alfons'])
+      await expect(list.locator('tr', { hasText: n })).toContainText('TTC Freising', { timeout: 5000 });
+    await expect(list).not.toContainText('Lichteneger');
+    await expect(list).not.toContainText('Alfonz');
+    // erneutes Update mit derselben Datei: keine offenen Zuordnungen mehr
+    await page.evaluate(() => (window as any).appLoadPage('TourneyInfo', ''));
+    await page.locator('#TourneyInfo_BtnClickTT').click();
+    await page.locator('#TourneyInfo_BtnCttUpdate').click();
+    await page.locator('#clickttUpdateFile').setInputFiles(path.resolve(__dirname, '../../CTT/CTTTestUpdate.xml'));
+    await expect.poll(() => msg, { timeout: 5000 }).toContain('keine Spieler ohne ID/Lizenznummer');
+  });
 });
+

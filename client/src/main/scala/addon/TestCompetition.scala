@@ -23,6 +23,7 @@ object TestCompetition:
       case 6 => testCompetition_jsonDecode(group, number, param)
       case 7 => testCompetition_listWithStages(group, number, param)
       case 8 => testCompetition_addDemoPlayers(group, number, param)
+      case 9 => testCompetition_addLateEntries(group, number, param)
       case _ =>
         addOutput(s"FAILED: ${group}-Test:${number} param:${param} unknown test number")
         Future(Left(AppError("unknown test number")))
@@ -242,3 +243,66 @@ object TestCompetition:
                 base.Global.currentSelection = base.Global.currentSelection.copy(competition = Some(uc))
                 pages.loadPage(shared.PageNameTyp(base.Global.activePageName), "")
                 Future(Right(s"FINISHED: ${group}-Test:${number}"))
+
+  /**
+   * Nachmeldung aus test/CTT/CTTTestUpdate.xml, so eingetragen, wie sie in der Halle erfasst sein könnte.
+   *
+   * @param ageGroup Altersklasse der click-TT-Konkurrenz (cttInfo.ageGroup)
+   * @param remark   Klasse der click-TT-Konkurrenz (cttInfo.ratingRemark)
+   * @param first    Vorname (mit Tippfehler)
+   * @param last     Nachname (mit Tippfehler)
+   * @param club     Verein (mit Tippfehler)
+   * @param year     Jahrgang, falls erfasst
+   * @param correct  richtiger Name und Verein laut click-TT (nur für die Ausgabe)
+   */
+  private case class LateEntry(ageGroup: String, remark: String, first: String, last: String, club: String,
+                               year: Option[Int], correct: String)
+
+  /** Nachmeldungen in test/CTT/CTTTestUpdate.xml gegenüber CTTTest.xml (Herren S-Klasse 3, Damen B-Klasse 1). */
+  private val lateEntries = Seq(
+    LateEntry("Herren", "S-Klasse", "Robert", "Lichteneger",   "TTC Freisng",       Some(1963), "Robert Lichtenegger, TTC Freising"),
+    LateEntry("Herren", "S-Klasse", "Josef",  "Lichtennegger", "TTC Freising",      None,       "Josef Lichtenegger, TTC Freising"),
+    LateEntry("Herren", "S-Klasse", "Alfonz", "Lichtenegger",  "TC Freising",       Some(1958), "Alfons Lichtenegger, TTC Freising"),
+    LateEntry("Damen",  "B-Klasse", "Michela", "Petzet",       "TSV Vatterstetten", None,       "Michaela Petzet, TSV Vaterstetten"))
+
+  /**
+   * Test 9: Nachmeldungen aus test/CTT/CTTTestUpdate.xml mit Tippfehlern bei Name bzw. Verein anmelden (ohne Lizenz und
+   * click-TT-Kennung), um "ClickTT → Update" mit dieser Datei und die Zuordnung zu testen. Die Wettbewerbe werden wie
+   * beim Update über cttInfo (Altersklasse, Klasse) gefunden, sonst über den Namen; bereits angemeldete Nachmeldungen
+   * werden übersprungen. Param: keiner. Konsole: test --group competition --number 9
+   */
+  def testCompetition_addLateEntries(group: String, number: Int, param: String): Future[Either[AppError, String]] =
+    val t = TourneyDB.tourney
+    /** Einzel-Wettbewerb zur click-TT-Konkurrenz. */
+    def compFor(e: LateEntry): Option[Competition] =
+      val singles = t.competitions.filter(c => c != null && !c.deleted && c.typ == CompTyp.SINGLE)
+      singles.find(c => c.cttInfo.exists(i => i.ageGroup == e.ageGroup && i.ratingRemark == e.remark))
+        .orElse(singles.find(c => c.name.contains(e.remark) && c.name.contains(e.ageGroup)))
+    val changed = scala.collection.mutable.LinkedHashMap[CompId, Competition]()   // nach ID (Competition ist veränderlich)
+    lateEntries.foreach { e =>
+      compFor(e) match
+        case None => addOutput(s"- ${e.first} ${e.last}: no competition ${e.ageGroup} ${e.remark} (Einzel) found")
+        case Some(c) =>
+          val existing = t.players.find(p => p != null && p.firstName == e.first && p.lastName == e.last)
+          if existing.exists(p => c.pants1Stage.exists(_.id == SNO.single(p.id))) then
+            addOutput(s"- ${e.first} ${e.last}: already registered in ${c.name}")
+          else
+            val res = for
+              club <- t.addClub(e.club, checkSimilarity = false)
+              pl   <- existing.map(Right(_)).getOrElse(t.addPlayer(e.first, e.last, club.id.toInt, e.year))
+            yield (club, pl)
+            res match
+              case Left(err) => addOutput(s"- ${e.first} ${e.last}: ${err.msg}")
+              case Right((club, pl)) =>
+                c.pants1Stage += Pant(id = SNO.single(pl.id), name = pl.displayName, club = club.name,
+                                      birthYear = pl.birthYear.map(_.toString).getOrElse(""), active = true, status = PantStatus.PLAY)
+                changed(c.id) = c
+                addOutput(s"+ [${pl.id.value}] ${pl.displayName} (${club.name}) in ${c.name}   [click-TT: ${e.correct}]")
+    }
+    changed.values.foreach(c => t.updateCompetition(c))
+    base.Global.currentSelection.competition.flatMap(sel => changed.get(sel.id)).foreach { c =>
+      base.Global.currentSelection = base.Global.currentSelection.copy(competition = Some(c))
+    }
+    addOutput(s"Added late entries to ${changed.size} competition(s); next: ClickTT > Update with test/CTT/CTTTestUpdate.xml")
+    if changed.nonEmpty then pages.loadPage(shared.PageNameTyp(base.Global.activePageName), "")
+    Future(Right(s"FINISHED: ${group}-Test:${number}"))
