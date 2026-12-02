@@ -53,7 +53,8 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
   - [ ] Stufe 2: „Mein Turnier“: „Wo ist Tisch n?“ mit Hervorhebung
   - [ ] Stufe 3: Aufruf-Dialog mit freien Tischen, Übernahme des Plans beim Kopieren eines Turniers
   - [ ] Stufe 4: Hallenmonitor mit Belegung
-- [ ] Bezahlstatus („bezahlt“/„anwesend“) vor der Auslosung
+- [x] Bezahlstatus („bezahlt“/„anwesend“) vor der Auslosung: „anwesend“ = Spalte „Teilnahme“ der Spieleranmeldung (nur aktive Teilnehmer werden ausgelost; click-TT-Import anfangs aus, Online-Anmeldung an)
+- [ ] Optional: Haken „bezahlt“ mit Kassenliste (Startgeld je Wettbewerb, `cttInfo.entryFee`)
 - [ ] Turnierserien (Wertung über mehrere Turniere)
 - [x] Hallenaushang zum Ausdrucken: Turniername, QR-Code, Hinweis auf „Mein Turnier“ (nur Cloud-Turniere, 1.5.24, E2E TC-MT-07/08)
 - [ ] Funktionen je Turnier ein-/ausschalten (Einstellungen, Karte „Funktionen“: Messages, Hallenplan, InfoAnzeige, Durchsagen, click-TT, Aushang; Vorbereitung andere Sportarten; doc/Einstellungen.md)
