@@ -70,7 +70,7 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [ ] Einheitliches Fehler- und Antwortformat der REST-API (Konzept und Risikobewertung: doc/API.md Abschnitt 14; Stufe 1 empfohlen, Stufe 2 zurückgestellt)
   - [x] Meldungstexte für 29 Server-Fehlercodes (deutsch/englisch; 1.5.33)
 - [x] Hinweise und Fehlerdialoge im Client über Meldungstexte statt fest auf Deutsch (21_Notices; 1.5.33, E2E TC-AU-05)
-- [ ] Typfehler in test/e2e/pages/MainViewPage.ts (doppelte Bezeichner btnOption1/btnOption2/btnSearch; Playwright ignoriert sie)
+- [x] Typfehler in test/e2e/pages/MainViewPage.ts behoben (doppelte Felder btnOption1/btnOption2/btnSearch; `tsc --noEmit` fehlerfrei)
 - [ ] Restliche feste deutsche Texte in Templates (u. a. Management, Schiedsrichterzettel, Spielerdialog; ≥ 67 Zeilen)
 - [x] Demo: Wettbewerbe ohne abgeschlossenen Abschnitt mit direktem Vergleich (tt_003; 1.5.33, TC-H2H-02/03)
 - [x] Debug-Ausgaben `console.log` in ClickTTPanel auf `Logging.debug` (1.5.33)
