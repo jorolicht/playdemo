@@ -18,11 +18,14 @@
                             <i class="bi bi-person me-1"></i>Allgemeine Daten
                         </button>
                     </li>
+                    @* Reiter click-TT nur ausblenden, wenn die Sportart click-TT nicht kennt (abgeschaltetes click-TT: Zuordnungen bleiben sichtbar) *@
+                    @if(Option(services.TourneyDB.tourney).forall(t => Feature.sportAllows(Feature.ClickTT, t.category))) {
                     <li class="nav-item" role="presentation">
                         <button class="nav-link fw-bold py-2 px-3 border" id="meta-tab" data-bs-toggle="tab" data-bs-target="#meta-pane" type="button" role="tab" aria-controls="meta-pane" aria-selected="false">
                             <i class="bi bi-card-list me-1"></i>ClickTT / Meta-Daten
                         </button>
                     </li>
+                    }
                 </ul>
 
                 <div class="tab-content" id="editPlayerTabContent">

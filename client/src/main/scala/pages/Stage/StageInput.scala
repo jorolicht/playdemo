@@ -1186,6 +1186,7 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
   private def sendMatchboardUpdate(entryType: String, courtVal: String, m: MEntry, stage: Stage): Unit =
     val t = services.TourneyDB.tourney
     if (t == null || base.Global.isDemoMode || base.Global.isLocalMode || t.wpId == 999999 || t.wpId <= 0) return
+    if (!base.Features.enabled(shared.model.Feature.Matchboard, t)) return   // InfoAnzeige abgeschaltet
 
     val slugName = t.slug.split('/').lastOption.getOrElse(t.slug)
     val slugParam = s"${slugName.trim}-${t.wpId}"

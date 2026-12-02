@@ -33,7 +33,7 @@
                               <a href="@homeBase/@tourneyPath" target="_blank" class="badge bg-light text-primary text-decoration-none ms-2 small fw-normal">
                                   <i class="bi bi-link-45deg me-1"></i>@gM("tourneyInfo.badgeTourney")
                               </a>
-                              @if(base.Global.usePlayServer) {
+                              @if(base.Global.usePlayServer && base.Features.enabled(Feature.Matchboard, tourney)) {
                               <a href="@playBase/matchboard/view/@slugParam?home=@{scala.scalajs.js.URIUtils.encodeURIComponent(base.Global.homeUrl)}" target="_blank" class="badge bg-light text-success text-decoration-none ms-1 small fw-normal">
                                   <i class="bi bi-tv me-1"></i>@gM("tourneyInfo.badgeMatchboard")
                               </a>
@@ -46,8 +46,8 @@
                 }
             </h3>
             <div class="d-flex flex-wrap align-items-center justify-content-end gap-2 ms-auto" data-testid="tourney-actions">
-                @if(tourney.category == CompCategory.TT && tourney.ident != "SIMPLE") {
-                <div class="dropdown">
+                @if(base.Features.enabled(Feature.ClickTT, tourney)) {
+                <div class="dropdown" data-testid="clicktt-menu">
                     <button class="btn btn-hero btn-sm dropdown-toggle" type="button" id="TourneyInfo_BtnClickTT" data-bs-toggle="dropdown" aria-expanded="false">
                         <i class="bi bi-file-earmark-code me-1"></i>@gM("tourneyInfo.ctt.menu")
                     </button>
@@ -58,7 +58,7 @@
                     </ul>
                 </div>
                 }
-                @if(services.HallPoster.link(tourney).isDefined) {
+                @if(base.Features.enabled(Feature.Poster, tourney) && services.HallPoster.link(tourney).isDefined) {
                 <button class="btn btn-hero btn-sm" @id(BtnHallPoster, "onclick") @if(!base.Global.hasTourneyAccess(tourney)){disabled} title="@gM("tourneyInfo.posterHint")" data-testid="hall-poster-btn">
                     <i class="bi bi-qr-code me-1"></i>@gM("tourneyInfo.poster")
                 </button>
@@ -107,11 +107,11 @@
         </div>
     </div>
 
-    @if(pages.ClickTTPanel.mode.nonEmpty && tourney.category == CompCategory.TT) {
+    @if(pages.ClickTTPanel.mode.nonEmpty && base.Features.enabled(Feature.ClickTT, tourney)) {
         @cviews.comps.html.ClickTTPanel(tourney, pages.ClickTTPanel.mode)
     }
 
-    @* Durchsagen der Turnierleitung (nur Cloud-Turniere, nur Bearbeiter), siehe services.Announcements *@
+    @* Durchsagen der Turnierleitung (nur Cloud-Turniere, nur Bearbeiter, Schalter in den Einstellungen), siehe services.Announcements *@
     @if(services.Announcements.available(tourney) && base.Global.hasTourneyAccess(tourney)) {
         <div class="card shadow-sm mb-4" data-testid="announce-card">
             @* Kopfzeile klappt die Karte auf bzw. zu (Zustand je Browser, pages.TourneyInfo.announceOpen) *@
@@ -132,7 +132,7 @@
                 <div @id(AnnounceListId)>@cviews.comps.html.AnnouncementList(services.Announcements.cached(tourney), Some(BtnAnnounceDelete))</div>
             </div>
         </div>
-    } else if (base.Global.fws && !base.Global.isApp && tourney.wpId == 999999) {
+    } else if (base.Global.fws && !base.Global.isApp && tourney.wpId == 999999 && base.Features.visible(Feature.Announcements, tourney)) {
         @* Lokales Turnier bzw. Demo ohne Anmeldung: Durchsagen gibt es nur in der Cloud *@
         <div class="card shadow-sm mb-4 border-0 bg-body-tertiary" data-testid="announce-hint">
             <div class="card-body py-2 small text-muted">

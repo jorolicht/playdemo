@@ -61,9 +61,9 @@
                             </a>
                         </li>
 
-                        <!-- 3. Matchboard / InfoAnzeige -->
+                        <!-- 3. Matchboard / InfoAnzeige (Schalter "InfoAnzeige" in den Einstellungen, base.Features) -->
                         <li class="nav-item">
-                            @selection.tourney.map { t =>
+                            @selection.tourney.filter(t => base.Features.enabled(shared.model.Feature.Matchboard, t)).map { t =>
                                 @defining(if (t.slug.nonEmpty && Global.usePlayServer) {
                                     val slugName = t.slug.split('/').lastOption.getOrElse(t.slug).trim
                                     val slugParam = s"${slugName}-${t.wpId}"

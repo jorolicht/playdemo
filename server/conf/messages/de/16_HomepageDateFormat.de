@@ -18,8 +18,6 @@ tourneyAdmin.selectDateFormatLabel = Wählen Sie das gewünschte Datumsformat:
 tourneyAdmin.dateFormatDe = Deutsches Format
 tourneyAdmin.dateFormatUk = Englisches / Britisches Format (UK)
 tourneyAdmin.dateFormatUs = Amerikanisches Format (US)
-tourneyAdmin.messagesTabSettingTitle = Nachrichten-Reiter ("Messages")
-tourneyAdmin.showMessagesTabLabel = Reiter "Messages" in der Administration anzeigen
 
 # Offline / Local / Demo Mode Options
 login.offlineTitle = Ohne Anmeldung
@@ -72,3 +70,21 @@ navbar.moveToCloudNoTourney = Kein aktives Turnier zum Verschieben vorhanden.
 navbar.loadLocalTourney = Lokal gespeichertes Turnier laden
 navbar.exitLocal = Modus beenden
 
+# Karte "Funktionen" im Reiter Einstellungen (base.Features, doc/Einstellungen.md)
+features.title = Funktionen dieses Turniers
+features.intro = Nicht benötigte Funktionen ausschalten. Die Änderung wird sofort gespeichert; Daten wie Hallenplan oder Durchsagen bleiben erhalten.
+features.messages = Messages
+features.messages.hint = Reiter „Messages“ mit Nachrichten an die Turnierleitung.
+features.hallPlan = Hallenplan
+features.hallPlan.hint = Reiter „Hallenplan“ und Plan auf der Turnierseite.
+features.matchboard = InfoAnzeige
+features.matchboard.hint = Reiter „InfoAnzeige“ und Anzeige von Aufrufen, Ergebnissen und Durchsagen auf dem Matchboard.
+features.announcements = Durchsagen
+features.announcements.hint = Durchsagen in der Turnierübersicht, in „Mein Turnier“ und als Benachrichtigung aufs Handy.
+features.clicktt = click-TT
+features.clicktt.hint = Import, Update und Export von click-TT in der Turnierübersicht.
+features.poster = Aushang
+features.poster.hint = Button „Aushang“ (Hallenaushang mit QR-Code) in der Turnierübersicht.
+features.onlyWebsite = Nur auf der Turnier-Website verfügbar, nicht im eingebetteten Plugin.
+features.onlyCloud = Nur für Cloud-Turniere verfügbar (nicht für lokal gespeicherte Turniere).
+features.notSimple = Nicht für einzelne Wettbewerbe ohne Turnierseite verfügbar.

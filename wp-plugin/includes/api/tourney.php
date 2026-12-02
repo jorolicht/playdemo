@@ -811,6 +811,10 @@ function tourney_save_aci(WP_REST_Request $request)
         if (isset($aci['hallPlan']) && is_array($aci['hallPlan'])) {
             unset($aci['hallPlan']['imageUrl']);   // ergibt sich aus dem Anhang (tourney_hallplan_url)
         }
+        // Schalter der Funktionen: leere Map nicht speichern (json_decode/json_encode machten aus {} ein [])
+        if (array_key_exists('features', $aci) && (!is_array($aci['features']) || empty($aci['features']))) {
+            unset($aci['features']);
+        }
     }
     
     update_post_meta($post_id, 'aci', wp_slash(json_encode($aci, JSON_UNESCAPED_UNICODE)));

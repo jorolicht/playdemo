@@ -1089,13 +1089,16 @@ object Tourney:
  * @param homepageInfo      Informationstext der Turnierseite (Markdown)
  * @param allowRegistration Online-Anmeldung auf der Turnierseite erlaubt (Hauptschalter)
  * @param dateFormat        Datumsformat (DE, UK, US)
- * @param showMessagesTab   Reiter "Nachrichten" in der Turnier-Administration anzeigen
+ * @param showMessagesTab   Reiter "Nachrichten" in der Turnier-Administration anzeigen (alt; gilt nur, solange
+ *                          features keinen Eintrag "messages" hat, siehe [[Feature.switchedOn]])
  * @param registrationHint  Hinweis für Spieler nach der Online-Anmeldung; None = Standardtext (reg.defaultHint),
  *                          "" = kein Hinweis
  * @param logoUrl           Adresse des eigenen Logos (Turnierseite, Urkunden), "" = kein Logo; wird vom Server
  *                          aus dem Logo-Anhang ermittelt (read-aci) und nicht gespeichert
  * @param archived          Turnier archiviert (1 Jahr nach Turnierende, schreibgeschützt); vom Server ermittelt
  * @param hallPlan          Hallenplan (Tische auf Bild bzw. Raster), nur Cloud-Turniere der Website; None = keiner
+ * @param features          Schalter der Funktionen (Schlüssel [[Feature.key]]), nur Abweichungen vom Standard der
+ *                          Sportart, siehe [[Feature]]
  */
 case class ACI(
   homepageInfo: String = "",
@@ -1105,7 +1108,8 @@ case class ACI(
   registrationHint: Option[String] = None,
   logoUrl: String = "",
   archived: Boolean = false,
-  hallPlan: Option[HallPlan] = None
+  hallPlan: Option[HallPlan] = None,
+  features: Map[String, Boolean] = Map()
 ) derives ReadWriter
 
 /**

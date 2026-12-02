@@ -96,13 +96,28 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
     !Global.isDemoMode && !Global.isLocalMode && t.wpId > 0 && t.wpId != 999999
 
   /**
-   * Hallenplan nur für Cloud-Turniere der Website (nicht im Embed-Plugin, nicht lokal bzw. Demo im Browser) und nicht
-   * für einzelne Wettbewerbe (ident "SIMPLE", ohne Turnierseite).
+   * Bindet die Schalter der Karte "Funktionen" im Reiter "Einstellungen" an (Element-ID `feature-<key>-cb`). Jeder
+   * Schalter speichert sofort (save-aci); danach wird die Seite neu gezeichnet, damit Reiter und Buttons folgen.
    *
    * @param t Turnier
    */
-  def hallPlanSupported(t: Tourney): Boolean =
-    Global.fws && logoSupported(t) && t.ident != "SIMPLE"
+  private def wireFeatureSwitches(t: Tourney): Unit =
+    Feature.values.foreach { f =>
+      val cb = dom.document.getElementById(s"feature-${f.key}-cb").asInstanceOf[dom.html.Input]
+      if (cb != null) {
+        cb.checked = Feature.switchedOn(f, Global.currentAci, t.category)
+        cb.onchange = (_: dom.Event) => {
+          cb.disabled = true
+          services.TourneyDB.saveAci(t.wpId, Feature.switch(f, cb.checked, Global.currentAci, t.category)).map {
+            case Right(_)  => render()
+            case Left(err) =>
+              cb.checked = !cb.checked
+              cb.disabled = false
+              dialogs.DlgMsgbox.showError(err, "Fehler beim Speichern")
+          }
+        }
+      }
+    }
 
   /**
    * Bindet Hochladen und Entfernen des Logos im Reiter "Homepage" an. Die Datei wird vor dem Hochladen auf Format
@@ -178,14 +193,14 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
         if (tourney.ident == "SIMPLE" && activeTab == "HOMEPAGE") {
           activeTab = "CERT"
         }
-        if (activeTab == "HALLPLAN" && !hallPlanSupported(tourney)) {
+        // Abgeschaltete bzw. nicht mögliche Funktionen (Reiter Einstellungen, Karte "Funktionen")
+        if ((activeTab == "HALLPLAN" && !Features.enabled(Feature.HallPlan, tourney))
+            || (activeTab == "MATCHBOARD" && !Features.enabled(Feature.Matchboard, tourney))
+            || (activeTab == "MESSAGES" && !Features.enabled(Feature.Messages, tourney))) {
           activeTab = "CERT"
         }
         // Hallenplan: gespeicherten Plan beim Öffnen des Reiters übernehmen (nicht nach Hochladen des Bilds)
         if (activeTab == "HALLPLAN") comps.HallPlanEditor.load(tourney, force = tabParam)
-        if (!Global.currentAci.showMessagesTab && activeTab == "MESSAGES") {
-          activeTab = "CERT"
-        }
 
         if (activeTab == "CERT" && !templatesLoaded && !isLoadingTemplates) {
           fetchTemplates()
@@ -230,7 +245,6 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
           val deRadio = dom.document.getElementById("date-format-de").asInstanceOf[dom.html.Input]
           val ukRadio = dom.document.getElementById("date-format-uk").asInstanceOf[dom.html.Input]
           val usRadio = dom.document.getElementById("date-format-us").asInstanceOf[dom.html.Input]
-          val msgCb = dom.document.getElementById("show-messages-tab-cb").asInstanceOf[dom.html.Input]
           
           if (deRadio != null && ukRadio != null && usRadio != null) {
             Global.currentAci.dateFormat match {
@@ -239,27 +253,15 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
               case _ => deRadio.checked = true
             }
           }
-          if (msgCb != null) {
-            msgCb.checked = Global.currentAci.showMessagesTab
-            msgCb.onchange = (_: dom.Event) => {
-              val updatedAci = Global.currentAci.copy(showMessagesTab = msgCb.checked)
-              services.TourneyDB.saveAci(tourney.wpId, updatedAci).map {
-                case Right(_) =>
-                  render()
-                case Left(err) =>
-                  dialogs.DlgMsgbox.showError(err, "Fehler beim Speichern")
-              }
-            }
-          }
-          
+          wireFeatureSwitches(tourney)
+
           if (btn != null) {
             btn.onclick = (e: dom.Event) => {
               val selectedFormat = if (deRadio != null && deRadio.checked) "DE"
                                    else if (ukRadio != null && ukRadio.checked) "UK"
                                    else if (usRadio != null && usRadio.checked) "US"
                                    else "DE"
-              val showMessages = if (msgCb != null) msgCb.checked else Global.currentAci.showMessagesTab
-              val updatedAci = Global.currentAci.copy(dateFormat = selectedFormat, showMessagesTab = showMessages)
+              val updatedAci = Global.currentAci.copy(dateFormat = selectedFormat)
               services.TourneyDB.saveAci(tourney.wpId, updatedAci).map {
                 case Right(_) =>
                   dom.window.alert("Einstellungen erfolgreich gespeichert.")

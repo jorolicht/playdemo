@@ -2,7 +2,7 @@
 
 Stand: 02.12.2026 (rolicht.de und turnier-service.info 1.5.30)
 
-Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md, HallPlan.md, OfflineSwitching.md) sind lokale Notizen und nicht im Repository.
+Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md, Einstellungen.md, HallPlan.md, OfflineSwitching.md) sind lokale Notizen und nicht im Repository.
 
 ## Features
 
@@ -56,6 +56,9 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [ ] Bezahlstatus („bezahlt“/„anwesend“) vor der Auslosung
 - [ ] Turnierserien (Wertung über mehrere Turniere)
 - [x] Hallenaushang zum Ausdrucken: Turniername, QR-Code, Hinweis auf „Mein Turnier“ (nur Cloud-Turniere, 1.5.24, E2E TC-MT-07/08)
+- [ ] Funktionen je Turnier ein-/ausschalten (Einstellungen, Karte „Funktionen“: Messages, Hallenplan, InfoAnzeige, Durchsagen, click-TT, Aushang; Vorbereitung andere Sportarten; doc/Einstellungen.md)
+  - [x] Umsetzung mit Block `features` in der Sport-Konfiguration (E2E TC-FEAT-01..06, FeatureSuite), noch nicht released
+  - [ ] Standardwerte pro Verein für neue Turniere
 
 ### Architektur / Play-Server (siehe doc/API.md)
 - [x] Schnittstellen Client ↔ WordPress-API beschrieben, inkl. Messung und Einschätzung Cache im Play-Server (doc/API.md, Abschnitte 12/13)

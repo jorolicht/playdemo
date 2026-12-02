@@ -35,7 +35,7 @@
                 <i class="bi bi-award me-1"></i>@gM("tourneyAdmin.tabCert")
             </a>
         </li>
-        @if(base.Global.currentAci.showMessagesTab) {
+        @if(base.Features.enabled(Feature.Messages, tourney)) {
         <li class="nav-item">
             <a class="nav-link @{if(activeTab == "MESSAGES") "active fw-bold text-primary" else ""}" href="javascript:appLoadPage('TourneyAdmin', 'MESSAGES')">
                 <i class="bi bi-chat-dots me-1"></i>@gM("tourneyAdmin.tabMessages")
@@ -49,11 +49,13 @@
             </a>
         </li>
         }
+        @if(base.Features.enabled(Feature.Matchboard, tourney)) {
         <li class="nav-item">
-            <a class="nav-link @{if(activeTab == "MATCHBOARD") "active fw-bold text-primary" else ""}" href="javascript:appLoadPage('TourneyAdmin', 'MATCHBOARD')">
+            <a class="nav-link @{if(activeTab == "MATCHBOARD") "active fw-bold text-primary" else ""}" href="javascript:appLoadPage('TourneyAdmin', 'MATCHBOARD')" data-testid="tab-matchboard">
                 <i class="bi bi-display me-1"></i>@gM("tourneyAdmin.tabMatchboard")
             </a>
         </li>
+        }
         @if(tourney.ident != "SIMPLE") {
         <li class="nav-item">
             <a class="nav-link @{if(activeTab == "HOMEPAGE") "active fw-bold text-primary" else ""}" href="javascript:appLoadPage('TourneyAdmin', 'HOMEPAGE')">
@@ -61,7 +63,7 @@
             </a>
         </li>
         }
-        @if(pages.TourneyAdmin.hallPlanSupported(tourney)) {
+        @if(base.Features.enabled(Feature.HallPlan, tourney)) {
         <li class="nav-item">
             <a class="nav-link @{if(activeTab == "HALLPLAN") "active fw-bold text-primary" else ""}" href="javascript:appLoadPage('TourneyAdmin', 'HALLPLAN')" data-testid="tab-hallplan">
                 <i class="bi bi-grid-3x3-gap me-1"></i>@gM("tourneyAdmin.tabHallPlan")
@@ -166,7 +168,7 @@
                 </div>
             </div>
         }
-        @if(activeTab == "MESSAGES" && base.Global.currentAci.showMessagesTab) {
+        @if(activeTab == "MESSAGES" && base.Features.enabled(Feature.Messages, tourney)) {
             <div class="card shadow-sm border-start border-4 border-info mb-4 animate-fade-in">
                 <div class="card-body">
                     <h5 class="card-title text-secondary fw-bold mb-3">
@@ -388,7 +390,7 @@
                 </div>
             </div>
         }
-        @if(activeTab == "HALLPLAN" && pages.TourneyAdmin.hallPlanSupported(tourney)) {
+        @if(activeTab == "HALLPLAN" && base.Features.enabled(Feature.HallPlan, tourney)) {
             @defining(comps.HallPlanEditor.plan) { plan =>
             <div class="card shadow-sm border-start border-4 border-primary mb-4 animate-fade-in" data-testid="hall-plan-editor">
                 <div class="card-body">
@@ -481,18 +483,29 @@
                 </div>
             </div>
 
-            <!-- Messages Tab Setting Card -->
-            <div class="card shadow-sm border-start border-4 border-info mb-4 animate-fade-in">
+            @* Funktionen des Turniers ein- und ausschalten (base.Features, pages.TourneyAdmin.wireFeatureSwitches).
+               Funktionen, die die Sportart nicht kennt, fehlen; in dieser Umgebung nicht mögliche sind grau mit Hinweis. *@
+            <div class="card shadow-sm border-start border-4 border-info mb-4 animate-fade-in" data-testid="features-card">
                 <div class="card-body">
-                    <h5 class="card-title text-secondary fw-bold mb-3">
-                        <i class="bi bi-chat-dots me-2 text-info"></i>@gM("tourneyAdmin.messagesTabSettingTitle")
+                    <h5 class="card-title text-secondary fw-bold mb-1">
+                        <i class="bi bi-toggles me-2 text-info"></i>@gM("features.title")
                     </h5>
-                    <div class="form-check form-switch mb-2">
-                        <input class="form-check-input" type="checkbox" id="show-messages-tab-cb" />
-                        <label class="form-check-label fw-bold" for="show-messages-tab-cb">
-                            @gM("tourneyAdmin.showMessagesTabLabel")
-                        </label>
-                    </div>
+                    <p class="small text-muted mb-3">@gM("features.intro")</p>
+                    @for(f <- Feature.values.toSeq if base.Features.visible(f, tourney)) {
+                        @defining(base.Features.blockedBy(f, tourney)) { blocked =>
+                        <div class="form-check form-switch mb-3" data-testid="feature-@f.key">
+                            <input class="form-check-input" type="checkbox" role="switch" id="feature-@{f.key}-cb"
+                                   @if(blocked.isDefined || !base.Global.hasTourneyAccess(tourney)){disabled} />
+                            <label class="form-check-label fw-bold @if(blocked.isDefined){text-muted}" for="feature-@{f.key}-cb">
+                                @gM(s"features.${f.key}")
+                            </label>
+                            <div class="small text-muted">@gM(s"features.${f.key}.hint")</div>
+                            @blocked.map { key =>
+                                <div class="small text-warning-emphasis" data-testid="feature-@{f.key}-blocked"><i class="bi bi-info-circle me-1"></i>@gM(key)</div>
+                            }
+                        </div>
+                        }
+                    }
                 </div>
             </div>
         }

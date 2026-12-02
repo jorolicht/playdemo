@@ -31,9 +31,11 @@ object Announcements extends ComWrapper:
   private def keep(t: Tourney, list: Seq[Announcement]): Seq[Announcement] =
     cache = list; cacheFor = t.wpId; list
 
-  /** Prüft, ob das Turnier in der Cloud liegt (nur dort gibt es Durchsagen). */
-  def available(t: Tourney): Boolean =
-    !Global.isLocalMode && !Global.isDemoMode && t.wpId > 0 && t.wpId != 999999
+  /**
+   * Durchsagen möglich und eingeschaltet: nur Cloud-Turniere, Schalter "Durchsagen" in den Einstellungen
+   * ([[base.Features]]).
+   */
+  def available(t: Tourney): Boolean = base.Features.enabled(shared.model.Feature.Announcements, t)
 
   private def params(t: Tourney) = List("postId" -> t.wpId.toString)
 
@@ -95,10 +97,11 @@ object Announcements extends ComWrapper:
   def syncBoard(t: Tourney, list: Seq[Announcement]): Unit =
     list.reverse.foreach(a => board(t, MatchboardEntry(id = s"ann-${a.id}", entryType = "info", text = Some(a.text))))
 
-  /** Schickt einen Eintrag an das Matchboard; Fehler werden nur protokolliert. */
+  /** Schickt einen Eintrag an das Matchboard (nur mit eingeschalteter InfoAnzeige); Fehler werden nur protokolliert. */
   private def board(t: Tourney, entry: MatchboardEntry): Unit =
-    ajaxPost[MatchboardSetRequest, MatchboardSetResponse]("/matchboard/set", List("slug" -> boardSlug(t)),
-      MatchboardSetRequest(action = entry.entryType, tourneyName = Some(t.name), entry = Some(entry))).foreach {
-      case Left(err) => Logging.warn(s"Announcements: Matchboard ${err.msgCode}")
-      case Right(_)  => ()
-    }
+    if base.Features.enabled(shared.model.Feature.Matchboard, t) then
+      ajaxPost[MatchboardSetRequest, MatchboardSetResponse]("/matchboard/set", List("slug" -> boardSlug(t)),
+        MatchboardSetRequest(action = entry.entryType, tourneyName = Some(t.name), entry = Some(entry))).foreach {
+        case Left(err) => Logging.warn(s"Announcements: Matchboard ${err.msgCode}")
+        case Right(_)  => ()
+      }

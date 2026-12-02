@@ -345,6 +345,17 @@ object Standings:
   given rw: RW[Standings] = macroRW
 
 /**
+ * Angaben einer Sportart zu einer abschaltbaren Funktion (Block `features` der Konfiguration, siehe doc/Einstellungen.md).
+ *
+ * @param available Funktion gibt es bei dieser Sportart (false: kein Schalter, Funktion nie sichtbar)
+ * @param default   Funktion bei neuen Turnieren eingeschaltet
+ */
+case class FeatureCfg(available: Boolean = true, default: Boolean = true)
+
+object FeatureCfg:
+  given rw: RW[FeatureCfg] = macroRW
+
+/**
  * Sportart.
  *
  * @param id      Kennung (z. B. "TT")
@@ -367,6 +378,8 @@ object Sport:
  * @param variants      Varianten mit abweichenden Parametern
  * @param formats       Wettbewerbsformate
  * @param standings     Tabelle und Entscheidungskriterien
+ * @param features      abschaltbare Funktionen (Schlüssel wie `shared.model.Feature.key`); fehlt ein Eintrag, ist die
+ *                      Funktion verfügbar und eingeschaltet
  */
 case class SportConfig(
   schemaVersion:                 Int,
@@ -375,7 +388,8 @@ case class SportConfig(
   @key("match") matchLevelId:    String,
   variants:                      Map[String, Variant] = Map(),
   formats:                       Map[String, Format]  = Map(),
-  standings:                     Standings            = Standings()
+  standings:                     Standings            = Standings(),
+  features:                      Map[String, FeatureCfg] = Map()
 ):
 
   /** Stufe mit der Kennung `id`. */

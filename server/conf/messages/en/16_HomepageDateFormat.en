@@ -18,8 +18,6 @@ tourneyAdmin.selectDateFormatLabel = Select the desired date format:
 tourneyAdmin.dateFormatDe = German Format
 tourneyAdmin.dateFormatUk = English / British Format (UK)
 tourneyAdmin.dateFormatUs = American Format (US)
-tourneyAdmin.messagesTabSettingTitle = Messages Tab
-tourneyAdmin.showMessagesTabLabel = Show "Messages" tab in Administration
 
 # Offline / Local / Demo Mode Options
 login.offlineTitle = Without Login
@@ -72,3 +70,21 @@ navbar.moveToCloudNoTourney = No active tournament to move.
 navbar.loadLocalTourney = Load Locally Saved Tournament
 navbar.exitLocal = Exit Local Mode
 
+# Card "Features" in the Settings tab (base.Features, doc/Einstellungen.md)
+features.title = Features of this tournament
+features.intro = Switch off features you do not need. Changes are saved immediately; data such as the hall plan or announcements are kept.
+features.messages = Messages
+features.messages.hint = "Messages" tab with messages to the tournament management.
+features.hallPlan = Hall plan
+features.hallPlan.hint = "Hall plan" tab and plan on the tournament page.
+features.matchboard = Info display
+features.matchboard.hint = "Info display" tab and display of calls, results and announcements on the matchboard.
+features.announcements = Announcements
+features.announcements.hint = Announcements in the tournament overview, in "My tournament" and as phone notifications.
+features.clicktt = click-TT
+features.clicktt.hint = click-TT import, update and export in the tournament overview.
+features.poster = Poster
+features.poster.hint = "Poster" button (hall poster with QR code) in the tournament overview.
+features.onlyWebsite = Only available on the tournament website, not in the embedded plugin.
+features.onlyCloud = Only available for cloud tournaments (not for locally stored tournaments).
+features.notSimple = Not available for single competitions without a tournament page.

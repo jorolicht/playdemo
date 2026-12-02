@@ -622,3 +622,15 @@ Rechts ausgerichtete Buttons brechen bei schmalem Fenster um, statt über den Ra
 - [x] **TC-HALL-05 [👤]:** Falsches Format abgelehnt (Client-Hinweis, Server `hallplan_type`); ohne Anmeldung 401; „Bild entfernen“ behält die Tische.
 - [x] **TC-HALL-06 [🌐]:** Lokales Demo-Turnier: kein Reiter „Hallenplan“.
 - [x] **HallPlanSuite (munit):** Raster, nächste freie Nummer, Setzen/Verschieben, Umbenennen/Löschen, Seitenverhältnis, ACI mit und ohne Hallenplan.
+
+## 52. UseCase: Funktionen ein- und ausschalten (`tourney_features.spec.ts`, `FeatureSuite`, `doc/Einstellungen.md`)
+
+Reiter „Einstellungen“, Karte „Funktionen“: Schalter für Messages, Hallenplan, InfoAnzeige, Durchsagen, click-TT und Aushang (je Turnier im ACI-Feld `features`, nur Abweichungen vom Standard der Sportart).
+
+- [x] **TC-FEAT-01 [👤]:** Cloud-Turnier der Website: sechs Schalter, alle an und bedienbar, kein Hinweis; Reiter „Hallenplan“, „InfoAnzeige“, „Messages“, click-TT-Dropdown, „Aushang“ und Durchsagen-Karte sichtbar; `features` leer.
+- [x] **TC-FEAT-02 [👤]:** InfoAnzeige aus: kein Reiter (Aufruf mit Parameter fällt zurück), kein Matchboard-Link; eine Durchsage wird gespeichert, aber nicht an `/matchboard/set` geschickt.
+- [x] **TC-FEAT-03 [👤]:** Messages, Hallenplan, Durchsagen, click-TT und Aushang aus: `features` enthält alle sechs mit `false`, `showMessagesTab=false`, Hallenplan-Daten bleiben; Reiter, Dropdown, Button und Karte verschwinden.
+- [x] **TC-FEAT-04 [🌐]:** Besucher: Turnierseite ohne Hallenplan-Karte, „Mein Turnier“ ohne Durchsagen und ohne Benachrichtigungs-Knopf.
+- [x] **TC-FEAT-05 [👤🌐]:** Alles wieder an: `features` leer, Reiter wieder da, Turnierseite zeigt den Hallenplan unverändert, „Mein Turnier“ beide Durchsagen.
+- [x] **TC-FEAT-06 [🌐]:** Lokales Demo-Turnier: Hallenplan, Durchsagen und Aushang grau mit Hinweis „Cloud-Turniere“; Messages, InfoAnzeige, click-TT bedienbar; click-TT aus (localStorage) → kein Dropdown.
+- [x] **FeatureSuite (munit):** Standard Tischtennis (alles verfügbar und an), unbekannte Sportart ohne click-TT, Abweichung greift, Übernahme `showMessagesTab`, `switch` speichert nur Abweichungen, ACI ohne `features` bzw. mit `[]` (PHP) lesbar, Sport-Konfiguration ohne Block `features`.
