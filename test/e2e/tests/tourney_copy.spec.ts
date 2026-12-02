@@ -1,4 +1,5 @@
 import { test, expect, Page, BrowserContext } from '@playwright/test';
+import { ADMIN_STATE } from '../helpers/adminAuth';
 import { execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
@@ -96,13 +97,8 @@ test.describe('UseCase 32: Turnier kopieren', () => {
     });
 
     test('TC-COPY-02 [👤]: Cloud-Turnier kopieren: neues Cloud-Turnier mit Wettbewerben, Homepage-Text und Logo', async ({ browser }) => {
-      ctx = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'de-DE' });
+      ctx = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'de-DE', storageState: ADMIN_STATE });
       page = await ctx.newPage();
-      await page.goto('/login/');
-      await page.locator('input[id*="LoginId"]').fill(USER);
-      await page.locator('input[id*="PasswordId"]').fill(PASS);
-      await page.locator('button[id*="BtnLogin"]').click();
-      await expect.poll(async () => (await ctx.cookies()).some(c => c.name.startsWith('wordpress_logged_in')), { timeout: 10000 }).toBe(true);
       await page.goto('/');
 
       const demo = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../wp-plugin/data/demo_tourney.json'), 'utf8'));

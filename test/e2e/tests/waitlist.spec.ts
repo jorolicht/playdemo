@@ -1,4 +1,5 @@
 import { test, expect, Browser, BrowserContext, Page } from '@playwright/test';
+import { ADMIN_STATE } from '../helpers/adminAuth';
 import fs from 'fs';
 import path from 'path';
 import { MailcatcherHelper } from '../helpers/MailcatcherHelper';
@@ -78,14 +79,8 @@ test.describe('UseCase 33: Online-Anmeldung mit Warteliste', () => {
   }
 
   test.beforeAll(async ({ browser }: { browser: Browser }) => {
-    admin = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'de-DE' });
+    admin = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'de-DE', storageState: ADMIN_STATE });
     adminPage = await admin.newPage();
-    await adminPage.goto('/login/');
-    await adminPage.locator('input[id*="LoginId"]').fill(USER);
-    await adminPage.locator('input[id*="PasswordId"]').fill(PASS);
-    await adminPage.locator('button[id*="BtnLogin"]').click();
-    await expect.poll(async () => (await admin.cookies()).some(c => c.name.startsWith('wordpress_logged_in')),
-                      { timeout: 10000 }).toBe(true);
     await adminPage.goto('/');
 
     const demo = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../wp-plugin/data/demo_tourney.json'), 'utf8'));
@@ -178,11 +173,10 @@ test.describe('UseCase 33: Online-Anmeldung mit Warteliste', () => {
     const dlg = adminPage.locator('.modal.show');
     await expect(adminPage.locator('input[id$="MaxPantsId"]')).toHaveValue('');
     await adminPage.locator('input[id$="MaxPantsId"]').fill('16');
-    const saved = adminPage.waitForResponse(r => r.url().includes('/competitions-sync') && r.status() === 200);
     await dlg.locator('button[id$="ApplyId"]').click();
-    await saved;
-    const c2 = (await api(adminPage, 'GET', `competitions?postId=${postId}`)).json.competitions.find((c: any) => c && c.id === 2);
-    expect(c2.maxPants).toBe(16);
+    // gespeichert wird verzögert (Sync); auf den Wert warten, nicht auf irgendeine Sync-Antwort (z. B. noch aus TC-WL-03)
+    await expect.poll(async () => (await api(adminPage, 'GET', `competitions?postId=${postId}`)).json.competitions
+                                    .find((c: any) => c && c.id === 2)?.maxPants, { timeout: 15000 }).toBe(16);
 
     await page.goto(`/${slug}/`);
     await expect(page.locator('[data-testid="places-2"]')).toHaveText('16 von 16 Plätzen frei', { timeout: 15000 });

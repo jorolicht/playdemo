@@ -315,3 +315,8 @@ jobs:
    - Vor der Testausführung das Test-Setup-Skript (`server/docker/dev/setup.sh`) oder ein Datenbank-Reset-Skript ausführen, um definierte Test-Turniere bereitzustellen.
 3. **Screenshot- & Video-Capturing bei Fehlern:**
    - Playwright zeichnet bei fehlgeschlagenen Tests automatisch Videos und Traces auf, die in `playwright-report/` als Artefakt gespeichert werden.
+4. **Anmeldung des Administrators nur einmal je Lauf (`storageState`):**
+   - Das Setup-Projekt `setup` (`test/e2e/tests/auth.setup.ts`) meldet `WP_ADMIN_USER` einmal an und speichert Cookies in `test/e2e/.auth/admin.json` (per `.gitignore` ausgeschlossen, enthält einen gültigen Anmelde-Cookie). Die Projekte `chromium`, `firefox` und `webkit` hängen davon ab (`playwright.config.ts`).
+   - Specs öffnen Admin-Kontexte mit `browser.newContext({ …, storageState: ADMIN_STATE })` (`test/e2e/helpers/adminAuth.ts`) und laden danach eine Seite (z. B. `goto('/')`), damit `Main_ParamId` eine gültige Nonce trägt.
+   - Grund: WordPress schreibt bei jeder Anmeldung die gesamte Sitzungsliste (`user_meta session_tokens`) neu. Parallele Anmeldungen desselben Benutzers überschrieben sich, Tests verloren zufällig ihre Sitzung (401, z. B. TC-MB-02).
+   - **Nicht** mit dem gemeinsamen Zustand: Tests, die sich abmelden (beenden sonst die Sitzung aller Tests), die die Anmeldung selbst prüfen (falsches Passwort, Sperre, Passkey, Registrierung) oder eigene Testkonten anlegen (`account_mgmt`, `credits_archive`, `multi_user`).

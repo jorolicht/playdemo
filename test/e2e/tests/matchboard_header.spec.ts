@@ -1,4 +1,5 @@
 import { test, expect, Browser, BrowserContext, Page } from '@playwright/test';
+import { ADMIN_STATE } from '../helpers/adminAuth';
 
 /**
  * UseCase 38: Kopfleiste des Matchboards (InfoAnzeige, Play-Server server/app/views/MatchboardView.scala.html).
@@ -23,14 +24,8 @@ test.describe('UseCase 38: Matchboard – Kopfleiste', () => {
   const name = `Matchboard-Kopf ${Date.now() % 100000}`;
 
   test.beforeAll(async ({ browser }: { browser: Browser }) => {
-    admin = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'de-DE' });
+    admin = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'de-DE', storageState: ADMIN_STATE });
     adminPage = await admin.newPage();
-    await adminPage.goto('/login/');
-    await adminPage.locator('input[id*="LoginId"]').fill(USER);
-    await adminPage.locator('input[id*="PasswordId"]').fill(PASS);
-    await adminPage.locator('button[id*="BtnLogin"]').click();
-    await expect.poll(async () => (await admin.cookies()).some(c => c.name.startsWith('wordpress_logged_in')),
-                      { timeout: 10000 }).toBe(true);
     await adminPage.goto('/');
     const d = new Date(Date.now() + 30 * 86400000);
     const dateInt = Number(`${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`);

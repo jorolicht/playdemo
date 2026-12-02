@@ -1,4 +1,5 @@
 import { test, expect, Browser, BrowserContext, Page } from '@playwright/test';
+import { ADMIN_STATE } from '../helpers/adminAuth';
 import { execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
@@ -84,9 +85,9 @@ test.describe('UseCase 30: Abrechnung und Archiv', () => {
     ctx = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'de-DE' });
     page = await ctx.newPage();
     await login(ctx, page, `${LOGIN}@example.com`, PASS);
-    admin = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'de-DE' });
+    admin = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'de-DE', storageState: ADMIN_STATE });   // angemeldet (auth.setup.ts)
     adminPage = await admin.newPage();
-    await login(admin, adminPage, ADMIN, ADMIN_PASS);
+    await adminPage.goto('/');
   });
 
   test.afterAll(async () => {

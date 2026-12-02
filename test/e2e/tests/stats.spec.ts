@@ -1,6 +1,6 @@
 import { test, expect, Page } from '@playwright/test';
+import { ADMIN_STATE } from '../helpers/adminAuth';
 import { execSync } from 'child_process';
-import { LoginPage } from '../pages/LoginPage';
 
 /**
  * Nutzungsstatistik (tourney/v1/stats-hit, Tabelle wp_tourney_stats, Shortcode [tourney_stats]).
@@ -105,7 +105,7 @@ test.describe('Nutzungsstatistik', () => {
     }
   });
 
-  test('TC-STAT-05 [👑]: WordPress-Seite mit [tourney_stats] zeigt die Statistik im Theme (auch bei FWS)', async ({ page }) => {
+  test('TC-STAT-05 [👑]: WordPress-Seite mit [tourney_stats] zeigt die Statistik im Theme (auch bei FWS)', async ({ page, browser }) => {
     const adminUser = process.env.WP_ADMIN_USER;
     const adminPassword = process.env.WP_ADMIN_PASSWORD;
     test.skip(!adminUser || !adminPassword, 'WP_ADMIN_USER/WP_ADMIN_PASSWORD nicht gesetzt (Rolle administrator)');
@@ -116,14 +116,14 @@ test.describe('Nutzungsstatistik', () => {
       await page.goto(`/?page_id=${id}`);
       await expect(page.locator('.tourney-stats')).toHaveCount(0);
 
-      const loginPage = new LoginPage(page);
-      await loginPage.goto();
-      await loginPage.login(adminUser!, adminPassword!);
-      await expect(loginPage.successAlert).toBeVisible({ timeout: 10000 });
-      await page.goto(`/?page_id=${id}`);
-      await expect(page.locator('.tourney-stats table')).toBeVisible({ timeout: 10000 });
-      await page.locator('.tourney-stats a', { hasText: 'Pro Woche' }).click();
-      await expect(page.locator('.tourney-stats td').first()).toContainText('KW');
+      // angemeldet als Administrator (gemeinsamer Zustand aus auth.setup.ts)
+      const admin = await browser.newContext({ ignoreHTTPSErrors: true, storageState: ADMIN_STATE });
+      const ap = await admin.newPage();
+      await ap.goto(`/?page_id=${id}`);
+      await expect(ap.locator('.tourney-stats table')).toBeVisible({ timeout: 10000 });
+      await ap.locator('.tourney-stats a', { hasText: 'Pro Woche' }).click();
+      await expect(ap.locator('.tourney-stats td').first()).toContainText('KW');
+      await admin.close();
     } finally {
       execSync(`${WP} post delete ${id} --force`);
     }

@@ -23,17 +23,22 @@ export default defineConfig({
     video: 'retain-on-failure',
   },
   projects: [
+    // Einmalige Anmeldung des Administrators (tests/auth.setup.ts, helpers/adminAuth.ts)
+    { name: 'setup', testMatch: /auth\.setup\.ts/ },
     {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
+      dependencies: ['setup'],
     },
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
+      dependencies: ['setup'],
     },
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
+      dependencies: ['setup'],
     },
   ],
 });

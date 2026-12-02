@@ -70,6 +70,7 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [ ] Einheitliches Fehler- und Antwortformat der REST-API (Konzept und Risikobewertung: doc/API.md Abschnitt 14; Stufe 1 empfohlen, Stufe 2 zurückgestellt)
   - [x] Meldungstexte für 29 Server-Fehlercodes (deutsch/englisch; 1.5.33)
 - [x] Hinweise und Fehlerdialoge im Client über Meldungstexte statt fest auf Deutsch (21_Notices; 1.5.33, E2E TC-AU-05)
+- [ ] Typfehler in test/e2e/pages/MainViewPage.ts (doppelte Bezeichner btnOption1/btnOption2/btnSearch; Playwright ignoriert sie)
 - [ ] Restliche feste deutsche Texte in Templates (u. a. Management, Schiedsrichterzettel, Spielerdialog; ≥ 67 Zeilen)
 - [x] Demo: Wettbewerbe ohne abgeschlossenen Abschnitt mit direktem Vergleich (tt_003; 1.5.33, TC-H2H-02/03)
 - [x] Debug-Ausgaben `console.log` in ClickTTPanel auf `Logging.debug` (1.5.33)
@@ -91,7 +92,7 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [x] Kontoverwaltung, Vereine, Demo (E2E TC-AM-01..13)
 - [x] Neues Turnier bzw. neuer Wettbewerb sofort in „Meine Turniere“ (1.5.32, E2E TC-AM-17/18)
 - [x] E2E-Testkonten räumen ihre Veranstalterseiten auf; 74 alte Testreste in der Dev-Datenbank gelöscht
-- [ ] Flackernde E2E-Tests im Parallellauf (gleichzeitige Anmeldung desselben Benutzers, z. B. TC-MB-02): Anmeldung einmal per `storageState`
+- [x] Flackernde E2E-Tests im Parallellauf behoben: Administrator einmal je Lauf angemeldet (`storageState`, tests/auth.setup.ts; Ursache: Wettlauf um `session_tokens`), TC-WL-04 wartet auf den gespeicherten Wert; 3 volle Läufe grün (341/341)
 - [x] Aufgabe/w.o., click-TT-Export (E2E TC-WO-01..04, WalkoverSuite)
 - [x] Direkter Vergleich in 3er/4er/5er-Gruppen im echten Ablauf (E2E TC-ADDON-02..04)
 - [x] click-TT-Update mit Nachmeldungen und Zuordnung bei Tippfehlern (E2E TC-ADDON-05)
@@ -107,6 +108,6 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [x] 1.5.33 auf rolicht.de und turnier-service.info (02.12.2026)
 
 ## Sicherheit
-- [ ] Optional: `/wp-json/batch/v1` im Reverse-Proxy sperren (Scanner lösen auf turnier-service.info PHP-Fatal im WordPress-Kern 7.1.5 aus, `_wp_connectors_rest_settings_dispatch`); vorher prüfen, ob der Block-Editor die Route braucht
+- [x] `/wp-json/batch/v1` (auch `?rest_route=/batch/`) im Reverse-Proxy ohne Anmelde-Cookie gesperrt (Scanner lösten PHP-Fatal im WordPress-Kern 7.1.5 aus; Block-Editor angemeldet weiter möglich; docker-compose.yml, beide Server 02.12.2026)
 - [x] `xmlrpc.php` abschalten: 403 im Plugin, nur Website (1.5.28, E2E TC-ORG-04)
 - [x] `xmlrpc.php` zusätzlich im Reverse-Proxy (Traefik) gesperrt, kein PHP-Start für Bot-Anfragen (docker-compose.yml, beide Server 01.12.2026)

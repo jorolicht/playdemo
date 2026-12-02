@@ -1,4 +1,5 @@
 import { test, expect, Browser, BrowserContext, Page } from '@playwright/test';
+import { ADMIN_STATE } from '../helpers/adminAuth';
 import fs from 'fs';
 import path from 'path';
 
@@ -56,14 +57,8 @@ test.describe('UseCase 29: Eigenes Logo', () => {
   }
 
   test.beforeAll(async ({ browser }: { browser: Browser }) => {
-    admin = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'de-DE' });
+    admin = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'de-DE', storageState: ADMIN_STATE });
     adminPage = await admin.newPage();
-    await adminPage.goto('/login/');
-    await adminPage.locator('input[id*="LoginId"]').fill(USER);
-    await adminPage.locator('input[id*="PasswordId"]').fill(PASS);
-    await adminPage.locator('button[id*="BtnLogin"]').click();
-    await expect.poll(async () => (await admin.cookies()).some(c => c.name.startsWith('wordpress_logged_in')),
-                      { timeout: 10000 }).toBe(true);
     await adminPage.goto('/');
     const d = new Date(Date.now() + 20 * 86400000);
     const day = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();

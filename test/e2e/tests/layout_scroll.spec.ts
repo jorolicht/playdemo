@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { ADMIN_STATE } from '../helpers/adminAuth';
 
 /**
  * Seitenlayout der Website-Variante (tourney_render_direct_blank_page in wp-plugin/tourney.php):
@@ -39,14 +40,11 @@ test.describe('Layout: Scrollbalken und Footer', () => {
     expect(l.footerBottom).toBe(l.docH);
   });
 
-  test('TC-LAYOUT-03 [👤]: Mit WordPress-Admin-Leiste nur ein Scrollbalken', async ({ page, browserName }) => {
+  test('TC-LAYOUT-03 [👤]: Mit WordPress-Admin-Leiste nur ein Scrollbalken', async ({ browser, browserName }) => {
     test.skip(!USER || !PASS, 'WP_ADMIN_USER/WP_ADMIN_PASSWORD nicht gesetzt');
     test.skip(browserName !== 'chromium', 'Anmeldung nur in Chromium');
-    await page.goto('/login/');
-    await page.locator('input[id*="LoginId"]').fill(USER);
-    await page.locator('input[id*="PasswordId"]').fill(PASS);
-    await page.locator('button[id*="BtnLogin"]').click();
-    await expect.poll(async () => (await page.context().cookies()).some(c => c.name.startsWith('wordpress_logged_in')), { timeout: 10000 }).toBe(true);
+    const ctx = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1280, height: 900 }, storageState: ADMIN_STATE });   // angemeldet (auth.setup.ts)
+    const page = await ctx.newPage();
     await page.goto('/kontakt/');
     await expect(page.locator('#wpadminbar')).toBeAttached({ timeout: 15000 });
     const l = await layout(page);
@@ -55,5 +53,6 @@ test.describe('Layout: Scrollbalken und Footer', () => {
     const s = await layout(page);
     expect(s.scrollers).toEqual([]);
     expect(s.docH).toBeLessThanOrEqual(s.vh);   // Admin-Leiste ist eingerechnet
+    await ctx.close();
   });
 });

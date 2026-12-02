@@ -1,4 +1,5 @@
 import { test, expect, Browser, BrowserContext, Page, Download } from '@playwright/test';
+import { ADMIN_STATE } from '../helpers/adminAuth';
 import fs from 'fs';
 import path from 'path';
 
@@ -77,14 +78,8 @@ test.describe('Main Navbar: Turnier in Datei exportieren', () => {
   }
 
   test.beforeAll(async ({ browser }: { browser: Browser }) => {
-    ctx = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'de-DE', acceptDownloads: true });
+    ctx = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'de-DE', acceptDownloads: true, storageState: ADMIN_STATE });
     page = await ctx.newPage();
-    await page.goto('/login/');
-    await page.locator('input[id*="LoginId"]').fill(USER);
-    await page.locator('input[id*="PasswordId"]').fill(PASS);
-    await page.locator('button[id*="BtnLogin"]').click();
-    await expect.poll(async () => (await ctx.cookies()).some(c => c.name.startsWith('wordpress_logged_in')),
-                      { timeout: 10000 }).toBe(true);
     await page.goto('/');
     const d = new Date(Date.now() + 20 * 86400000);
     const day = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();

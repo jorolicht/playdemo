@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { ADMIN_STATE } from '../helpers/adminAuth';
 import { TourneyWelcomePage } from '../pages/TourneyWelcomePage';
 
 test.describe('UseCases 3 & 4: Öffentliche Turnierseite (TourneyWelcome)', () => {
@@ -80,14 +81,8 @@ test.describe('UseCase 3: Karte auf TourneyWelcome (Cloud-Turnier)', () => {
 
   /** Legt angemeldet ein Turnier mit Adresse an, öffnet es anonym und liefert die Seite; löscht es am Ende. */
   async function withTourney(browser: any, address: any, check: (page: any) => Promise<void>) {
-    const admin = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'de-DE' });
+    const admin = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'de-DE', storageState: ADMIN_STATE });
     const ap = await admin.newPage();
-    await ap.goto('/login/');
-    await ap.locator('input[id*="LoginId"]').fill(USER);
-    await ap.locator('input[id*="PasswordId"]').fill(PASS);
-    await ap.locator('button[id*="BtnLogin"]').click();
-    await expect.poll(async () => (await admin.cookies()).some((c: any) => c.name.startsWith('wordpress_logged_in')),
-                      { timeout: 10000 }).toBe(true);
     await ap.goto('/');
     const [slug, id] = await ap.evaluate(async (address: any) => {
       const p = document.getElementById('Main_ParamId')!;
