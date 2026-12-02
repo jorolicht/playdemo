@@ -13,6 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `server/docker/dev` – Docker-Setup der Development-Umgebung, `server/docker/prod` – Produktiv-Umgebung
 - `test/` – Shell-/curl-Testskripte für die WordPress-API (`test/API`, `test/tourney`, `test/admin`, `test/misc`, `test/payhip`) sowie Playwright E2E-Tests (`test/e2e`)
 - `site/content` – statische Seiten, werden nach `wp-plugin/pages` kopiert
+- `site/data` – Demo-Daten (`demo_tourney.json`, `demo_competition.json`), werden nach `wp-plugin/data` kopiert (`copyDemoFiles` in build.sbt)
 - `TODO.md` – offene Punkte und Stand der Releases (im Git)
 - `doc/` – lokale Notizen (nicht im Git, per `.gitignore` ausgeschlossen; u. a. `doc/build.md`: ausführliche Beschreibung aller sbt-Tasks); die Projektdoku steht in `README.md`
 
@@ -25,6 +26,7 @@ sbt startet automatisch im Projekt `server` (`Global / onLoad`).
 - `sbt buildMsg` – Nachrichtendateien neu erzeugen (`genMsgFiles` → `convertMessagesToJson`)
 - `sbt packageWpPlugin` (Alias `packageWp`) – installierbares ZIP `target/wordpress/tourney-<version>.zip`
 - `sbt publishWpPlugin` (Alias `publishWp`, nur mit `APP_FWS=false`) – Plugin-ZIP zusätzlich in den öffentlichen Download-Bereich `server/docker/<env>/downloads/` (`tourney-embed-<version>.zip` + `tourney-embed-latest.zip`), ausgeliefert vom Service `downloads` (nginx) unter `/downloads/`
+- `server/docker/prod/release.py <version> --de "…" --en "…" [--detail-de …] [--detail-en …] [--dry-run] [--no-build]` – Release vorbereiten: Version in allen Dateien (build.sbt, tourney.php, 00_info, readme.txt, Historie, News-Zeile, Plugin-Seiten, PATCH/APP_DATE der `.env`-Dateien), Build und ZIP-Prüfung; Commit und Deploy danach von Hand
 - `server/docker/prod/deploy_plugin.sh <ssh-ziel> <version>` – Plugin-Release auf einen Server (Sicherung, Upload mit Prüfsumme, Installation, Embed-ZIP, `.env`-Version)
 - `sbt stage` / `sbt dist` – Play-Distribution, wird nach `server/docker/<env>/playsrv/` kopiert
 - `sbt dockerBuildImages` / `dockerPushImages` – Images `jorolich/{playsrv,wp-cli,wp-gmp}-image` (linux/amd64)
@@ -60,7 +62,7 @@ Testkatalog: `test/TestCaseCatalog.md`, Konzept: `test/TestInfo.md`.
 - **Play-Server** (`server/conf/routes`): Maps/Geocoding-Proxy, Messages, ClickTT-Konvertierung, Referee-Eingabe, Matchboard, WebSockets/SSE (Pekko-Actors), WordPress-Proxy (`/wp/post`).
 - **Shared:** Domänenmodell (`shared/model`), Turnierformate (`shared/format`: RoundRobin, SingleElimination, SwissSys, Groups), uPickle-Serialisierung. `shared.AppVersion` wird aus `APP_VERSION` generiert.
 - **i18n:** Nur die Teildateien `server/conf/messages/{de,en}/*.{de,en}` bearbeiten. `server/conf/messages.{de,en}`, `00_info.*` und `msgs_{de,en}.json` (in `server/public/data`, `wp-plugin/data`, Docker-Plugin-Verzeichnis) sind generiert.
-- **Generierte/kopierte Dateien nicht direkt bearbeiten:** `wp-plugin/js`, `wp-plugin/pages` (aus `site/content`), `wp-plugin/data`, alles unter `server/docker/*/wp_data/.../plugins/tourney`.
+- **Generierte/kopierte Dateien nicht direkt bearbeiten:** `wp-plugin/js`, `wp-plugin/pages` (aus `site/content`), `wp-plugin/data` (Demo-Daten aus `site/data`, Wertungssysteme aus `shared/sports`, Meldungen generiert), alles unter `server/docker/*/wp_data/.../plugins/tourney`.
 - **WordPress-Slug-Struktur:** `<club>/jjjj-mm-dd/<id>-tourney`, `<id>-<number>-competition`, `<id>-<number>-round`, `<id>-clubs`, `<id>-players`.
 
 ## Arbeitsweise

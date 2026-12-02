@@ -79,3 +79,4 @@ busy                                                = Der Server ist gerade besc
 missing_param                                       = Die Anfrage ist unvollständig.
 not_found                                           = Der Eintrag wurde nicht gefunden.
 error.unknown                                       = Unbekannter Fehler ({0}).
+error.render                                        = Diese Ansicht konnte nicht angezeigt werden. Bitte laden Sie die Seite neu; tritt der Fehler erneut auf, melden Sie ihn bitte mit diesem Text: {0}

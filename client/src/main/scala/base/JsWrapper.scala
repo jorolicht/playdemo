@@ -121,6 +121,22 @@ trait JsWrapper:
     catch { case _: Throwable => error(s"setVisible -> elem:${elem} visible:${visible}") }
 
 
+  /**
+   * Fehler beim Erzeugen von HTML (meist eine Ausnahme in einem Twirl-Template): Typ, Meldung und Stack in die
+   * Browser-Konsole schreiben (unabhängig vom Log-Level) und statt des Inhalts einen Hinweis für den Nutzer liefern.
+   *
+   * @param where Aufrufstelle, z. B. "setMain"
+   * @param e     Ausnahme
+   * @return HTML des Hinweises (data-testid="render-error")
+   */
+  def renderFailure(where: String, e: Throwable): String =
+    val msg = s"${e.getClass.getName}: ${Option(e.getMessage).getOrElse("")}"
+    error(s"$where -> $msg")
+    dom.console.error(s"$where -> $msg\n" + e.getStackTrace.take(15).mkString("\n  at "))
+    val text = Messages.gM("error.render", msg)
+      .replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    s"""<div class="alert alert-danger m-3" role="alert" data-testid="render-error"><i class="bi bi-exclamation-triangle me-2"></i>$text</div>"""
+
   /** setHtml
     *
     * @param elem    - HTMLElement
@@ -130,7 +146,7 @@ trait JsWrapper:
     val value = try content match 
       case _:String => content.asInstanceOf[String]
       case _        => content.toString
-    catch { case _: Throwable => error(s"setHtml -> elem.id:${elem.id} content unknown"); "unknwon" }
+    catch { case e: Throwable => renderFailure(s"setHtml(${Option(elem).map(_.id).getOrElse("null")})", e) }
     
     try    elem.innerHTML = value
     catch { case _: Throwable => 
@@ -148,7 +164,7 @@ trait JsWrapper:
     val value = try content match 
       case _:String => content.asInstanceOf[String]
       case _        => content.toString
-    catch { case _: Throwable => error(s"setMain -> content unknown"); "unknwon" }
+    catch { case e: Throwable => renderFailure("setMain", e) }
     
     try   { elem.innerHTML = value; true }
     catch { case _: Throwable => 

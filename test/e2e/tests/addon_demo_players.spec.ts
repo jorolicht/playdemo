@@ -131,5 +131,17 @@ test.describe('UseCase 53: Addon-Konsole, Demo-Spieler und direkter Vergleich', 
     await page.locator('#clickttUpdateFile').setInputFiles(path.resolve(__dirname, '../../CTT/CTTTestUpdate.xml'));
     await expect.poll(() => msg, { timeout: 5000 }).toContain('keine Spieler ohne ID/Lizenznummer');
   });
+
+  test('TC-ADDON-06 [🌐]: Fehler beim Zeichnen: Hinweis statt "unknwon", Ausnahme mit Meldung in der Browser-Konsole', async ({ page }) => {
+    const logged: string[] = [];
+    page.on('console', m => { if (m.type() === 'error') logged.push(m.text()); });
+    await consoleCmd(page, 'test --group html --number 2 --param Absichtlicher-Testfehler', /setMain mit Ausnahme/);
+    const box = page.locator('[data-testid="render-error"]');
+    await expect(box).toBeVisible({ timeout: 5000 });
+    await expect(box).toContainText('Diese Ansicht konnte nicht angezeigt werden');
+    await expect(box).toContainText('IllegalStateException: Absichtlicher-Testfehler');
+    await expect(page.locator('body')).not.toContainText('unknwon');
+    expect(logged.some(l => l.includes('setMain -> java.lang.IllegalStateException: Absichtlicher-Testfehler'))).toBe(true);
+  });
 });
 

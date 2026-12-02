@@ -322,6 +322,7 @@ lazy val server = project
         IO.copyFile(wpPluginDir / "readme.txt", dockerWpPluginDir / "readme.txt")
       }
       copySportFiles(baseDirectory.value / "..")
+      copyDemoFiles(baseDirectory.value / "..")
       if ((wpPluginDir / "data").exists()) {
         IO.copyDirectory(wpPluginDir / "data", dockerWpPluginDir / "data")
         IO.copyDirectory(wpPluginDir / "data", baseDirectory.value / ".." / "server" / "public" / "data")
@@ -397,6 +398,7 @@ lazy val server = project
 
       // 7. Übersetzungen und Wertungssysteme (JSON) einbinden
       copySportFiles(rootDir)
+      copyDemoFiles(rootDir)
       val stageDataDir = stageTourneyDir / "data"
       IO.createDirectory(stageDataDir)
       if ((wpPluginDir / "data").exists()) {
@@ -739,6 +741,18 @@ def copySportFiles(rootDir: File): Unit = {
   val jsons = ((rootDir / "shared" / "sports") * "*.json").get.sortBy(_.getName)
   jsons.foreach(f => IO.copyFile(f, dataDir / s"sport_${f.getName}"))
   IO.write(dataDir / "sport_index.json", jsons.map(f => "\"" + f.getName + "\"").mkString("[", ",", "]"))
+}
+
+/**
+ * Kopiert die Demo-Daten aus `site/data` (demo_tourney.json, demo_competition.json; Quelle im Git) nach
+ * `wp-plugin/data/`. Das Verzeichnis `wp-plugin/data` ist generiert und per .gitignore ausgeschlossen.
+ *
+ * @param rootDir Projekt-Wurzelverzeichnis
+ */
+def copyDemoFiles(rootDir: File): Unit = {
+  val dataDir = rootDir / "wp-plugin" / "data"
+  IO.createDirectory(dataDir)
+  ((rootDir / "site" / "data") * "*.json").get.foreach(f => IO.copyFile(f, dataDir / f.getName))
 }
 
 /** SHA-256 einer Datei als Hex-Text. */

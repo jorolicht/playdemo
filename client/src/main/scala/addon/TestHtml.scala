@@ -23,6 +23,7 @@ object TestHtml extends BasePage with Authentication with JsWrapper:
   def exec(group: String, number: Int, param: String): Future[Either[AppError, String]] =
     number match 
       case 1 => testHtml_welcome(group, number, param)
+      case 2 => testHtml_renderError(group, number, param)
 
       case _ => 
         addOutput(s"FAILED: ${group}-Test:${number} param:${param} unknown test number")
@@ -38,3 +39,15 @@ object TestHtml extends BasePage with Authentication with JsWrapper:
     Future(Right(s"FINISHED ${NAME}: ${group}-Test:${number} param:${param}"))
 
     
+
+  /**
+   * Test 2: Fehler beim Zeichnen auslösen (Inhalt wirft eine Ausnahme); setMain zeigt den Hinweis
+   * (data-testid="render-error") und schreibt Meldung und Stack in die Browser-Konsole.
+   * Konsole: test --group html --number 2 [--param Text]
+   */
+  def testHtml_renderError(group: String, number: Int, param: String): Future[Either[AppError, String]] =
+    val text = if param.trim.nonEmpty then param.trim else "Testfehler"
+    setMain[String](throw new IllegalStateException(text))
+    addOutput(s"setMain mit Ausnahme '$text' aufgerufen")
+    Future(Right(s"FINISHED: ${group}-Test:${number}"))
+
