@@ -5,7 +5,7 @@ Tags: tournament, table tennis, sports, scalajs, playframework
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 8.0
-Stable tag: 1.5.32
+Stable tag: 1.5.33
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -40,6 +40,11 @@ Das Plugin verwendet Semantic Versioning (SemVer) `MAJOR.MINOR.PATCH`. Datenbank
 Alle JavaScript- und CSS-Dateien werden dynamisch mit dem Änderungszeitstempel (`filemtime`) oder der aktuellen Plugin-Version versioniert, sodass Browser-Caches nach Updates sofort invalidiert werden.
 
 == Changelog ==
+
+= 1.5.33 =
+* Anmeldung: Menü „Teilnahme“ (alle bzw. keiner nimmt teil) für die Anwesenheit am Turniertag.
+* click-TT-Update: Zuordnung berücksichtigt Jahrgang und Verein (gleichnamige Spieler).
+* Demo-Turnier mit direktem Vergleich; Hinweise und Fehlermeldungen auch auf Englisch.
 
 = 1.5.32 =
 * Neu angelegte Turniere und Wettbewerbe erscheinen sofort unter „Meine Turniere“.
