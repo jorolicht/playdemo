@@ -83,6 +83,16 @@ services:
       - "traefik.http.routers.xmlrpc.service=wordpress"
       - "traefik.http.routers.xmlrpc.middlewares=xmlrpc-deny"
       - "traefik.http.middlewares.xmlrpc-deny.ipallowlist.sourcerange=127.0.0.1/32"
+      # REST-Batch (/wp-json/batch/v1 bzw. ?rest_route=/batch/v1) ohne Anmelde-Cookie sperren: Scanner lösen damit im
+      # WordPress-Kern (7.1.5, _wp_connectors_rest_settings_dispatch) PHP-Fatal aus; das Plugin nutzt die Route nicht,
+      # der Block-Editor im Admin-Bereich (angemeldet) weiterhin
+      - "traefik.http.routers.wpbatch.entrypoints=websecure"
+      - "traefik.http.routers.wpbatch.tls.certresolver=myresolver"
+      - "traefik.http.routers.wpbatch.rule=Host(`${MY_DOMAIN}`) && (PathPrefix(`/wp-json/batch/`) || QueryRegexp(`rest_route`, `^/batch/`)) && !HeaderRegexp(`Cookie`, `wordpress_logged_in_`)"
+      - "traefik.http.routers.wpbatch.priority=1000"
+      - "traefik.http.routers.wpbatch.tls=true"
+      - "traefik.http.routers.wpbatch.service=wordpress"
+      - "traefik.http.routers.wpbatch.middlewares=xmlrpc-deny"
       - "traefik.docker.network=proxy"
     networks:
       - proxy
