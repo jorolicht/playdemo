@@ -68,6 +68,7 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [x] Diagnose-Konsole: Befehle dokumentiert (doc/AddonCommands.md), tote Tests `auth` 3–9 und Seite `pages.Console` entfernt (1.5.25)
 - [x] Seite `pages.Auth` samt `basicLogin`/`logout` und Export `handleGoogleCredential` entfernt (Play-Routen gab es nicht mehr; 1.5.29)
 - [x] Konsole `test --group auth --number 1` (sha256) repariert: Web Crypto über `base.CryptoUtils`
+- [x] Konsole: Demo-Spieler anmelden (`competition 8`), Gruppenergebnisse mit direktem Vergleich für 3er/4er/5er-Gruppen (`result 2`), click-TT-Nachmeldungen aus `CTTTestUpdate.xml` mit Tippfehlern (`competition 9`) (E2E TC-ADDON-01..05, HeadToHeadDemoSuite)
 - [x] Unbenutzte Server-Routen geprüft: `rounds`/`rounds-sync` entfernt (Admin-Skripte auf `stages` umgestellt); `convert-to-page`, `convert-to-cpt` und `GET meta-data` bleiben als Admin-Werkzeuge (1.5.29)
 
 ## Test
@@ -81,6 +82,8 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [x] Test Turnier/Wettbewerb Tage/Zeiten
 - [x] Kontoverwaltung, Vereine, Demo (E2E TC-AM-01..13)
 - [x] Aufgabe/w.o., click-TT-Export (E2E TC-WO-01..04, WalkoverSuite)
+- [x] Direkter Vergleich in 3er/4er/5er-Gruppen im echten Ablauf (E2E TC-ADDON-02..04)
+- [x] click-TT-Update mit Nachmeldungen und Zuordnung bei Tippfehlern (E2E TC-ADDON-05)
 
 ## Manuelle Tests
 - [x] PassKey passwordlose Authentisierung und Registrierung
