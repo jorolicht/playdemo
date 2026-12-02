@@ -1,6 +1,6 @@
 # TODO Liste
 
-Stand: 02.12.2026 (rolicht.de und turnier-service.info 1.5.31)
+Stand: 02.12.2026 (rolicht.de und turnier-service.info 1.5.32)
 
 Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md, Einstellungen.md, HallPlan.md, OfflineSwitching.md) sind lokale Notizen und nicht im Repository.
 
@@ -81,6 +81,7 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [x] Pay 1 = 0, € 3 = 19,90€, 10 = 59,90€ (kostenloses Testturnier seit 1.5.16 entfallen)
 - [x] Test Turnier/Wettbewerb Tage/Zeiten
 - [x] Kontoverwaltung, Vereine, Demo (E2E TC-AM-01..13)
+- [x] Neues Turnier bzw. neuer Wettbewerb sofort in „Meine Turniere“ (1.5.32, E2E TC-AM-17/18)
 - [x] Aufgabe/w.o., click-TT-Export (E2E TC-WO-01..04, WalkoverSuite)
 - [x] Direkter Vergleich in 3er/4er/5er-Gruppen im echten Ablauf (E2E TC-ADDON-02..04)
 - [x] click-TT-Update mit Nachmeldungen und Zuordnung bei Tippfehlern (E2E TC-ADDON-05)
@@ -93,7 +94,7 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [ ] Plugin-Test
 
 ## Deploy
-- [x] 1.5.31 auf rolicht.de und turnier-service.info (02.12.2026)
+- [x] 1.5.32 auf rolicht.de und turnier-service.info (02.12.2026)
 
 ## Sicherheit
 - [x] `xmlrpc.php` abschalten: 403 im Plugin, nur Website (1.5.28, E2E TC-ORG-04)
