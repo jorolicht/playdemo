@@ -1,6 +1,6 @@
 # TODO Liste
 
-Stand: 02.12.2026 (rolicht.de und turnier-service.info 1.5.30)
+Stand: 02.12.2026 (rolicht.de und turnier-service.info 1.5.31)
 
 Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md, Einstellungen.md, HallPlan.md, OfflineSwitching.md) sind lokale Notizen und nicht im Repository.
 
@@ -57,7 +57,7 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [ ] Turnierserien (Wertung über mehrere Turniere)
 - [x] Hallenaushang zum Ausdrucken: Turniername, QR-Code, Hinweis auf „Mein Turnier“ (nur Cloud-Turniere, 1.5.24, E2E TC-MT-07/08)
 - [ ] Funktionen je Turnier ein-/ausschalten (Einstellungen, Karte „Funktionen“: Messages, Hallenplan, InfoAnzeige, Durchsagen, click-TT, Aushang; Vorbereitung andere Sportarten; doc/Einstellungen.md)
-  - [x] Umsetzung mit Block `features` in der Sport-Konfiguration (E2E TC-FEAT-01..06, FeatureSuite), noch nicht released
+  - [x] Umsetzung mit Block `features` in der Sport-Konfiguration (1.5.31, E2E TC-FEAT-01..06, FeatureSuite)
   - [ ] Standardwerte pro Verein für neue Turniere
 
 ### Architektur / Play-Server (siehe doc/API.md)
@@ -90,7 +90,7 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [ ] Plugin-Test
 
 ## Deploy
-- [x] 1.5.30 auf rolicht.de und turnier-service.info (02.12.2026)
+- [x] 1.5.31 auf rolicht.de und turnier-service.info (02.12.2026)
 
 ## Sicherheit
 - [x] `xmlrpc.php` abschalten: 403 im Plugin, nur Website (1.5.28, E2E TC-ORG-04)
