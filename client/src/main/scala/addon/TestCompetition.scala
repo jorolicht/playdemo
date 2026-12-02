@@ -22,6 +22,7 @@ object TestCompetition:
       case 5 => testCompetition_addPants(group, number, param)
       case 6 => testCompetition_jsonDecode(group, number, param)
       case 7 => testCompetition_listWithStages(group, number, param)
+      case 8 => testCompetition_addDemoPlayers(group, number, param)
       case _ =>
         addOutput(s"FAILED: ${group}-Test:${number} param:${param} unknown test number")
         Future(Left(AppError("unknown test number")))
@@ -186,3 +187,58 @@ object TestCompetition:
       }
     }
     Future.successful(Right(s"FINISHED: ${group}-Test:${number}"))
+
+  /** Vor- und Nachnamen für Demo-Spieler (kombiniert, bereits vorhandene Namen werden übersprungen). */
+  private val demoFirst = Seq("Anna", "Ben", "Clara", "David", "Eva", "Felix", "Greta", "Hannes", "Ida", "Jonas")
+  private val demoLast  = Seq("Huber", "Maier", "Schmid", "Wagner", "Bauer", "Fischer", "Weber", "Koch", "Richter", "Wolf")
+
+  /** Verein der Demo-Spieler. */
+  val DemoClub = "TTC Demo"
+
+  /**
+   * Test 8: Demo-Spieler anlegen und im ausgewählten Wettbewerb (Einzel) anmelden, bereit zum Spielen.
+   * Param: Anzahl (Standard 4, höchstens 32). Konsole: test --group competition --number 8 --param 5
+   */
+  def testCompetition_addDemoPlayers(group: String, number: Int, param: String): Future[Either[AppError, String]] =
+    val t     = TourneyDB.tourney
+    val count = if param.trim.isEmpty then Some(4) else param.trim.toIntOption.filter(n => n >= 1 && n <= 32)
+    val comp  = base.Global.currentSelection.competition.flatMap(sel => t.competitions.find(c => c != null && c.id == sel.id))
+    (count, comp) match
+      case (None, _) =>
+        addOutput(s"Param must be the number of players (1-32), got '$param'")
+        Future(Left(AppError("invalid.param")))
+      case (_, None) =>
+        addOutput("No competition selected (select a competition first)")
+        Future(Left(AppError("competition.notSelected")))
+      case (_, Some(c)) if c.typ != CompTyp.SINGLE =>
+        addOutput(s"Competition ${c.name} is not a singles competition (${c.typ})")
+        Future(Left(AppError("competition.notSingle")))
+      case (Some(n), Some(c)) =>
+        t.addClub(DemoClub, checkSimilarity = false) match
+          case Left(err) =>
+            addOutput(s"Error adding club $DemoClub: ${err.msg}")
+            Future(Left(err))
+          case Right(club) =>
+            val names = for l <- demoLast; f <- demoFirst
+                        if !t.players.exists(p => p.firstName == f && p.lastName == l) yield (f, l)
+            val added = names.iterator
+              .flatMap { case (f, l) => t.addPlayer(f, l, club.id.toInt, Some(1990 + scala.util.Random.nextInt(20))).toOption }
+              .take(n).toSeq
+            added.foreach { pl =>
+              val ttr = 1200 + scala.util.Random.nextInt(600)
+              pl.meta = pl.meta.copy(ttr = Some(ttr))
+              t.updatePlayer(pl)
+              c.pants1Stage += Pant(id = SNO.single(pl.id), name = pl.displayName, club = club.name, rating = ttr,
+                                    birthYear = pl.birthYear.map(_.toString).getOrElse(""), active = true, status = PantStatus.PLAY)
+            }
+            t.updateCompetition(c) match
+              case Left(err) =>
+                addOutput(s"Error updating competition: ${err.msg}")
+                Future(Left(err))
+              case Right(uc) =>
+                added.foreach(pl => addOutput(s"+ [${pl.id.value}] ${pl.displayName} ($DemoClub, TTR ${pl.meta.ttr.getOrElse(0)})"))
+                addOutput(s"Added ${added.size} demo players to ${uc.name} (now ${uc.pants1Stage.size} participants)")
+                // Auswahl und aktuelle Seite (Wettbewerb, Teilnehmer) aktualisieren
+                base.Global.currentSelection = base.Global.currentSelection.copy(competition = Some(uc))
+                pages.loadPage(shared.PageNameTyp(base.Global.activePageName), "")
+                Future(Right(s"FINISHED: ${group}-Test:${number}"))

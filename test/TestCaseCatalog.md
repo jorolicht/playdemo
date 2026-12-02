@@ -634,3 +634,14 @@ Reiter „Einstellungen“, Karte „Funktionen“: Schalter für Messages, Hall
 - [x] **TC-FEAT-05 [👤🌐]:** Alles wieder an: `features` leer, Reiter wieder da, Turnierseite zeigt den Hallenplan unverändert, „Mein Turnier“ beide Durchsagen.
 - [x] **TC-FEAT-06 [🌐]:** Lokales Demo-Turnier: Hallenplan, Durchsagen und Aushang grau mit Hinweis „Cloud-Turniere“; Messages, InfoAnzeige, click-TT bedienbar; click-TT aus (localStorage) → kein Dropdown.
 - [x] **FeatureSuite (munit):** Standard Tischtennis (alles verfügbar und an), unbekannte Sportart ohne click-TT, Abweichung greift, Übernahme `showMessagesTab`, `switch` speichert nur Abweichungen, ACI ohne `features` bzw. mit `[]` (PHP) lesbar, Sport-Konfiguration ohne Block `features`.
+
+## 53. UseCase: Addon-Konsole, Demo-Spieler und direkter Vergleich (`addon_demo_players.spec.ts`, `HeadToHeadDemoSuite`, `doc/AddonCommands.md`)
+
+Nur mit eingebundener Konsole (`APP_ADDON=true`, Standard bei `APP_ENV=dev`); lokales Demo-Turnier.
+
+- [x] **TC-ADDON-01 [🌐]:** `competition 8 --param 5` meldet im ausgewählten Wettbewerb 5 Demo-Spieler („TTC Demo“) an (16 Teilnehmer); erneuter Aufruf mit 3 ergibt 19 Teilnehmer ohne doppelte Namen; Anzahl 99 abgelehnt.
+- [x] **TC-ADDON-02 [🌐]:** Neuer Wettbewerb (tt_003), 6 Demo-Spieler, „3er Gruppen“, Auslosung, `result 2`: beide Gruppen Plätze 2, 3, 1 in der Ergebnistabelle, keine Warnung.
+- [x] **TC-ADDON-03 [🌐]:** wie 02 mit 8 Spielern, „4er Gruppen“: Plätze 1, 2, 4, 3.
+- [x] **TC-ADDON-04 [🌐]:** wie 02 mit 10 Spielern, „5er Gruppen“: Plätze 1, 2, 4, 3, 5.
+- [x] **HeadToHeadDemoSuite (munit):** Szenarien vollständig (jedes Paar genau einmal, ein Sieger), Plätze mit direktem Vergleich (tt_003) wie erwartet und ohne ihn (tt_002) anders, Satzeingabe.
+
