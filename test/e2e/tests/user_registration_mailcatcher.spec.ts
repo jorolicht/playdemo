@@ -6,6 +6,8 @@ import { execSync } from 'child_process';
 
 test.describe('UseCase 11: Automatische Benutzer-Registrierung via Mailcatcher (UserRegistration & VerifyAccount)', () => {
   test.describe.configure({ mode: 'serial' });
+  // Erwartet deutsche Texte (Registrierungs- und Bestätigungsseite haben keine eigene Sprach-URL)
+  test.use({ locale: 'de-DE' });
 
   let regPage: UserRegistrationPage;
   let loginPage: LoginPage;

@@ -216,6 +216,18 @@ object ClickTTPanel:
     }.toMap
 
   /**
+   * Text einer Option der Zuordnung, z. B. „Robert Lichtenegger (1963) (TTC Freising, Lizenz: 991013324) -
+   * Übereinstimmung: 95%“. Fehlende Angaben der click-TT-Datei (Jahrgang, Verein) werden ausgelassen bzw. ersetzt.
+   *
+   * @param xp  Person aus der click-TT-Datei
+   * @param sim Bewertung ([[shared.utils.CttMatch.score]])
+   */
+  def candidateLabel(xp: CttPerson, sim: Double): String =
+    val year = Option(xp.birthyear).map(_.trim).filter(y => y.nonEmpty && y != "0").map(y => s" ($y)").getOrElse("")
+    val club = Option(xp.clubName).flatten.filter(_.trim.nonEmpty).getOrElse(gM("tpl.cttPanel.unknownClub"))
+    s"${xp.firstname} ${xp.lastname}$year ($club, ${gM("tpl.cttPanel.licence")} ${xp.licenceNr}) - ${gM("tpl.cttPanel.match")} ${shared.utils.CttMatch.percent(sim)}%"
+
+  /**
    * Kandidaten der Zuordnung für einen Spieler, beste zuerst; eine Person mit der vorhandenen Lizenz steht vorne.
    *
    * @param p       Spieler

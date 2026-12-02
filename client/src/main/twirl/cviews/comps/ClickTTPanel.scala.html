@@ -64,7 +64,7 @@
                                                     @candidates.map { case (xp, sim) =>
                                                         @defining(playerAssignments.get(p.id.value).contains(xp.licenceNr)) { isSelected =>
                                                             <option value="@xp.licenceNr" @{if(isSelected) "selected" else ""}>
-                                                                @xp.firstname @xp.lastname @if(xp.birthyear.trim.nonEmpty && xp.birthyear.trim != "0"){(@xp.birthyear.trim)} (@xp.clubName.getOrElse(gM("tpl.cttPanel.unknownClub")), @gM("tpl.cttPanel.licence") @xp.licenceNr) - @gM("tpl.cttPanel.match") @{shared.utils.CttMatch.percent(sim)}%
+                                                                @pages.ClickTTPanel.candidateLabel(xp, sim)
                                                             </option>
                                                         }
                                                     }
