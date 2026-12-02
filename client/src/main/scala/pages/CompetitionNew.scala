@@ -68,7 +68,7 @@ object CompetitionNew extends BasePage with JsWrapper with services.ComWrapper:
     val nameStr = getInput(gE(CompNameId)).trim
     
     if (nameStr.length < 3) {
-      dom.window.alert("Bitte geben Sie einen gültigen Namen ein.")
+      dom.window.alert(gM("notice.validName"))
     } else {
       val typ = CompTyp.fromString(getInput(gE(CompTypId)))
       val cat = CompCategory.valueOf(getInput(gE(CompCategoryId)))
@@ -118,7 +118,7 @@ object CompetitionNew extends BasePage with JsWrapper with services.ComWrapper:
                 comps.Navbar.openTourneyView(services.TourneyDB.tourney)
               }
             case Left(err) =>
-              dialogs.DlgMsgbox.showError(err, "Fehler beim Erstellen des Wettbewerbs")
+              dialogs.DlgMsgbox.showError(err, gM("error.ctx.createComp"))
               Future.successful(())
           }
         case Left(err) =>
@@ -130,7 +130,7 @@ object CompetitionNew extends BasePage with JsWrapper with services.ComWrapper:
             }
             dom.window.alert(gM("error.competition_already_exists"))
           } else {
-            dialogs.DlgMsgbox.showError(err, "Fehler beim Erstellen des Wettbewerbs")
+            dialogs.DlgMsgbox.showError(err, gM("error.ctx.createComp"))
           }
           Future.successful(())
       }

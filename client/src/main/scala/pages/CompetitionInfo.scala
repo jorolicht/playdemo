@@ -195,7 +195,7 @@ object CompetitionInfo extends BasePage with JsWrapper:
                   if (err.is("error.competition_already_exists") || err.is("competition.alreadyExists")) {
                     dom.window.alert(base.Messages.gM("error.competition_already_exists"))
                   } else {
-                    dialogs.DlgMsgbox.showError(err, "Fehler beim Aktualisieren des Wettbewerbs")
+                    dialogs.DlgMsgbox.showError(err, gM("error.ctx.updateComp"))
                   }
               }
             case Left(_) => debug("Edit competition cancelled")
@@ -221,7 +221,7 @@ object CompetitionInfo extends BasePage with JsWrapper:
                   loadPage(MainView.name, "")
                 case Left(err) =>
                   error(s"Fehler beim Löschen des Wettbewerbs: ${err.msgCode}")
-                  dialogs.DlgMsgbox.showError(err, "Fehler beim Löschen des Wettbewerbs")
+                  dialogs.DlgMsgbox.showError(err, gM("error.ctx.deleteComp"))
               }
             case _ => debug("Delete competition cancelled")
           }

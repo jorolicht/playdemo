@@ -146,9 +146,9 @@ object DlgAddDouble extends BaseDialog with JsWrapper:
           if (!p.isCompleted) p.success(Right(DlgAddDoubleResult(p1, p2, enroll)))
           modal.hide()
         case (Some(_), Some(_)) =>
-          dom.window.alert("Ein Spieler kann nicht mit sich selbst im Doppel spielen.")
+          dom.window.alert(gM("notice.doubleSamePlayer"))
         case _ =>
-          dom.window.alert("Bitte wählen Sie zwei gültige Spieler aus der Liste aus.")
+          dom.window.alert(gM("notice.doubleSelectTwo"))
     }
 
     val onCancel = { (_: MouseEvent) =>

@@ -44,6 +44,10 @@ object PlayerRegistration extends BasePage with JsWrapper:
   val IdHeaderActive:    HtmlId = genId(name)
 
   val IdCheckActive:     HtmlId = genId(name)
+  /** Teilnahme aller Meldungen setzen (Anwesenheit am Turniertag). */
+  val BtnAllActive:      HtmlId = genId(name)
+  /** Teilnahme aller Meldungen aufheben (danach die Anwesenden abhaken). */
+  val BtnNoneActive:     HtmlId = genId(name)
 
   private var sortCol = "name"
   private var sortAsc = true
@@ -133,6 +137,11 @@ object PlayerRegistration extends BasePage with JsWrapper:
         val snoStr = elem.getAttribute("data-sno")
         removeParticipant(snoStr)
 
+      case `BtnAllActive`  => setAllParticipation(true)
+      case `BtnNoneActive` =>
+        val n = Global.currentSelection.competition.map(_.pants1Stage.count(p => bulkStatus(p) && p.active)).getOrElse(0)
+        if (n > 0 && dom.window.confirm(gM("PlayerRegistration.none_active_confirm", n.toString))) setAllParticipation(false)
+
       case id if id.id.startsWith(IdCheckActive.id) =>
         val snoStr = elem.getAttribute("data-sno")
         val active = elem.asInstanceOf[dom.html.Input].checked
@@ -182,6 +191,26 @@ object PlayerRegistration extends BasePage with JsWrapper:
         services.TourneyDB.tourney.updateCompetition(c)
         render() // Refresh UI
       }
+    }
+
+  /** Meldung, deren Teilnahme gesammelt gesetzt wird (angemeldet bzw. spielbereit; nicht Warteliste, offen, abgelehnt). */
+  private def bulkStatus(p: Pant): Boolean =
+    p.status == PantStatus.REGI || p.status == PantStatus.REDY || p.status == PantStatus.PLAY
+
+  /**
+   * Setzt die Teilnahme aller Meldungen des ausgewählten Wettbewerbs (Anwesenheit am Turniertag), nicht für Meldungen
+   * auf der Warteliste, offene oder abgelehnte. Gesperrt wie der einzelne Haken (nach der Auslosung).
+   *
+   * @param active true = alle nehmen teil, false = keiner (danach die Anwesenden abhaken)
+   */
+  private def setAllParticipation(active: Boolean): Unit =
+    Global.currentSelection.competition.filter(c => !isLocked(c) && Global.hasTourneyAccess(services.TourneyDB.tourney)).foreach { c =>
+      c.pants1Stage.filter(bulkStatus).foreach { p =>
+        p.active = active
+        p.status = if (active) PantStatus.PLAY else PantStatus.REGI
+      }
+      services.TourneyDB.tourney.updateCompetition(c)
+      render()
     }
 
   /**
@@ -321,7 +350,7 @@ object PlayerRegistration extends BasePage with JsWrapper:
                 // 3. Create Pant and add to competition
                 val singleSno = SNO.single(updatedPlayer.id)
                 if (c.pants1Stage.exists(_.id == singleSno)) {
-                  dom.window.alert("Spieler ist bereits in diesem Wettbewerb angemeldet.")
+                  dom.window.alert(gM("notice.alreadyRegistered"))
                 } else {
                   val p = Pant(
                     id = singleSno,
@@ -338,7 +367,7 @@ object PlayerRegistration extends BasePage with JsWrapper:
                 }
                 
               case Left(err) =>
-                dialogs.DlgMsgbox.showError(err, "Fehler beim Hinzufügen des Spielers")
+                dialogs.DlgMsgbox.showError(err, gM("error.ctx.addPlayer"))
             }
           case _ => debug("Add Single cancelled")
         }
@@ -399,7 +428,7 @@ object PlayerRegistration extends BasePage with JsWrapper:
             
             val lines = csvText.split("\n").map(_.trim).filter(_.nonEmpty).toSeq
             if (lines.length <= 1) {
-              dom.window.alert("Die CSV-Datei enthält keine ausreichenden Daten.")
+              dom.window.alert(gM("notice.csvNoData"))
             } else {
               val header = lines.head
               val sep = if (header.contains(";")) ";" else ","

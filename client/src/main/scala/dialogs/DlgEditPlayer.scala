@@ -104,7 +104,7 @@ object DlgEditPlayer extends BaseDialog with JsWrapper:
       val sexVal = try Sex.fromInt(getInput(gE(InputSexId)).toInt) catch { case _: Exception => Sex.Unknown }
 
       if (last.isEmpty || first.isEmpty) {
-        dom.window.alert("Bitte Vorname und Nachname ausfüllen.")
+        dom.window.alert(gM("notice.nameRequired"))
       } else {
         val updatedMeta = if (isCttDeleted) {
           val ttrVal = try Some(getInput(gE(InputTtrId)).toInt) catch { case _: Exception => None }

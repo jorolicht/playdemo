@@ -22,6 +22,8 @@ test.describe('UseCase 11: E-Mail/Passwort-Login & Rate-Limiting (UserLogin)', (
   // Nacheinander ausführen: mit dem Reset nach jedem Test bleiben höchstens 2 Fehlversuche je IP
   // aktiv (Captcha-Schwelle 3), sodass parallel laufende Login-Tests nicht gesperrt werden
   test.describe.configure({ mode: 'serial' });
+  // Deutsche Oberfläche (TC-AU-04); TC-AU-05 merkt Englisch vor
+  test.use({ locale: 'de-DE' });
   let loginPage: LoginPage;
 
   test.beforeEach(async ({ page }) => {
@@ -74,4 +76,24 @@ test.describe('UseCase 11: E-Mail/Passwort-Login & Rate-Limiting (UserLogin)', (
     await expect(dlg).toBeVisible({ timeout: 10000 });
     await expect(body).toHaveText('E-Mail-Adresse oder Passwort ungültig.');
   });
+
+  test('TC-AU-05 [🌐]: Englische Oberfläche: Server-Fehler und Hinweise des Clients auf Englisch', async ({ page }) => {
+    // gemerkte Sprache Englisch (wie nach der Sprachumschaltung); die Anmeldeseite hat keine eigene Sprach-URL
+    await page.addInitScript(() => localStorage.setItem('tourney_lang', 'en'));
+    await page.goto('/login/');
+    await expect(loginPage.loginBtn).toBeVisible({ timeout: 10000 });
+    await loginPage.login('wrong@beispiel.de', 'wrongpass1');
+    const dlg = page.locator('#DlgMsgbox_ModalId');
+    await expect(dlg.locator('#DlgMsgbox_BodyId')).toHaveText('Invalid e-mail address or password.', { timeout: 10000 });
+    await dlg.locator('.modal-footer button').last().click();
+    await expect(page.locator('.modal-backdrop')).toHaveCount(0);
+
+    // Hinweis des Clients (vorher fest auf Deutsch)
+    let msg = '';
+    page.once('dialog', d => { msg = d.message(); d.accept(); });
+    await page.evaluate(() => (window as any).appLoadPage('CompetitionNew', ''));
+    await page.locator('button[id*="CompetitionNew_BtnSave"]').click();
+    await expect.poll(() => msg, { timeout: 5000 }).toBe('Please enter a valid name.');
+  });
 });
+

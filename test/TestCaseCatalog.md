@@ -163,6 +163,8 @@ Die Testfälle sind nach **UseCases / Seiten** strukturiert und berücksichtigen
 
 ### 7.2 Anonymer Besucher (🌐)
 - [x] **TC-PL-07 [🌐]:** Ausfüllen des öffentlichen Anmeldeformulars (`DlgPublicRegistration`). Nach Absenden erhält der Turnierverwalter die Anmeldung und der Spieler wird registriert.
+- [x] **TC-PL-08 [👤]:** Menü „Teilnahme“ (`participation.spec.ts`): „Alle nehmen teil“; „Keiner nimmt teil“ mit Rückfrage (Abbrechen ändert nichts), danach Anwesende einzeln abhaken (Zähler 0 → 1 → 2 / n). Warteliste unberührt.
+- [x] **TC-PL-09 [👤]:** Nach der Auslosung ist das Menü „Teilnahme“ gesperrt.
 
 ---
 
@@ -225,6 +227,7 @@ Die Testfälle sind nach **UseCases / Seiten** strukturiert und berücksichtigen
 - [x] **TC-AU-02 [🌐]:** Anmeldung mit gültigen Zugangsdaten. Die Anwendung wechselt in den angemeldeten Zustand, Admin-Funktionen werden freigeschaltet.
 - [x] **TC-AU-03 [🌐]:** Registrierung eines neuen Benutzers (`UserRegistration`). Überprüfung von E-Mail-Validierung und Datenschutz-Zustimmung.
 - [x] **TC-AU-04 [👤]:** Klick auf „Abmelden“. Die Session wird beendet, SessionStorage-Einträge gelöscht und die Ansicht auf die Startseite zurückgesetzt.
+- [x] **TC-AU-05 [🌐]:** Englische Oberfläche: falsche Anmeldung zeigt „Invalid e-mail address or password.“ (Meldungstext zum Server-Code `login_failed`), Hinweis des Clients „Please enter a valid name.“ (vorher fest auf Deutsch).
 
 ### 11.2 Automatisierte Benutzerregistrierung via Mailcatcher (`UserRegistration` & `VerifyAccount`)
 - [x] **TC-REG-01 [🌐]:** Mailcatcher REST-API ist erreichbar und einsatzbereit.
@@ -374,6 +377,7 @@ Die Testfälle sind nach **UseCases / Seiten** strukturiert und berücksichtigen
 - [x] **TC-CTT-02 [👤]:** „Import“ öffnet den Dialog `DlgClickTT`; eine ClickTT-XML wird eingelesen („… Wettbewerbe gefunden“), „Daten übernehmen“ legt daraus ein neues Turnier an.
 - [x] **TC-CTT-03 [👤]:** „Update“ blendet unter der Turnier-Card den Bereich „ClickTT Update“ ein; eine XML-Datei wird eingelesen (im Demo-Turnier: „keine Spieler ohne ID/Lizenznummer“). Das Schließen-Kreuz blendet den Bereich aus.
 - [x] **TC-CTT-06 [👤]:** „Update“ mit einem Spieler ohne Lizenznummer zeigt die Zuordnungstabelle; nach Auswahl und „Zuordnungen speichern“ ist der Spieler zugeordnet und der Bereich geschlossen.
+- [x] **CttMatchSuite (munit):** Zuordnung nach Name, Jahrgang (gleich +0,1, verschieden −0,2) und Verein (+0,05): Vater/Sohn gleichen Namens nach Jahrgang getrennt, ohne Jahrgang nach Verein; Tippfehler (Nachmeldungen); keine Vorbelegung unter 0,4.
 - [x] **TC-CTT-04 [👤]:** „Export“ blendet den Bereich „ClickTT Export“ ein; nach „ClickTT XML Ergebnis Datei erzeugen“ und Auswahl der Abschnitte wird `clicktt_export_ergebnisse_<id>.xml` heruntergeladen.
 - [x] **TC-CTT-05 [👤]:** Bei anderer Sportart gibt es kein ClickTT-Dropdown; `TourneyNew` hat keinen Button „Lade ClickTT-Daten“ mehr.
 
@@ -502,7 +506,8 @@ Im Dialog „Wettbewerb bearbeiten“ legt der Turnierleiter eine Höchstzahl Te
 Tabellenberechnung: Unit-Tests `shared/src/test/scala/shared/format/HeadToHeadSuite.scala` (2 Gleichstehende, Kreis aus 3, Neubeginn nach Abtrennung (ITTF 3.7.5.4), Doppelte Runde, nicht auflösbar, ältere Versionen unverändert, Mannschaften ohne direkten Vergleich).
 ### 36.1 Turnierverwalter (👤)
 - [x] **TC-H2H-01 [👤]:** Ein neu angelegter Wettbewerb erhält das Wertungssystem `tt_003` („Version 3“) in der Stage-Administration.
-- [x] **TC-H2H-02 [👤]:** Ein bestehender Wettbewerb (Demo, ohne Eintrag) behält seine Version (`tt_001`).
+- [x] **TC-H2H-02 [👤]:** Demo: Ein Wettbewerb ohne abgeschlossenen Abschnitt (B-Klasse) erhält beim Laden `tt_003` (`DemoManager.useLatestScoring`).
+- [x] **TC-H2H-03 [👤]:** Demo: Ein Wettbewerb mit abgeschlossener Vorrunde (S-Klasse) behält `tt_001`, damit Plätze und Endrunde stimmig bleiben.
 
 ## 37. UseCase: Durchsagen der Turnierleitung (`includes/api/announcement.php`, `services.Announcements`; `announcements.spec.ts`)
 ### 37.1 Turnierverwalter (👤) / Besucher (🌐)

@@ -46,8 +46,8 @@ object UserRegistration extends BasePage with JsWrapper with services.ComWrapper
     val pwd     = if (!isPasswordless) getInput(gE(PasswordId)) else ""
 
     // Validierung
-    if (!email.contains("@")) { dom.window.alert("Email ungültig"); return }
-    if (!isPasswordless && pwd.length < 8) { dom.window.alert("Passwort muss mind. 8 Zeichen haben"); return }
+    if (!email.contains("@")) { dom.window.alert(gM("notice.emailInvalid")); return }
+    if (!isPasswordless && pwd.length < 8) { dom.window.alert(gM("notice.passwordMin8")); return }
 
     // Turnstile Token (falls konfiguriert)
     val turnstileElements = dom.document.getElementsByName("cf-turnstile-response")
@@ -93,7 +93,7 @@ object UserRegistration extends BasePage with JsWrapper with services.ComWrapper
                 case Right(_) => 
                   loadPage(RegistrationSuccess.name, "")
                 case Left(err) => 
-                  dialogs.DlgMsgbox.showError(err, "Fehler beim Registrieren des Passkeys")
+                  dialogs.DlgMsgbox.showError(err, gM("error.ctx.passkeyRegister"))
                   loadPage(RegistrationSuccess.name, "")
               }
             }.recover {

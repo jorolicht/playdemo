@@ -147,7 +147,7 @@ object Navbar extends BaseComp with base.JsWrapper with services.ComWrapper:
       Global.isDemoMode = false
       TourneyDB.init(999999).map {
         case Right(_)  => doExport(TourneyDB.tourney)
-        case Left(err) => dialogs.DlgMsgbox.showError(err, "Fehler beim Laden des lokalen Turniers")
+        case Left(err) => dialogs.DlgMsgbox.showError(err, gM("error.ctx.loadLocal"))
       }
     }
 
@@ -316,12 +316,12 @@ object Navbar extends BaseComp with base.JsWrapper with services.ComWrapper:
         CompetitionDB.sync(TourneyDB.tourney.competitions.filter(_ != null).toSeq)
         StageDB.sync(TourneyDB.tourney.stages.filter(_ != null).toSeq)
 
-        dom.window.alert("Import erfolgreich! Das lokale Turnier wird nun geladen.")
+        dom.window.alert(gM("notice.importLocalOk"))
         openTourneyView(TourneyDB.tourney)
       }
     } catch {
       case ex: Exception =>
-        dom.window.alert(s"Fehler beim Importieren der Datei: ${ex.getMessage}")
+        dom.window.alert(gM("notice.importFileError", ex.getMessage))
     }
   }
 
@@ -353,7 +353,7 @@ object Navbar extends BaseComp with base.JsWrapper with services.ComWrapper:
     import services.*
 
     if (Global.user.isEmpty) {
-      dom.window.alert("Für den Cloud-Import ist eine Anmeldung erforderlich. Bitte melden Sie sich an.")
+      dom.window.alert(gM("notice.cloudImportLogin"))
       pages.loadPage(shared.PageNameTyp("UserLogin"), "")
     } else {
       val fileInput = dom.document.getElementById("navbar-import-cloud-input").asInstanceOf[dom.html.Input]
@@ -374,10 +374,10 @@ object Navbar extends BaseComp with base.JsWrapper with services.ComWrapper:
                     Global.isLocalMode = false
                     Global.isDemoMode = false
                     TourneyDB.addExportedFilename(file.name)
-                    dom.window.alert("Cloud-Import erfolgreich! Das Turnier wurde erstellt und geladen.")
+                    dom.window.alert(gM("notice.cloudImportOk"))
                     openTourneyView(TourneyDB.tourney)
                   case Left(err) =>
-                    dialogs.DlgMsgbox.showError(err, "Fehler beim Cloud-Import")
+                    dialogs.DlgMsgbox.showError(err, gM("error.ctx.cloudImport"))
                 }
               }
             }
@@ -409,7 +409,7 @@ object Navbar extends BaseComp with base.JsWrapper with services.ComWrapper:
     }
 
     if (!Global.isLocalMode && !Global.isDemoMode) {
-      dom.window.alert("Das Turnier befindet sich bereits in der Cloud.")
+      dom.window.alert(gM("notice.alreadyInCloud"))
       return
     }
 
@@ -502,7 +502,7 @@ object Navbar extends BaseComp with base.JsWrapper with services.ComWrapper:
 
     val jsStr = dom.window.localStorage.getItem("App.demo_tourney")
     if (jsStr == null || jsStr.trim.isEmpty) {
-      dom.window.alert("Kein lokal gespeichertes Turnier vorhanden.")
+      dom.window.alert(gM("notice.noLocalTourney"))
     } else {
       switchTourney { () =>
         Global.isLocalMode = true
@@ -511,7 +511,7 @@ object Navbar extends BaseComp with base.JsWrapper with services.ComWrapper:
           case Right(_) =>
             openTourneyView(TourneyDB.tourney)
           case Left(err) =>
-            dialogs.DlgMsgbox.showError(err, "Fehler beim Laden des lokalen Turniers")
+            dialogs.DlgMsgbox.showError(err, gM("error.ctx.loadLocal"))
         }
       }
     }
@@ -545,7 +545,7 @@ object Navbar extends BaseComp with base.JsWrapper with services.ComWrapper:
           if (err.is("forbidden") || err.is("unauthorized") || err.msgCode.toLowerCase.contains("permission")) {
             dom.window.alert(gM("navbar.reloadNoPermission"))
           } else {
-            dialogs.DlgMsgbox.showError(err, "Fehler beim Laden des Turniers")
+            dialogs.DlgMsgbox.showError(err, gM("error.ctx.loadTourney"))
           }
       }
     }
@@ -571,7 +571,7 @@ object Navbar extends BaseComp with base.JsWrapper with services.ComWrapper:
     if (isLocal) {
       val jsStr = dom.window.localStorage.getItem("App.demo_tourney")
       if (jsStr == null || jsStr.trim.isEmpty) {
-        dom.window.alert("Kein lokal gespeichertes Turnier vorhanden.")
+        dom.window.alert(gM("notice.noLocalTourney"))
       } else {
         Global.isLocalMode = true
         Global.isDemoMode = false
@@ -580,7 +580,7 @@ object Navbar extends BaseComp with base.JsWrapper with services.ComWrapper:
           case Right(_) =>
             openTourneyView(TourneyDB.tourney)
           case Left(err) =>
-            dialogs.DlgMsgbox.showError(err, "Fehler beim Laden des lokalen Turniers")
+            dialogs.DlgMsgbox.showError(err, gM("error.ctx.loadLocal"))
         }
       }
     } else {

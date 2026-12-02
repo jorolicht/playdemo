@@ -19,7 +19,8 @@ test.describe('Fehlerdialog mit Details', () => {
   }
 
   test('TC-ERR-01 [🌐]: WordPress-Fehler ohne Übersetzung zeigt den Server-Text, Details mit Code und CallStack', async ({ page }) => {
-    await triggerError(page, { code: 'rest_cookie_invalid_nonce', message: 'Die Cookie-Prüfung ist fehlgeschlagen', data: { status: 403 } });
+    // Code ohne Meldungstext (rest_cookie_invalid_nonce u. a. haben inzwischen einen, siehe 90_errors)
+    await triggerError(page, { code: 'rest_unbekannter_fehler', message: 'Die Cookie-Prüfung ist fehlgeschlagen', data: { status: 403 } });
     const dlg = modal(page);
 
     await expect(dlg.locator('.modal-title')).toHaveText(/^(Fehler|Error)$/);
@@ -38,7 +39,7 @@ test.describe('Fehlerdialog mit Details', () => {
 
     await buttons.nth(0).click();
     await expect(details).toBeVisible();
-    await expect(details).toContainText('Code: rest_cookie_invalid_nonce');
+    await expect(details).toContainText('Code: rest_unbekannter_fehler');
     await expect(details).toContainText('CallStack: register');
 
     await buttons.nth(0).click();

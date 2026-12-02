@@ -64,7 +64,7 @@
                                                     @candidates.map { case (xp, sim) =>
                                                         @defining(playerAssignments.get(p.id.value).contains(xp.licenceNr)) { isSelected =>
                                                             <option value="@xp.licenceNr" @{if(isSelected) "selected" else ""}>
-                                                                @xp.firstname @xp.lastname @if(xp.birthyear.trim.nonEmpty && xp.birthyear.trim != "0"){(@xp.birthyear.trim)} (@xp.clubName.getOrElse("Unbekannter Verein"), Lizenz: @xp.licenceNr) - Übereinstimmung: @{(sim * 100).toInt}%
+                                                                @xp.firstname @xp.lastname @if(xp.birthyear.trim.nonEmpty && xp.birthyear.trim != "0"){(@xp.birthyear.trim)} (@xp.clubName.getOrElse("Unbekannter Verein"), Lizenz: @xp.licenceNr) - Übereinstimmung: @{shared.utils.CttMatch.percent(sim)}%
                                                             </option>
                                                         }
                                                     }

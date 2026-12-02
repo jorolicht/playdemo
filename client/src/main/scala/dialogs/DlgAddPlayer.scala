@@ -62,10 +62,10 @@ object DlgAddPlayer extends BaseDialog with JsWrapper:
               if (!p.isCompleted) p.success(Right(player))
               modal.hide()
             case None =>
-              dom.window.alert("Fehler: Ausgewählter Spieler wurde nicht gefunden.")
+              dom.window.alert(gM("notice.playerNotFound"))
           }
         case None =>
-          dom.window.alert("Bitte wählen Sie zuerst einen Spieler aus.")
+          dom.window.alert(gM("notice.selectPlayer"))
       }
     }
 

@@ -46,20 +46,7 @@ object ClickTTPanel:
             xmlPersons = ctt.competitions.flatMap(_.players).flatMap(_.persons).distinctBy(_.licenceNr)
             unassignedPlayers = tourney.players.filter(p => p != null && (p.meta.licenceNr.isEmpty || p.meta.internalNr.isEmpty)).toSeq
           
-            // Pre-select best match
-            playerAssignments = unassignedPlayers.map { p =>
-              val existingLicence = p.meta.licenceNr.getOrElse("").trim
-              val bestLicence = if (existingLicence.nonEmpty) {
-                existingLicence
-              } else {
-                val bestMatch = xmlPersons.map(xp => (xp, getSimilarity(p.fullName, s"${xp.firstname} ${xp.lastname}")))
-                                           .filter(_._2 > 0.4)
-                                           .sortBy(-_._2)
-                                           .headOption
-                bestMatch.map(_._1.licenceNr).getOrElse("")
-              }
-              p.id.value -> bestLicence
-            }.toMap
+            playerAssignments = preselect()
           case Left(_) =>
         }
       }
@@ -93,29 +80,16 @@ object ClickTTPanel:
                   val activeTourney = services.TourneyDB.tourney
                   unassignedPlayers = activeTourney.players.filter(p => p != null && (p.meta.licenceNr.isEmpty || p.meta.internalNr.isEmpty)).toSeq
                 
-                  // Pre-select best match
-                  playerAssignments = unassignedPlayers.map { p =>
-                    val existingLicence = p.meta.licenceNr.getOrElse("").trim
-                    val bestLicence = if (existingLicence.nonEmpty) {
-                      existingLicence
-                    } else {
-                      val bestMatch = xmlPersons.map(xp => (xp, getSimilarity(p.fullName, s"${xp.firstname} ${xp.lastname}")))
-                                                 .filter(_._2 > 0.4)
-                                                 .sortBy(-_._2)
-                                                 .headOption
-                      bestMatch.map(_._1.licenceNr).getOrElse("")
-                    }
-                    p.id.value -> bestLicence
-                  }.toMap
+                  playerAssignments = preselect()
                 
                   if (unassignedPlayers.isEmpty) {
-                    dom.window.alert("Es wurden keine Spieler ohne ID/Lizenznummer im Turnier gefunden.")
+                    dom.window.alert(gM("ctt.noUnassigned"))
                   } else {
-                    dom.window.alert(s"Abgleich bereit! ${unassignedPlayers.length} Spieler ohne ID/Lizenznummer gefunden.")
+                    dom.window.alert(gM("ctt.matchReady", unassignedPlayers.length.toString))
                   }
                   TourneyInfo.render()
                 case Left(err) =>
-                  dom.window.alert(s"Fehler beim Parsen der ClickTT-Datei: $err")
+                  dom.window.alert(gM("ctt.parseError", err.toString))
               }
             }
             reader.readAsText(file)
@@ -146,7 +120,7 @@ object ClickTTPanel:
       if (generateBtn != null) {
         generateBtn.onclick = (e: dom.Event) => {
           if (tourney.clicktt == null || tourney.clicktt.trim.isEmpty) {
-            dom.window.alert("Keine ClickTT XML-Datei im Turnier vorhanden. Bitte laden Sie zuerst eine ClickTT XML-Datei über „ClickTT → Update“ hoch.")
+            dom.window.alert(gM("ctt.noXmlUpdateFirst"))
           } else {
             // Show dynamic list of competitions and stages
             val selectionContainer = dom.document.getElementById("ctt-export-selection").asInstanceOf[dom.html.Div]
@@ -224,49 +198,38 @@ object ClickTTPanel:
 
   // --- ClickTT Update Alignment Helper Methods ---
 
+  /** Verein eines Spielers ("" ohne Verein). */
+  private def clubOf(p: Player): String =
+    services.TourneyDB.tourney.clubs.find(_.id.toInt == p.clubId).map(_.name).getOrElse("")
+
+  /**
+   * Vorbelegung der Zuordnung: vorhandene Lizenz, sonst die beste Person nach Name, Jahrgang und Verein
+   * ([[shared.utils.CttMatch]]).
+   *
+   * @return Spieler-ID → Lizenznummer ("" = keine Zuordnung)
+   */
+  private def preselect(): Map[Int, String] =
+    unassignedPlayers.map { p =>
+      val existing = p.meta.licenceNr.getOrElse("").trim
+      p.id.value -> (if existing.nonEmpty then existing
+                     else shared.utils.CttMatch.best(p.fullName, p.birthYear, clubOf(p), xmlPersons).map(_.licenceNr).getOrElse(""))
+    }.toMap
+
+  /**
+   * Kandidaten der Zuordnung für einen Spieler, beste zuerst; eine Person mit der vorhandenen Lizenz steht vorne.
+   *
+   * @param p       Spieler
+   * @param persons Personen der click-TT-Datei
+   * @return (Person, Bewertung), Bewertung zur Anzeige über [[shared.utils.CttMatch.percent]]
+   */
   def getBestCandidates(p: Player, persons: Seq[CttPerson]): Seq[(CttPerson, Double)] =
     val existingLicence = p.meta.licenceNr.getOrElse("").trim
     val matchedPersonOpt = if (existingLicence.nonEmpty) persons.find(_.licenceNr == existingLicence) else None
-    
-    val baseCandidates = persons.map(xp => (xp, getSimilarity(p.fullName, s"${xp.firstname} ${xp.lastname}")))
-                                .filter(_._2 > 0.25)
-                                .sortBy(-_._2)
-                                .take(5)
-                                
+    val baseCandidates = shared.utils.CttMatch.candidates(p.fullName, p.birthYear, clubOf(p), persons)
     matchedPersonOpt match {
-      case Some(mp) =>
-        val filtered = baseCandidates.filterNot(_._1.licenceNr == mp.licenceNr)
-        (mp, 1.0) +: filtered
-      case None =>
-        baseCandidates
+      case Some(mp) => (mp, 1.0) +: baseCandidates.filterNot(_._1.licenceNr == mp.licenceNr)
+      case None     => baseCandidates
     }
-
-  private def getSimilarity(s1: String, s2: String): Double =
-    val n1 = s1.trim.toLowerCase
-    val n2 = s2.trim.toLowerCase
-    if (n1 == n2) 1.0
-    else {
-      val maxLen = scala.math.max(n1.length, n2.length)
-      if (maxLen == 0) 1.0
-      else {
-        val dist = levenshteinDistance(n1, n2)
-        1.0 - (dist.toDouble / maxLen.toDouble)
-      }
-    }
-
-  private def levenshteinDistance(s1: String, s2: String): Int =
-    val memo = Array.fill(s1.length + 1, s2.length + 1)(-1)
-    def dist(i: Int, j: Int): Int =
-      if (memo(i)(j) != -1) memo(i)(j)
-      else {
-        val res = if (i == 0) j
-        else if (j == 0) i
-        else if (s1(i - 1) == s2(j - 1)) dist(i - 1, j - 1)
-        else 1 + scala.math.min(dist(i - 1, j), scala.math.min(dist(i, j - 1), dist(i - 1, j - 1)))
-        memo(i)(j) = res
-        res
-      }
-    dist(s1.length, s2.length)
 
   private def saveAssignments(): Unit =
     val tourney = services.TourneyDB.tourney
@@ -378,25 +341,22 @@ object ClickTTPanel:
         // Re-save the competition
         tourney.updateCompetition(comp, doSync = false)
 
-        // Testwise Ausgabe aller cttSNO2Ident mappings
-        dom.console.log(s"Wettbewerb: ${comp.name} - cttSNO2Ident Mappings:")
-        comp.cttSNO2Ident.foreach { case (sno, xmlId) =>
-          dom.console.log(s"  $sno -> $xmlId")
-        }
+        // Zuordnungen nur mit Log-Level debug ausgeben
+        base.Logging.debug(s"ClickTT: ${comp.name} cttSNO2Ident: ${comp.cttSNO2Ident.map((sno, xmlId) => s"$sno -> $xmlId").mkString(", ")}")
       }
     }
     
     // Store the loaded XML string in the tourney clicktt metadata field
-    dom.console.log(s"saveAssignments: lastCttXmlString length = ${lastCttXmlString.length}")
+    base.Logging.debug(s"saveAssignments: lastCttXmlString length = ${lastCttXmlString.length}")
     if (lastCttXmlString.nonEmpty) {
       tourney.clicktt = lastCttXmlString
     }
-    dom.console.log(s"saveAssignments: tourney.clicktt length = ${tourney.clicktt.length}")
+    base.Logging.debug(s"saveAssignments: tourney.clicktt length = ${tourney.clicktt.length}")
     
     // Always trigger syncs and update tournament on save click
     tourney.triggerAllSyncs()
     services.TourneyDB.update(tourney)
-    dom.window.alert("Erfolgreich! Die ClickTT-Zuordnung und alle Mappings wurden aktualisiert.")
+    dom.window.alert(gM("ctt.saved"))
     
     // Reset state
     xmlPersons = Seq.empty
@@ -483,7 +443,7 @@ object ClickTTPanel:
 
   private def generateCttResultsXml(tourney: Tourney): Unit = {
     if (tourney.clicktt == null || tourney.clicktt.trim.isEmpty) {
-      dom.window.alert("Fehler: Keine ClickTT XML-Datei vorhanden.")
+      dom.window.alert(gM("ctt.noXml"))
       return
     }
 
@@ -643,7 +603,7 @@ object ClickTTPanel:
 
     } catch {
       case ex: Throwable =>
-        dom.window.alert(s"Fehler beim Erzeugen der ClickTT XML-Ergebnisdatei: ${ex.getMessage}")
+        dom.window.alert(gM("ctt.exportError", ex.getMessage))
     }
   }
 

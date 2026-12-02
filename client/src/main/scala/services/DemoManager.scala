@@ -121,6 +121,7 @@ object DemoManager extends ComWrapper {
           try {
             val payload = read[DemoPayload](content)
             refreshRunningMatches(payload.tourney.tourney)
+            useLatestScoring(payload.tourney.tourney)
             val prefix = gM("demo.namePrefix")
             if (!payload.tourney.tourney.name.startsWith(prefix)) {
               payload.tourney.tourney.name = prefix + payload.tourney.tourney.name
@@ -177,6 +178,22 @@ object DemoManager extends ComWrapper {
       m     <- stage.matches if m.status == shared.model.MEntry.MS_RUN
     do m.startTime = ts
 
+  /**
+   * Wertungssystem der Demo-Wettbewerbe: Wettbewerbe ohne Eintrag (aufgezeichnet vor Einführung der Versionen, also
+   * tt_001) erhalten die neueste Version ihrer Sportart (z. B. mit direktem Vergleich), sofern noch kein Abschnitt
+   * abgeschlossen ist. Wettbewerbe mit abgeschlossenen Abschnitten behalten ihre Version, damit Plätze und daraus
+   * gebildete Folgeabschnitte (z. B. Endrunde) stimmig bleiben.
+   *
+   * @param t Demo-Turnier
+   */
+  def useLatestScoring(t: shared.model.Tourney): Unit =
+    for
+      c  <- t.competitions if c != null && c.scoring.trim.isEmpty
+      id <- shared.model.Feature.sportId(c.category)
+      if shared.sport.Sports.keys(id).nonEmpty
+      if !t.stages.exists(s => s != null && s.coId == c.id && s.status == shared.model.StageStatus.FIN)
+    do c.scoring = shared.sport.Sports.latestKey(id)
+
   def loadDemoTemplate(query: String): Future[Boolean] = {
     val filename = if (query.contains("single") || query.contains("competition")) {
       "demo_competition.json"
@@ -205,6 +222,7 @@ object DemoManager extends ComWrapper {
             TourneyDB.tourney = payload.tourney.tourney
             TourneyDB.version = payload.tourney.version
             refreshRunningMatches(TourneyDB.tourney)
+            useLatestScoring(TourneyDB.tourney)
             
             // Decouple from server
             TourneyDB.tourney.wpId = 999999

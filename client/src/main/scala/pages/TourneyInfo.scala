@@ -181,7 +181,7 @@ object TourneyInfo extends BasePage with JsWrapper:
             error(s"Failed to update competition: ${err.msgCode}")
             if (err.is("error.competition_already_exists") || err.is("competition.alreadyExists"))
               dom.window.alert(base.Messages.gM("error.competition_already_exists"))
-            else dialogs.DlgMsgbox.showError(err, "Fehler beim Aktualisieren des Wettbewerbs")
+            else dialogs.DlgMsgbox.showError(err, gM("error.ctx.updateComp"))
         }
       case Left(_) => debug("Edit competition cancelled")
     }
@@ -203,7 +203,7 @@ object TourneyInfo extends BasePage with JsWrapper:
             render()
           case Left(err) =>
             error(s"Failed to delete competition: ${err.msgCode}")
-            dialogs.DlgMsgbox.showError(err, "Fehler beim Löschen des Wettbewerbs")
+            dialogs.DlgMsgbox.showError(err, gM("error.ctx.deleteComp"))
         }
       case _ => debug("Delete competition cancelled")
     }
@@ -268,7 +268,7 @@ object TourneyInfo extends BasePage with JsWrapper:
                 } else if (err.is("error.competition_already_exists") || err.is("competition.alreadyExists")) {
                   dom.window.alert(base.Messages.gM("error.competition_already_exists"))
                 } else {
-                  dialogs.DlgMsgbox.showError(err, "Fehler beim Hinzufügen des Wettbewerbs")
+                  dialogs.DlgMsgbox.showError(err, gM("error.ctx.addComp"))
                 }
             }
           case Left(_) => debug("Add competition cancelled")
@@ -288,7 +288,7 @@ object TourneyInfo extends BasePage with JsWrapper:
                 loadPage(MainView.name, "")
               case Left(err) =>
                 error(s"Löschen fehlgeschlagen: ${err.msgCode}")
-                dialogs.DlgMsgbox.showError(err, "Fehler beim Löschen des Turniers")
+                dialogs.DlgMsgbox.showError(err, gM("error.ctx.deleteTourney"))
             }
           case _ => debug("Delete cancelled")
         }

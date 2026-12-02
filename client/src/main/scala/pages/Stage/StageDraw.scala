@@ -123,7 +123,7 @@ object StageDraw extends BasePage with JsWrapper:
                   Global.currentSelection = Global.currentSelection.copy(stage = Some(updatedStage))
                   render()
                 case Left(err) =>
-                  dialogs.DlgMsgbox.showError(err, "Fehler beim Speichern der Paarung")
+                  dialogs.DlgMsgbox.showError(err, gM("error.ctx.savePairing"))
               }
             }
           case _ =>
@@ -269,7 +269,7 @@ object StageDraw extends BasePage with JsWrapper:
           }
           
           if (parsed.length != size) {
-            dom.window.alert("Fehler: Nicht alle Setzpositionen konnten gelesen werden.")
+            dom.window.alert(gM("notice.seedReadError"))
           } else {
             val newPositions = parsed.map(_._2)
             val uniquePos = newPositions.distinct
@@ -277,7 +277,7 @@ object StageDraw extends BasePage with JsWrapper:
             val isValidPermutation = newPositions.forall(p => p >= 1 && p <= size) && uniquePos.length == size
             
             if (!isValidPermutation) {
-              dom.window.alert(s"Ungültige Setzpositionen! Es muss eine gültige Permutation von 1 bis $size sein.")
+              dom.window.alert(gM("notice.seedInvalid", size.toString))
             } else {
               val newPants = scala.collection.mutable.ArrayBuffer.fill(size)(Pant(SNO.nn, name = ""))
               parsed.foreach { case (origPos, newPos) =>
@@ -295,7 +295,7 @@ object StageDraw extends BasePage with JsWrapper:
                   Global.currentSelection = Global.currentSelection.copy(stage = Some(updatedStage))
                   render()
                 case Left(err) =>
-                  dialogs.DlgMsgbox.showError(err, "Fehler beim Speichern der Setzung")
+                  dialogs.DlgMsgbox.showError(err, gM("error.ctx.saveSeeding"))
               }
             }
           }

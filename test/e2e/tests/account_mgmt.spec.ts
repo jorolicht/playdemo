@@ -48,7 +48,10 @@ function mkUser(name: string, o: { role?: string; shortname?: string; club?: str
   users.push(id);
   wp(`user meta update ${id} pd_status active`);
   if (o.avail) php(`tourney_user_profile_add_purchase(${id}, ${o.avail}, 0);`);
-  if (o.shortname) php(`tourney_user_set_shortname(${id}, "${o.shortname}");`);
+  if (o.shortname) {
+    php(`tourney_user_set_shortname(${id}, "${o.shortname}");`);
+    clubs.push(o.shortname);   // Seite des Veranstalters (Titel = Kurzname) samt Turnieren in afterAll löschen
+  }
   if (o.club) php(`tourney_user_set_club(${id}, "${o.club}");`);
   if (o.master) wp(`user meta update ${id} pd_org_master 1`);
   if (o.needsShortname) wp(`user meta update ${id} pd_needs_shortname 1`);
@@ -484,7 +487,6 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
 
   test('TC-AM-17 [🌐]: Neues Cloud-Turnier steht sofort oben in „Meine Turniere“ (auch bei schon drei Einträgen)', async ({ page }) => {
     const u = mkUser('recent', { shortname: `amrecent${stamp}`, avail: 1 });
-    clubs.push(`amrecent${stamp}`);   // Seite des Veranstalters samt Turnier in afterAll löschen
     await uiLogin(page, u);
     // drei ältere Einträge (Liste zeigt höchstens drei)
     await page.evaluate(() => localStorage.setItem('App.recent_tourneys', JSON.stringify(
@@ -522,7 +524,6 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
 
   test('TC-AM-18 [🌐]: Neuer einzelner Cloud-Wettbewerb öffnet die Wettbewerbsseite und steht sofort oben in „Meine Turniere“', async ({ page }) => {
     const u = mkUser('recentc', { shortname: `amrecentc${stamp}`, avail: 1 });
-    clubs.push(`amrecentc${stamp}`);   // Seite des Veranstalters samt Turnier in afterAll löschen
     await uiLogin(page, u);
     await page.evaluate(() => localStorage.setItem('App.recent_tourneys', JSON.stringify(
       [1, 2, 3].map(i => ({ kind: 'cloud', key: `alt-${i}`, name: `Altes Turnier ${i}`, ts: i })))));

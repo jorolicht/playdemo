@@ -113,7 +113,7 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
             case Left(err) =>
               cb.checked = !cb.checked
               cb.disabled = false
-              dialogs.DlgMsgbox.showError(err, "Fehler beim Speichern")
+              dialogs.DlgMsgbox.showError(err, gM("error.ctx.save"))
           }
         }
       }
@@ -229,10 +229,10 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
               )
               services.TourneyDB.saveAci(tourney.wpId, updatedAci).map {
                 case Right(_) =>
-                  dom.window.alert("Homepage-Einstellungen erfolgreich gespeichert.")
+                  dom.window.alert(gM("notice.homepageSaved"))
                   render()
                 case Left(err) =>
-                  dialogs.DlgMsgbox.showError(err, "Fehler beim Speichern")
+                  dialogs.DlgMsgbox.showError(err, gM("error.ctx.save"))
               }
             }
           }
@@ -264,10 +264,10 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
               val updatedAci = Global.currentAci.copy(dateFormat = selectedFormat)
               services.TourneyDB.saveAci(tourney.wpId, updatedAci).map {
                 case Right(_) =>
-                  dom.window.alert("Einstellungen erfolgreich gespeichert.")
+                  dom.window.alert(gM("notice.settingsSaved"))
                   render()
                 case Left(err) =>
-                  dialogs.DlgMsgbox.showError(err, "Fehler beim Speichern")
+                  dialogs.DlgMsgbox.showError(err, gM("error.ctx.save"))
               }
             }
           }
@@ -284,11 +284,11 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
                 val jsonString = reader.result.asInstanceOf[String]
                 services.AdminManager.importTourney(jsonString).map {
                   case Right(slug) =>
-                    dom.window.alert("Import erfolgreich! Das Turnier wird nun geladen.")
+                    dom.window.alert(gM("notice.importOk"))
                     fileInput.value = "" // reset
                     loadPage(TourneyInfo.name, "")
                   case Left(err) =>
-                    dialogs.DlgMsgbox.showError(err, "Fehler beim Import")
+                    dialogs.DlgMsgbox.showError(err, gM("error.ctx.import"))
                     fileInput.value = "" // reset
                 }
               }
@@ -400,7 +400,7 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
     Global.currentSelection.tourney.foreach { t =>
       t.certTemplate = templateName
       services.TourneyDB.update(t)
-      dom.window.alert(s"Template '$templateName' erfolgreich gespeichert!")
+      dom.window.alert(gM("notice.templateSaved", templateName))
       render()
     }
 

@@ -22,6 +22,17 @@
             <div class="d-flex gap-2">
                 @if(selection.competition.isDefined) {
                     @defining(selection.competition.exists(isLocked)) { isLocked =>
+                        @* Anwesenheit am Turniertag: Teilnahme aller Meldungen setzen bzw. aufheben *@
+                        <div class="dropdown" data-testid="participation-menu">
+                            <button class="btn btn-outline-dark btn-sm fw-bold dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"
+                                    @if(!base.Global.hasTourneyAccess(services.TourneyDB.tourney) || isLocked){disabled}>
+                                <i class="bi bi-person-check me-1"></i>@gM("+active_header")
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><button type="button" class="dropdown-item" @id(BtnAllActive, "onclick")><i class="bi bi-check2-all me-2"></i>@gM("+all_active")</button></li>
+                                <li><button type="button" class="dropdown-item" @id(BtnNoneActive, "onclick")><i class="bi bi-x-square me-2"></i>@gM("+none_active")</button></li>
+                            </ul>
+                        </div>
                         <button class="btn btn-outline-dark btn-sm fw-bold" @id(BtnUploadCsv, "onclick") @if(!base.Global.hasTourneyAccess(services.TourneyDB.tourney) || isLocked){disabled}>
                             <i class="bi bi-file-earmark-spreadsheet me-1"></i>
                             @gM("+csv_upload")

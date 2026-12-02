@@ -3,7 +3,8 @@ import { MainViewPage } from '../pages/MainViewPage';
 
 /**
  * UseCase 36: Direkter Vergleich bei Punktgleichheit (Wertungssystem tt_003, Kriterium headToHead).
- * Neue Wettbewerbe erhalten die neueste Version (tt_003), bestehende behalten ihre (Demo: ohne Eintrag = tt_001).
+ * Neue Wettbewerbe erhalten die neueste Version (tt_003), bestehende behalten ihre. Demo: Wettbewerbe ohne
+ * abgeschlossenen Abschnitt erhalten beim Laden tt_003 (DemoManager.useLatestScoring), die S-Klasse behält tt_001.
  * Die Tabellenberechnung selbst prüfen die Unit-Tests (shared/src/test/scala/shared/format/HeadToHeadSuite.scala).
  */
 test.describe('UseCase 36: Direkter Vergleich – Version des Wertungssystems', () => {
@@ -38,9 +39,16 @@ test.describe('UseCase 36: Direkter Vergleich – Version des Wertungssystems', 
     await expect(sel.locator('option:checked')).toContainText('Version 3');
   });
 
-  test('TC-H2H-02 [👤]: Bestehender Wettbewerb behält seine Version (Demo: tt_001)', async ({ page }) => {
+  test('TC-H2H-02 [👤]: Demo: Wettbewerb ohne abgeschlossenen Abschnitt erhält Version 3', async ({ page }) => {
     await page.locator('tr', { hasText: 'B-Klasse Damen Einzel' }).locator('.comp-link').click();
     const sel = await startStage(page);
-    await expect(sel).toHaveValue('tt_001');
+    await expect(sel).toHaveValue('tt_003');
+  });
+
+  test('TC-H2H-03 [👤]: Demo: Wettbewerb mit abgeschlossener Vorrunde behält seine Version (tt_001)', async ({ page }) => {
+    await page.locator('tr', { hasText: 'S-Klasse Herren Einzel' }).locator('.comp-link').click();
+    await page.locator('.stage-link', { hasText: 'Endrunde' }).first().click();
+    await page.evaluate(() => (window as any).appLoadPage('StageAdmin', ''));
+    await expect(page.locator('select[id$="SelScoring"]')).toHaveValue('tt_001', { timeout: 10000 });
   });
 });

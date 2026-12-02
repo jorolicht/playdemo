@@ -118,11 +118,11 @@ object UserLogin extends BasePage with JsWrapper with ComWrapper:
                   services.CompetitionDB.sync(services.TourneyDB.tourney.competitions.filter(_ != null).toSeq)
                   services.StageDB.sync(services.TourneyDB.tourney.stages.filter(_ != null).toSeq)
                   
-                  dom.window.alert("Import erfolgreich! Das lokale Turnier wird nun geladen.")
+                  dom.window.alert(gM("notice.importLocalOk"))
                   pages.loadPage(PageNameTyp("TourneyInfo"), "")
                 } catch {
                   case ex: Exception =>
-                    dom.window.alert(s"Fehler beim Importieren der Datei: ${ex.getMessage}")
+                    dom.window.alert(gM("notice.importFileError", ex.getMessage))
                 }
               }
               reader.readAsText(file)
@@ -137,7 +137,7 @@ object UserLogin extends BasePage with JsWrapper with ComWrapper:
         Global.user.foreach(_.hasPasskey = true)
         dom.window.alert(msg)
         render()
-      case Left(err)  => dialogs.DlgMsgbox.showError(err, "Passkey konnte nicht hinzugefügt werden")
+      case Left(err)  => dialogs.DlgMsgbox.showError(err, gM("error.ctx.passkeyAdd"))
     }
 
   private def doPasskeyDelete(): Unit =
@@ -151,10 +151,10 @@ object UserLogin extends BasePage with JsWrapper with ComWrapper:
         ajaxDelete[Map[String, String]]("/wp-json/tourney/v1/auth/webauthn/delete", host = Global.homeUrl).map {
           case Right(_) =>
             Global.user.foreach(_.hasPasskey = false)
-            dom.window.alert("Passkey erfolgreich gelöscht.")
+            dom.window.alert(gM("notice.passkeyDeleted"))
             render()
           case Left(err) =>
-            dialogs.DlgMsgbox.showError(err, "Fehler beim Löschen des Passkeys")
+            dialogs.DlgMsgbox.showError(err, gM("error.ctx.passkeyDelete"))
         }
       case _ => // do nothing
     }
@@ -188,7 +188,7 @@ object UserLogin extends BasePage with JsWrapper with ComWrapper:
           dom.window.location.href = Global.homeUrl
         }, 2000)
       case Left(err) =>
-        dialogs.DlgMsgbox.showError(err, "Passkey Login fehlgeschlagen")
+        dialogs.DlgMsgbox.showError(err, gM("error.ctx.passkeyLogin"))
     }
 
   private def doLogin(): Unit =

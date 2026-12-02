@@ -346,7 +346,7 @@ object Management extends BasePage with JsWrapper with ComWrapper:
   private def doAssignUnmatchedPurchase(index: Int, purchase: UnmatchedPurchase): Unit =
     selectedUser match {
       case None =>
-        dom.window.alert(s"Bitte wählen Sie zuerst links in der User-Verwaltung den Ziel-Benutzer aus, dem der Kauf von '${purchase.email}' zugewiesen werden soll.")
+        dom.window.alert(gM("notice.selectTargetUser", purchase.email))
       case Some(u) =>
         val confirmMsg = s"Möchten Sie den Kauf über ${purchase.count} Turnier(e) (${f"${purchase.price}%.2f €"}) von E-Mail '${purchase.email}' wirklich dem Benutzer '${u.username}' (ID: ${u.user_id}) zuweisen?"
         if (dom.window.confirm(confirmMsg)) {
