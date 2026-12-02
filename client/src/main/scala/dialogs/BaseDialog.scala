@@ -59,7 +59,7 @@ abstract class BaseDialog extends comps.BaseComp:
         onceHidden(dom.document.getElementById(DlgAddSingle.ModalId.id)) {
           res.flatMap(createPlayer) match
             case Right((pl, cl)) => onCreated(pl, cl)
-            case Left(err) if err.msgCode != "dlg.cancel" => dom.window.alert(base.Messages.getErr(err))
+            case Left(err) if err.msgCode != "dlg.cancel" => dom.window.alert(base.Messages.errText(err))
             case Left(_) => ()
           modal.show()
         }

@@ -64,7 +64,7 @@ object MyClub extends BasePage with JsWrapper with ComWrapper:
         Option(gE(EmailId)).foreach(_.asInstanceOf[dom.html.Input].value = "")
         show()
         message(gM(if action == "add" then "myclub.added" else "myclub.removed", email), ok = true)
-      case Left(err) => message(Messages.getErr(err), ok = false)
+      case Left(err) => message(Messages.errText(err), ok = false)
     }
 
   /** Rendert die Seite neu; eine bereits eingegebene Adresse bleibt erhalten (Mitglieder werden nachgeladen). */

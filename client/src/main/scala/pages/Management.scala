@@ -220,7 +220,7 @@ object Management extends BasePage with JsWrapper with ComWrapper:
             doLoadClubs()
             showStatusAlert(s"UserProfile für ${u.username} erfolgreich gespeichert. Verfügbare Turniere: ${updatedUser.user_profile.available}.", isSuccess = true)
           case Left(err) =>
-            showStatusAlert(s"Fehler beim Speichern von UserProfile: ${Messages.getErr(err)}", isSuccess = false)
+            showStatusAlert(s"Fehler beim Speichern von UserProfile: ${Messages.errText(err)}", isSuccess = false)
         }
 
   // --- Vereine: gemeinsames Kontingent, Lizenz, Umbenennen ---
@@ -274,7 +274,7 @@ object Management extends BasePage with JsWrapper with ComWrapper:
     )
     ajaxPost[ujson.Value, ujson.Value]("/wp-json/tourney/v1/admin/club", List(), payload, jsonHdrs, Global.homeUrl).map {
       case Right(_)  => showStatusAlert(s"Verein „${c.name}“ gespeichert.", isSuccess = true); doLoadClubs()
-      case Left(err) => showStatusAlert(s"Fehler beim Speichern des Vereins: ${Messages.getErr(err)}", isSuccess = false)
+      case Left(err) => showStatusAlert(s"Fehler beim Speichern des Vereins: ${Messages.errText(err)}", isSuccess = false)
     }
 
   private def doRenameClub(c: ClubInfo): Unit =
@@ -283,7 +283,7 @@ object Management extends BasePage with JsWrapper with ComWrapper:
       val payload = ujson.Obj("club_id" -> c.id, "name" -> newName)
       ajaxPost[ujson.Value, ujson.Value]("/wp-json/tourney/v1/admin/rename-club", List(), payload, jsonHdrs, Global.homeUrl).map {
         case Right(_)  => showStatusAlert(s"Verein „${c.name}“ umbenannt in „$newName“.", isSuccess = true); doLoadClubs(); doSearchUsers("")
-        case Left(err) => showStatusAlert(s"Fehler beim Umbenennen: ${Messages.getErr(err)}", isSuccess = false)
+        case Left(err) => showStatusAlert(s"Fehler beim Umbenennen: ${Messages.errText(err)}", isSuccess = false)
       }
     }
 

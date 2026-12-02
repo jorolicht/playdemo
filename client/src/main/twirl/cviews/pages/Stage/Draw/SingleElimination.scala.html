@@ -2,6 +2,7 @@
 @import shared.format.*
 @import pages.Stage.StageDraw.*
 @import cviews.helper.html.*
+@import base.Messages.gM
 
 @(stage: Stage, groups: Seq[Group])
 
@@ -159,7 +160,7 @@
             <th><small class="font-weight-bold ml-1 mr-1">@gM("table.club")</small></th>
             <th><small class="font-weight-bold ml-1 mr-1">@gM("table.ttr")</small></th>
             @if(showQuali) {
-              <th><small class="font-weight-bold ml-1 mr-1">Quali-Info</small></th>
+              <th><small class="font-weight-bold ml-1 mr-1">@gM("tpl.ko.qualiInfo")</small></th>
             }
             <th colspan="5"></th>
           </tr>

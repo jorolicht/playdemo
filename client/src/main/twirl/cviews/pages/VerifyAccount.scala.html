@@ -13,8 +13,8 @@
                     <div class="spinner-border text-primary" role="status" style="width: 4rem; height: 4rem;">
                         <span class="visually-hidden">Loading...</span>
                     </div>
-                    <h3 class="mt-4 fw-bold text-dark">Verifizierung läuft...</h3>
-                    <p class="text-muted mt-2">Wir bestätigen Ihren Account. Bitte warten Sie einen Moment.</p>
+                    <h3 class="mt-4 fw-bold text-dark">@gM("tpl.verify.running")</h3>
+                    <p class="text-muted mt-2">@gM("tpl.verify.wait")</p>
                 </div>
             } else if(status == "success") {
                 <div class="py-2">
@@ -23,17 +23,17 @@
                             <i class="bi bi-check-circle display-4"></i>
                         </div>
                     </div>
-                    <h2 class="fw-bold text-success mb-3">Erfolgreich!</h2>
+                    <h2 class="fw-bold text-success mb-3">@gM("tpl.verify.success")</h2>
                     <p class="lead text-muted mb-4 fs-5">@message</p>
                     
                     <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mt-4">
                         @if(loggedIn) {
                             <button class="btn btn-success btn-lg px-5 fw-bold shadow-sm hover-lift" onclick="window.location.href = '/'">
-                                <i class="bi bi-house-door me-2"></i>WEITER ZUR HOMEPAGE
+                                <i class="bi bi-house-door me-2"></i>@gM("tpl.verify.toHome")
                             </button>
                         } else {
                             <button class="btn btn-primary btn-lg px-5 fw-bold shadow-sm hover-lift" onclick="appLoadPage('UserLogin', '')">
-                                <i class="bi bi-box-arrow-in-right me-2"></i>ZUM LOGIN
+                                <i class="bi bi-box-arrow-in-right me-2"></i>@gM("tpl.verify.toLogin")
                             </button>
                         }
                     </div>
@@ -45,12 +45,12 @@
                             <i class="bi bi-exclamation-triangle display-4"></i>
                         </div>
                     </div>
-                    <h2 class="fw-bold text-danger mb-3">Verifizierung fehlgeschlagen</h2>
+                    <h2 class="fw-bold text-danger mb-3">@gM("tpl.verify.failed")</h2>
                     <p class="lead text-muted mb-4 fs-5">@message</p>
                     
                     <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mt-4">
                         <button class="btn btn-outline-secondary btn-lg px-4 fw-bold hover-lift" onclick="appLoadPage('MainView', '')">
-                            <i class="bi bi-house-door me-2"></i>Zur Startseite
+                            <i class="bi bi-house-door me-2"></i>@gM("tpl.common.toStart")
                         </button>
                     </div>
                 </div>
@@ -61,12 +61,12 @@
                             <i class="bi bi-question-circle display-4"></i>
                         </div>
                     </div>
-                    <h2 class="fw-bold text-warning mb-3">Ungültiger Link</h2>
-                    <p class="lead text-muted mb-4 fs-5">Der Verifizierungslink ist unvollständig oder ungültig.</p>
+                    <h2 class="fw-bold text-warning mb-3">@gM("tpl.verify.invalid")</h2>
+                    <p class="lead text-muted mb-4 fs-5">@gM("tpl.verify.invalidText")</p>
                     
                     <div class="d-grid gap-2 d-sm-flex justify-content-sm-center mt-4">
                         <button class="btn btn-outline-secondary btn-lg px-4 fw-bold hover-lift" onclick="appLoadPage('MainView', '')">
-                            <i class="bi bi-house-door me-2"></i>Zur Startseite
+                            <i class="bi bi-house-door me-2"></i>@gM("tpl.common.toStart")
                         </button>
                     </div>
                 </div>

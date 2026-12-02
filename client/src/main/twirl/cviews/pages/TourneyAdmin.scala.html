@@ -268,15 +268,15 @@
                                 <div class="col-md-3">
                                     <label class="form-label small fw-bold">@gM("tourneyInfo.type")</label>
                                     <select class="form-select form-select-sm" id="mb-entry-type-select" onchange="toggleMatchboardFormFields()">
-                                        <option value="info">InfoMeldung (Info)</option>
-                                        <option value="match">Spielanzeige (Match)</option>
+                                        <option value="info">@gM("tpl.matchboard.typeInfo")</option>
+                                        <option value="match">@gM("tpl.matchboard.typeMatch")</option>
                                     </select>
                                 </div>
                                 
                                 <!-- Info Entry Fields -->
                                 <div class="col-md-9" id="mb-info-fields">
                                     <label class="form-label small fw-bold">@gM("tourneyAdmin.mbInfoTextLabel")</label>
-                                    <input type="text" class="form-control form-control-sm" id="mb-info-text" placeholder="z.B. Mittagspause von 12:00 bis 13:00 Uhr">
+                                    <input type="text" class="form-control form-control-sm" id="mb-info-text" placeholder="@gM("tpl.matchboard.textPlh")">
                                 </div>
 
                                 <!-- Match Entry Fields -->
@@ -284,19 +284,19 @@
                                     <div class="row g-2">
                                         <div class="col-md-3">
                                             <label class="form-label small fw-bold">@gM("tourneyAdmin.mbCourtLabel")</label>
-                                            <input type="text" class="form-control form-control-sm" id="mb-match-court" placeholder="z.B. Tisch 1">
+                                            <input type="text" class="form-control form-control-sm" id="mb-match-court" placeholder="@gM("tpl.matchboard.courtPlh")">
                                         </div>
                                         <div class="col-md-4">
                                             <label class="form-label small fw-bold">@gM("tourneyAdmin.mbPlayerALabel")</label>
-                                            <input type="text" class="form-control form-control-sm" id="mb-match-player-a" placeholder="Spieler A">
+                                            <input type="text" class="form-control form-control-sm" id="mb-match-player-a" placeholder="@gM("tourneyAdmin.mbPlayerALabel")">
                                         </div>
                                         <div class="col-md-4">
                                             <label class="form-label small fw-bold">@gM("tourneyAdmin.mbPlayerBLabel")</label>
-                                            <input type="text" class="form-control form-control-sm" id="mb-match-player-b" placeholder="Spieler B">
+                                            <input type="text" class="form-control form-control-sm" id="mb-match-player-b" placeholder="@gM("tpl.common.playerB")">
                                         </div>
                                         <div class="col-md-4">
                                             <label class="form-label small fw-bold">@gM("tourneyAdmin.mbCompLabel")</label>
-                                            <input type="text" class="form-control form-control-sm" id="mb-match-comp" placeholder="z.B. Herren A">
+                                            <input type="text" class="form-control form-control-sm" id="mb-match-comp" placeholder="@gM("tpl.matchboard.compPlh")">
                                         </div>
                                         <div class="col-md-4">
                                             <label class="form-label small fw-bold">@gM("tourneyAdmin.mbStageIdLabel")</label>

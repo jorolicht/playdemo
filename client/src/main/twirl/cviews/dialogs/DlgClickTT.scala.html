@@ -1,5 +1,6 @@
 @import cviews.helper.html.*
 @import dialogs.DlgClickTT.*
+@import base.Messages.gM
 
 @()
 
@@ -7,14 +8,14 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" @id(LabelId)>ClickTT XML Import</h5>
+                <h5 class="modal-title" @id(LabelId)>@gM("tpl.cttImport.title")</h5>
                 <button @id(CloseId) type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <p class="text-muted mb-4">Wählen Sie eine ClickTT XML-Datei aus, um Turnierdaten, Wettbewerbe und Teilnehmer automatisch zu importieren.</p>
+                <p class="text-muted mb-4">@gM("tpl.cttImport.intro")</p>
                 
                 <div class="mb-3">
-                    <label @forAttr(FileInputId) class="form-label">ClickTT XML-Datei auswählen</label>
+                    <label @forAttr(FileInputId) class="form-label">@gM("tpl.cttImport.select")</label>
                     <input class="form-control" type="file" @id(FileInputId) accept=".xml">
                 </div>
                 
@@ -24,8 +25,8 @@
             </div>
             <div class="modal-footer">
                 <div class="dlg-btns">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @id(CancelId)>Abbrechen</button>
-                    <button type="button" class="btn btn-hero-primary d-none" @id(ApplyId)>Daten übernehmen</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @id(CancelId)>@gM("btn.cancel")</button>
+                    <button type="button" class="btn btn-hero-primary d-none" @id(ApplyId)>@gM("tpl.cttImport.apply")</button>
                 </div>
             </div>
         </div>

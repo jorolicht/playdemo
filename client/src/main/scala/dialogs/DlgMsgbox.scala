@@ -51,12 +51,7 @@ object DlgMsgbox extends BaseDialog with JsWrapper:
    */
   def showError(err: shared.basic.AppError, context: String = ""): Future[BoxButton] =
     if (err.msgCode == "tourney_limit_reached") return showLimitReached()
-    val translated = Messages.getErr(err)
-    val text =
-      if (translated != err.msgCode) translated
-      else Seq(err.in1, err.in2).filter(_.nonEmpty).mkString("\n") match
-        case "" => err.msgCode
-        case inserts => inserts
+    val text = Messages.errText(err)
     val body = if (context.nonEmpty) s"$context:\n$text" else text
     show(body, gM("msgbox.errorTitle"), List(BoxButton.Close), Some((err.msgCode, err.callStack)))
 

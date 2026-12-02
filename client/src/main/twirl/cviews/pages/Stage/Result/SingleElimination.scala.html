@@ -2,6 +2,7 @@
 @import shared.format.*
 @import cviews.helper.html.*
 @import pages.Stage.StageResult.*
+@import base.Messages.gM
 
 @(stage: Stage, cert: Boolean = false)
 
@@ -123,10 +124,10 @@
         
         <div class="tournament-container" id="tournamentContainer">
             <!-- Navigation Buttons -->
-            <button class="nav-btn btn-prev btn btn-light shadow-sm" id="prevBtn" aria-label="Vorherige Runde">
+            <button class="nav-btn btn-prev btn btn-light shadow-sm" id="prevBtn" aria-label="@gM("tpl.ko.prevRound")">
                 <i class="bi bi-chevron-left fw-bold"></i>
             </button>
-            <button class="nav-btn btn-next btn btn-light shadow-sm" id="nextBtn" aria-label="Nächste Runde">
+            <button class="nav-btn btn-next btn btn-light shadow-sm" id="nextBtn" aria-label="@gM("tpl.ko.nextRound")">
                 <i class="bi bi-chevron-right fw-bold"></i>
             </button>
             

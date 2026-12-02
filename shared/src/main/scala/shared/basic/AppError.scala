@@ -25,7 +25,9 @@ def parseError(in: String, func: String): AppError =
   try 
     val json = ujson.read(in)
     if (json.obj.contains("msgCode")) {
-      Pickle.read[AppError](in)
+      // einheitliches Format (doc/API.md Abschnitt 14); zusätzliche Felder (code, message, data) werden überlesen
+      val err = Pickle.read[AppError](in)
+      if (err.callStack.trim.isEmpty) err.add(func) else err
     } else if (json.obj.contains("code") && json.obj.contains("message")) {
       // Standard WordPress Error Format
       val code = json.obj("code").str

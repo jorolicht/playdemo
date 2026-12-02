@@ -197,6 +197,6 @@ object HallPlanEditor:
             showMsg(gM("hallPlan.saved"), error = false)
           case Left(err) =>
             saveBtn.disabled = false
-            showMsg(Messages.getErr(err), error = true)
+            showMsg(Messages.errText(err), error = true)
         }
       }

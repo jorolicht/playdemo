@@ -78,3 +78,4 @@ registration_closed                                 = Die Online-Anmeldung ist g
 busy                                                = Der Server ist gerade beschäftigt. Bitte erneut versuchen.
 missing_param                                       = Die Anfrage ist unvollständig.
 not_found                                           = Der Eintrag wurde nicht gefunden.
+error.unknown                                       = Unbekannter Fehler ({0}).

@@ -2,6 +2,7 @@
 @import shared.format.*
 @import cviews.helper.html.*
 @import pages.Stage.StageResult.*
+@import base.Messages.gM
 
 @(stage: Stage, swissState: SwissSys, cert: Boolean = false)
 
@@ -9,7 +10,7 @@
 @isFin = @{ compOpt.exists(_.status == CompStatus.FIN) }
 
 @findPant(sno: SNO) = @{
-  compOpt.flatMap(_.pants1Stage.find(_.id == sno)).getOrElse(Pant(sno, name = if (sno.isBye) "Freilos" else ""))
+  compOpt.flatMap(_.pants1Stage.find(_.id == sno)).getOrElse(Pant(sno, name = if (sno.isBye) gM("bye") else ""))
 }
 
 @* Standings dynamically computed from finished matches *@
@@ -98,7 +99,7 @@
                                 role="tab" 
                                 aria-controls="standings-pane" 
                                 aria-selected="true">
-                            <i class="bi bi-trophy me-1"></i>Tabelle / Standings
+                            <i class="bi bi-trophy me-1"></i>@gM("tpl.swiss.standings")
                         </button>
                     </li>
                     @for(r <- 1 to maxRound) {
@@ -124,12 +125,12 @@
                             <table class="table table-hover align-middle mb-0 text-nowrap">
                                 <thead class="table-light small">
                                     <tr>
-                                        <th class="ps-3 text-center" style="width: 60px;">Platz</th>
+                                        <th class="ps-3 text-center" style="width: 60px;">@gM("results.thPlace")</th>
                                         <th>@gM("+name_header")</th>
                                         <th class="text-center" style="width: 120px;">@base.SportText.level("match").plural (S:N)</th>
                                         <th class="text-center" style="width: 120px;">@base.SportText.level("set").plural</th>
                                         <th class="text-center" style="width: 120px;">Buchholz</th>
-                                        <th class="text-center" style="width: 120px;">TTR-Rating</th>
+                                        <th class="text-center" style="width: 120px;">@gM("tpl.swiss.ttr")</th>
                                     </tr>
                                 </thead>
                                 <tbody>

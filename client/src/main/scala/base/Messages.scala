@@ -62,6 +62,20 @@ object Messages extends JsWrapper with ComWrapper:
     try messages(err.msgCode).replace(s"{0}", err.in1).replace(s"{1}", err.in2)
     catch { case _: Throwable => error(s"getErr -> key:${err.msgCode} in1:${err.in1} in2:${err.in2} not found"); err.msgCode }     
 
+  /**
+   * Anzeigetext eines Fehlers (Fehlerdialog, Hinweise): Meldungstext zu msgCode mit den Inserts; ohne Meldungstext
+   * der Text des Servers (in1/in2, bei WordPress-Fehlern dessen message); ohne beides "Unbekannter Fehler (Code)".
+   * Siehe doc/API.md Abschnitt 14.
+   *
+   * @param err Fehler
+   * @return Text für den Nutzer, nie der nackte Code
+   */
+  def errText(err: AppError): String =
+    if messages.contains(err.msgCode) then getErr(err)
+    else Seq(err.in1, err.in2).filter(_.trim.nonEmpty).mkString("\n") match
+      case ""      => gM("error.unknown", err.msgCode)
+      case inserts => inserts
+
 
 
   def loadConfigMsg(jsFile: String): Future[Either[AppError, Map[String, String]]] = {

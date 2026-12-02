@@ -3,6 +3,7 @@
 @import shared.DomTypes.HtmlId
 @import cviews.helper.html.*
 @import pages.Stage.StageInput.*
+@import base.Messages.gM
 
 @(stage: Stage, matches: Seq[(MEntry, String, String)])
 
@@ -26,7 +27,7 @@
             <h6 class="mb-0 fw-bold text-primary">@title</h6>
             <button class="btn btn-sm btn-outline-primary d-print-none" 
                     @id(PrintSrzBtn, "onclick", roundNo.toString)>
-                <i class="bi bi-printer me-1"></i>PRINT SCHIRI
+                <i class="bi bi-printer me-1"></i>@gM("tpl.stageInput.printReferee")
             </button>
         </div>
         <div class="table-responsive">
@@ -35,20 +36,20 @@
                     <tr>
                         @if(!stage.isKoStage) {
                             @if(stage.stageConfig.format == StageFormat.GR) {
-                                <th style="width: 80px;" class="text-center">Gruppe</th>
+                                <th style="width: 80px;" class="text-center">@gM("StageInput.group")</th>
                             }
                         }
-                        <th class="text-end" style="width: 250px;">Spieler A</th>
-                        <th style="width: 80px;" class="text-center">Zeit</th>
-                        <th class="text-start" style="width: 250px;">Spieler B</th>
+                        <th class="text-end" style="width: 250px;">@gM("tourneyAdmin.mbPlayerALabel")</th>
+                        <th style="width: 80px;" class="text-center">@gM("StageInput.time")</th>
+                        <th class="text-start" style="width: 250px;">@gM("tpl.common.playerB")</th>
                         <th style="width: 60px;" class="text-center">Nr.</th>
-                        <th style="width: 80px;" class="text-center">Tisch</th>
+                        <th style="width: 80px;" class="text-center">@gM("StageInput.table")</th>
                         @* Input fields headers *@
                         @for(i <- 1 to (stage.noWinSets * 2 - 1)) {
                             <th style="width: 50px;" class="text-center">@base.SportText.level("set").one @i</th>
                         }
                         <th style="width: 80px;" class="text-center">@base.SportText.level("set").plural</th>
-                        <th style="width: 120px;" class="text-center d-print-none">Aktionen</th>
+                        <th style="width: 120px;" class="text-center d-print-none">@gM("tpl.common.actions")</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -144,13 +145,13 @@
                                         @if(!(m.stNoA.isBye || m.stNoB.isBye)) {
                                             <button class="btn btn-outline-primary"
                                                     @id(SchiriBtn, "onclick", m.gameNo.toString)
-                                                    title="Schiedsrichterzettel">
+                                                    title="@gM("tpl.stageInput.refereeSheet")">
                                                 <i class="bi bi-file-earmark-text"></i>
                                             </button>
                                         }
                                         <button class="@{if(m.info != null && m.info.trim.startsWith("Result")) "btn blink-btn-red" else "btn btn-outline-info"}"
                                                 @id(InfoMatchBtn, "onclick", m.gameNo.toString)
-                                                title="Spiel-Info">
+                                                title="@gM("tpl.stageInput.matchInfo")">
                                             <i class="bi bi-info-circle" style="font-size: 1.15rem; vertical-align: middle;"></i>
                                         </button>
                                         <button class="btn btn-outline-danger" 
@@ -181,17 +182,17 @@
                             class="btn btn-warning btn-sm ms-3 fw-bold d-print-none shadow-sm" 
                             @id(BtnDemoScores, "onclick")
                             @if(disabledNoAccess == "disabled" || stage.status == StageStatus.FIN || isFin) { disabled }>
-                        <i class="bi bi-dice-5 me-1"></i>DEMO-Ergebnisse
+                        <i class="bi bi-dice-5 me-1"></i>@gM("tpl.stageInput.demo")
                     </button>
                 }
             </h5>
             <button class="btn btn-outline-danger btn-sm d-print-none" onclick="appLoadPage('StageAdmin', '')">
-                <i class="bi bi-arrow-left me-1"></i>Zurück zur Übersicht
+                <i class="bi bi-arrow-left me-1"></i>@gM("tpl.common.backToOverview")
             </button>
         </div>
 
         @if(matches.isEmpty) {
-            <div class="text-center py-5 text-muted italic">Keine Spiele vorhanden.</div>
+            <div class="text-center py-5 text-muted italic">@gM("tpl.stageInput.noMatches")</div>
         } else {
             @if(stage.stageConfig.format == StageFormat.SW) {
                 @* Swiss System with Tabs *@
@@ -230,9 +231,9 @@
                     <div class="mt-4 d-flex justify-content-between align-items-center d-print-none border-top pt-3">
                         <div class="text-muted">
                             @if(stage.status == StageStatus.FIN || stage.status == StageStatus.AUS) {
-                                <span class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i>Alle Spiele der Runde abgeschlossen.</span>
+                                <span class="text-success fw-bold"><i class="bi bi-check-circle-fill me-1"></i>@gM("tpl.stageInput.roundDone")</span>
                             } else {
-                                <span class="text-warning fw-bold"><i class="bi bi-exclamation-triangle-fill me-1"></i>Es sind noch Spiele offen.</span>
+                                <span class="text-warning fw-bold"><i class="bi bi-exclamation-triangle-fill me-1"></i>@gM("tpl.stageInput.openMatches")</span>
                             }
                         </div>
                         <button class="btn btn-mv-tourney px-4 fw-bold d-inline-flex align-items-center gap-2" 

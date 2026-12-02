@@ -1,6 +1,7 @@
 @import shared.model.*
 @import dialogs.DlgAddPlayer.*
 @import cviews.helper.html.*
+@import base.Messages.gM
 
 @(players: Seq[Player], clubs: Map[Int, String])
 
@@ -8,7 +9,7 @@
     <div class="modal-dialog modal-md modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white py-2">
-                <h5 class="modal-title">Spieler hinzufügen</h5>
+                <h5 class="modal-title">@gM("tpl.addPlayer.title")</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" @id(CloseId)></button>
             </div>
             <div class="modal-body p-0">
@@ -16,14 +17,14 @@
                     <table class="table table-hover table-sm mb-0 align-middle">
                         <thead class="table-light sticky-top">
                             <tr>
-                                <th class="ps-3">Name</th>
-                                <th>Verein</th>
+                                <th class="ps-3">@gM("table.name")</th>
+                                <th>@gM("table.club")</th>
                                 <th class="text-center" style="width: 80px;">TTR</th>
                             </tr>
                         </thead>
                         <tbody>
                             @if(players.isEmpty) {
-                                <tr><td colspan="3" class="text-center py-4 text-muted">Keine Spieler im Turnier vorhanden.</td></tr>
+                                <tr><td colspan="3" class="text-center py-4 text-muted">@gM("tpl.addPlayer.none")</td></tr>
                             }
                             @players.map { p =>
                                 <tr class="cursor-pointer player-select-row" data-id="@p.id.value">
@@ -38,7 +39,7 @@
             </div>
             <div class="modal-footer">
                 <div class="dlg-btns">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" @id(CancelId)>Abbrechen</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal" @id(CancelId)>@gM("btn.cancel")</button>
                     <button type="button" class="btn btn-hero-primary btn-sm" @id(ApplyId)>ÜBERNAHME</button>
                 </div>
             </div>

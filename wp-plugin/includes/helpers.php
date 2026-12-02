@@ -72,3 +72,51 @@ if (!class_exists('HttpStatus')) {
         public const INTERNAL_SERVER_ERROR = 500;
     }
 }
+/**
+ * Einheitliches Fehlerformat der Routen unter tourney/v1 (doc/API.md Abschnitt 14, Stufe 1).
+ *
+ * Jede Fehlerantwort (Status >= 400) enthält danach beide Formate:
+ *  - msgCode, in1, in2, callStack (wie ApiHelper::error; der Client übersetzt msgCode),
+ *  - code, message, data.status (WordPress-Format, für Skripte und Fremdclients).
+ * WordPress-Fehler (WP_Error, permission_callback, ungültige Nonce) erhalten msgCode = code und in1 = message, damit
+ * ohne Meldungstext im Client weiterhin der Servertext erscheint. Erfolgsantworten bleiben unverändert.
+ *
+ * @param mixed            $result  Antwort; bei Batch-Anfragen kann WordPress hier auch ein WP_Error übergeben
+ * @param WP_REST_Server   $server  REST-Server
+ * @param WP_REST_Request  $request Anfrage
+ * @return mixed Antwort (andere Typen als WP_REST_Response unverändert)
+ */
+function tourney_rest_unify_error($result, $server, $request) {
+    if (!($result instanceof WP_REST_Response) || !($request instanceof WP_REST_Request)) {
+        return $result;
+    }
+    if (strpos((string) $request->get_route(), '/tourney/v1/') !== 0) {
+        return $result;
+    }
+    $status = (int) $result->get_status();
+    $data   = $result->get_data();
+    if ($status < 400 || !is_array($data)) {
+        return $result;
+    }
+    if (isset($data['msgCode'])) {
+        // ApiHelper::error: WordPress-Felder ergänzen
+        $data += [
+            'code'    => (string) $data['msgCode'],
+            'message' => (string) ($data['in1'] ?? ''),
+            'data'    => ['status' => $status],
+        ];
+    } elseif (isset($data['code'])) {
+        // WP_Error bzw. Fehler von WordPress selbst: Felder des Clients ergänzen
+        $data += [
+            'msgCode'   => (string) $data['code'],
+            'in1'       => (string) ($data['message'] ?? ''),
+            'in2'       => '',
+            'callStack' => '',
+        ];
+    } else {
+        return $result;
+    }
+    $result->set_data($data);
+    return $result;
+}
+add_filter('rest_post_dispatch', 'tourney_rest_unify_error', 20, 3);

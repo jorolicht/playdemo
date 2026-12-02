@@ -23,14 +23,14 @@
                     <!-- Passwordless Toggle Switch -->
                     <div class="form-check form-switch mb-3">
                         <input @id(PasswordlessSwitch, "onchange") class="form-check-input" type="checkbox" checked>
-                        <label class="form-check-label fw-bold">Passwortlose Registrierung</label>
-                        <div class="form-text text-muted small">Sie erhalten einen Verifizierungslink per E-Mail und können sich danach per E-Mail-Link oder Passkey anmelden.</div>
+                        <label class="form-check-label fw-bold">@gM("tpl.userReg.passwordless")</label>
+                        <div class="form-text text-muted small">@gM("tpl.userReg.passwordlessHint")</div>
                     </div>
 
                     <!-- Optional Password Field (Hidden by default when Passwordless is checked) -->
                     <div @id(PasswordContainer) class="mb-3 d-none">
                         <label class="form-label">@gM("reg.password")</label>
-                        <input @id(PasswordId) type="password" class="form-control" placeholder="Mindestens 8 Zeichen">
+                        <input @id(PasswordId) type="password" class="form-control" placeholder="@gM("tpl.userReg.pwPlh")">
                     </div>
                     
 

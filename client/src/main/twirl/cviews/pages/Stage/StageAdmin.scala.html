@@ -4,6 +4,7 @@
 @import pages.Stage.StageAdmin.*
 @import shared.utils.DrawRules.ModeOption
 @import shared.sport.localized
+@import base.Messages.gM
 
 @(stage: Stage, participants: Seq[Pant], modes: Seq[ModeOption])
 
@@ -45,13 +46,13 @@
                 <!-- Right: Reset Actions -->
                 <div class="col-md-8">
                     <div class="d-flex flex-wrap gap-2 justify-content-center">
-                        <button class="btn btn-outline-red3 btn-sm" @id(BtnResetInp, "onclick") title="Danach Anzeige Eingabe" @disabledNoAccess>
+                        <button class="btn btn-outline-red3 btn-sm" @id(BtnResetInp, "onclick") title="@gM("tpl.stageAdmin.thenInput")" @disabledNoAccess>
                             <i class="bi bi-eraser me-1"></i>@gM("+btn_reset_results")
                         </button>
-                        <button class="btn btn-outline-red3 btn-sm" @id(BtnResetDrw, "onclick") title="Danach Anzeige Auslosung" @disabledPartner>
+                        <button class="btn btn-outline-red3 btn-sm" @id(BtnResetDrw, "onclick") title="@gM("tpl.stageAdmin.thenDraw")" @disabledPartner>
                             <i class="bi bi-shuffle me-1"></i>@gM("+btn_reset_draw")
                         </button>
-                        <button class="btn btn-outline-red3 btn-sm" @id(BtnResetCfg, "onclick") title="Danach Anzeige Konfiguration" @disabledPartner>
+                        <button class="btn btn-outline-red3 btn-sm" @id(BtnResetCfg, "onclick") title="@gM("tpl.stageAdmin.thenConfig")" @disabledPartner>
                             <i class="bi bi-gear-wide-connected me-1"></i>@gM("+btn_reset_cfg")
                         </button>
                         <button class="btn btn-red3 btn-sm" @id(BtnDeleteFull, "onclick") @disabledNoAccess>
@@ -204,7 +205,7 @@
                         <tr>
                             @if(stage.prefId.isDefined) {
                                 <th class="ps-2 text-center" style="width: 50px;">
-                                    <button class="btn btn-link btn-sm p-0 @{if(sortBySelected) "text-hero fw-bold" else "text-muted"}" @id(BtnSortSelected, "onclick") title="Nach Auswahl sortieren">
+                                    <button class="btn btn-link btn-sm p-0 @{if(sortBySelected) "text-hero fw-bold" else "text-muted"}" @id(BtnSortSelected, "onclick") title="@gM("tpl.stageAdmin.sortSel")">
                                         <i class="bi bi-arrow-down-up"></i>
                                     </button>
                                 </th>

@@ -64,7 +64,7 @@
                                                     @candidates.map { case (xp, sim) =>
                                                         @defining(playerAssignments.get(p.id.value).contains(xp.licenceNr)) { isSelected =>
                                                             <option value="@xp.licenceNr" @{if(isSelected) "selected" else ""}>
-                                                                @xp.firstname @xp.lastname @if(xp.birthyear.trim.nonEmpty && xp.birthyear.trim != "0"){(@xp.birthyear.trim)} (@xp.clubName.getOrElse("Unbekannter Verein"), Lizenz: @xp.licenceNr) - Übereinstimmung: @{shared.utils.CttMatch.percent(sim)}%
+                                                                @xp.firstname @xp.lastname @if(xp.birthyear.trim.nonEmpty && xp.birthyear.trim != "0"){(@xp.birthyear.trim)} (@xp.clubName.getOrElse(gM("tpl.cttPanel.unknownClub")), @gM("tpl.cttPanel.licence") @xp.licenceNr) - @gM("tpl.cttPanel.match") @{shared.utils.CttMatch.percent(sim)}%
                                                             </option>
                                                         }
                                                     }
@@ -84,7 +84,7 @@
             <div class="card shadow-sm animate-fade-in mb-4">
                 <div class="card-body text-end p-3">
                     @if(unassignedPlayers.isEmpty) {
-                        <span class="text-muted small me-3">Alle Spieler sind bereits zugeordnet. Sie können die Mappings und Zuordnungen aktualisieren.</span>
+                        <span class="text-muted small me-3">@gM("tpl.cttPanel.allAssigned")</span>
                     }
                     <button class="btn btn-success fw-bold px-4" id="save-assignments-btn">
                         <i class="bi bi-check-circle me-1"></i>@gM("tourneyAdmin.btnSaveAssignments")
@@ -108,7 +108,7 @@
                 </button>
                 
                 <div id="ctt-export-selection" style="display: none;" class="mt-4 animate-fade-in">
-                    <h6 class="fw-bold text-secondary mb-3">Wählen Sie die Wettbewerbe und Abschnitte aus:</h6>
+                    <h6 class="fw-bold text-secondary mb-3">@gM("tpl.cttPanel.selectSections")</h6>
                     <div id="ctt-export-competitions-list" class="border rounded p-3 bg-light-subtle"></div>
 
                     @* Prüfung vor dem Export (pages.ClickTTPanel.renderExportCheck) *@
@@ -124,7 +124,7 @@
 
                     <div class="text-end mt-3">
                         <button class="btn btn-primary fw-bold" id="download-ctt-results-btn">
-                            <i class="bi bi-download me-1"></i>Ergebnis XML herunterladen
+                            <i class="bi bi-download me-1"></i>@gM("tpl.cttPanel.download")
                         </button>
                     </div>
 

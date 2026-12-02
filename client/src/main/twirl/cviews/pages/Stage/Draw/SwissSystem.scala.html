@@ -2,6 +2,7 @@
 @import shared.format.*
 @import pages.Stage.StageDraw.*
 @import cviews.helper.html.*
+@import base.Messages.gM
 
 @(stage: Stage, swissState: SwissSys, currentOption: DrawOption)
 
@@ -11,7 +12,7 @@
 
 @g = @{ swissState }
 @findPant(sno: SNO) = @{
-  compOpt.flatMap(_.pants1Stage.find(_.id == sno)).getOrElse(Pant(sno, name = if (sno.isBye) "Freilos" else ""))
+  compOpt.flatMap(_.pants1Stage.find(_.id == sno)).getOrElse(Pant(sno, name = if (sno.isBye) gM("bye") else ""))
 }
 @pants = @{ g.swPants.map(sp => findPant(sp.sno)) }
 @activeCount = @{ pants.count(p => p != null && p.id != SNO.nn && !p.id.isBye) }
@@ -40,7 +41,7 @@
 @renderMatchPairings(rMatches: Seq[MEntrySw]) = {
   <div class="row row-cols-1 g-3">
     @if(rMatches.isEmpty) {
-      <div class="col text-center py-5 text-muted italic">Keine Spiele für diese Runde vorhanden.</div>
+      <div class="col text-center py-5 text-muted italic">@gM("tpl.swiss.noMatches")</div>
     }
     @rMatches.map { m =>
       @defining(findPant(m.stNoA)) { p1 =>
@@ -53,7 +54,7 @@
                     <div class="d-flex align-items-center gap-2">
                       <span class="badge bg-secondary bg-opacity-25 text-dark fw-bold">@{val tr1 = ttrRank(p1); if (tr1 > 0) tr1.toString else "-"}</span>
                       <div>
-                        <strong class="player-name">@{if (m.stNoA.isBye) "Freilos" else p1.name}</strong>
+                        <strong class="player-name">@{if (m.stNoA.isBye) gM("bye") else p1.name}</strong>
                         @if(!m.stNoA.isBye && p1.club.trim.nonEmpty) {
                           <small class="text-muted ms-1">(@p1.club)</small>
                         }
@@ -78,7 +79,7 @@
                     <div class="d-flex align-items-center gap-2">
                       <span class="badge bg-secondary bg-opacity-25 text-dark fw-bold">@{val tr2 = ttrRank(p2); if (tr2 > 0) tr2.toString else "-"}</span>
                       <div>
-                        <strong class="player-name">@{if (m.stNoB.isBye) "Freilos" else p2.name}</strong>
+                        <strong class="player-name">@{if (m.stNoB.isBye) gM("bye") else p2.name}</strong>
                         @if(!m.stNoB.isBye && p2.club.trim.nonEmpty) {
                           <small class="text-muted ms-1">(@p2.club)</small>
                         }
@@ -154,7 +155,7 @@
                 <div class="card border-primary border-opacity-25 shadow-sm mt-3">
                   <div class="card-header bg-primary bg-opacity-10 py-1 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <h6 class="card-title mb-0 text-primary fw-bold">
-                      <i class="bi bi-grid-3x3-gap me-2"></i>Runde @r / Pairings Round @r
+                      <i class="bi bi-grid-3x3-gap me-2"></i>@gM("StageDraw.round_tab_title", r.toString)
                     </h6>
                     
                     @if(r == 1) {
@@ -173,7 +174,7 @@
                   <div class="card-body">
                     <div class="row row-cols-1 g-3">
                       @if(pants.isEmpty) {
-                        <div class="col text-center py-5 text-muted italic">Keine Spieler vorhanden.</div>
+                        <div class="col text-center py-5 text-muted italic">@gM("tpl.swiss.noPlayers")</div>
                       }
                       @for(pair <- g.pairing(r - 1)) {
                         @defining(findPant(if (pair.id._1 >= 0 && pair.id._1 < g.swPants.length) g.swPants(pair.id._1).sno else SNO.nn)) { p1 =>
@@ -204,7 +205,7 @@
                 <div class="card border-secondary border-opacity-25 shadow-sm mt-3">
                   <div class="card-header bg-secondary bg-opacity-10 py-2">
                     <h6 class="card-title mb-0 text-secondary fw-bold">
-                      <i class="bi bi-grid-3x3-gap me-2"></i>Runde @r / Pairings Round @r
+                      <i class="bi bi-grid-3x3-gap me-2"></i>@gM("StageDraw.round_tab_title", r.toString)
                     </h6>
                   </div>
                   <div class="card-body">

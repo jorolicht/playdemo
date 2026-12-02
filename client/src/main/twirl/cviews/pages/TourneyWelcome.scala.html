@@ -259,7 +259,7 @@
                                             <i class="bi bi-map me-1"></i>OpenStreetMap
                                         </a>
                                         <a href="https://www.google.com/maps/search/?api=1&query=@java.net.URLEncoder.encode(queryStr, "UTF-8")" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary rounded-pill px-3 shadow-sm btn-sm">
-                                            <i class="bi bi-box-arrow-up-right me-1"></i>Google Maps (Extern)
+                                            <i class="bi bi-box-arrow-up-right me-1"></i>@gM("tpl.welcome.googleMaps")
                                         </a>
                                     </div>
                                 }
@@ -270,7 +270,7 @@
                                     <div class="position-relative rounded-3 overflow-hidden border shadow-sm">
                                         @defining(if (base.Global.playUrl.nonEmpty) base.Global.playUrl.trim.stripSuffix("/") else "/srv") { playBase =>
                                             <a href="https://www.openstreetmap.org/search?query=@java.net.URLEncoder.encode(queryStr, "UTF-8")" target="_blank" rel="noopener noreferrer" title="OpenStreetMap">
-                                                <img src="@playBase/api/map/static?query=@java.net.URLEncoder.encode(queryStr, "UTF-8")&zoom=16" alt="Veranstaltungsort Karte" id="TourneyWelcome_MapImg"
+                                                <img src="@playBase/api/map/static?query=@java.net.URLEncoder.encode(queryStr, "UTF-8")&zoom=16" alt="@gM("tpl.welcome.mapAlt")" id="TourneyWelcome_MapImg"
                                                      class="w-100 h-auto d-block" width="640" height="320"
                                                      onerror="var c = document.getElementById('TourneyWelcome_MapCol'); if (c) c.remove();" />
                                             </a>
@@ -299,21 +299,21 @@
                 @defining(tourney.contact.get) { c =>
                     <div class="row">
                         <div class="col-md-6 mb-2">
-                            <strong><i class="bi bi-person me-1"></i>Name:</strong> @c.name()
+                            <strong><i class="bi bi-person me-1"></i>@gM("tpl.welcome.name")</strong> @c.name()
                         </div>
                         @if(c.phone.nonEmpty) {
                             <div class="col-md-6 mb-2">
-                                <strong><i class="bi bi-telephone me-1"></i>Telefon:</strong> <a href="tel:@c.phone" class="text-decoration-none">@c.phone</a>
+                                <strong><i class="bi bi-telephone me-1"></i>@gM("tpl.welcome.phone")</strong> <a href="tel:@c.phone" class="text-decoration-none">@c.phone</a>
                             </div>
                         }
                         @if(c.email.nonEmpty) {
                             <div class="col-md-6 mb-2">
-                                <strong><i class="bi bi-envelope me-1"></i>E-Mail:</strong> <a href="mailto:@c.email" class="text-decoration-none">@c.email</a>
+                                <strong><i class="bi bi-envelope me-1"></i>@gM("tpl.welcome.email")</strong> <a href="mailto:@c.email" class="text-decoration-none">@c.email</a>
                             </div>
                         }
                         @if(tourney.organizer.nonEmpty) {
                             <div class="col-md-6 mb-2">
-                                <strong><i class="bi bi-building me-1"></i>Veranstalter:</strong> @tourney.organizer
+                                <strong><i class="bi bi-building me-1"></i>@gM("tpl.welcome.organizer")</strong> @tourney.organizer
                             </div>
                         }
                     </div>
@@ -321,7 +321,7 @@
             } else if(tourney.organizer.nonEmpty) {
                 <div class="row">
                     <div class="col-md-6">
-                        <strong><i class="bi bi-building me-1"></i>Veranstalter:</strong> @tourney.organizer
+                        <strong><i class="bi bi-building me-1"></i>@gM("tpl.welcome.organizer")</strong> @tourney.organizer
                     </div>
                 </div>
             } else {

@@ -653,3 +653,16 @@ Nur mit eingebundener Konsole (`APP_ADDON=true`, Standard bei `APP_ENV=dev`); lo
 - [x] **TC-ADDON-05 [🌐]:** `competition 9` meldet die vier Nachmeldungen aus `test/CTT/CTTTestUpdate.xml` mit Tippfehlern an (S-Klasse Herren 3, B-Klasse Damen 1), zweiter Aufruf überspringt alle; „ClickTT → Update“ mit der Datei belegt alle vier mit der richtigen Person vor; Speichern übernimmt Namen und Vereine (TTC Freising), erneutes Update ohne offene Zuordnung.
 - [x] **HeadToHeadDemoSuite (munit):** Szenarien vollständig (jedes Paar genau einmal, ein Sieger), Plätze mit direktem Vergleich (tt_003) wie erwartet und ohne ihn (tt_002) anders, Satzeingabe.
 
+## 54. Einheitliches Fehlerformat der REST-API (`api_error_format.spec.ts`, `ParseErrorSuite`, doc/API.md Abschnitt 14)
+
+- [x] **TC-API-ERR-01 [🌐]:** `read-aci` ohne `postId`: 400 mit `msgCode = code = missing_param`, `message = in1`, `data.status = 400`.
+- [x] **TC-API-ERR-02 [🌐]:** Anmeldung mit falschem Passwort (`WP_Error`): 403, `msgCode = code = login_failed`, `in1 = message`.
+- [x] **TC-API-ERR-03 [🌐]:** `save-aci` ohne Anmeldung (`permission_callback`): 401, `msgCode = rest_forbidden`.
+- [x] **TC-API-ERR-04 [👤]:** Angemeldet mit ungültiger Nonce: 403, `msgCode = rest_cookie_invalid_nonce`.
+- [x] **TC-API-ERR-05 [🌐]:** Route außerhalb von `tourney/v1` (`wp/v2/users/…`) unverändert, ohne `msgCode`.
+- [x] **ParseErrorSuite (munit):** msgCode-Format (CallStack = Funktion, falls leer), WordPress-Format, kombiniertes Format, unbekanntes Format.
+
+## 55. Englische Oberfläche: Texte der Templates (`i18n_templates.spec.ts`, Meldungsdatei `22_Templates`)
+
+- [x] **TC-I18N-01 [🌐]:** Demo von `/en/`: Ergebniseingabe mit „Player B“, „Actions“, „Back to overview“, Titel „Referee sheet“; Ergebnistabelle mit „Place“.
+

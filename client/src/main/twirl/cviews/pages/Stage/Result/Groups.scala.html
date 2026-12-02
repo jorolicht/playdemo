@@ -2,6 +2,7 @@
 @import shared.format.*
 @import cviews.helper.html.*
 @import pages.Stage.StageResult.*
+@import base.Messages.gM
 
 @(stage: Stage, groups: Seq[Group], cert: Boolean = false)
 
@@ -26,7 +27,7 @@
                                     <th class="text-center">@levelHeader(g, 1)</th>
                                     <th class="text-center">@levelHeader(g, 2)</th>
                                     <th class="text-center">Diff.</th>
-                                    <th class="text-center" style="width: 60px;">Platz</th>
+                                    <th class="text-center" style="width: 60px;">@gM("results.thPlace")</th>
                                 </tr>
                             </thead>
                             <tbody>

@@ -2,6 +2,7 @@
 @import shared.DomTypes.HtmlId
 @import cviews.helper.html.*
 @import pages.CompetitionWelcome.*
+@import base.Messages.gM
 
 @(comp: Competition, participants: Seq[Pant], stages: Seq[Stage], sortCol: String, sortAsc: Boolean, isFuture: Boolean)
 
@@ -13,7 +14,7 @@
             <div class="d-flex align-items-center gap-2">
                 @if(isFuture) {
                     <button class="btn btn-warning btn-sm text-dark fw-bold" onclick="openPublicRegistration('@comp.id.value')">
-                        <i class="bi bi-pencil-square me-1"></i>Online-Anmeldung
+                        <i class="bi bi-pencil-square me-1"></i>@gM("tpl.compWelcome.onlineReg")
                     </button>
                 }
                 @* „Mein Turnier“: persönliche Ansicht für Spieler *@
@@ -21,26 +22,26 @@
                     <i class="bi bi-person-badge me-1"></i>@base.Messages.gM("myTourney.title")
                 </button>
                 <button class="btn btn-outline-light btn-sm" onclick="appLoadPage('TourneyWelcome', '')">
-                    <i class="bi bi-arrow-left me-1"></i>Turnier-Übersicht
+                    <i class="bi bi-arrow-left me-1"></i>@gM("tpl.compWelcome.tourneyOverview")
                 </button>
             </div>
         </div>
         <div class="card-body bg-light">
             <div class="row text-center small">
                 <div class="col-md border-end">
-                    <span class="text-muted fw-bold">Sportart:</span> @base.SportText.category(comp.category)
+                    <span class="text-muted fw-bold">@gM("tpl.compWelcome.sport")</span> @base.SportText.category(comp.category)
                 </div>
                 <div class="col-md border-end">
-                    <span class="text-muted fw-bold">Wettbewerb-Typ:</span> @base.SportText.compTyp(comp)
+                    <span class="text-muted fw-bold">@gM("tpl.compWelcome.type")</span> @base.SportText.compTyp(comp)
                 </div>
                 <div class="col-md border-end">
-                    <span class="text-muted fw-bold">Startzeit:</span> @base.Global.formatDateTime(comp.startDate)
+                    <span class="text-muted fw-bold">@gM("tpl.compWelcome.start")</span> @base.Global.formatDateTime(comp.startDate)
                 </div>
                 <div class="col-md border-end">
-                    <span class="text-muted fw-bold">TTR-Bereich:</span> @{comp.lowLevel.getOrElse(0)} - @{comp.upperLevel.getOrElse("∞")}
+                    <span class="text-muted fw-bold">@gM("tpl.compWelcome.ttr")</span> @{comp.lowLevel.getOrElse(0)} - @{comp.upperLevel.getOrElse("∞")}
                 </div>
                 <div class="col-md">
-                    <span class="text-muted fw-bold">Status:</span> 
+                    <span class="text-muted fw-bold">@gM("tpl.common.statusColon")</span> 
                     <span class="badge @{if(comp.status == CompStatus.RUN) "bg-warning text-dark" else if(comp.status == CompStatus.FIN) "bg-secondary" else "bg-info text-dark"}">@gM(comp.status.msgCode)</span>
                 </div>
             </div>
@@ -50,23 +51,23 @@
     <!-- Stages / Rounds Section -->
     <div class="card shadow-sm border-info mb-4">
         <div class="card-header bg-info text-dark d-flex justify-content-between align-items-center">
-            <h4 class="h5 mb-0 fw-bold"><i class="bi bi-layers me-2"></i>Wettbewerbsabschnitte & Runden</h4>
+            <h4 class="h5 mb-0 fw-bold"><i class="bi bi-layers me-2"></i>@gM("tpl.compWelcome.stagesTitle")</h4>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover mb-0 align-middle">
                     <thead class="table-light small text-muted">
                         <tr>
-                            <th class="ps-3">Abschnitt / Runden</th>
-                            <th>Teilnehmer</th>
-                            <th>Runden</th>
-                            <th>Status</th>
-                            <th class="text-end pe-3">Aktion</th>
+                            <th class="ps-3">@gM("tpl.compWelcome.stageCol")</th>
+                            <th>@gM("CompetitionInfo.participants_header")</th>
+                            <th>@gM("CompetitionInfo.rounds_header")</th>
+                            <th>@gM("tourneyInfo.status")</th>
+                            <th class="text-end pe-3">@gM("PlayerRegistration.action_header")</th>
                         </tr>
                     </thead>
                     <tbody>
                         @if(stages.isEmpty) {
-                            <tr><td colspan="5" class="text-center py-4 text-muted">Noch keine Wettbewerbsabschnitte gestartet.</td></tr>
+                            <tr><td colspan="5" class="text-center py-4 text-muted">@gM("tpl.compWelcome.noStages")</td></tr>
                         }
                         @stages.map { r =>
                             <tr>
@@ -84,7 +85,7 @@
                                 </td>
                                 <td class="text-end pe-3">
                                     <button class="btn btn-sm btn-primary" onclick="appLoadPage('StageAdmin', '@r.id.value')">
-                                        <i class="bi bi-eye me-1"></i>Ergebnisse / Runden anzeigen
+                                        <i class="bi bi-eye me-1"></i>@gM("tpl.compWelcome.showResults")
                                     </button>
                                 </td>
                             </tr>
@@ -141,7 +142,7 @@
                                 </thead>
                                 <tbody>
                                     @if(participants.isEmpty) {
-                                        <tr><td colspan="@if(isDoubleComp){4}else{5}" class="text-center py-3 text-muted">Noch keine Teilnehmer angemeldet.</td></tr>
+                                        <tr><td colspan="@if(isDoubleComp){4}else{5}" class="text-center py-3 text-muted">@gM("tpl.compWelcome.noPants")</td></tr>
                                     }
                                     @participants.map { p =>
                                         <tr>
