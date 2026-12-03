@@ -414,19 +414,28 @@ object TourneyDB extends ComWrapper with Debouncer:
       if (localData != null && localData.nonEmpty) {
         try {
           base.Global.currentAci = read[shared.model.ACI](localData)
+          base.Global.currentAciWpId = wpId
         } catch {
-          case _: Exception => base.Global.currentAci = shared.model.ACI()
+          case _: Exception =>
+            base.Global.currentAci = shared.model.ACI()
+            base.Global.currentAciWpId = wpId
         }
       } else {
         base.Global.currentAci = shared.model.ACI()
+        base.Global.currentAciWpId = wpId
       }
       Future.successful(())
     } else {
-      ajaxGet[shared.model.ACI]("/wp-json/tourney/v1/read-aci", List("postId" -> wpId.toString), host = Global.homeUrl).map {
-        case Right(aci) => base.Global.currentAci = aci
+      // mit Nonce, damit WordPress den angemeldeten Benutzer erkennt (canEdit); ohne Anmeldung keine (leere Nonce = 403)
+      val hdrs = if (Global.wpNonce.nonEmpty) Map("X-WP-Nonce" -> Global.wpNonce) else Map[String, String]()
+      ajaxGet[shared.model.ACI]("/wp-json/tourney/v1/read-aci", List("postId" -> wpId.toString), hdrs, host = Global.homeUrl).map {
+        case Right(aci) =>
+          base.Global.currentAci = aci
+          base.Global.currentAciWpId = wpId
         case Left(err) =>
           Logging.error(s"Failed to load ACI: ${err.msgCode}")
           base.Global.currentAci = shared.model.ACI()
+          base.Global.currentAciWpId = wpId
       }
     }
 
@@ -514,12 +523,14 @@ object TourneyDB extends ComWrapper with Debouncer:
   def saveAci(wpId: Int, aci: shared.model.ACI): Future[Either[AppError, Unit]] =
     if (base.Global.isDemoMode || base.Global.isLocalMode || wpId == 999999) {
       base.Global.currentAci = aci
+      base.Global.currentAciWpId = wpId
       org.scalajs.dom.window.localStorage.setItem("App.demo_aci_" + wpId, write(aci))
       Future.successful(Right(()))
     } else {
       ajaxPost[shared.model.ACI, shared.model.SaveAciResponse]("/wp-json/tourney/v1/save-aci", List("postId" -> wpId.toString), aci, host = Global.homeUrl).map {
         case Right(_) =>
           base.Global.currentAci = aci
+          base.Global.currentAciWpId = wpId
           Right(())
         case Left(err) => Left(err)
       }

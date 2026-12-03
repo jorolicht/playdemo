@@ -1,3 +1,4 @@
+import { MainViewPage } from '../pages/MainViewPage';
 import { test, expect, request as pwRequest, APIRequestContext, Page } from '@playwright/test';
 import { execSync } from 'child_process';
 import zlib from 'zlib';
@@ -539,6 +540,64 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     const first = page.locator('a.recent-tourney').first();
     await expect(first).toContainText(name);
     await expect(first.locator('i.bi-cloud')).toHaveCount(1);
+  });
+
+  /**
+   * Verschiebt das geöffnete lokale Turnier als angemeldeter Turnier-Admin in die Cloud und prüft das Kontextmenü
+   * direkt danach und nach erneutem Öffnen (Neuladen, „Meine Turniere“). Schreibrecht kommt vom Server (read-aci
+   * canEdit), nicht aus dem Veranstalter, der weder Verein noch Kurzname des Kontos ist.
+   */
+  async function moveToCloudAndCheck(page: Page, u: User) {
+    await uiLogin(page, u);
+    await page.locator('#myTourneysDropdown').click();
+    await page.locator('a.recent-tourney:has(i.bi-laptop)').click();
+    await expect(page.locator('[data-testid="tourney-actions"]')).toBeVisible({ timeout: 15000 });
+    const dialogs: string[] = [];
+    page.on('dialog', d => { dialogs.push(d.message()); d.accept(); });
+    await page.locator('#myTourneysDropdown').click();
+    const created = page.waitForResponse(r => r.url().includes('/tourney/v1/create'));
+    await page.locator('a[id*="MoveToCloudId"]').click();
+    expect((await created).status()).toBe(200);
+    // abgeschlossen erst mit der Erfolgsmeldung (danach ist das Turnier als Cloud-Turnier geöffnet)
+    await expect.poll(() => dialogs.length, { timeout: 15000 }).toBe(2);
+    expect(dialogs[1]).toContain('erfolgreich in die Cloud verschoben');
+    await expect(page.locator('a.badge:has(i.bi-link-45deg)')).toBeVisible({ timeout: 10000 });   // Link zur Turnierseite = Cloud
+    const menu = page.locator('[data-testid="context-menu"]');
+    await expect(menu.getByRole('button', { name: /Administration/ })).toBeVisible({ timeout: 15000 });
+    await expect(menu.getByRole('button', { name: /Anmeldung/ })).toBeEnabled();
+
+    await page.reload();
+    await expect(page.locator('nav')).toContainText(u.login, { timeout: 15000 });   // App fertig gestartet
+    await page.locator('#myTourneysDropdown').click();
+    await page.locator('a.recent-tourney:has(i.bi-cloud)').first().click();
+    await expect(page.locator('[data-testid="tourney-actions"]')).toBeVisible({ timeout: 15000 });
+    expect(dialogs.filter(d => d.includes('Berechtigung'))).toEqual([]);
+    await expect(menu.getByRole('button', { name: /Administration/ })).toBeVisible({ timeout: 15000 });
+    await expect(menu.getByRole('button', { name: /Anmeldung/ })).toBeEnabled();
+  }
+
+  test('TC-AM-19 [🌐]: Lokales Turnier mit fremdem Veranstalter in die Cloud verschoben: Administration und Anmeldung verfügbar', async ({ page }) => {
+    const u = mkUser('move', { shortname: `ammove${stamp}`, avail: 1 });
+    // ohne Anmeldung lokal anlegen, Veranstalter frei eingetippt (passt nicht zu Konto/Kurzname)
+    await page.goto('/');
+    await page.locator('#MainView_BtnOption1').click();             // „Ganzes Turnier“: ohne Anmeldung lokal
+    await expect(page.locator('#tn-name')).toBeVisible({ timeout: 10000 });
+    await page.locator('#tn-name').fill(`AM Verschieben ${stamp}`);
+    await page.locator('#tn-organizer').fill('Irgendein Verein');
+    await page.locator('#tn-start').fill('2026-12-12');
+    await page.locator('#tn-end').fill('2026-12-12');
+    await page.locator('button[id*="TourneyNew_BtnSave"]').first().click();
+    await expect(page.locator('[data-testid="tourney-actions"]')).toBeVisible({ timeout: 15000 });
+    await moveToCloudAndCheck(page, u);
+  });
+
+  test('TC-AM-20 [🌐]: Lokale Demo als Turnier-Admin in die Cloud verschoben: Administration verfügbar', async ({ page }) => {
+    const u = mkUser('movedemo', { shortname: `ammovedemo${stamp}`, avail: 1 });
+    const main = new MainViewPage(page);
+    await main.goto();
+    await main.startDemo();                                          // ohne Anmeldung: lokale Demo
+    await expect(page.locator('[data-testid="tourney-actions"]')).toBeVisible({ timeout: 15000 });
+    await moveToCloudAndCheck(page, u);
   });
 });
 

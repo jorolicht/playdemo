@@ -257,6 +257,8 @@ object Global:
   var socialX         = ""
   var socialInstagram = ""
   var currentAci: shared.model.ACI = shared.model.ACI()
+  /** Turnier (wpId), zu dem currentAci gehört (gesetzt von TourneyDB.loadAci/saveAci); 0 = unbekannt. */
+  var currentAciWpId: Int = 0
 
   var authMode: AuthMode = AuthMode.Nonce
   var wpUserName: String = ""
@@ -316,7 +318,13 @@ object Global:
    */
   def hasTourneyAccess(tourney: shared.model.Tourney): Boolean =
     if (tourney == null || isDemoMode || isLocalMode || tourney.wpId == 999999 || tourney.wpId <= 0) return true
+    // Schreibrecht vom Server (read-aci) für das Turnier, zu dem das ACI gehört: verbindlich, statt es aus dem
+    // Veranstalter abzuleiten (z. B. lokal angelegtes bzw. Demo-Turnier, in die Cloud verschoben)
+    val aciOfThis = currentAciWpId == tourney.wpId
     user match {
+      case Some(u) if aciOfThis && currentAci.canEdit.isDefined =>
+        val isAdminOrMaster = u.roles.exists(r => List("administrator", "editor", "tourney_master").contains(r))
+        currentAci.canEdit.get && (!currentAci.archived || isAdminOrMaster)
       case Some(u) => 
         val isAdminOrMaster = u.roles.exists(r => List("administrator", "editor", "tourney_master").contains(r))
         val isTourneyAdminOfThis = u.isTurnierAdmin && (u.org == tourney.organizer || u.username == tourney.organizer || u.email == tourney.organizer)

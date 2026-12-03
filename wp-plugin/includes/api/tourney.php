@@ -779,6 +779,9 @@ function tourney_read_aci(WP_REST_Request $request)
     // Logo des Turniers (Mediathek, siehe includes/api/logo.php) und Archivstatus; werden nicht im ACI gespeichert
     $aci->logoUrl = tourney_logo_url($post_id);
     $aci->archived = tourney_is_archived($post_id);
+    // Schreibrecht des angemeldeten Benutzers (gleiche Prüfung wie bei Schreibzugriffen); der Client blendet damit
+    // Administration und Bearbeiten ein, statt es aus dem Veranstalter-Text abzuleiten
+    $aci->canEdit = tourney_user_can_edit_post($post_id);
     // Hallenbild (includes/api/hallplan.php, nur Website): Adresse im Hallenplan ergänzen
     $hall_url = function_exists('tourney_hallplan_url') ? tourney_hallplan_url($post_id) : '';
     if (isset($aci->hallPlan) && is_object($aci->hallPlan)) {
@@ -807,7 +810,7 @@ function tourney_save_aci(WP_REST_Request $request)
     }
     // logoUrl ergibt sich aus dem Logo-Anhang (tourney_logo_url) und wird nicht gespeichert
     if (is_array($aci)) {
-        unset($aci['logoUrl'], $aci['archived']);
+        unset($aci['logoUrl'], $aci['archived'], $aci['canEdit']);
         if (isset($aci['hallPlan']) && is_array($aci['hallPlan'])) {
             unset($aci['hallPlan']['imageUrl']);   // ergibt sich aus dem Anhang (tourney_hallplan_url)
         }

@@ -605,6 +605,8 @@ Jedes Konto ist Turnier-Admin mit Kontingent 0. Vereins-Admins (`pd_org_master`)
 - [x] **TC-AM-16 [🌐]:** Management-Seite: Speichern übernimmt Kontingent und Lizenz nur als Änderung gegenüber dem geladenen Stand (`*_orig`); ein Kauf bei offener Seite bleibt erhalten (Benutzer: 0 → Kauf 5 → Eingabe 2 = 7; Verein: Kauf eines Mitglieds, Speichern ohne Änderung = +5).
 - [x] **TC-AM-17 [🌐]:** Neues Cloud-Turnier über „Neues Turnier“: steht ohne Neuladen als erster Eintrag in „Meine Turniere“, auch wenn die Liste schon drei Einträge hatte; nach Neuladen weiterhin.
 - [x] **TC-AM-18 [🌐]:** Neuer einzelner Cloud-Wettbewerb über „Wettbewerb starten“: Wettbewerbsseite öffnet sich, Eintrag (Cloud) steht sofort oben in „Meine Turniere“.
+- [x] **TC-AM-19 [🌐]:** Ohne Anmeldung lokal angelegtes Turnier mit fremdem Veranstalter („Irgendein Verein“) als Turnier-Admin in die Cloud verschoben: „Administration“ sichtbar, „Anmeldung“ bedienbar; nach Neuladen über „Meine Turniere“ ohne „keine Berechtigung“ wieder geöffnet, „Administration“ weiterhin sichtbar (Schreibrecht vom Server, `read-aci` `canEdit`).
+- [x] **TC-AM-20 [🌐]:** Wie TC-AM-19 mit der lokalen Demo (Veranstalter aus den Demo-Daten).
 - [x] **TC-AM-10 [🌐]:** Management: Verein (Auswahl), Vereins-Admin und Kurzname setzen; Hinweis „gilt für den Verein“; Vereine mit Kontingent und Lizenz.
 
 ## 49. UseCase: Aufgabe und kampflose Spiele, click-TT-Export (`walkover.spec.ts`, `WalkoverSuite`)

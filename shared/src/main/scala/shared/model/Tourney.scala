@@ -1099,6 +1099,9 @@ object Tourney:
  * @param hallPlan          Hallenplan (Tische auf Bild bzw. Raster), nur Cloud-Turniere der Website; None = keiner
  * @param features          Schalter der Funktionen (Schlüssel [[Feature.key]]), nur Abweichungen vom Standard der
  *                          Sportart, siehe [[Feature]]
+ * @param canEdit           Darf der angemeldete Benutzer das Turnier bearbeiten? Vom Server ermittelt (read-aci, gleiche
+ *                          Prüfung wie bei Schreibzugriffen: tourney_user_can_edit_post) und nicht gespeichert;
+ *                          None = unbekannt (lokal bzw. ältere Server)
  */
 case class ACI(
   homepageInfo: String = "",
@@ -1109,7 +1112,8 @@ case class ACI(
   logoUrl: String = "",
   archived: Boolean = false,
   hallPlan: Option[HallPlan] = None,
-  features: Map[String, Boolean] = Map()
+  features: Map[String, Boolean] = Map(),
+  canEdit: Option[Boolean] = None
 ) derives ReadWriter
 
 /**

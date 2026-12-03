@@ -444,11 +444,13 @@ object Navbar extends BaseComp with base.JsWrapper with services.ComWrapper:
         Global.isDemoMode = false
         Global.tourneySlug = slug
         dom.window.localStorage.removeItem("App.demo_tourney")
-        if (Global.currentAci != null) {
-          TourneyDB.saveAci(TourneyDB.tourney.wpId, Global.currentAci)
+        // lokales ACI übernehmen, danach vom Server lesen (u. a. Schreibrecht canEdit für das Kontextmenü)
+        val wpId  = TourneyDB.tourney.wpId
+        val saved = if (Global.currentAci != null) TourneyDB.saveAci(wpId, Global.currentAci) else scala.concurrent.Future.successful(Right(()))
+        saved.flatMap(_ => TourneyDB.loadAci(wpId)).foreach { _ =>
+          dom.window.alert(gM("navbar.moveToCloudSuccess"))
+          openTourneyView(TourneyDB.tourney)
         }
-        dom.window.alert(gM("navbar.moveToCloudSuccess"))
-        openTourneyView(TourneyDB.tourney)
 
       case Left(err) =>
         // Revert local mode on failure
