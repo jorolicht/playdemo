@@ -7,33 +7,33 @@
 
 <div class="card shadow-sm">
     <div class="card-body">
-        <h5 class="card-title mb-4 border-bottom pb-2 text-secondary">@gM("+title_rr", stage.name)</h5>
+        <h5 class="card-title mb-4 border-bottom pb-2 text-secondary">@gMP("title_rr", stage.name)</h5>
 
         @* Rückrunde einer Doppelten Runde: Gesamttabelle oder nur Rückrunde *@
         @if(stage.isPartner && !cert) {
         <div class="d-flex justify-content-center mb-3 d-print-none">
             <div class="btn-group btn-group-sm" role="group">
-                <button type="button" class="btn @if(drrTotal){btn-hero-primary}else{btn-outline-secondary}" @id(BtnDrrTotal, "onclick")>@gM("+tab_total")</button>
-                <button type="button" class="btn @if(!drrTotal){btn-hero-primary}else{btn-outline-secondary}" @id(BtnDrrSecond, "onclick")>@gM("+tab_second")</button>
+                <button type="button" class="btn @if(drrTotal){btn-hero-primary}else{btn-outline-secondary}" @id(BtnDrrTotal, "onclick")>@gMP("tab_total")</button>
+                <button type="button" class="btn @if(!drrTotal){btn-hero-primary}else{btn-outline-secondary}" @id(BtnDrrSecond, "onclick")>@gMP("tab_second")</button>
             </div>
         </div>
         }
 
         <div class="row justify-content-center">
             @if(groups.isEmpty) {
-                <div class="col-12 text-center py-5 text-muted italic">@gM("+no_results")</div>
+                <div class="col-12 text-center py-5 text-muted italic">@gMP("no_results")</div>
             }
             @groups.headOption.map { g =>
                 <div class="col-md-10 col-lg-8">
                     <div class="border rounded p-0 overflow-hidden shadow-sm bg-white">
                         <div class="bg-dark text-white p-2 text-center fw-bold">
-                            @{ if (g.name == "Gruppe 1") gM("+group_rr_name") else g.name }
+                            @{ if (g.name == "Gruppe 1") gMP("group_rr_name") else g.name }
                         </div>
                         <table class="table table-sm table-striped mb-0 small">
                             <thead class="table-secondary">
                                 <tr>
-                                    <th class="ps-3 text-center" style="width: 80px;">@gM("+rank_header")</th>
-                                    <th>@gM("+name_header")</th>
+                                    <th class="ps-3 text-center" style="width: 80px;">@gMP("rank_header")</th>
+                                    <th>@gMP("name_header")</th>
                                     <th class="text-center" style="width: 100px;">@levelHeader(g, 0)</th>
                                     <th class="text-center" style="width: 100px;">@levelHeader(g, 1)</th>
                                     <th class="text-center" style="width: 100px;">@levelHeader(g, 2)</th>
@@ -64,19 +64,19 @@
 
         <div class="mt-4 pt-3 border-top d-flex justify-content-between d-print-none">
             <button class="btn btn-outline-primary" onclick="window.print()">
-                <i class="bi bi-printer me-1"></i>@gM("+btn_print")
+                <i class="bi bi-printer me-1"></i>@gMP("btn_print")
             </button>
             @if(stage.isPrimary && !cert) {
-            <div class="text-muted small align-self-center"><i class="bi bi-link-45deg me-1"></i>@gM("+drr_primary_hint")</div>
+            <div class="text-muted small align-self-center"><i class="bi bi-link-45deg me-1"></i>@gMP("drr_primary_hint")</div>
             }
             @if(!cert && !stage.isPrimary) {
             <div class="d-flex">
                 <button class="btn btn-mv-tourney" @id(NextStageBtn, "onclick") @if(!pages.Stage.StageResult.hasResults(stage)){disabled}>
-                    @gM("+btn_next") <i class="bi bi-arrow-right ms-1"></i>
+                    @gMP("btn_next") <i class="bi bi-arrow-right ms-1"></i>
                 </button>
-                <span class="text-muted mx-2 align-self-center">@gM("+or")</span>
+                <span class="text-muted mx-2 align-self-center">@gMP("or")</span>
                 <button class="btn btn-mv-search" @id(FinalizeCompBtn, "onclick") @if(!canFinalize){disabled}>
-                    <i class="bi bi-lock me-1"></i>@gM("+btn_finalize")
+                    <i class="bi bi-lock me-1"></i>@gMP("btn_finalize")
                 </button>
             </div>
             }

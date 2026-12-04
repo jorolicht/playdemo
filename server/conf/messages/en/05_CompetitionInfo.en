@@ -40,3 +40,6 @@ CompetitionInfo.successor_cancel = CANCEL
 CompetitionInfo.successor_continue = CONTINUE
 CompetitionInfo.linked_title = Linked to "{0}"
 CompetitionInfo.delete_linked = The stages "{0}" and "{1}" are linked and are deleted together. Really delete?
+CompetitionInfo.double_name_header = Name/Name
+CompetitionInfo.double_club_header = Club/Club
+CompetitionInfo.double_ttr_header = Ø TTR

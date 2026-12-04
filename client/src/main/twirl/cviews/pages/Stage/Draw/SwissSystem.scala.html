@@ -127,10 +127,10 @@
 }
 <div class="card shadow-sm">
     <div class="card-body">
-        <h5 class="card-title mb-4 border-bottom pb-2 text-secondary">@gM("+title", stage.name)</h5>
+        <h5 class="card-title mb-4 border-bottom pb-2 text-secondary">@gMP("title", stage.name)</h5>
         
         <div class="alert alert-info py-2 small d-flex justify-content-between align-items-center">
-            <span><i class="bi bi-info-circle me-2"></i>@gM("+dummy_swiss")</span>
+            <span><i class="bi bi-info-circle me-2"></i>@gMP("dummy_swiss")</span>
             <span class="badge bg-primary">Wettbewerb: @{compOpt.map(_.name).getOrElse("")}</span>
         </div>
 
@@ -140,7 +140,7 @@
             <li class="nav-item" role="presentation">
               <button class="nav-link @{if(r == numTabs) "active" else ""}" id="round@r-tab" data-bs-toggle="tab" data-bs-target="#round@r-pane" type="button" role="tab" aria-controls="round@r-pane" aria-selected="@{if(r == numTabs) "true" else "false"}"
                       onclick="document.getElementById('@BtnStartSwiss.id').style.display = '@{if(r == activeDrawRound) "block" else "none"}';">
-                @gM("+round_tab_title", r.toString)
+                @gMP("round_tab_title", r.toString)
               </button>
             </li>
           }
@@ -159,13 +159,13 @@
                     
                     @if(r == 1) {
                       <div class="d-flex align-items-center gap-2">
-                        <small class="text-secondary fw-bold">@gM("+draw_option_label"):</small>
+                        <small class="text-secondary fw-bold">@gMP("draw_option_label"):</small>
                         <select class="form-select form-select-sm border-primary" style="width: auto; max-width: 250px;" @id(SelectSwissDrawOption, "onchange") @disabledNoAccess>
-                          <option value="SwUpperLower" @{if(currentOption == DrawOption.SwUpperLower) "selected" else ""}>@gM("+draw_opt_upper_lower")</option>
-                          <option value="SwAccel" @{if(currentOption == DrawOption.SwAccel) "selected" else ""}>@gM("+draw_opt_accel2")</option>
-                          <option value="SwTopBottom" @{if(currentOption == DrawOption.SwTopBottom) "selected" else ""}>@gM("+draw_opt_top_bottom")</option>
-                          <option value="SwRandom" @{if(currentOption == DrawOption.SwRandom) "selected" else ""}>@gM("+draw_opt_random")</option>
-                          <option value="SwManual" @{if(currentOption == DrawOption.SwManual) "selected" else ""}>@gM("+draw_opt_manual")</option>
+                          <option value="SwUpperLower" @{if(currentOption == DrawOption.SwUpperLower) "selected" else ""}>@gMP("draw_opt_upper_lower")</option>
+                          <option value="SwAccel" @{if(currentOption == DrawOption.SwAccel) "selected" else ""}>@gMP("draw_opt_accel2")</option>
+                          <option value="SwTopBottom" @{if(currentOption == DrawOption.SwTopBottom) "selected" else ""}>@gMP("draw_opt_top_bottom")</option>
+                          <option value="SwRandom" @{if(currentOption == DrawOption.SwRandom) "selected" else ""}>@gMP("draw_opt_random")</option>
+                          <option value="SwManual" @{if(currentOption == DrawOption.SwManual) "selected" else ""}>@gMP("draw_opt_manual")</option>
                         </select>
                       </div>
                     }
@@ -222,7 +222,7 @@
             </button>
             <button class="btn btn-mv-tourney px-4 fw-bold align-items-center gap-2" @id(BtnStartSwiss, "onclick") data-rnd="@numTabs" @disabledNoAccess style="display: @{if(numTabs == activeDrawRound) "inline-flex" else "none"};">
                 <i class="bi bi-play-circle" aria-hidden="true"></i>
-                @gM("+btn_start_round", numTabs.toString)
+                @gMP("btn_start_round", numTabs.toString)
             </button>
         </div>
     </div>

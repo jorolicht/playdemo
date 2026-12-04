@@ -223,7 +223,8 @@ def main() -> None:
     if a.no_build:
         print("Build übersprungen (--no-build)")
     else:
-        cmds = ["APP_ENV=dev sbt -batch buildMsg compile", "sbt -batch buildMsg packageWp", "APP_FWS=false sbt -batch publishWp"]
+        cmds = ["APP_ENV=dev sbt -batch buildMsg compile", "python3 test/check_gmp_keys.py .",
+                "sbt -batch buildMsg packageWp", "APP_FWS=false sbt -batch publishWp"]
         for c in cmds:
             print(f"$ {c}")
             if subprocess.run(c, shell=True, cwd=root).returncode != 0:

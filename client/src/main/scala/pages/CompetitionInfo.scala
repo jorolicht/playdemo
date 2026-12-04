@@ -283,9 +283,9 @@ object CompetitionInfo extends BasePage with JsWrapper:
           stage <- services.TourneyDB.tourney.stages.find(s => s != null && s.id.value.toString == sId)
         do
           if (stage.mFinished < stage.mTotal)
-            DlgMsgbox.show(gM("+successor_incomplete", stage.name, stage.mFinished.toString, stage.mTotal.toString),
-              gM("+successor_title"), List(BoxButton.Cancel, BoxButton.Ok),
-              labels = Map(BoxButton.Cancel -> gM("+successor_cancel"), BoxButton.Ok -> gM("+successor_continue"))).map {
+            DlgMsgbox.show(gMP("successor_incomplete", stage.name, stage.mFinished.toString, stage.mTotal.toString),
+              gMP("successor_title"), List(BoxButton.Cancel, BoxButton.Ok),
+              labels = Map(BoxButton.Cancel -> gMP("successor_cancel"), BoxButton.Ok -> gMP("successor_continue"))).map {
               case BoxButton.Ok => pages.Stage.StageResult.prepareSuccessor(comp, stage)
               case _            => debug("Successor cancelled")
             }

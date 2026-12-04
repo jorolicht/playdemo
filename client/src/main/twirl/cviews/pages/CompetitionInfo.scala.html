@@ -9,22 +9,22 @@
     <!-- Competition Header Card -->
     <div class="card shadow-sm mb-4">
         <div class="card-header card-header-neutral d-flex justify-content-between align-items-center">
-            <h3 class="h5 mb-0"><i class="bi bi-info-circle me-2"></i>@gM("+title", comp.name)</h3>
+            <h3 class="h5 mb-0"><i class="bi bi-info-circle me-2"></i>@gMP("title", comp.name)</h3>
             <div class="btn-group btn-group-sm">
-                <button class="btn btn-light" @id(BtnEditComp, "onclick") @if(!base.Global.hasTourneyAccess(services.TourneyDB.tourney) || comp.status == CompStatus.FIN){disabled}>@gM("+edit")</button>
+                <button class="btn btn-light" @id(BtnEditComp, "onclick") @if(!base.Global.hasTourneyAccess(services.TourneyDB.tourney) || comp.status == CompStatus.FIN){disabled}>@gMP("edit")</button>
                 @if(comp.status == CompStatus.FIN) {
                     <button class="btn btn-warning" @id(BtnToggleStatus, "onclick") @if(!base.Global.hasTourneyAccess(services.TourneyDB.tourney)){disabled}>
-                        <i class="bi bi-unlock me-1"></i>@gM("+reactivate")
+                        <i class="bi bi-unlock me-1"></i>@gMP("reactivate")
                     </button>
                 } else {
                     <button class="btn btn-secondary" @id(BtnToggleStatus, "onclick") @if(!base.Global.hasTourneyAccess(services.TourneyDB.tourney) || comp.status != CompStatus.RUN){disabled}>
-                        <i class="bi bi-lock me-1"></i>@gM("+finish")
+                        <i class="bi bi-lock me-1"></i>@gMP("finish")
                     </button>
                 }
-                <button class="btn btn-danger" @id(BtnDeleteComp, "onclick") @if(!base.Global.hasTourneyAccess(services.TourneyDB.tourney) || (comp.status == CompStatus.FIN && services.TourneyDB.tourney.ident != "SIMPLE")){disabled}>@gM("+delete")</button>
+                <button class="btn btn-danger" @id(BtnDeleteComp, "onclick") @if(!base.Global.hasTourneyAccess(services.TourneyDB.tourney) || (comp.status == CompStatus.FIN && services.TourneyDB.tourney.ident != "SIMPLE")){disabled}>@gMP("delete")</button>
                 @if(services.TourneyDB.tourney.ident == "SIMPLE") {
                     <button class="btn btn-warning fw-bold text-dark border-start border-secondary" @id(BtnSaveLeave, "onclick")>
-                        <i class="bi bi-box-arrow-right me-1"></i>@gM("+save_leave")
+                        <i class="bi bi-box-arrow-right me-1"></i>@gMP("save_leave")
                     </button>
                 }
             </div>
@@ -32,19 +32,19 @@
         <div class="card-body bg-light">
             <div class="row text-center small">
                 <div class="col-md border-end">
-                    <span class="text-muted fw-bold">@gM("+sport")</span> @base.SportText.category(comp.category)
+                    <span class="text-muted fw-bold">@gMP("sport")</span> @base.SportText.category(comp.category)
                 </div>
                 <div class="col-md border-end">
-                    <span class="text-muted fw-bold">@gM("+type")</span> @base.SportText.compTyp(comp)
+                    <span class="text-muted fw-bold">@gMP("type")</span> @base.SportText.compTyp(comp)
                 </div>
                 <div class="col-md border-end">
-                    <span class="text-muted fw-bold">@gM("+start")</span> @base.Global.formatDateTime(comp.startDate)
+                    <span class="text-muted fw-bold">@gMP("start")</span> @base.Global.formatDateTime(comp.startDate)
                 </div>
                 <div class="col-md border-end">
-                    <span class="text-muted fw-bold">@gM("+ttr")</span> @{comp.lowLevel.getOrElse(0)} - @{comp.upperLevel.getOrElse("∞")}
+                    <span class="text-muted fw-bold">@gMP("ttr")</span> @{comp.lowLevel.getOrElse(0)} - @{comp.upperLevel.getOrElse("∞")}
                 </div>
                 <div class="col-md">
-                    <span class="text-muted fw-bold">@gM("+status")</span> 
+                    <span class="text-muted fw-bold">@gMP("status")</span> 
                     <span class="badge @{if(comp.status == CompStatus.RUN) "bg-warning" else "bg-secondary"}">@gM(comp.status.msgCode)</span>
                 </div>
             </div>
@@ -54,9 +54,9 @@
     <!-- Stages List Section -->
     <div class="card shadow-sm mb-4">
         <div class="card-header card-header-neutral d-flex justify-content-between align-items-center">
-            <h4 class="h5 mb-0 fw-bold"><i class="bi bi-layers me-2"></i>@gM("+stages_title")</h4>
+            <h4 class="h5 mb-0 fw-bold"><i class="bi bi-layers me-2"></i>@gMP("stages_title")</h4>
             <button class="btn btn-dark btn-sm" @id(BtnStartStage, "onclick") @if(!base.Global.hasTourneyAccess(services.TourneyDB.tourney) || comp.status == CompStatus.FIN){disabled}>
-                <i class="bi bi-plus-lg me-1"></i>@gM("+start_stage")
+                <i class="bi bi-plus-lg me-1"></i>@gMP("start_stage")
             </button>
         </div>
         <div class="card-body p-0">
@@ -64,22 +64,22 @@
                 <table class="table table-hover mb-0 align-middle">
                     <thead class="table-light small text-muted">
                         <tr>
-                            <th class="ps-3">@gM("+stage_header")</th>
-                            <th>@gM("+participants_header")</th>
-                            <th>@gM("+rounds_header")</th>
-                            <th>@gM("+status_header")</th>
-                            <th>@gM("+certificates_header")</th>
-                            <th class="text-end pe-3">@gM("+actions_header")</th>
+                            <th class="ps-3">@gMP("stage_header")</th>
+                            <th>@gMP("participants_header")</th>
+                            <th>@gMP("rounds_header")</th>
+                            <th>@gMP("status_header")</th>
+                            <th>@gMP("certificates_header")</th>
+                            <th class="text-end pe-3">@gMP("actions_header")</th>
                         </tr>
                     </thead>
                     <tbody>
                         @if(stages.isEmpty) {
-                            <tr><td colspan="6" class="text-center py-4 text-muted">@gM("+no_stages")</td></tr>
+                            <tr><td colspan="6" class="text-center py-4 text-muted">@gMP("no_stages")</td></tr>
                         }
                         @stages.map { r =>
                             <tr>
                                 <td class="@if(r.isPartner){ps-5}else{ps-3} fw-bold">
-                                    @if(r.isPartner) {<i class="bi bi-link-45deg text-secondary me-1" title="@gM("+linked_title", services.TourneyDB.tourney.partnerOf(r).map(_.name).getOrElse(""))"></i>}
+                                    @if(r.isPartner) {<i class="bi bi-link-45deg text-secondary me-1" title="@gMP("linked_title", services.TourneyDB.tourney.partnerOf(r).map(_.name).getOrElse(""))"></i>}
                                     <span class="me-1" role="button" @id(TngStage, "onclick", r.id.value.toString)><i class="bi @{if (isStageOpen(r.id.value)) "bi-caret-down-fill" else "bi-caret-right-fill"} text-secondary"></i></span>
                                     <button type="button" class="btn btn-outline-mv-tourney btn-sm fw-bold stage-link" onclick="appLoadPage('StageAdmin', '@r.id.value')">@r.name</button>
                                 </td>
@@ -107,10 +107,10 @@
                                         @* "Nachfolger starten" nur, solange der Abschnitt noch keinen Nachfolger hat;
                                            bei Hin-/Rückrunde nur an der Rückrunde, die das Gesamtergebnis trägt *@
                                         @if(!stages.exists(_.prefId.contains(r.id)) && !r.isPrimary) {
-                                        <button type="button" class="btn btn-mv-tourney d-inline-flex align-items-center gap-2" @id(BtnSuccessor, "onclick", r.id.value.toString) title="@gM("+successor_title")"
+                                        <button type="button" class="btn btn-mv-tourney d-inline-flex align-items-center gap-2" @id(BtnSuccessor, "onclick", r.id.value.toString) title="@gMP("successor_title")"
                                                 @if(!base.Global.hasTourneyAccess(services.TourneyDB.tourney) || comp.status == CompStatus.FIN || !pages.Stage.StageResult.hasResults(r)){disabled}>
                                             <i class="bi bi-play-circle" aria-hidden="true"></i>
-                                            @gM("+successor")
+                                            @gMP("successor")
                                         </button>
                                         }
                                         <button class="btn btn-outline-danger" @id(BtnDeleteStage, "onclick", r.id.value.toString) @if(!base.Global.hasTourneyAccess(services.TourneyDB.tourney) || comp.status == CompStatus.FIN){disabled}>
@@ -145,7 +145,7 @@
         <div class="accordion-item">
             <h2 class="accordion-header" id="headingParticipants">
                 <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseParticipants" aria-expanded="true" aria-controls="collapseParticipants">
-                    <i class="bi bi-people me-2"></i>@gM(if (shared.format.TeamEncounter.isTeam(comp.typ)) "+team_list" else "+participants_list", participants.length.toString)
+                    <i class="bi bi-people me-2"></i>@gMP(if (shared.format.TeamEncounter.isTeam(comp.typ)) "team_list" else "participants_list", participants.length.toString)
                 </button>
             </h2>
             <div id="collapseParticipants" class="accordion-collapse collapse show" aria-labelledby="headingParticipants" data-bs-parent="#participantsAccordion">
@@ -157,28 +157,28 @@
                                     <tr class="small text-muted text-uppercase">
                                          <th class="ps-3" style="width: 80px;">
                                             <button class="btn btn-link btn-sm text-muted fw-bold text-decoration-none p-0 w-100 text-start" @id(IdHeaderSno, "onclick")>
-                                                @gM("+snr_header") @sortIcon("sno", sortCol, sortAsc)
+                                                @gMP("snr_header") @sortIcon("sno", sortCol, sortAsc)
                                             </button>
                                         </th>
                                         <th>
                                             <button class="btn btn-link btn-sm text-muted fw-bold text-decoration-none p-0 w-100 text-start" @id(IdHeaderName, "onclick")>
-                                                @if(shared.format.TeamEncounter.isTeam(comp.typ)){ @gM("+team_name_header") }else if(isDoubleComp){ @gM("+double_name_header") }else{ @gM("+name_header") } @sortIcon("name", sortCol, sortAsc)
+                                                @if(shared.format.TeamEncounter.isTeam(comp.typ)){ @gMP("team_name_header") }else if(isDoubleComp){ @gMP("double_name_header") }else{ @gMP("name_header") } @sortIcon("name", sortCol, sortAsc)
                                             </button>
                                         </th>
                                         <th>
                                             <button class="btn btn-link btn-sm text-muted fw-bold text-decoration-none p-0 w-100 text-start" @id(IdHeaderClub, "onclick")>
-                                                @if(isDoubleComp){ @gM("+double_club_header") }else{ @gM("+club_header") } @sortIcon("club", sortCol, sortAsc)
+                                                @if(isDoubleComp){ @gMP("double_club_header") }else{ @gMP("club_header") } @sortIcon("club", sortCol, sortAsc)
                                             </button>
                                         </th>
                                         <th class="text-center" style="width: 100px;">
                                             <button class="btn btn-link btn-sm text-muted fw-bold text-decoration-none p-0 w-100 text-center" @id(IdHeaderTtr, "onclick")>
-                                                @if(shared.format.TeamEncounter.isTeam(comp.typ)){ @gM("+team_ttr_header") }else if(isDoubleComp){ @gM("+double_ttr_header") }else{ @gM("+ttr_header") } @sortIcon("ttr", sortCol, sortAsc)
+                                                @if(shared.format.TeamEncounter.isTeam(comp.typ)){ @gMP("team_ttr_header") }else if(isDoubleComp){ @gMP("double_ttr_header") }else{ @gMP("ttr_header") } @sortIcon("ttr", sortCol, sortAsc)
                                             </button>
                                         </th>
                                         @if(!isDoubleComp) {
                                             <th class="text-center" style="width: 80px;">
                                                 <button class="btn btn-link btn-sm text-muted fw-bold text-decoration-none p-0 w-100 text-center" @id(IdHeaderYear, "onclick")>
-                                                    @gM("+year_header") @sortIcon("year", sortCol, sortAsc)
+                                                    @gMP("year_header") @sortIcon("year", sortCol, sortAsc)
                                                 </button>
                                             </th>
                                         }
@@ -186,7 +186,7 @@
                                 </thead>
                                 <tbody>
                                     @if(participants.isEmpty) {
-                                        <tr><td colspan="@if(isDoubleComp){4}else{5}" class="text-center py-3 text-muted">@gM("+no_participants")</td></tr>
+                                        <tr><td colspan="@if(isDoubleComp){4}else{5}" class="text-center py-3 text-muted">@gMP("no_participants")</td></tr>
                                     }
                                     @participants.map { p =>
                                         <tr>

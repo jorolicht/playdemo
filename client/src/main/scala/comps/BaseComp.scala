@@ -30,9 +30,21 @@ abstract class BaseComp(using fn: FullName):
   def renderAsync(param: String = ""): Future[Boolean] = Future(true)
   def handleEvent(elem: org.scalajs.dom.raw.HTMLElement, event: org.scalajs.dom.Event): Unit = {}
   
-  def gM(key: String, inserts: String*)  = 
-    if key.startsWith("+") then 
-      Messages.getMsg(s"${name}.${key.drop(1)}", inserts*)
-    else  
-      Messages.getMsg(key, inserts*)
+  /**
+   * Allgemeiner Meldungstext (wie [[base.Messages.gM]]); hier verfügbar, damit Templates, die das Seiten-Objekt
+   * importieren (z. B. `@import pages.Stage.StageAdmin.*`), ihn ohne weiteren Import nutzen können.
+   *
+   * @param key     Schlüssel, z. B. "btn.save"
+   * @param inserts Werte für {0}, {1} …
+   */
+  def gM(key: String, inserts: String*): String = Messages.gM(key, inserts*)
+
+  /**
+   * Meldungstext dieser Seite bzw. Komponente: Schlüssel "<name>.<key>", z. B. in StageAdmin der Schlüssel "round.101"
+   * → "StageAdmin.round.101". Ersetzt die frühere Schreibweise mit vorangestelltem "+" in gM.
+   *
+   * @param key     Schlüssel ohne Seitennamen
+   * @param inserts Werte für {0}, {1} …
+   */
+  def gMP(key: String, inserts: String*): String = Messages.getMsg(s"${name}.${key}", inserts*)
   def getErr(err: AppError) = Messages.getErr(err)

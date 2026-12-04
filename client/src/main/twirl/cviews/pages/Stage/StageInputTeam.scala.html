@@ -14,7 +14,7 @@
     @defining(enc.exists(_.lineup(side).done)) { done =>
         @defining(noAccess || m.stNoA.isNN || m.stNoB.isNN || m.stNoA.isBye || m.stNoB.isBye || m.status == MEntry.MS_FIX) { dis =>
             <button class="btn btn-sm @if(done){btn-outline-success}else{btn-outline-secondary} ms-2 py-0 d-print-none"
-                    title="@gM("+lineup")"
+                    title="@gMP("lineup")"
                     @id(LineupBtn, "onclick", s"${m.gameNo}_$side")
                     @if(dis){disabled}>
                 <i class="bi @if(done){bi-person-check}else{bi-person-lines-fill}"></i>
@@ -27,13 +27,13 @@
     @defining(enc.exists(TeamEncounter.isStarted)) { started =>
         @defining(enc.exists(e => e.lineupA.done && e.lineupB.done)) { lineupsDone =>
             @if(started) {
-                <span class="badge bg-success-subtle text-success border" title="@gM("+started")"><i class="bi bi-play-fill"></i></span>
+                <span class="badge bg-success-subtle text-success border" title="@gMP("started")"><i class="bi bi-play-fill"></i></span>
             } else {
                 <button class="btn btn-sm @if(lineupsDone){btn-success}else{btn-outline-secondary} py-0 d-print-none"
-                        title="@gM("+start_hint")"
+                        title="@gMP("start_hint")"
                         @id(TeamStartBtn, "onclick", m.gameNo.toString)
                         @if(disabledRow || !lineupsDone){disabled}>
-                    @gM("+start")
+                    @gMP("start")
                 </button>
             }
         }
@@ -42,10 +42,10 @@
 
 @gameStatus(e: Encounter, g: SubGame) = @{
     g.status match {
-        case MEntry.MS_BLOCK if e.lineupA.done && e.lineupB.done && !TeamEncounter.isStarted(e) => gM("+game_not_started")
-        case MEntry.MS_BLOCK => gM("+game_blocked")
-        case MEntry.MS_SKIP  => gM("+game_skipped")
-        case MEntry.MS_FIX   => gM("+game_walkover")
+        case MEntry.MS_BLOCK if e.lineupA.done && e.lineupB.done && !TeamEncounter.isStarted(e) => gMP("game_not_started")
+        case MEntry.MS_BLOCK => gMP("game_blocked")
+        case MEntry.MS_SKIP  => gMP("game_skipped")
+        case MEntry.MS_FIX   => gMP("game_walkover")
         case _               => ""
     }
 }
@@ -59,17 +59,17 @@
             <thead class="table-light small">
                 <tr>
                     <th style="width: 40px;"></th>
-                    @if(isGroup) { <th style="width: 70px;" class="text-center">@gM("+group")</th> }
-                    <th class="text-end" style="width: 260px;">@gM("+team_a")</th>
+                    @if(isGroup) { <th style="width: 70px;" class="text-center">@gMP("group")</th> }
+                    <th class="text-end" style="width: 260px;">@gMP("team_a")</th>
                     <th style="width: 80px;" class="text-center"></th>
-                    <th class="text-start" style="width: 260px;">@gM("+team_b")</th>
-                    <th style="width: 60px;" class="text-center">@gM("+no")</th>
-                    <th style="width: 80px;" class="text-center">@gM("+table")</th>
+                    <th class="text-start" style="width: 260px;">@gMP("team_b")</th>
+                    <th style="width: 60px;" class="text-center">@gMP("no")</th>
+                    <th style="width: 80px;" class="text-center">@gMP("table")</th>
                     @for(i <- 1 to noSetCols) {
                         <th style="width: 50px;" class="text-center">@base.SportText.level("set").one @i</th>
                     }
-                    <th style="width: 90px;" class="text-center">@gM("+result")</th>
-                    <th style="width: 120px;" class="text-center d-print-none">@gM("+actions")</th>
+                    <th style="width: 90px;" class="text-center">@gMP("result")</th>
+                    <th style="width: 120px;" class="text-center d-print-none">@gMP("actions")</th>
                 </tr>
             </thead>
             <tbody>
@@ -81,7 +81,7 @@
                         <tr id="row-@m.gameNo" class="table-group-divider">
                             <td class="text-center">
                                 @if(enc.exists(_.games.nonEmpty)) {
-                                    <button class="btn btn-link btn-sm p-0 text-secondary" @id(TngBtn, "onclick", m.gameNo.toString) title="@gM("+toggle_games")">
+                                    <button class="btn btn-link btn-sm p-0 text-secondary" @id(TngBtn, "onclick", m.gameNo.toString) title="@gMP("toggle_games")">
                                         <i class="bi @if(isOpen){bi-caret-down-fill}else{bi-caret-right-fill}" id="tng-icon-@m.gameNo"></i>
                                     </button>
                                 }
@@ -120,7 +120,7 @@
                                         @{ if (games != (0, 0) || m.finished) s"${games._1}:${games._2}" else "" }
                                     </span>
                                     @if(m.finished && m.tieBreakWinner != 0) {
-                                        <div class="small text-muted">@gM("+tiebreak", base.SportText.level("set").plural, base.SportText.level("ball").plural)</div>
+                                        <div class="small text-muted">@gMP("tiebreak", base.SportText.level("set").plural, base.SportText.level("ball").plural)</div>
                                     }
                                 </td>
                             }
@@ -128,7 +128,7 @@
                             }
                             <td class="text-center d-print-none">
                                 <div class="btn-group btn-group-sm">
-                                <button class="btn btn-outline-primary" @id(TeamSchiriBtn, "onclick", m.gameNo.toString) title="@gM("+print_sheets")"
+                                <button class="btn btn-outline-primary" @id(TeamSchiriBtn, "onclick", m.gameNo.toString) title="@gMP("print_sheets")"
                                         @if(m.stNoA.isNN || m.stNoB.isNN || m.stNoA.isBye || m.stNoB.isBye){disabled}>
                                     <i class="bi bi-printer"></i>
                                 </button>
@@ -183,7 +183,7 @@
                                         </td>
                                         <td class="text-center d-print-none">
                                             <div class="btn-group btn-group-sm">
-                                                <button class="btn btn-outline-info" @id(TeamInfoBtn, "onclick", s"${m.gameNo}_${g.no}") title="@gM("+info")">
+                                                <button class="btn btn-outline-info" @id(TeamInfoBtn, "onclick", s"${m.gameNo}_${g.no}") title="@gMP("info")">
                                                     <i class="bi bi-info-circle"></i>
                                                 </button>
                                                 <button class="btn btn-outline-danger" @id(TeamDelBtn, "onclick", s"${m.gameNo}_${g.no}")

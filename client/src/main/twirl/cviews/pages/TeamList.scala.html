@@ -7,15 +7,15 @@
 
 <div class="container mt-4 mb-5">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="h5 mb-0"><i class="bi bi-diagram-2 me-2"></i>@gM("+title")</h3>
+        <h3 class="h5 mb-0"><i class="bi bi-diagram-2 me-2"></i>@gMP("title")</h3>
         <button class="btn btn-sm btn-outline-primary" @id(BtnAddPlayer, "onclick")
                 @if(!base.Global.hasTourneyAccess(services.TourneyDB.tourney)){disabled}>
-            <i class="bi bi-person-plus me-1"></i>@gM("+add_player")
+            <i class="bi bi-person-plus me-1"></i>@gMP("add_player")
         </button>
     </div>
 
     @if(sections.isEmpty) {
-        <div class="text-center py-5 text-muted">@gM("+no_competitions")</div>
+        <div class="text-center py-5 text-muted">@gMP("no_competitions")</div>
     }
 
     @sections.map { sec =>
@@ -23,9 +23,9 @@
             <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
                 <span class="fw-bold">@sec.comp.name</span>
                 <div class="d-flex align-items-center gap-2">
-                    <span class="badge bg-secondary rounded-pill">@sec.rows.length @gM("+teams_suffix")</span>
+                    <span class="badge bg-secondary rounded-pill">@sec.rows.length @gMP("teams_suffix")</span>
                     <button class="btn btn-sm btn-light" @id(BtnAddTeam, "onclick", sec.comp.id.value.toString) @if(sec.locked){disabled}>
-                        <i class="bi bi-plus-lg me-1"></i>@gM("+add_team")
+                        <i class="bi bi-plus-lg me-1"></i>@gMP("add_team")
                     </button>
                 </div>
             </div>
@@ -34,17 +34,17 @@
                     <table class="table table-hover table-sm mb-0 align-middle">
                         <thead class="table-light">
                             <tr class="small text-muted text-uppercase">
-                                <th class="ps-3" style="width: 70px;">@gM("+no_header")</th>
-                                <th>@gM("+name_header")</th>
-                                <th>@gM("+club_header")</th>
-                                <th>@gM("+players_header")</th>
-                                <th class="text-center" style="width: 80px;">@gM("+ttr_header")</th>
-                                <th class="text-end pe-3" style="width: 90px;">@gM("+action_header")</th>
+                                <th class="ps-3" style="width: 70px;">@gMP("no_header")</th>
+                                <th>@gMP("name_header")</th>
+                                <th>@gMP("club_header")</th>
+                                <th>@gMP("players_header")</th>
+                                <th class="text-center" style="width: 80px;">@gMP("ttr_header")</th>
+                                <th class="text-end pe-3" style="width: 90px;">@gMP("action_header")</th>
                             </tr>
                         </thead>
                         <tbody>
                             @if(sec.rows.isEmpty) {
-                                <tr><td colspan="6" class="text-center py-4 text-muted">@gM("+no_teams")</td></tr>
+                                <tr><td colspan="6" class="text-center py-4 text-muted">@gMP("no_teams")</td></tr>
                             }
                             @sec.rows.map { row =>
                                 <tr>
@@ -56,21 +56,21 @@
                                             @if(i < sec.cfg.teamSize) {
                                                 <span class="badge bg-primary me-1">@pName</span>
                                             } else {
-                                                <span class="badge bg-secondary me-1" title="@gM("+reserve")">@pName (@gM("+reserve_short"))</span>
+                                                <span class="badge bg-secondary me-1" title="@gMP("reserve")">@pName (@gMP("reserve_short"))</span>
                                             }
                                         }
                                         @if(row.players.length < sec.cfg.teamSize) {
-                                            <span class="badge bg-warning text-dark">@gM("+incomplete")</span>
+                                            <span class="badge bg-warning text-dark">@gMP("incomplete")</span>
                                         }
                                     </td>
                                     <td class="text-center">@if(row.rating > 0){@row.rating}else{-}</td>
                                     <td class="text-end pe-3 text-nowrap">
-                                        <button class="btn btn-link btn-sm p-0 me-2" title="@gM("+edit_team")"
+                                        <button class="btn btn-link btn-sm p-0 me-2" title="@gMP("edit_team")"
                                                 @id(BtnEditTeam, "onclick", s"${sec.comp.id.value}_${row.team.id}")
                                                 @if(!base.Global.hasTourneyAccess(services.TourneyDB.tourney)){disabled}>
                                             <i class="bi bi-pencil"></i>
                                         </button>
-                                        <button class="btn btn-link btn-sm text-danger p-0" title="@gM("+delete_title")"
+                                        <button class="btn btn-link btn-sm text-danger p-0" title="@gMP("delete_title")"
                                                 @id(BtnDeleteTeam, "onclick", s"${sec.comp.id.value}_${row.team.id}")
                                                 @if(sec.locked){disabled}>
                                             <i class="bi bi-trash"></i>

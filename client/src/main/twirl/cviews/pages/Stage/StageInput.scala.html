@@ -249,17 +249,17 @@
                     if (stage.isKoStage) {
                         val (finalMatches, otherMatches) = matches.partition(m => m._1.round == 0 || m._1.round == 1)
                         val otherSections = otherMatches.groupBy(_._1.round).map { case (r, mList) =>
-                            val localized = gM(s"+round.$r")
-                            val title = if (localized == s"StageInput.round.$r") gM("+round.default", r.toString) else localized
+                            val localized = gMP(s"round.$r")
+                            val title = if (localized == s"StageInput.round.$r") gMP("round.default", r.toString) else localized
                             (r, title, mList, r)
                         }.toSeq
-                        val mergedSectionOpt = if (finalMatches.nonEmpty) Some((1, gM("+round.final_combo"), finalMatches, 1)) else None
+                        val mergedSectionOpt = if (finalMatches.nonEmpty) Some((1, gMP("round.final_combo"), finalMatches, 1)) else None
                         val allSections = otherSections ++ mergedSectionOpt
                         // Verliererrunde (Doppeltes K.-o.): Runden 101 … aufsteigend, danach Finale (150/151)
                         if (stage.stageConfig == StageConfig.DEL) allSections.sortBy(_._4) else allSections.sortBy(-_._4)
                     } else {
                         matches.groupBy(_._1.round).toSeq.sortBy(_._1).map { case (r, mList) =>
-                            (r, gM("+round.default", r.toString), mList, r)
+                            (r, gMP("round.default", r.toString), mList, r)
                         }
                     }
                 }) { roundSections =>

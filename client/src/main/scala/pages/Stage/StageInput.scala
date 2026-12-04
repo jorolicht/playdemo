@@ -120,8 +120,8 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
    * @return Name für die Anzeige
    */
   def formatSnoName(sno: SNO, pants: Seq[Pant]): String =
-    if (sno.isNN) gM("+not_determined")
-    else if (sno.isBye) gM("+bye")
+    if (sno.isNN) gMP("not_determined")
+    else if (sno.isBye) gMP("bye")
     else
       pants.find(_.id == sno) match
         case Some(p) if sno.isTeam => p.name
@@ -157,8 +157,8 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
   def fullSnoName(sno: SNO, pants: Seq[Pant]): String =
     val players = services.TourneyDB.tourney.players
     def full(id: PlayerId) = players.find(pl => pl != null && pl.id == id).map(pl => shared.utils.PlayerName.full(pl.lastName, pl.firstName))
-    if (sno.isNN) gM("+not_determined")
-    else if (sno.isBye) gM("+bye")
+    if (sno.isNN) gMP("not_determined")
+    else if (sno.isBye) gMP("bye")
     else if (sno.isTeam) pants.find(_.id == sno).map(_.name).getOrElse(sno.toString)
     else if (sno.isDouble) {
       val (a, b) = sno.doubleId
@@ -177,7 +177,7 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
   def formatPlayerSno(sno: SNO): String =
     val players = services.TourneyDB.tourney.players
     def last(id: PlayerId) = players.find(_.id == id).map(_.lastName).getOrElse(s"[${id.value}]")
-    if (sno.isNN) gM("+player_missing")
+    if (sno.isNN) gMP("player_missing")
     else if (sno.isDouble) { val (a, b) = sno.doubleId; s"${last(a)}/${last(b)}" }
     else players.find(_.id == sno.singleId).map(_.displayName).getOrElse(sno.toString)
 
@@ -209,7 +209,7 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
    */
   private def saveTeamChange(stage: Stage, res: Either[AppError, List[Int]]): Unit =
     res match
-      case Left(err) => DlgMsgbox.showError(err, gM("+team_error"))
+      case Left(err) => DlgMsgbox.showError(err, gMP("team_error"))
       case Right(_) =>
         services.TourneyDB.tourney.updateStage(stage) match
           case Right(updated) =>
@@ -288,9 +288,9 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
         val pants = comp.pants1Stage.toSeq
         val pos   = cfg.games.lift(no - 1).map(c => s" (${c.home}–${c.away})").getOrElse("")
         val status = g.status match
-          case MEntry.MS_BLOCK => gM("+game_blocked")
-          case MEntry.MS_SKIP  => gM("+game_skipped")
-          case MEntry.MS_FIX   => gM("+game_walkover")
+          case MEntry.MS_BLOCK => gMP("game_blocked")
+          case MEntry.MS_SKIP  => gMP("game_skipped")
+          case MEntry.MS_FIX   => gMP("game_walkover")
           case MEntry.MS_FIN   => "Beendet"
           case _               => "Bereit"
         def orDash(s: String) = if (s == null || s.trim.isEmpty) "-" else s
@@ -303,7 +303,7 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
              |Tisch:          ${orDash(g.playfield)}
              |Status:         $status
              |Sätze:          ${g.sets._1}:${g.sets._2} (Satzstände: ${orDash(g.result.replace("·", ", "))})""".stripMargin
-        DlgMsgbox.show(body, gM("+sub_info_title", s"$gameNo.$no"), List(shared.BoxButton.Ok))
+        DlgMsgbox.show(body, gMP("sub_info_title", s"$gameNo.$no"), List(shared.BoxButton.Ok))
       }
     }
 
@@ -577,10 +577,10 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
         import shared.BoxButton
 
         val isTeam = TeamEncounter.isTeam(comp.typ)
-        val lbHint = if (lbAffected(stage, gameNo)) " " + gM("+de_reset_warning") else ""
+        val lbHint = if (lbAffected(stage, gameNo)) " " + gMP("de_reset_warning") else ""
         DlgMsgbox.show(
-          (if (isTeam) gM("+delete_team_confirm") else "Möchten Sie das Ergebnis dieses Spiels wirklich löschen?") + lbHint,
-          if (isTeam) gM("+delete_team_title") else "Spielergebnis löschen",
+          (if (isTeam) gMP("delete_team_confirm") else "Möchten Sie das Ergebnis dieses Spiels wirklich löschen?") + lbHint,
+          if (isTeam) gMP("delete_team_title") else "Spielergebnis löschen",
           List(BoxButton.Yes, BoxButton.No)
         ).map {
           case BoxButton.Yes =>

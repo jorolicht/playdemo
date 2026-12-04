@@ -82,10 +82,10 @@
 
 <div class="card shadow-sm">
     <div class="card-body">
-        <h5 class="card-title mb-4 border-bottom pb-2 text-secondary">@gM("+title", stage.name)</h5>
+        <h5 class="card-title mb-4 border-bottom pb-2 text-secondary">@gMP("title", stage.name)</h5>
 
         @if(swissState.swPants.isEmpty) {
-            <div class="text-center py-5 text-muted italic">@gM("+no_results")</div>
+            <div class="text-center py-5 text-muted italic">@gMP("no_results")</div>
         } else {
             @defining(if (stage.matches.isEmpty) 0 else stage.matches.collect { case m: MEntrySw => m.round }.maxOption.getOrElse(0)) { maxRound =>
                 <ul class="nav nav-tabs mb-4 d-print-none" id="swissResultTabs" role="tablist">
@@ -125,7 +125,7 @@
                                 <thead class="table-light small">
                                     <tr>
                                         <th class="ps-3 text-center" style="width: 60px;">@gM("results.thPlace")</th>
-                                        <th>@gM("+name_header")</th>
+                                        <th>@gMP("name_header")</th>
                                         <th class="text-center" style="width: 120px;">@base.SportText.level("match").plural (S:N)</th>
                                         <th class="text-center" style="width: 120px;">@base.SportText.level("set").plural</th>
                                         <th class="text-center" style="width: 120px;">Buchholz</th>
@@ -166,7 +166,7 @@
 
                 <div class="mt-4 pt-3 border-top d-flex justify-content-between d-print-none">
                     <button class="btn btn-outline-primary" onclick="window.print()">
-                        <i class="bi bi-printer me-1"></i>@gM("+btn_print")
+                        <i class="bi bi-printer me-1"></i>@gMP("btn_print")
                     </button>
                     @if(!cert) {
                     <div class="d-flex">
@@ -174,9 +174,9 @@
                             <i class="bi bi-play-circle" aria-hidden="true"></i>
                             @gM("StageDraw.btn_start_round", (maxRound + 1).toString)
                         </button>
-                        <span class="text-muted mx-2 align-self-center">@gM("+or")</span>
+                        <span class="text-muted mx-2 align-self-center">@gMP("or")</span>
                         <button class="btn btn-mv-search" @id(FinalizeCompBtn, "onclick") @if(!canFinalize){disabled}>
-                            <i class="bi bi-lock me-1"></i>@gM("+btn_finalize")
+                            <i class="bi bi-lock me-1"></i>@gMP("btn_finalize")
                         </button>
                     </div>
                     }

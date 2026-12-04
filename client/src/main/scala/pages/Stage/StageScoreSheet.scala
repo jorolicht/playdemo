@@ -269,7 +269,7 @@ object StageScoreSheet extends BasePage with JsWrapper:
    */
   def getPlayerInfo(sno: SNO, pants: Seq[Pant]): (String, String, String) =
     if (sno.isNN) ("", "", "")
-    else if (sno.isBye) (gM("+bye"), "", "")
+    else if (sno.isBye) (gM("bye"), "", "")   // allgemeiner Schlüssel „Freilos“
     else
       pants.find(_.id == sno) match
         case Some(p) =>

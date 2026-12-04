@@ -54,9 +54,9 @@ object StageDraw extends BasePage with JsWrapper:
     if (stage.isLinked) Right(stage)
     else stage.stageConfig match
       case StageConfig.DRR =>
-        services.TourneyDB.tourney.addLinkedStage(stage, LinkKind.DRR, gM("+drr_first", stage.name), gM("+drr_second", stage.name)).map(_._1)
+        services.TourneyDB.tourney.addLinkedStage(stage, LinkKind.DRR, gMP("drr_first", stage.name), gMP("drr_second", stage.name)).map(_._1)
       case StageConfig.DE =>
-        services.TourneyDB.tourney.addLinkedStage(stage, LinkKind.DE, gM("+de_first", stage.name), gM("+de_second", stage.name)).map(_._1)
+        services.TourneyDB.tourney.addLinkedStage(stage, LinkKind.DE, gMP("de_first", stage.name), gMP("de_second", stage.name)).map(_._1)
       case _ => Right(stage)
 
   def canEditDraw(stage: Stage): Boolean =
@@ -90,7 +90,7 @@ object StageDraw extends BasePage with JsWrapper:
             case StageData.KnockoutStage(_) if r.stageConfig == StageConfig.DEL =>
               // Verliererrunde: keine eigene Auslosung, sie wird aus den Ergebnissen der Gewinnerrunde befüllt
               setMain(cviews.comps.html.StageLayout(r, "DRW")(play.twirl.api.Html(
-                s"""<div class="alert alert-info py-2 small"><i class="bi bi-link-45deg me-1"></i>${gM("+de_partner")}</div>""")))
+                s"""<div class="alert alert-info py-2 small"><i class="bi bi-link-45deg me-1"></i>${gMP("de_partner")}</div>""")))
               true
             case StageData.KnockoutStage(state) =>
               val g = Group(1, state.size, 1, "KO-Baum (Setzung)", r.noWinSets)

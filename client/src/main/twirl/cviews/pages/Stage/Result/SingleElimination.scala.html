@@ -9,8 +9,8 @@
 @pants = @{ compOpt.map(_.pants1Stage.toSeq).getOrElse(Seq.empty) }
 
 @getPlayerName(sno: SNO) = @{
-    if (sno.isNN) gM("+tbd")
-    else if (sno.isBye) gM("+bye")
+    if (sno.isNN) gMP("tbd")
+    else if (sno.isBye) gMP("bye")
     else pants.find(_.id == sno).map(_.name).getOrElse(sno.toString)
 }
 
@@ -47,15 +47,15 @@
 
 @getRoundName(roundNo: Int) = @{
     roundNo match {
-        case 0 => gM("+round_3rd")
-        case 1 => if (stage.isPrimary) gM("+round_wb_final") else gM("+round_final")
-        case 2 => gM("+round_semi")
-        case 3 => gM("+round_quarter")
-        case 4 => gM("+round_last16")
-        case 5 => gM("+round_last32")
-        case 6 => gM("+round_last64")
-        case 7 => gM("+round_last128")
-        case _ => gM("+round_n", (maxRound - roundNo + 1).toString)
+        case 0 => gMP("round_3rd")
+        case 1 => if (stage.isPrimary) gMP("round_wb_final") else gMP("round_final")
+        case 2 => gMP("round_semi")
+        case 3 => gMP("round_quarter")
+        case 4 => gMP("round_last16")
+        case 5 => gMP("round_last32")
+        case 6 => gMP("round_last64")
+        case 7 => gMP("round_last128")
+        case _ => gMP("round_n", (maxRound - roundNo + 1).toString)
     }
 }
 
@@ -70,7 +70,7 @@
             </div>
         }
         <div class="bracket-match-header">
-            <span>@{if(isThirdPlace) gM("+round_3rd") else s"Spiel ${m.gameNo}"}</span>
+            <span>@{if(isThirdPlace) gMP("round_3rd") else s"Spiel ${m.gameNo}"}</span>
             <span class="badge @{m.status match {
                 case MEntry.MS_FIN | MEntry.MS_FIX => "bg-success"
                 case MEntry.MS_RUN => "bg-warning text-dark animate-pulse"
@@ -78,10 +78,10 @@
                 case _ => "bg-light text-dark border"
             }}">
                 @{m.status match {
-                    case MEntry.MS_FIN | MEntry.MS_FIX => gM("+status_finished")
-                    case MEntry.MS_RUN => gM("+status_running")
-                    case MEntry.MS_READY => gM("+status_ready")
-                    case _ => gM("+status_open")
+                    case MEntry.MS_FIN | MEntry.MS_FIX => gMP("status_finished")
+                    case MEntry.MS_RUN => gMP("status_running")
+                    case MEntry.MS_READY => gMP("status_ready")
+                    case _ => gMP("status_open")
                 }}
             </span>
         </div>
@@ -119,7 +119,7 @@
 
 <div class="card shadow-sm">
     <div class="card-body">
-        <h5 class="card-title mb-4 border-bottom pb-2 text-secondary">@gM("+title", stage.name)</h5>
+        <h5 class="card-title mb-4 border-bottom pb-2 text-secondary">@gMP("title", stage.name)</h5>
         
         <div class="tournament-container" id="tournamentContainer">
             <!-- Navigation Buttons -->
@@ -159,19 +159,19 @@
 
         <div class="mt-4 pt-3 border-top d-flex justify-content-between d-print-none">
             <button class="btn btn-outline-primary" onclick="window.print()">
-                <i class="bi bi-printer me-1"></i>@gM("+btn_print")
+                <i class="bi bi-printer me-1"></i>@gMP("btn_print")
             </button>
             @if(stage.isPrimary && !cert) {
-            <div class="text-muted small align-self-center"><i class="bi bi-link-45deg me-1"></i>@gM("+de_primary_hint")</div>
+            <div class="text-muted small align-self-center"><i class="bi bi-link-45deg me-1"></i>@gMP("de_primary_hint")</div>
             }
             @if(!cert && !stage.isPrimary) {
             <div class="d-flex">
                 <button class="btn btn-mv-tourney" @id(NextStageBtn, "onclick") @if(!pages.Stage.StageResult.hasResults(stage)){disabled}>
-                    @gM("+btn_next") <i class="bi bi-arrow-right ms-1"></i>
+                    @gMP("btn_next") <i class="bi bi-arrow-right ms-1"></i>
                 </button>
-                <span class="text-muted mx-2 align-self-center">@gM("+or")</span>
+                <span class="text-muted mx-2 align-self-center">@gMP("or")</span>
                 <button class="btn btn-mv-search" @id(FinalizeCompBtn, "onclick") @if(!canFinalize){disabled}>
-                    <i class="bi bi-lock me-1"></i>@gM("+btn_finalize")
+                    <i class="bi bi-lock me-1"></i>@gMP("btn_finalize")
                 </button>
             </div>
             }

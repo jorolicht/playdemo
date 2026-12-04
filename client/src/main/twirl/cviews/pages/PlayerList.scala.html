@@ -8,8 +8,8 @@
 <div class="container mt-4 mb-5">
     <div class="card shadow-sm">
         <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-            <h3 class="h5 mb-0"><i class="bi bi-people me-2"></i>@gM("+title")</h3>
-            <span class="badge bg-secondary rounded-pill">@rows.length @gM("+players_suffix")</span>
+            <h3 class="h5 mb-0"><i class="bi bi-people me-2"></i>@gMP("title")</h3>
+            <span class="badge bg-secondary rounded-pill">@rows.length @gMP("players_suffix")</span>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -18,31 +18,31 @@
                         <tr class="small text-muted text-uppercase">
                             <th class="ps-3" style="width: 80px;">
                                 <button class="btn btn-link btn-sm text-muted fw-bold text-decoration-none p-0 w-100 text-start" @id(IdHeaderId, "onclick")>
-                                    @gM("+player_id") @sortIcon("id", sortCol, sortAsc)
+                                    @gMP("player_id") @sortIcon("id", sortCol, sortAsc)
                                 </button>
                             </th>
                             <th>
                                 <button class="btn btn-link btn-sm text-muted fw-bold text-decoration-none p-0 w-100 text-start" @id(IdHeaderName, "onclick")>
-                                    @gM("+name_header") @sortIcon("name", sortCol, sortAsc)
+                                    @gMP("name_header") @sortIcon("name", sortCol, sortAsc)
                                 </button>
                             </th>
                             <th>
                                 <button class="btn btn-link btn-sm text-muted fw-bold text-decoration-none p-0 w-100 text-start" @id(IdHeaderClub, "onclick")>
-                                    @gM("+club_header") @sortIcon("club", sortCol, sortAsc)
+                                    @gMP("club_header") @sortIcon("club", sortCol, sortAsc)
                                 </button>
                             </th>
                             <th class="text-center" style="width: 80px;">
                                 <button class="btn btn-link btn-sm text-muted fw-bold text-decoration-none p-0 w-100 text-center" @id(IdHeaderTtr, "onclick")>
-                                    @gM("+ttr_header") @sortIcon("ttr", sortCol, sortAsc)
+                                    @gMP("ttr_header") @sortIcon("ttr", sortCol, sortAsc)
                                 </button>
                             </th>
-                            <th>@gM("+comp_header")</th>
-                            <th class="text-end pe-3" style="width: 80px;">@gM("+action_header")</th>
+                            <th>@gMP("comp_header")</th>
+                            <th class="text-end pe-3" style="width: 80px;">@gMP("action_header")</th>
                         </tr>
                     </thead>
                     <tbody>
                         @if(rows.isEmpty) {
-                            <tr><td colspan="6" class="text-center py-4 text-muted italic">@gM("+no_players")</td></tr>
+                            <tr><td colspan="6" class="text-center py-4 text-muted italic">@gMP("no_players")</td></tr>
                         }
                         @rows.map { row =>
                             <tr>
@@ -61,7 +61,7 @@
                                 </td>
                                 <td class="text-end pe-3">
                                     <button class="btn btn-link btn-sm text-danger p-0 delete-player-btn"
-                                            title="@gM("+remove")"
+                                            title="@gMP("remove")"
                                             @id(BtnDeletePlayer, "onclick", row.player.id.value.toString)
                                             data-player-id="@row.player.id.value"
                                             @if(!base.Global.hasTourneyAccess(services.TourneyDB.tourney)){disabled}>

@@ -51,7 +51,16 @@ object Messages extends JsWrapper with ComWrapper:
       m
     catch { case _: Throwable => error(s"getMsg -> key:${key} args:${args.mkString(":")} not found"); key }
 
-  def gM(key: String, inserts: String*): String = getMsg(key, inserts*)
+  /**
+   * Allgemeiner Meldungstext. Seitenbezogene Texte über `gMP` der Seite bzw. Komponente (comps.BaseComp); ein
+   * Schlüssel mit "+" (frühere Schreibweise) wird hier nicht aufgelöst und als Warnung gemeldet.
+   *
+   * @param key     Schlüssel, z. B. "btn.save"
+   * @param inserts Werte für {0}, {1} …
+   */
+  def gM(key: String, inserts: String*): String =
+    if key.startsWith("+") then warn(s"gM -> Seitenschlüssel '$key' ohne Seite; gMP verwenden")
+    getMsg(key, inserts*)
 
 
   /** getErr

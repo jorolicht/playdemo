@@ -9,27 +9,27 @@
 
 <div class="card mt-4">
     <div class="card-body">
-      <h5 class="card-title">@gM("+title.UserId", user.id.toString)</h5>
+      <h5 class="card-title">@gMP("title.UserId", user.id.toString)</h5>
       <div class="card mt-4">
         <div class="card-body">
-          <h5 class="card-title">@gM("+title.SendMsg")</h5>
+          <h5 class="card-title">@gMP("title.SendMsg")</h5>
             <div class="col-5">
             <div class="input-group mb-2">
-              <span class="input-group-text">@gM("+lbl.Rcv")</span>
+              <span class="input-group-text">@gMP("lbl.Rcv")</span>
               <input type="text" class="form-control" @plh("RcvIdExample")>
             </div>
             </div>
             <div class="input-group mb-2">
-              <span class="input-group-text">@gM("+lbl.Msg")</span>
+              <span class="input-group-text">@gMP("lbl.Msg")</span>
               <input type="text" class="form-control" @plh("sendMsgExample")>
-              <button @id(sendId) class="btn btn-outline-secondary" type="button">@gM("+btn.send")</button>  
+              <button @id(sendId) class="btn btn-outline-secondary" type="button">@gMP("btn.send")</button>  
             </div>
         </div>
       </div>      
 
       <div class="card mt-4">
         <div class="card-body">
-          <h5 class="card-title">@gM("+title.RcvMsgs")</h5>
+          <h5 class="card-title">@gMP("title.RcvMsgs")</h5>
             <div class="input-group mb-2">
               <textarea class="form-control" @id(rcvMsgsId) rows="6"></textarea>
             </div>

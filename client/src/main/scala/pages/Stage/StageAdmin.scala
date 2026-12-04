@@ -414,7 +414,7 @@ object StageAdmin extends BasePage with JsWrapper:
         val option = select.options.item(i + 1).asInstanceOf[dom.html.Option]
         if (option != null) {
           option.disabled = !m.isEnabled
-          val suffix = if (!m.isEnabled) s" (${gM("+not_possible")})" else ""
+          val suffix = if (!m.isEnabled) s" (${gMP("not_possible")})" else ""
           option.text = m.label + suffix
           if (!m.isEnabled) option.classList.add("text-muted")
           else option.classList.remove("text-muted")
@@ -476,7 +476,7 @@ object StageAdmin extends BasePage with JsWrapper:
         val selectedPants = allPants.filter(p => selectedSnos.contains(p.id.toString)).sortBy(-_.rating)
 
         if (selectedPants.length < 3) {
-          dom.window.alert(gM("+err_min_players"))
+          dom.window.alert(gMP("err_min_players"))
         } else {
           // Generation Logic
           r.stageConfig = cfg

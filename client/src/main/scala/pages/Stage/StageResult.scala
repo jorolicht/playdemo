@@ -305,8 +305,8 @@ object StageResult extends BasePage with JsWrapper:
           startNextSwissRound(currentStage)
         } else if (currentStage.mFinished < currentStage.mTotal) {
           // nicht alle Ergebnisse eingegeben: nur Hinweis, kein neuer Abschnitt
-          dialogs.DlgMsgbox.show(gM("+next_incomplete", currentStage.mFinished.toString, currentStage.mTotal.toString),
-            gM("+btn_next"), List(shared.BoxButton.Ok))
+          dialogs.DlgMsgbox.show(gMP("next_incomplete", currentStage.mFinished.toString, currentStage.mTotal.toString),
+            gMP("btn_next"), List(shared.BoxButton.Ok))
         } else {
           prepareSuccessor(comp, currentStage)
         }
@@ -324,7 +324,7 @@ object StageResult extends BasePage with JsWrapper:
     import scala.scalajs.concurrent.JSExecutionContext.Implicits.queue
     import shared.BoxButton
     Global.currentSelection.competition.filter(_ => canFinalize).foreach { comp =>
-      dialogs.DlgMsgbox.show(gM("+finalize_confirm", comp.name), gM("+btn_finalize"), List(BoxButton.Yes, BoxButton.No)).map {
+      dialogs.DlgMsgbox.show(gMP("finalize_confirm", comp.name), gMP("btn_finalize"), List(BoxButton.Yes, BoxButton.No)).map {
         case BoxButton.Yes =>
           // vor dem Finalisieren: danach lassen sich die Abschnitte nicht mehr ändern
           Global.currentSelection.stage.foreach(st => CompetitionInfo.setCertificateStage(st.id))
