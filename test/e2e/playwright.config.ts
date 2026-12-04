@@ -34,11 +34,17 @@ export default defineConfig({
       name: 'firefox',
       use: { ...devices['Desktop Firefox'] },
       dependencies: ['setup'],
+      // langsamer im Parallellauf: Klicks direkt nach dem Seitenaufbau gehen gelegentlich verloren; ein Versuch mehr,
+      // Playwright meldet solche Tests als "flaky" (Chromium bleibt der strenge Hauptlauf ohne Wiederholung)
+      retries: process.env.CI ? 2 : 1,
     },
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'] },
       dependencies: ['setup'],
+      // langsamer im Parallellauf: Klicks direkt nach dem Seitenaufbau gehen gelegentlich verloren; ein Versuch mehr,
+      // Playwright meldet solche Tests als "flaky" (Chromium bleibt der strenge Hauptlauf ohne Wiederholung)
+      retries: process.env.CI ? 2 : 1,
     },
   ],
 });

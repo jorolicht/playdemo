@@ -233,6 +233,7 @@ Die Testfälle sind nach **UseCases / Seiten** strukturiert und berücksichtigen
 - [x] **TC-REG-01 [🌐]:** Mailcatcher REST-API ist erreichbar und einsatzbereit.
 - [x] **TC-REG-02 [🌐]:** Passwortbasierte Registrierung (`subscriber`), Empfang der Aktivierungsmail via Mailcatcher SMTP, Verifizierung per E-Mail-Link, Auto-Login & anschließender Passwort-Login.
 - [x] **TC-REG-03 [🌐]:** Passwortlose Registrierung, E-Mail-Empfang und Aktivierung via Verifizierungslink.
+- [x] **TC-REG-06 [🌐]:** Registrierung in der englischen Oberfläche: Bestätigungsmail auf Englisch („Please confirm your email address“), Konto mit Sprache `en_US`. Deutsche Mail: Betreff „<Seitenname> – Bitte E-Mail-Adresse bestätigen“ (TC-REG-02/03).
 - [x] **TC-REG-04 [🌐]:** Registrierung legt einen Turnier-Admin (`tourney_admin`, Kontingent 0) mit automatisch vergebenem neutralem Kurznamen (`t-xxxxxxxx`) an, ohne Haken „Turniere verwalten“, Veranstalter- oder Kurzname-Feld; nach der Bestätigung aktiv (keine Freigabe).
 
 ---

@@ -59,7 +59,7 @@ test.describe('UseCase 11: Automatische Benutzer-Registrierung via Mailcatcher (
 
     // 4. Aktivierungs-E-Mail aus Mailcatcher abfangen
     const mail = await MailcatcherHelper.waitForMessage(testEmail, 15000);
-    expect(mail.subject).toContain('Willkommen bei Tourney - Bitte E-Mail bestätigen');
+    expect(mail.subject).toContain('Bitte E-Mail-Adresse bestätigen');
     expect(mail.plainBody.toLowerCase()).toContain(testEmail.split('@')[0].toLowerCase());
 
     // 5. Verifizierungs-URL aus der Mail extrahieren
@@ -112,7 +112,7 @@ test.describe('UseCase 11: Automatische Benutzer-Registrierung via Mailcatcher (
 
     // 4. E-Mail in Mailcatcher abfangen
     const mail = await MailcatcherHelper.waitForMessage(testEmail, 15000);
-    expect(mail.subject).toContain('Willkommen bei Tourney - Bitte E-Mail bestätigen');
+    expect(mail.subject).toContain('Bitte E-Mail-Adresse bestätigen');
 
     const verifyUrl = MailcatcherHelper.extractVerificationUrl(mail.plainBody);
     expect(verifyUrl).not.toBeNull();
@@ -207,4 +207,27 @@ test.describe('UseCase 11: Automatische Benutzer-Registrierung via Mailcatcher (
     const keys = execSync(`docker exec wp-cli-instance wp user meta get ${uid} pd_webauthn_keys --path=/var/www/html --allow-root`).toString();
     expect(keys.trim()).not.toBe('');
   });
+
+  test('TC-REG-06 [🌐]: Registrierung in der englischen Oberfläche: Bestätigungsmail auf Englisch', async ({ browser }) => {
+    const ctx = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'en-US' });
+    await ctx.addInitScript(() => localStorage.setItem('tourney_lang', 'en'));   // Seite ohne eigene Sprach-URL
+    const page = await ctx.newPage();
+    const testEmail = `testuser_en_${Date.now()}@example.com`;
+    const reg = new UserRegistrationPage(page);
+    await reg.goto();
+    await reg.register({ email: testEmail, password: 'Password1234!' });
+    await expect(reg.successView).toBeVisible({ timeout: 10000 });
+    const mail = await MailcatcherHelper.waitForMessage(testEmail, 15000);
+    expect(mail.subject).toContain('Please confirm your email address');
+    expect(mail.plainBody).toContain('thank you for registering');
+    const verifyUrl = MailcatcherHelper.extractVerificationUrl(mail.plainBody);
+    expect(verifyUrl).not.toBeNull();
+    const uid = verifyUrl!.match(/uid=(\d+)/);
+    if (uid) createdUserIds.push(uid[1]);
+    // Sprache am Konto gespeichert (spätere Mails, z. B. Passwort zurücksetzen über WordPress, ebenfalls englisch)
+    const locale = execSync(`docker exec wp-cli-instance wp --path=/var/www/html --allow-root user meta get ${uid![1]} locale`).toString().trim();
+    expect(locale).toBe('en_US');
+    await ctx.close();
+  });
 });
+

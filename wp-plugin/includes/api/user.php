@@ -315,9 +315,13 @@ function pd_api_register_user($request) {
 
     $verify_page_url = home_url("/verification/?uid=$user_id&hash=$hash");
     
-    $subject = "Willkommen bei Tourney - Bitte E-Mail bestätigen";
-    $message = "Hallo " . $username . ",\n\nbitte klicke auf den Link, um deinen Account zu aktivieren:\n$verify_page_url";
-    
+    // Sprache der Oberfläche beim Registrieren (Client: lang); Englisch auch am Konto speichern (get_user_locale),
+    // damit spätere Mails (z. B. Passwort zurücksetzen über WordPress) ebenfalls englisch sind
+    $lang = ($params['lang'] ?? '') === 'en' ? 'en' : 'de';
+    if ($lang === 'en') {
+        update_user_meta($user_id, 'locale', 'en_US');
+    }
+    [$subject, $message] = tourney_reg_mail($username, $verify_page_url, $lang);
     wp_mail($params['email'], $subject, $message);
 
     // WebAuthn Creation Options generieren, um direkt bei der Registrierung den Fingerabdruck abzufragen
@@ -436,6 +440,30 @@ function tourney_api_callback_user($request) {
     ];
 }
 
+
+/**
+ * Text der Mail nach der Registrierung (Link zum Bestätigen der E-Mail-Adresse).
+ *
+ * @param string $username Benutzername.
+ * @param string $link     Bestätigungslink.
+ * @param string $lang     "de" oder "en".
+ * @return array{0: string, 1: string} Betreff und Text.
+ */
+function tourney_reg_mail($username, $link, $lang) {
+    $site = wp_specialchars_decode(get_bloginfo('name'), ENT_QUOTES);
+    if ($lang === 'en') {
+        return ["$site – Please confirm your email address",
+            "Hello $username,\n\n"
+            . "thank you for registering at $site.\n"
+            . "Please open this link to confirm your email address and activate your account:\n\n$link\n\n"
+            . "If you did not register, you can ignore this email.\n"];
+    }
+    return ["$site – Bitte E-Mail-Adresse bestätigen",
+        "Hallo $username,\n\n"
+        . "vielen Dank für Ihre Registrierung bei $site.\n"
+        . "Bitte öffnen Sie diesen Link, um Ihre E-Mail-Adresse zu bestätigen und Ihr Konto freizuschalten:\n\n$link\n\n"
+        . "Falls Sie sich nicht registriert haben, ignorieren Sie diese E-Mail.\n"];
+}
 
 /**
  * Permission check callback for admin endpoints.

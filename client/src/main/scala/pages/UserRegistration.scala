@@ -60,6 +60,7 @@ object UserRegistration extends BasePage with JsWrapper with services.ComWrapper
     val data = Map(
       "email"     -> email,
       "password"  -> pwd,
+      "lang"      -> Global.lang,   // Sprache der Bestätigungsmail
       "turnstileToken" -> turnstileToken
     )
 
