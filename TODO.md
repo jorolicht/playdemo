@@ -1,6 +1,6 @@
 # TODO Liste
 
-Stand: 04.12.2026 (rolicht.de und turnier-service.info 1.5.41)
+Stand: 04.12.2026 (rolicht.de und turnier-service.info 1.5.42)
 
 Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md, Einstellungen.md, HallPlan.md, OfflineSwitching.md) sind lokale Notizen und nicht im Repository.
 
@@ -113,7 +113,7 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [ ] Plugin-Test
 
 ## Deploy
-- [x] 1.5.41 auf rolicht.de und turnier-service.info (04.12.2026)
+- [x] 1.5.42 auf rolicht.de und turnier-service.info (04.12.2026)
 - [x] Release-Skript `server/docker/prod/release.py` (Version, Historie, News, .env, Build, ZIP-Prüfung; erstmals 1.5.37)
 - [x] Prüfung nach dem Deploy in `deploy_plugin.sh` (Version, Historie, Embed-ZIP, REST, PHP-Fehler; Exit-Code 2; erstmals 1.5.40)
 - [x] Composer-Abhängigkeiten im Git (`wp-plugin/composer.json`/`composer.lock`); `packageWp` stellt `vendor` per `composer install` her und bricht ohne ab; Dev-Plugin erhält `vendor` per `syncVendor`
@@ -121,7 +121,7 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [x] Registrierungsmail in der Sprache der Oberfläche, Konto mit Sprache en_US bei Englisch (1.5.41, E2E TC-REG-06)
 - [x] E2E auch in Firefox und WebKit (`npm run test:browsers`, eine Wiederholung, als flaky gemeldet; Chromium: `npm run test:chromium`)
 - [ ] Klicks direkt nach dem Seitenaufbau gehen gelegentlich verloren (Seite wird kurz darauf erneut gezeichnet; v. a. WebKit/langsame Geräte)
-- [ ] gM/gMP: Seitenschlüssel über `gMP("…")` statt `gM("+…")` (in Arbeit)
+- [x] gM/gMP: Seitenschlüssel über `gMP("…")` statt `gM("+…")`; Prüfskript `test/check_gmp_keys.py` (läuft in release.py); dabei fehlende Texte ergänzt (1.5.42)
 - [x] Entfernen des JWT-Codes ausgeliefert (1.5.39; Routen 404, kein `firebase` mehr im Plugin)
 
 ## Sicherheit
