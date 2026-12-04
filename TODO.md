@@ -1,6 +1,6 @@
 # TODO Liste
 
-Stand: 04.12.2026 (rolicht.de und turnier-service.info 1.5.38)
+Stand: 04.12.2026 (rolicht.de und turnier-service.info 1.5.39)
 
 Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md, Einstellungen.md, HallPlan.md, OfflineSwitching.md) sind lokale Notizen und nicht im Repository.
 
@@ -113,9 +113,9 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [ ] Plugin-Test
 
 ## Deploy
-- [x] 1.5.38 auf rolicht.de und turnier-service.info (03.12.2026)
+- [x] 1.5.39 auf rolicht.de und turnier-service.info (04.12.2026)
 - [x] Release-Skript `server/docker/prod/release.py` (Version, Historie, News, .env, Build, ZIP-Prüfung; erstmals 1.5.37)
-- [ ] Nächstes Release: Entfernen des JWT-Codes (Routen `issue-jwt`/`get-jwt-token`) ausliefern
+- [x] Entfernen des JWT-Codes ausgeliefert (1.5.39; Routen 404, kein `firebase` mehr im Plugin)
 
 ## Sicherheit
 - [x] `/wp-json/batch/v1` (auch `?rest_route=/batch/`) im Reverse-Proxy ohne Anmelde-Cookie gesperrt (Scanner lösten PHP-Fatal im WordPress-Kern 7.1.5 aus; Block-Editor angemeldet weiter möglich; docker-compose.yml, beide Server 02.12.2026)
