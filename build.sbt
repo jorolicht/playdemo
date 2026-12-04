@@ -309,9 +309,7 @@ lazy val server = project
       if ((wpPluginDir / "download").exists()) {
         IO.copyDirectory(wpPluginDir / "download", dockerWpPluginDir / "download")
       }
-      if ((wpPluginDir / "vendor").exists()) {
-        IO.copyDirectory(wpPluginDir / "vendor", dockerWpPluginDir / "vendor")
-      }
+      syncVendor(wpPluginDir / "vendor", dockerWpPluginDir / "vendor")
       if ((wpPluginDir / "composer.json").exists()) {
         IO.copyFile(wpPluginDir / "composer.json", dockerWpPluginDir / "composer.json")
       }
@@ -348,6 +346,9 @@ lazy val server = project
       IO.delete(stageBase)
       IO.createDirectory(stageTourneyDir)
 
+      // PHP-Bibliotheken (Passkey, Push) genau nach composer.lock; ohne sie bräche das Plugin auf dem Server
+      ensureComposerVendor(wpPluginDir, log)
+
       // 3. PHP-, Konfigurations- und Dokumentationsdateien kopieren
       IO.copyFile(wpPluginDir / "tourney.php", stageTourneyDir / "tourney.php")
       if ((wpPluginDir / "readme.txt").exists()) {
@@ -375,9 +376,7 @@ lazy val server = project
       if ((wpPluginDir / "download").exists()) {
         IO.copyDirectory(wpPluginDir / "download", stageTourneyDir / "download")
       }
-      if ((wpPluginDir / "vendor").exists()) {
-        IO.copyDirectory(wpPluginDir / "vendor", stageTourneyDir / "vendor")
-      }
+      IO.copyDirectory(wpPluginDir / "vendor", stageTourneyDir / "vendor")
 
       // 5. CSS & Stylesheets einbinden
       val stageCssDir = stageTourneyDir / "css"
@@ -753,6 +752,47 @@ def copyDemoFiles(rootDir: File): Unit = {
   val dataDir = rootDir / "wp-plugin" / "data"
   IO.createDirectory(dataDir)
   ((rootDir / "site" / "data") * "*.json").get.foreach(f => IO.copyFile(f, dataDir / f.getName))
+}
+
+/**
+ * Stellt `wp-plugin/vendor` genau nach `wp-plugin/composer.lock` her (`composer install`; ohne Änderung schnell und
+ * ohne Netz). Bricht ab, wenn composer fehlt oder danach `vendor/autoload.php` fehlt: ein Plugin-Paket ohne die
+ * PHP-Bibliotheken (Passkey, Push) führt auf dem Server zu PHP-Fatal.
+ *
+ * @param wpPluginDir Verzeichnis wp-plugin
+ * @param log         sbt-Logger
+ */
+def ensureComposerVendor(wpPluginDir: File, log: Logger): Unit = {
+  import scala.sys.process._
+  log.info("composer install (wp-plugin/vendor nach composer.lock)")
+  val rc = try Process(Seq("composer", "install", "--no-dev", "--no-interaction", "--no-progress"), wpPluginDir).! catch {
+    case e: Exception => sys.error(s"composer nicht gefunden (im PATH?): ${e.getMessage}")
+  }
+  if (rc != 0) sys.error(s"composer install fehlgeschlagen (Exit-Code $rc)")
+  if (!(wpPluginDir / "vendor" / "autoload.php").exists()) sys.error("wp-plugin/vendor/autoload.php fehlt nach composer install")
+  val bin = wpPluginDir / "vendor" / "bin"
+  if (bin.isDirectory && bin.list().isEmpty) IO.delete(bin)
+}
+
+/**
+ * Kopiert `vendor` in das Plugin der Docker-Umgebung. Haben sich die installierten Pakete geändert
+ * (`vendor/composer/installed.json`) oder liegen im Ziel Paketverzeichnisse, die es in der Quelle nicht mehr gibt,
+ * wird das Ziel vorher gelöscht, damit entfernte Pakete nicht liegen bleiben.
+ *
+ * @param src Quelle (wp-plugin/vendor)
+ * @param dst Ziel im Docker-Plugin-Verzeichnis
+ */
+def syncVendor(src: File, dst: File): Unit = {
+  if (src.exists()) {
+    val srcInst = src / "composer" / "installed.json"
+    val dstInst = dst / "composer" / "installed.json"
+    // Paketverzeichnisse (vendor/<anbieter>/<paket>) beider Seiten; liegen im Ziel welche, die es in der Quelle nicht
+    // mehr gibt (z. B. nach composer remove), wird das Ziel neu aufgebaut
+    def pkgs(d: File): Set[String] = if (!d.exists()) Set() else (d * DirectoryFilter * DirectoryFilter).get.map(f => IO.relativize(d, f).getOrElse(f.getName)).toSet
+    val changed = !dstInst.exists() || !srcInst.exists() || IO.read(srcInst) != IO.read(dstInst) || (pkgs(dst) -- pkgs(src)).nonEmpty
+    if (changed) IO.delete(dst)
+    IO.copyDirectory(src, dst)
+  }
 }
 
 /** SHA-256 einer Datei als Hex-Text. */

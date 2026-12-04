@@ -274,43 +274,19 @@
             </h3>
             <span class="badge bg-primary fs-6">Version 1.5.39 (04.12.2026)</span>
         </div>
+        <div class="alert alert-warning py-2 px-3 small mb-3"><i class="bi bi-envelope-exclamation me-1"></i><strong>Wichtige Korrektur – E-Mail-Versand:</strong> Version 1.0.4 bis 1.0.6 leiteten alle E-Mails der Website an einen Testserver um. Bitte auf die aktuelle Version aktualisieren; danach gilt wieder Ihr eingestellter Mailversand.</div>
         <p style="font-weight: 600; color: var(--bs-heading-color, #1e293b); margin-bottom: 10px;">
-            Neuerungen in Version 1.5.39:
+            Letzte Änderungen:
         </p>
+        <!-- release:whatsnew (von server/docker/prod/release.py aus der Historie erzeugt) -->
         <ul style="margin: 0 0 16px 0; padding-left: 20px; color: var(--bs-secondary-color, #475569); font-size: 0.95rem;">
-            <li><strong>Aufgabe / kampflos:</strong> Aufgabe und nicht angetretene Spieler nach den WO-Regeln erfassen; click-TT-Export mit Prüfung und Kurzanleitung, Zuordnung bei Doppeln korrigiert.</li>
-            <li><strong>Kurzname:</strong> Die Adresse der Turniere ohne Verein wird automatisch als neutraler Code vergeben.</li>
-            <li><strong>Kontingent:</strong> Ohne Kontingent erscheint der Hinweis gleich beim Start eines Turniers oder Wettbewerbs.</li>
-            <li><strong>Konten:</strong> Jedes neue Konto kann Turniere verwalten; Kurzname als Adresse der Turniere ohne Verein; Turnier-Admins ohne Recht zum Hochladen in die Mediathek (Logo-Upload weiterhin möglich).</li>
-            <li><strong>Sicherheit:</strong> Alte Schnittstellen save-json/get-json entfernt (überschrieben Turnierseiten ohne Rechteprüfung); Veranstalter im Benutzerprofil nur durch Administrator/Redakteur änderbar.</li>
-            <li><strong>Datenschutz:</strong> Bootstrap, Bootstrap Icons und die QR-Code-Bibliothek kommen lokal aus dem Plugin statt von einem CDN; Cloudflare Turnstile wird erst bei Bedarf geladen. Beim Seitenaufruf entsteht so keine Verbindung zu Drittanbietern.</li>
-            <li><strong>Passwort zurücksetzen:</strong> „Passwort vergessen?“ führt zu einer eigenen Seite im Stil der Anmeldung; Mail mit eigenem Text (de/en), neues Passwort direkt in der App statt auf den WordPress-Standardseiten.</li>
-            <li><strong>Bemerkungen zu Spielen:</strong> Im Spielinfo-Dialog der Ergebniseingabe lässt sich eine Bemerkung eintragen (z. B. Verletzung, Protest); solche Spiele sind mit „!“ gekennzeichnet. Das Matchboard zeigt Spieler als „Nachname, Vorname“.</li>
-            <li><strong>Ergebniseingabe:</strong> Spieler im Einzel als „Nachname, Vorname“ (bei mehr als 20 Zeichen Vorname gekürzt), in der Spiel-Info voll ausgeschrieben.</li>
-            <li><strong>Meine Statistik:</strong> In „Mein Turnier“ sehen Spieler ihre Spiele, Siege, Sätze, ihr längstes Spiel und die voraussichtliche TTR-Veränderung.</li>
-            <li><strong>Auswertungen:</strong> Medaillenspiegel (Vereinswertung) und Spielerstatistik (Spiele, Siege, Sätze, längstes Spiel, voraussichtliche TTR-Veränderung) auf „Platzierungen &amp; Ergebnisse“.</li>
-            <li><strong>Export:</strong> Platzierungen, Spielergebnisse, Medaillenspiegel und Spielerstatistik als CSV für Excel; Druckansicht aller Auswertungen, als PDF speicherbar – für Verband und Presse.</li>
-            <li><strong>Push-Benachrichtigungen:</strong> Spieler erhalten Durchsagen der Turnierleitung auf Wunsch als Benachrichtigung aufs Handy („Mein Turnier“).</li>
-            <li><strong>Warteliste:</strong> Höchstzahl je Wettbewerb; weitere Online-Anmeldungen kommen auf die Warteliste und rücken automatisch nach. Spieler mit E-Mail-Adresse erhalten eine Bestätigung und eine Mail beim Nachrücken.</li>
-            <li><strong>Eigenes Logo:</strong> Logo je Turnier in der Turnier-Administration hochladen; es erscheint auf der Turnierseite und auf den Urkunden (Platzhalter #Logo in eigenen Vorlagen).</li>
-            <li><strong>Mein Turnier:</strong> Spieler sehen auf der Turnierseite ihre nächsten Spiele mit Gegner und Tisch, ihre Ergebnisse und ihren Tabellenplatz bzw. Stand im K.-o.-Baum – ohne Konto, Auswahl im Browser gemerkt.</li>
-            <li><strong>Online-Anmeldung:</strong> Spieler melden sich auf der Turnierseite zu Einzel-Wettbewerben an (Name, Vorname, Verein, TTR, optional Jahrgang/E-Mail/WhatsApp, Captcha); Anmeldezeitraum und „Anmeldung beendet“ je Wettbewerb, Hinweis nach der Anmeldung im Reiter „Homepage“.</li>
-            <li><strong>Datenschutz:</strong> E-Mail-Adresse und WhatsApp-Nummer der Spieler sind nur für Bearbeiter des Turniers abrufbar.</li>
-            <li><strong>Doppelte Runde:</strong> Hin- und Rückrunde mit gespiegelten Paarungen, Gesamttabelle aus beiden Runden.</li>
-            <li><strong>Doppeltes K.-o.:</strong> Gewinner- und Verliererrunde mit Finale, optional mit Rückspiel; Platzierung aller Teilnehmer.</li>
-            <li><strong>Neu in 1.2.2:</strong> ClickTT: Import, Update und Export über das Menü „ClickTT“ in der Turnierübersicht (bisher Administration bzw. „Lade ClickTT-Daten“). Start-Buttons (Turnier erstellen, Spielphase, Nachfolger, Runden im Schweizer System) einheitlich mit Start-Symbol. „Wettbewerb finalisieren“ auch in der Administration eines Abschnitts. Demo-Ergebnisse bei Mannschaften: jeder Spieler nur in einem Doppel.</li>
-            <li><strong>Korrekturen 1.2.1:</strong> Mannschaftsaufstellung: Jeder Spieler kann nur in einem Doppel eingesetzt werden. Auslosung: Der Start-Button nennt die Spielphase („⤳ Start &lt;Name&gt;“). Offline-App: Der Sicherungshinweis verweist auf „Meine Turniere → Turnier exportieren in Datei“.</li>
-            <li><strong>Mannschaftswettbewerbe:</strong> Mannschaftswettbewerbe für 2er-, 3er-, 4er- und 6er-Mannschaften mit passenden Spielsystemen und Ergebniseingabe je Begegnung; Mannschaften auch per CSV-Import.</li>
-            <li><strong>Wertungssysteme:</strong> Wertungssysteme je Sportart, versioniert und je Wettbewerb festgelegt.</li>
-            <li><strong>Wettbewerbsabschnitte:</strong> Wettbewerbsabschnitte: Nachfolger direkt aus der Abschnittsliste oder den Ergebnissen starten, Wettbewerb finalisieren mit Urkunden-Abschnitt.</li>
-            <li><strong>Auslosung gesperrt:</strong> Auslosung nach dem Start der Spiele gesperrt; gestartete Wettbewerbe nur eingeschränkt bearbeitbar.</li>
-            <li><strong>Wichtige Korrektur – E-Mail-Versand:</strong> Version 1.0.4 bis 1.0.6 leiteten alle E-Mails der Website an einen Testserver um. Bitte auf 1.5.39 aktualisieren; danach gilt wieder Ihr eingestellter Mailversand.</li>
-            <li><strong>Verständliche Login-Fehler:</strong> Ein falsches Passwort wird im Fehlerdialog mit klarem Text angezeigt; technische Details nur auf Wunsch.</li>
-            <li><strong>Wettbewerbe als Baum:</strong> In der Turnier-Info lassen sich Wettbewerbe mit ihren Stages aufklappen; die Reiter jeder Stage sind direkt anklickbar.</li>
-            <li><strong>Reiter Urkunden:</strong> Im Urkunden-Abschnitt zeigt ein eigener Reiter die Ergebnisse mit einem Urkunden-Button pro Spieler.</li>
-            <li><strong>Fehlerdialog mit Details:</strong> Fehler erscheinen in einem Dialog mit Code und Aufrufstelle statt als Browser-Meldung.</li>
-            <li><strong>Stabile Anmeldung:</strong> Nach Login, Logout und Passkey-Registrierung funktionieren alle Aufrufe ohne Neuladen.</li>
+            <li><strong>1.5.39</strong> (04.12.2026): Aufgeräumt: ungenutzte JWT-Anmeldung entfernt.</li>
+            <li><strong>1.5.38</strong> (03.12.2026): Verschobene Turniere und Demos wieder bearbeitbar.</li>
+            <li><strong>1.5.37</strong> (02.12.2026): Fehler beim Anzeigen werden verständlich gemeldet.</li>
+            <li><strong>1.5.36</strong> (02.12.2026): Kontaktseite mit Foto.</li>
+            <li><strong>1.5.35</strong> (02.12.2026): Verwaltungsseite auf Englisch.</li>
         </ul>
+        <!-- /release:whatsnew -->
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top">
             <a href="/historie/" onclick="appLoadPage('MainView', 'history'); return false;" class="text-primary fw-semibold text-decoration-none">
                 <i class="bi bi-clock-history me-1"></i> Vollständige Versionshistorie anzeigen

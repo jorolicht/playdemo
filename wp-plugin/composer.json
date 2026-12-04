@@ -1,0 +1,11 @@
+{
+    "require": {
+        "lbuchs/webauthn": "^2.2",
+        "minishlink/web-push": "^9"
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.0"
+        }
+    }
+}

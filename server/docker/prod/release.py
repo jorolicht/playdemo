@@ -18,7 +18,7 @@ Aufruf (im Projektverzeichnis):
 
 Geänderte Dateien (siehe doc/build.md bzw. Release-Rezept):
 build.sbt, wp-plugin/tourney.php, server/conf/messages/{de,en}/00_info.*, wp-plugin/readme.txt,
-site/content/history{,_en}.html, site/content/plugin{,_en}.html,
+site/content/history{,_en}.html, site/content/plugin{,_en}.html (Version, Datum, „Letzte Änderungen“ aus der Historie),
 client/src/main/twirl/cviews/pages/MainView/Base.scala.html und (nicht im Git) server/docker/dev/.env,
 server/docker/prod/.env_rolicht.de, server/docker/prod/.env_turnier-service.info.
 """
@@ -91,6 +91,29 @@ def edit_history(text: str, old: str, new: str, date_de: str, summary: str, deta
     return text[:m.start()] + history_entry(m.group(1), new, date_de, summary, details) + text[m.start():]
 
 
+WHATSNEW_START = "<!-- release:whatsnew"
+WHATSNEW_END = "<!-- /release:whatsnew -->"
+
+
+def whatsnew_list(history: str, count: int = 5) -> str:
+    """Liste der letzten Einträge der Historie (Version, Datum, Kurzfassung) für die Plugin-Seite."""
+    entries = re.findall(r'<div class="history-entry" data-version="([^"]+)" data-date="([^"]+)" data-summary="([^"]*)"', history)
+    if not entries:
+        fail("Historie: keine Einträge gefunden")
+    items = "\n".join(f'            <li><strong>{v}</strong> ({d}): {s}</li>' for v, d, s in entries[:count])
+    return ('<ul style="margin: 0 0 16px 0; padding-left: 20px; color: var(--bs-secondary-color, #475569); font-size: 0.95rem;">\n'
+            f'{items}\n        </ul>\n        ')
+
+
+def edit_whatsnew(text: str, history: str, name: str) -> str:
+    """Ersetzt den Bereich zwischen den Markierungen release:whatsnew durch die letzten Einträge der Historie."""
+    i, j = text.find(WHATSNEW_START), text.find(WHATSNEW_END)
+    if i < 0 or j < 0:
+        fail(f"{name}: Markierungen {WHATSNEW_START} … {WHATSNEW_END} fehlen")
+    start = text.index("-->", i) + 3
+    return text[:start] + "\n        " + whatsnew_list(history) + text[j:]
+
+
 def edit_plugin_page(text: str, old: str, new: str, date_de: str) -> str:
     """Version ersetzen, das Datum direkt hinter der Version (z. B. "1.5.36</strong> (02.12.2026)") nachziehen."""
     text = text.replace(old, new)
@@ -157,16 +180,20 @@ def main() -> None:
         t = sub_once(t, r"(?m)^PATCH=\d+$", f"PATCH={patch}", ".env (PATCH)")
         return sub_once(t, r'(?m)^APP_DATE="[\d-]+"$', f'APP_DATE="{date_iso}"', ".env (APP_DATE)")
 
+    # Historie zuerst: die Plugin-Seiten übernehmen daraus die letzten Einträge („Letzte Änderungen“)
+    hist_de = edit_history((root / "site/content/history.html").read_text(), old, new, date_de, a.de, details_de, "history.html")
+    hist_en = edit_history((root / "site/content/history_en.html").read_text(), old, new, date_de, a.en, details_en, "history_en.html")
+
     plan = [
         ("build.sbt", ed_build),
         ("wp-plugin/tourney.php", ed_php),
         ("server/conf/messages/de/00_info.de", ed_info),
         ("server/conf/messages/en/00_info.en", ed_info),
         ("wp-plugin/readme.txt", ed_readme),
-        ("site/content/history.html", lambda t: edit_history(t, old, new, date_de, a.de, details_de, "history.html")),
-        ("site/content/history_en.html", lambda t: edit_history(t, old, new, date_de, a.en, details_en, "history_en.html")),
-        ("site/content/plugin.html", lambda t: edit_plugin_page(t, old, new, date_de)),
-        ("site/content/plugin_en.html", lambda t: edit_plugin_page(t, old, new, date_de)),
+        ("site/content/history.html", lambda t: hist_de),
+        ("site/content/history_en.html", lambda t: hist_en),
+        ("site/content/plugin.html", lambda t: edit_whatsnew(edit_plugin_page(t, old, new, date_de), hist_de, "plugin.html")),
+        ("site/content/plugin_en.html", lambda t: edit_whatsnew(edit_plugin_page(t, old, new, date_de), hist_en, "plugin_en.html")),
         ("client/src/main/twirl/cviews/pages/MainView/Base.scala.html", ed_base),
     ] + [(f, ed_env) for f in ENV_FILES]
 

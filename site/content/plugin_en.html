@@ -274,45 +274,21 @@
             </h3>
             <span class="badge bg-primary fs-6">Version 1.5.39 (04.12.2026)</span>
         </div>
+        <div class="alert alert-warning py-2 px-3 small mb-3"><i class="bi bi-envelope-exclamation me-1"></i><strong>Important Fix – Email Delivery:</strong> Versions 1.0.4 to 1.0.6 redirected all website emails to a test server. Please update to the current version; your configured mail setup applies again.</div>
         <p style="font-weight: 600; color: var(--bs-heading-color, #1e293b); margin-bottom: 10px;">
-            What's New in Version 1.5.39:
+            Recent changes:
         </p>
+        <!-- release:whatsnew (von server/docker/prod/release.py aus der Historie erzeugt) -->
         <ul style="margin: 0 0 16px 0; padding-left: 20px; color: var(--bs-secondary-color, #475569); font-size: 0.95rem;">
-            <li><strong>Retirement / walkover:</strong> Record retirements and players who did not play according to the rules; click-TT export with check and short guide, doubles assignment fixed.</li>
-            <li><strong>Short name:</strong> The address of tournaments without a club is assigned automatically as a neutral code.</li>
-            <li><strong>Quota:</strong> Without a quota, the note appears right when starting a tournament or competition.</li>
-            <li><strong>Accounts:</strong> Every new account can manage tournaments; short name as the address of tournaments without a club; tournament admins can no longer upload to the media library (logo upload still possible).</li>
-            <li><strong>Security:</strong> Removed the old save-json/get-json interfaces (they overwrote tournament pages without a permission check); the organizer in the user profile can only be changed by administrators/editors.</li>
-            <li><strong>Privacy:</strong> Bootstrap, Bootstrap Icons and the QR code library are loaded locally from the plugin instead of a CDN; Cloudflare Turnstile loads only when needed. No connection to third parties is made on page load.</li>
-            <li><strong>Password reset:</strong> “Forgot password?” opens a page styled like the login; email with its own text (de/en), new password set directly in the app instead of the WordPress default pages.</li>
-            <li><strong>Match remarks:</strong> a remark can be entered in the match info dialog of the result entry (e.g. injury, protest); such matches are marked with “!”. The match board shows players as “Last name, First name”.</li>
-            <li><strong>Result entry:</strong> singles players shown as “Last name, First name” (first name abbreviated above 20 characters), written out in full in the match info.</li>
-            <li><strong>My statistics:</strong> in “My Tournament”, players see their matches, wins, sets, their longest match and the expected TTR change.</li>
-            <li><strong>Evaluations:</strong> medal table (club ranking) and player statistics (matches, wins, sets, longest match, expected TTR change) on “Rankings &amp; Results”.</li>
-            <li><strong>Export:</strong> rankings, match results, medal table and player statistics as CSV for Excel; print view of all evaluations, savable as PDF – for associations and press.</li>
-            <li><strong>Push notifications:</strong> players can receive announcements of the tournament management as notifications on their phone (“My Tournament”).</li>
-            <li><strong>Waiting list:</strong> maximum participants per competition; further online registrations go on the waiting list and move up automatically. Players with an email address receive a confirmation and an email when they move up.</li>
-            <li><strong>Custom logo:</strong> upload a logo per tournament in the tournament administration; it appears on the tournament page and on certificates (placeholder #Logo in custom templates).</li>
-            <li><strong>My Tournament:</strong> on the tournament page, players see their next matches with opponent and table, their results and their standing or knockout position – no account needed, choice remembered in the browser.</li>
-            <li><strong>Online registration:</strong> players register for singles competitions on the tournament page (last name, first name, club, TTR, optionally year of birth/email/WhatsApp, captcha); registration period and “Registration closed” per competition, note after registration in the “Homepage” tab.</li>
-            <li><strong>Privacy:</strong> players' email addresses and WhatsApp numbers are only available to editors of the tournament.</li>
-            <li><strong>Double round robin:</strong> first and second leg with mirrored pairings, combined table of both legs.</li>
-            <li><strong>Double elimination:</strong> winners and losers bracket with final, optionally with a reset match; placement of all participants.</li>
-            <li><strong>New in 1.2.2:</strong> ClickTT: import, update and export via the “ClickTT” menu in the tournament overview (previously administration or “Load ClickTT data”). Start buttons (create tournament, playing phase, successor, Swiss system rounds) consistently with a start icon. “Finalize competition” also in the administration of a stage. Demo results for teams: each player in only one doubles match.</li>
-            <li><strong>Fixes 1.2.1:</strong> Team lineup: each player can only be fielded in one doubles match. Draw: the start button names the stage (“⤳ Start &lt;name&gt;”). Offline App: the backup hint refers to “My Tournaments → Export tournament to file”.</li>
-            <li><strong>Team competitions:</strong> Team competitions for teams of 2, 3, 4 and 6 players with matching team match systems and result entry per encounter; teams can also be created via CSV import.</li>
-            <li><strong>Scoring systems:</strong> Scoring systems per sport, versioned and fixed per competition.</li>
-            <li><strong>Competition sections:</strong> Competition sections: start a successor directly from the section list or the results, finalize a competition with a certificates section.</li>
-            <li><strong>Locked draw:</strong> Draw is locked once matches have started; started competitions can only be edited partially.</li>
-            <li><strong>Important Fix – Email Delivery:</strong> Versions 1.0.4 to 1.0.6 redirected all website emails to a test server. Please update to 1.5.39; your configured mail setup applies again.</li>
-            <li><strong>Clear Sign-in Errors:</strong> A wrong password is shown in the error dialog with a clear message; technical details only on request.</li>
-            <li><strong>Competitions as a Tree:</strong> In the tournament info, competitions expand to show their stages; each stage's tabs can be opened directly.</li>
-            <li><strong>Certificates Tab:</strong> In the certificate stage, a dedicated tab shows the results with a certificate button per player.</li>
-            <li><strong>Error Dialog with Details:</strong> Errors appear in a dialog with code and call site instead of a browser alert.</li>
-            <li><strong>Reliable Sign-in:</strong> After login, logout, and passkey registration all requests work without reloading.</li>
+            <li><strong>1.5.39</strong> (04.12.2026): Cleanup: unused JWT authentication removed.</li>
+            <li><strong>1.5.38</strong> (03.12.2026): Moved tournaments and demos editable again.</li>
+            <li><strong>1.5.37</strong> (02.12.2026): Display errors are reported clearly.</li>
+            <li><strong>1.5.36</strong> (02.12.2026): Contact page with photo.</li>
+            <li><strong>1.5.35</strong> (02.12.2026): Management page in English.</li>
         </ul>
+        <!-- /release:whatsnew -->
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 pt-2 border-top">
-            <a href="/historie/" onclick="appLoadPage('MainView', 'history'); return false;" class="text-primary fw-semibold text-decoration-none">
+            <a href="/en/history/" onclick="appLoadPage('MainView', 'history'); return false;" class="text-primary fw-semibold text-decoration-none">
                 <i class="bi bi-clock-history me-1"></i> View Full Version History
             </a>
             <a href="/downloads/tourney-embed-1.5.39.zip" class="btn btn-sm btn-primary fw-bold" download>

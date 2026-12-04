@@ -3,6 +3,7 @@
 # Aufruf (im Projektverzeichnis): server/docker/prod/deploy_plugin.sh <ssh-ziel> <version>
 # Voraussetzung: Pakete gebaut (sbt buildMsg packageWp && APP_FWS=false sbt publishWp), SSH-Zugang ohne Passwort.
 # Ablauf: Sicherung (backup.sh) → Upload mit Prüfsumme → Plugin installieren, Embed-ZIP veröffentlichen → .env (MINOR/PATCH/APP_DATE)
+#         → Prüfung auf dem Server (Version, Historie, Embed-ZIP, REST, PHP-Fehler); Exit-Code 2, wenn eine Prüfung fehlschlägt
 set -u
 HOST="$1"; VER="$2"
 SSH="ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3"
@@ -34,3 +35,19 @@ PATCH=\$(echo $VER | cut -d. -f3); MINOR=\$(echo $VER | cut -d. -f2)
 sed -i -e \"s/^MINOR=[0-9]*\$/MINOR=\$MINOR/\" -e \"s/^PATCH=[0-9]*\$/PATCH=\$PATCH/\" -e 's/^APP_DATE=\"[0-9-]*\"\$/APP_DATE=\"$(date +%F)\"/' .env
 grep -E '^(MAJOR|MINOR|PATCH|APP_DATE)=' .env | tr '\n' ' '; echo
 docker logs --since 5m wp-gmp-instance 2>&1 | grep -i -E 'fatal|php (warning|error|parse)' | tail -3 || true"
+
+# Prüfung auf dem Server selbst (über 127.0.0.1, unabhängig vom Netz des Aufrufers, z. B. Intranet bei rolicht.de)
+echo "== $HOST: Prüfung"
+$SSH "$HOST" "bash -s" <<CHECK
+cd /opt/docker/tourney
+D=\$(grep '^MY_DOMAIN=' .env | cut -d= -f2 | tr -d "\"'")
+C="curl -sk --max-time 20 --resolve \$D:443:127.0.0.1"
+fail=0
+check() { if [ "\$2" = "\$3" ]; then echo "  OK    \$1"; else echo "  FEHLER \$1 (erwartet \$3, erhalten \$2)"; fail=1; fi; }
+check "Startseite Version"  "\$(\$C https://\$D/ | grep -o 'data-version="[^"]*"' | head -1)" 'data-version="$VER"'
+check "Historie $VER"       "\$(\$C https://\$D/historie/ | grep -q 'data-version="$VER"' && echo ja || echo nein)" "ja"
+check "Embed-ZIP"           "\$(\$C -o /dev/null -w '%{http_code}' https://\$D/downloads/tourney-embed-$VER.zip)" "200"
+check "REST (Plugin aktiv)" "\$(\$C https://\$D/wp-json/tourney/v1/read-aci | grep -o '"msgCode":"missing_param"')" '"msgCode":"missing_param"'
+check "PHP-Fehler (5 min)"  "\$(docker logs --since 5m wp-gmp-instance 2>&1 | grep -c -E 'PHP (Fatal|Parse)')" "0"
+[ \$fail = 0 ] && echo "Prüfung ok: \$D $VER" || { echo "Prüfung fehlgeschlagen: \$D $VER"; exit 2; }
+CHECK

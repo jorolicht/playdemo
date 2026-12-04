@@ -27,7 +27,7 @@ sbt startet automatisch im Projekt `server` (`Global / onLoad`).
 - `sbt packageWpPlugin` (Alias `packageWp`) – installierbares ZIP `target/wordpress/tourney-<version>.zip`
 - `sbt publishWpPlugin` (Alias `publishWp`, nur mit `APP_FWS=false`) – Plugin-ZIP zusätzlich in den öffentlichen Download-Bereich `server/docker/<env>/downloads/` (`tourney-embed-<version>.zip` + `tourney-embed-latest.zip`), ausgeliefert vom Service `downloads` (nginx) unter `/downloads/`
 - `server/docker/prod/release.py <version> --de "…" --en "…" [--detail-de …] [--detail-en …] [--dry-run] [--no-build]` – Release vorbereiten: Version in allen Dateien (build.sbt, tourney.php, 00_info, readme.txt, Historie, News-Zeile, Plugin-Seiten, PATCH/APP_DATE der `.env`-Dateien), Build und ZIP-Prüfung; Commit und Deploy danach von Hand
-- `server/docker/prod/deploy_plugin.sh <ssh-ziel> <version>` – Plugin-Release auf einen Server (Sicherung, Upload mit Prüfsumme, Installation, Embed-ZIP, `.env`-Version)
+- `server/docker/prod/deploy_plugin.sh <ssh-ziel> <version>` – Plugin-Release auf einen Server (Sicherung, Upload mit Prüfsumme, Installation, Embed-ZIP, `.env`-Version, abschließende Prüfung auf dem Server: Version, Historie, Embed-ZIP, REST, PHP-Fehler; Exit-Code 2 bei Fehler)
 - `sbt stage` / `sbt dist` – Play-Distribution, wird nach `server/docker/<env>/playsrv/` kopiert
 - `sbt dockerBuildImages` / `dockerPushImages` – Images `jorolich/{playsrv,wp-cli,wp-gmp}-image` (linux/amd64)
 
@@ -35,7 +35,7 @@ sbt startet automatisch im Projekt `server` (`Global / onLoad`).
 
 **Plugin-Variante:** `APP_FWS=true|false` (Default `true`). Daraus wird `includes/config.php` mit `TOURNEY_FWS` erzeugt. Bei `false` gibt es keine Plugin-Header/-Footer und kein `pages/`, das ZIP heißt `tourney-embed-<version>.zip`. Die Startseite wird aus `fws`, Homepage (`data-ishome`) und Schreibrecht auf die Seite (`data-canedit`, PHP `tourney_user_can_edit_post`) bestimmt (`Main.runDefaultRouting`). Das Shortcode-Attribut `mode` gibt es nicht mehr; `[tourney page="login|register|verify"]` öffnet eine bestimmte Seite.
 
-**Voraussetzung:** externes Tool `msgConverter` muss im `PATH` liegen (wird von `convertMessagesToJson` aufgerufen); für `packageWp`/`publishWp` außerdem Node.js mit `npx` (Minimierung von `main.js` mit terser, abschaltbar mit `APP_MINIFY=false`).
+**Voraussetzung:** externes Tool `msgConverter` muss im `PATH` liegen (wird von `convertMessagesToJson` aufgerufen); für `packageWp`/`publishWp` außerdem Node.js mit `npx` (Minimierung von `main.js` mit terser, abschaltbar mit `APP_MINIFY=false`) und `composer` (stellt `wp-plugin/vendor` nach `wp-plugin/composer.lock` her; `composer.json`/`composer.lock` sind im Git, `vendor` nicht).
 
 **Diagnose-Konsole (`addon`):** wird nur mit `APP_ADDON=true` eingebunden; Default an bei `APP_ENV=dev`, sonst aus (Release-ZIP ohne Konsole).
 
