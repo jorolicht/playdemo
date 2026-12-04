@@ -115,3 +115,6 @@ test/credentials.env
 
 # Python-Bytecode (z. B. von server/docker/prod/release.py)
 __pycache__/
+server/docker/std/wp_data
+server/docker/std/db_data
+server/docker/std/plugin/*.zip
