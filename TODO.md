@@ -1,6 +1,6 @@
 # TODO Liste
 
-Stand: 02.12.2026 (rolicht.de und turnier-service.info 1.5.36)
+Stand: 04.12.2026 (rolicht.de und turnier-service.info 1.5.38)
 
 Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md, Einstellungen.md, HallPlan.md, OfflineSwitching.md) sind lokale Notizen und nicht im Repository.
 
@@ -77,6 +77,9 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [x] Feste deutsche Texte in Templates übersetzt (rund 110 Texte in 22_Templates, 20 Templates; 1.5.34, E2E TC-I18N-01)
 - [x] Verwaltungsseite `Management` übersetzt (23_Management, auch in Scala erzeugte Texte), totes Template `ViewTourney` entfernt (1.5.35, E2E TC-I18N-02)
 - [x] Kontaktseite mit Foto (`wp-plugin/img/contact.gif`, deutsch/englisch; 1.5.36)
+- [x] Fehler beim Zeichnen: Hinweis statt „unknwon“, Ausnahme mit Stack in der Browser-Konsole (`JsWrapper.renderFailure`; 1.5.37, E2E TC-ADDON-06)
+- [x] Demo-Daten im Git (`site/data`, Build kopiert nach `wp-plugin/data`)
+- [x] Schreibrecht vom Server (`read-aci` `canEdit`) statt aus dem Veranstalter: in die Cloud verschobene lokale Turniere bzw. Demos zeigen „Administration“ und lassen sich wieder öffnen (1.5.38, E2E TC-AM-19/20)
 - [x] Demo: Wettbewerbe ohne abgeschlossenen Abschnitt mit direktem Vergleich (tt_003; 1.5.33, TC-H2H-02/03)
 - [x] Debug-Ausgaben `console.log` in ClickTTPanel auf `Logging.debug` (1.5.33)
 - [x] Diagnose-Konsole: Befehle dokumentiert (doc/AddonCommands.md), tote Tests `auth` 3–9 und Seite `pages.Console` entfernt (1.5.25)
@@ -110,9 +113,12 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [ ] Plugin-Test
 
 ## Deploy
-- [x] 1.5.36 auf rolicht.de und turnier-service.info (02.12.2026)
+- [x] 1.5.38 auf rolicht.de und turnier-service.info (03.12.2026)
+- [x] Release-Skript `server/docker/prod/release.py` (Version, Historie, News, .env, Build, ZIP-Prüfung; erstmals 1.5.37)
+- [ ] Nächstes Release: Entfernen des JWT-Codes (Routen `issue-jwt`/`get-jwt-token`) ausliefern
 
 ## Sicherheit
 - [x] `/wp-json/batch/v1` (auch `?rest_route=/batch/`) im Reverse-Proxy ohne Anmelde-Cookie gesperrt (Scanner lösten PHP-Fatal im WordPress-Kern 7.1.5 aus; Block-Editor angemeldet weiter möglich; docker-compose.yml, beide Server 02.12.2026)
+- [x] Fremd-Plugin „JWT Authentication for WP-API“ auf beiden Servern (und Dev) gelöscht; ungenutzter JWT-Code entfernt (04.12.2026)
 - [x] `xmlrpc.php` abschalten: 403 im Plugin, nur Website (1.5.28, E2E TC-ORG-04)
 - [x] `xmlrpc.php` zusätzlich im Reverse-Proxy (Traefik) gesperrt, kein PHP-Start für Bot-Anfragen (docker-compose.yml, beide Server 01.12.2026)
