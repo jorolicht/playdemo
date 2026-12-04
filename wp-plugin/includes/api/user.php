@@ -2,8 +2,6 @@
 
 require_once plugin_dir_path(__FILE__) . '../../vendor/autoload.php';
 
-use Firebase\JWT\JWT;
-
 /**
  * Hält $_COOKIE in der laufenden Anfrage synchron mit den gerade gesetzten Anmelde-Cookies.
  * wp_create_nonce() berechnet den Nonce mit dem Sitzungs-Token aus $_COOKIE; ohne diesen Abgleich
@@ -438,65 +436,6 @@ function tourney_api_callback_user($request) {
     ];
 }
 
-
-add_action('rest_api_init', function () {
-
-    register_rest_route('tourney/v1', '/issue-jwt', [
-        'methods' => 'POST',
-        'permission_callback' => function (WP_REST_Request $request) {
-
-            $nonce = $request->get_header('X-WP-Nonce');
-
-            if (!wp_verify_nonce($nonce, 'wp_rest')) {
-                return ApiHelper::error("invalid_nonce", "Invalid nonce", "", "", HttpStatus::FORBIDDEN);
-            }
-
-            return is_user_logged_in();
-        },
-        'callback' => function () {
-
-            $user = wp_get_current_user();
-
-            $payload = [
-                'iss' => get_bloginfo('url'),
-                'iat' => time(),
-                'exp' => time() + 3600,
-                'user_id' => $user->ID
-            ];
-
-            $jwt = JWT::encode($payload, JWT_AUTH_SECRET_KEY, 'HS256');
-
-            return ['token' => $jwt];
-        }
-    ]);
-});
-
-add_action('rest_api_init', function () {
-
-    register_rest_route('tourney/v1', '/get-jwt-token', [
-        'methods' => 'POST',
-
-        'permission_callback' => function () {
-            return current_user_can('read');
-        },
-
-        'callback' => function () {
-
-            $user = wp_get_current_user();
-
-            $payload = [
-                'iss' => get_bloginfo('url'),
-                'iat' => time(),
-                'exp' => time() + 3600,
-                'user_id' => $user->ID
-            ];
-
-            $jwt = JWT::encode($payload, JWT_AUTH_SECRET_KEY, 'HS256');
-
-            return ['token' => $jwt];
-        }
-    ]);
-});
 
 /**
  * Permission check callback for admin endpoints.

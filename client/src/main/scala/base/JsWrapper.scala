@@ -248,7 +248,7 @@ trait JsWrapper:
 
   /**
    * Liest den Wert eines spezifischen Cookies aus dem Browser.
-   * @param name Der Name des Cookies (z.B. "jwt_token").
+   * @param name Der Name des Cookies (z. B. "tourney_lang").
    * @return Der Wert des Cookies als Option[String].
    */
   def getCookie(name: String): Option[String] = {

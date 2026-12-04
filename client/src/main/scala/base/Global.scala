@@ -35,10 +35,6 @@ trait Mgmt extends JsWrapper:
     else   
       error(s"exec -> usecase:Error ${err}")
 
-enum AuthMode:
-  case Nonce
-  case AppPassword
-
 object Global:
   import shared.model.{User, Selection}
   val localStoragePrefix = "App."
@@ -260,9 +256,6 @@ object Global:
   /** Turnier (wpId), zu dem currentAci gehört (gesetzt von TourneyDB.loadAci/saveAci); 0 = unbekannt. */
   var currentAciWpId: Int = 0
 
-  var authMode: AuthMode = AuthMode.Nonce
-  var wpUserName: String = ""
-  var wpAppPassword: String = ""
 
   def setUser(usr: User) = user = Some(usr)
   def resetUser: Unit = {
