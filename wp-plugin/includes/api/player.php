@@ -12,7 +12,7 @@ add_action('rest_api_init', function () {
     register_rest_route('tourney/v1', '/players', [
         'methods' => 'GET',
         'callback' => 'tourney_get_players',
-        'permission_callback' => '__return_true'
+        'permission_callback' => 'tourney_api_can_read_request_post'
     ]);
 
     // POST /tourney/v1/players-sync - Synchronisiert die Spieler
@@ -26,7 +26,7 @@ add_action('rest_api_init', function () {
     register_rest_route('tourney/v1', '/public-register', [
         'methods' => 'POST',
         'callback' => 'tourney_public_register',
-        'permission_callback' => '__return_true'
+        'permission_callback' => '__return_true' // öffentlich: Anmeldung zum Turnier, serverseitig geprüft (Turnstile, Anmeldeschluss)
     ]);
 
 });

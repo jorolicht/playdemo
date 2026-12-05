@@ -67,8 +67,9 @@ The tournament page contains links to OpenStreetMap, Google Maps and Google Cale
 1. Upload the plugin ZIP via "Plugins > Add New > Upload Plugin" or extract it to `/wp-content/plugins/tourney`.
 2. Activate the plugin in the "Plugins" menu.
 3. Create a page and insert the shortcode `[tourney]`. Logged-in users with edit rights for this page can create and manage tournaments there.
-4. Optional: open a specific view with `[tourney page="login"]`, `[tourney page="register"]` or `[tourney page="verify"]`.
-5. Optional: configure Cloudflare Turnstile (see "External services").
+4. Optional: to let visitors create their own organizer accounts, enable "Settings > General > Anyone can register". New accounts get the role "TourneyAdmin", which can create and manage own tournaments. Without this setting, registration through the plugin is disabled.
+5. Optional: open a specific view with `[tourney page="login"]`, `[tourney page="register"]` or `[tourney page="verify"]`.
+6. Optional: configure Cloudflare Turnstile (see "External services").
 
 == Frequently Asked Questions ==
 

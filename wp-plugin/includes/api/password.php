@@ -31,17 +31,17 @@ add_action('rest_api_init', function () {
     register_rest_route('tourney/v1', '/auth/forgot', [
         'methods'             => 'POST',
         'callback'            => 'tourney_pw_forgot',
-        'permission_callback' => '__return_true'
+        'permission_callback' => '__return_true' // öffentlich: Passwort vergessen (Mail an hinterlegte Adresse)
     ]);
     register_rest_route('tourney/v1', '/auth/check-reset', [
         'methods'             => 'POST',
         'callback'            => 'tourney_pw_check',
-        'permission_callback' => '__return_true'
+        'permission_callback' => '__return_true' // öffentlich: prüft den Reset-Schlüssel von WordPress
     ]);
     register_rest_route('tourney/v1', '/auth/reset', [
         'methods'             => 'POST',
         'callback'            => 'tourney_pw_reset',
-        'permission_callback' => '__return_true'
+        'permission_callback' => '__return_true' // öffentlich: neues Passwort nur mit gültigem Reset-Schlüssel
     ]);
 });
 

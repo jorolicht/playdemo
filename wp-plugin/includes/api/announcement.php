@@ -28,7 +28,7 @@ add_action('rest_api_init', function () {
         [
             'methods'             => 'GET',
             'callback'            => 'tourney_announcements_get',
-            'permission_callback' => '__return_true'
+            'permission_callback' => 'tourney_api_can_read_request_post'
         ],
         [
             'methods'             => 'POST',

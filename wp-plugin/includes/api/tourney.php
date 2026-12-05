@@ -12,42 +12,42 @@ add_action('rest_api_init', function () {
     register_rest_route('tourney/v1', '/read', [
         'methods' => 'GET',
         'callback' => 'tourney_get_read',
-        'permission_callback' => '__return_true'
+        'permission_callback' => 'tourney_api_can_read_request_post'
     ]);
 
     // POST /tourney/v1/tourney-sync - Synchronisiert die Turnierdaten
     register_rest_route('tourney/v1', '/tourney-sync', [
         'methods' => 'POST',
         'callback' => 'tourney_sync_tourney',
-        'permission_callback' => '__return_true'
+        'permission_callback' => 'tourney_api_can_edit_request_post'
     ]);
 
     // GET /tourney/v1/organizers - Gibt alle Parent-Posts (Organisatoren) zurück
     register_rest_route('tourney/v1', '/organizers', [
         'methods' => 'GET',
         'callback' => 'tourney_get_organizers',
-        'permission_callback' => '__return_true'
+        'permission_callback' => '__return_true' // öffentlich: Liste der Veranstalter (nur veröffentlichte Turniere)
     ]);
 
     // GET /tourney/v1/search - Sucht nach Turnieren
     register_rest_route('tourney/v1', '/search', [
         'methods' => 'GET',
         'callback' => 'tourney_api_search',
-        'permission_callback' => '__return_true'
+        'permission_callback' => '__return_true' // öffentlich: Turniersuche (nur veröffentlichte, private nur für Berechtigte)
     ]);
 
     // POST /tourney/v1/create
     register_rest_route('tourney/v1', '/create', [
         'methods'  => 'POST',
         'callback' => 'tourney_api_create',
-        'permission_callback' => '__return_true'
+        'permission_callback' => function () { return current_user_can('edit_posts'); }
     ]);
 
     // GET /tourney/v1/meta-data
     register_rest_route('tourney/v1', '/meta-data', [
         'methods' => 'GET',
         'callback' => 'tourney_get_meta_data',
-        'permission_callback' => '__return_true'
+        'permission_callback' => 'tourney_api_can_read_request_post'
     ]);
 
     // POST /tourney/v1/meta-data
@@ -81,7 +81,7 @@ add_action('rest_api_init', function () {
     register_rest_route('tourney/v1', '/read-aci', [
         'methods' => 'GET',
         'callback' => 'tourney_read_aci',
-        'permission_callback' => '__return_true'
+        'permission_callback' => 'tourney_api_can_read_request_post'
     ]);
 
     // POST /tourney/v1/save-aci
@@ -664,6 +664,7 @@ function tourney_api_search(WP_REST_Request $request) {
     $args = [
         'post_type'      => 'tourney',
         'post_status'    => ['publish', 'private'],
+        'perm'           => 'readable', // private Turniere nur für Autor bzw. Benutzer mit read_private_posts
         'posts_per_page' => -1, // Wir holen alle und filtern/limitieren in PHP für maximale Kompatibilität
         'post_parent__not_in' => [0],
         'orderby'        => 'date',

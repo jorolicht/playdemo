@@ -39,7 +39,7 @@ add_action('rest_api_init', function () {
     register_rest_route('tourney/v1', '/auth/webauthn/register-public', [
         'methods' => 'POST',
         'callback' => 'pd_webauthn_register_public',
-        'permission_callback' => '__return_true'
+        'permission_callback' => '__return_true' // öffentlich: Passkey direkt nach der Registrierung, nur mit der dabei ausgegebenen Challenge (10 min)
     ]);
 
     // REGISTRATION: Delete
@@ -53,14 +53,14 @@ add_action('rest_api_init', function () {
     register_rest_route('tourney/v1', '/auth/webauthn/login-args', [
         'methods' => 'GET',
         'callback' => 'pd_webauthn_login_args',
-        'permission_callback' => '__return_true'
+        'permission_callback' => '__return_true' // öffentlich: Challenge für die Anmeldung mit Passkey
     ]);
 
     // LOGIN: Process
     register_rest_route('tourney/v1', '/auth/webauthn/login', [
         'methods' => 'POST',
         'callback' => 'pd_webauthn_login_process',
-        'permission_callback' => '__return_true'
+        'permission_callback' => '__return_true' // öffentlich: Anmeldung mit Passkey (Signatur wird geprüft)
     ]);
 });
 

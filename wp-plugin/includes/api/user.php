@@ -37,28 +37,28 @@ add_action('rest_api_init', function () {
     register_rest_route('tourney/v1', '/auth/login', array(
         'methods' => 'POST',
         'callback' => 'pd_api_login_handler',
-        'permission_callback' => '__return_true',
+        'permission_callback' => '__return_true', // öffentlich: Anmeldung (Turnstile nach Fehlversuchen)
     ));
 
     // Endpunkt: LOGOUT
     register_rest_route('tourney/v1', '/auth/logout', array(
         'methods' => 'POST',
         'callback' => 'pd_api_logout_handler',
-        'permission_callback' => '__return_true',
+        'permission_callback' => '__return_true', // öffentlich: meldet nur den aktuellen Benutzer ab
     ));
 
     // Endpunkt: REGISTER
     register_rest_route('tourney/v1', '/auth/register', array(
         'methods' => 'POST',
         'callback' => 'pd_api_register_user',
-        'permission_callback' => '__return_true',
+        'permission_callback' => '__return_true', // öffentlich: Registrierung (users_can_register im Embed-Plugin, Turnstile)
     ));
     
     // Endpunkt: VERIFY
     register_rest_route('tourney/v1', '/auth/verify', array(
         'methods' => 'POST',
         'callback' => 'pd_api_verify_handler',
-        'permission_callback' => '__return_true',
+        'permission_callback' => '__return_true', // öffentlich: Bestätigung der E-Mail-Adresse über geheimen Hash
     ));
 
     // Endpunkte der Management-Seite (Benutzer, UserProfile, Payhip-Käufe) nur bei Full Web Site
@@ -259,7 +259,14 @@ function pd_normalize_username($email) {
 
 function pd_api_register_user($request) {
     $params = $request->get_json_params();
-    
+
+    // Embed-Plugin auf fremden Websites: Registrierung nur, wenn der Administrator sie erlaubt
+    // (Einstellungen > Allgemein > „Jeder kann sich registrieren“). Neue Konten erhalten die Rolle tourney_admin
+    // (edit_posts), das darf ohne Freigabe nicht möglich sein. Die Website (TOURNEY_FWS) registriert immer selbst.
+    if (!TOURNEY_FWS && !get_option('users_can_register')) {
+        return new WP_Error('registration_disabled', 'Die Registrierung ist auf dieser Website nicht freigegeben.', array('status' => 403));
+    }
+
     // Cloudflare Turnstile Verifizierung
     $turnstile_key = get_option('cfturnstile_key', getenv('TURNSTILE_SITEKEY') ?: '');
     if (!empty($turnstile_key)) {

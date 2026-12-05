@@ -62,7 +62,7 @@ add_action('rest_api_init', function () {
     register_rest_route('tourney/v1', '/stats-hit', [
         'methods' => 'POST',
         'callback' => 'tourney_stats_hit',
-        'permission_callback' => '__return_true'
+        'permission_callback' => '__return_true' // öffentlich: anonymer Tageszähler ohne personenbezogene Daten
     ]);
 
 });

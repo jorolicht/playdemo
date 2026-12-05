@@ -575,7 +575,10 @@ function allow_json_mime_type( $mimes ) {
     $mimes['json'] = 'application/json';
     return $mimes;
 }
-add_filter( 'upload_mimes', 'allow_json_mime_type' );
+// Nur Full Web Site; das Embed-Plugin lädt nur Bilder hoch (Logo) und erweitert die Upload-Typen fremder Websites nicht
+if ( TOURNEY_FWS ) {
+    add_filter( 'upload_mimes', 'allow_json_mime_type' );
+}
 
 /**
  * Enable 'lang' parameter for Polylang in WP REST API (Free version workaround).

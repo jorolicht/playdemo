@@ -79,6 +79,24 @@ function tourney_api_can_edit_request_post( WP_REST_Request $request ) {
     return true;
 }
 
+/**
+ * REST-Permission-Callback für öffentliche Lesezugriffe auf ein Turnier (postId bzw. slug im Request).
+ *
+ * Veröffentlichte Turniere darf jeder lesen (öffentliche Turnierseite). Entwürfe, private oder geplante Posts nur,
+ * wer den Post lesen bzw. bearbeiten darf. Ohne postId/slug wird durchgelassen, damit der Callback den fehlenden
+ * Parameter mit einer eigenen Fehlermeldung (missing_param) beantwortet.
+ *
+ * @param WP_REST_Request $request Der REST-Request.
+ * @return bool True, wenn der aktuelle Benutzer den Post lesen darf.
+ */
+function tourney_api_can_read_request_post( WP_REST_Request $request ) {
+    $post_id = ApiHelper::getPostId( $request );
+    if ( ! $post_id || get_post_status( $post_id ) === 'publish' ) {
+        return true;
+    }
+    return current_user_can( 'read_post', $post_id ) || tourney_user_can_edit_post( $post_id );
+}
+
 /** Tage nach Turnierende, ab denen ein Cloud-Turnier archiviert (schreibgeschützt) ist. */
 const TOURNEY_ARCHIVE_DAYS = 365;
 

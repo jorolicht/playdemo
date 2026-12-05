@@ -12,7 +12,7 @@ add_action('rest_api_init', function () {
     register_rest_route('tourney/v1', '/stages', [
         'methods' => 'GET',
         'callback' => 'tourney_get_stages',
-        'permission_callback' => '__return_true'
+        'permission_callback' => 'tourney_api_can_read_request_post'
     ]);
 
     // POST /tourney/v1/stages-sync - Synchronisiert die Stages

@@ -101,17 +101,17 @@ add_action('rest_api_init', function () {
     register_rest_route('tourney/v1', '/push-key', [
         'methods'             => 'GET',
         'callback'            => fn() => ['publicKey' => tourney_push_vapid()['publicKey']],
-        'permission_callback' => '__return_true'
+        'permission_callback' => '__return_true' // öffentlich: öffentlicher VAPID-Schlüssel
     ]);
     register_rest_route('tourney/v1', '/push-subscribe', [
         'methods'             => 'POST',
         'callback'            => 'tourney_push_subscribe',
-        'permission_callback' => '__return_true'
+        'permission_callback' => '__return_true' // öffentlich: Push-Anmeldung, nur für veröffentlichte Turniere
     ]);
     register_rest_route('tourney/v1', '/push-unsubscribe', [
         'methods'             => 'POST',
         'callback'            => 'tourney_push_unsubscribe',
-        'permission_callback' => '__return_true'
+        'permission_callback' => '__return_true' // öffentlich: Push-Abmeldung über die Push-Adresse des Geräts
     ]);
 });
 
