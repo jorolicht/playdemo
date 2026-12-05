@@ -9,7 +9,7 @@ import services.*
 import base.*
 
 /**
- * Offline-App /app/ (Website-Variante, Progressive Web App, siehe wp-plugin/includes/pwa.php):
+ * Offline-App /app/ (Website-Variante, Progressive Web App, siehe wp-plugin/includes/fws/pwa.php):
  * zeigt Installation, Offline-Status und Speicherstatus und startet lokale Turniere im Browser,
  * auch für angemeldete Benutzer (Global.isApp, StartManager.start).
  *

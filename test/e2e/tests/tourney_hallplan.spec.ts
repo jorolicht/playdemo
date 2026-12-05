@@ -3,7 +3,7 @@ import { ADMIN_STATE } from '../helpers/adminAuth';
 import { MainViewPage } from '../pages/MainViewPage';
 
 /**
- * UseCase 51: Hallenplan (TourneyAdmin, Reiter „Hallenplan“; includes/api/hallplan.php; doc/HallPlan.md Stufe 1).
+ * UseCase 51: Hallenplan (TourneyAdmin, Reiter „Hallenplan“; includes/fws/hallplan.php; doc/HallPlan.md Stufe 1).
  *
  * Ein Administrator legt ein Cloud-Turnier an, erzeugt ein Raster, setzt/verschiebt/benennt Tische und lädt ein
  * Hallenbild hoch (JPEG 2000×1000 mit EXIF-Beschreibung). Das Bild wird auf 1600 px verkleinert und ohne EXIF

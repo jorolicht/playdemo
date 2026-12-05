@@ -245,12 +245,12 @@ werden auch in der Website-Variante im Theme dargestellt.
 
 **Statische Seiten:** In der Website-Variante haben die Seiten aus `site/content` eigene URLs (`/funktionen/`, `/preise/`,
 `/excel/`, `/plugin/`, `/historie/`, `/impressum/`, `/datenschutz/`, `/kontakt/`, `/agb/`). Eine Rewrite-Regel in
-`includes/static-pages.php` liefert den Inhalt schon im Server-HTML (SEO) und eine eigene Sitemap; der Client öffnet die
+`includes/fws/static-pages.php` liefert den Inhalt schon im Server-HTML (SEO) und eine eigene Sitemap; der Client öffnet die
 Seite über `data-page="static:<seite>"` und führt die Adresszeile per `history.pushState` nach. Neue Seite: Datei in
 `site/content` anlegen, Eintrag in `TOURNEY_STATIC_PAGES` (PHP) und `MainView.StaticSlugs` (Scala).
 
 **Sprachfassungen:** Deutsch unter `/…`, Englisch unter `/en/…` (`/en/`, `/en/features/`, `/en/imprint/` …), ebenfalls
-per Rewrite-Regel (`includes/lang.php`), mit `<html lang>`, `hreflang`-Verweisen und englischen Titeln. Die Sprache
+per Rewrite-Regel (`includes/fws/lang.php`), mit `<html lang>`, `hreflang`-Verweisen und englischen Titeln. Die Sprache
 kommt aus der URL (`data-lang`); auf Seiten ohne Sprach-URL (Turnierseiten, Login) gilt die gemerkte Wahl
 (localStorage `tourney_lang`, gesetzt durch den Umschalter DE | EN oder den Besuch einer `/en/`-URL), sonst die
 Browsersprache. Englischsprachige Besucher deutscher Seiten sehen einen Hinweis auf die englische Fassung.
@@ -269,10 +269,10 @@ Browsersprache. Englischsprachige Besucher deutscher Seiten sehen einen Hinweis 
 Welche Startseite erscheint, hängt von der Variante, davon, ob es die Homepage ist (`data-ishome`), und vom Schreibrecht auf
 die Seite ab (`data-canedit`).
 
-**Offline-App** (nur `APP_FWS=true`, Menü Tools → Offline-App): Die Seite `/app/` (`includes/pwa.php`, Client
+**Offline-App** (nur `APP_FWS=true`, Menü Tools → Offline-App): Die Seite `/app/` (`includes/fws/pwa.php`, Client
 `pages.AppView`) ist als Progressive Web App installierbar und funktioniert nach dem ersten Besuch ohne Netz. Dort werden
 Turniere immer lokal im Browser angelegt (`Global.isApp`), auch für angemeldete Benutzer. Gesichert wird per JSON-Export
-(Meine Turniere → Turnier exportieren in Datei). Der Service Worker (`includes/pwa-sw.js`, Scope `/app/`) und das Manifest werden von PHP ausgeliefert
+(Meine Turniere → Turnier exportieren in Datei). Der Service Worker (`includes/fws/pwa-sw.js`, Scope `/app/`) und das Manifest werden von PHP ausgeliefert
 (`?tourney_pwa=sw|manifest`), Icons: `img/pwa-{192,512}.png`. Die Caches tragen `TOURNEY_VERSION` im Namen und werden bei einer
 neuen Plugin-Version ersetzt. Voraussetzung ist HTTPS (bzw. localhost).
 

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 /**
- * Statische Seiten mit eigener URL (wp-plugin/includes/static-pages.php, Rewrite-Regel):
+ * Statische Seiten mit eigener URL (wp-plugin/includes/fws/static-pages.php, Rewrite-Regel):
  * /funktionen/, /preise/, /excel/, /plugin/, /historie/, /impressum/, /datenschutz/, /kontakt/, /agb/.
  */
 const PAGES: Record<string, string> = {

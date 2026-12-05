@@ -30,7 +30,7 @@ object MainView extends BasePage with JsWrapper with ComWrapper:
   
   /**
    * Statische Seiten (site/content) mit eigener URL in der Website-Variante: Dateiname -> (deutscher, englischer Slug),
-   * z. B. /preise/ bzw. /en/pricing/. Gegenstück zu TOURNEY_STATIC_PAGES in wp-plugin/includes/static-pages.php.
+   * z. B. /preise/ bzw. /en/pricing/. Gegenstück zu TOURNEY_STATIC_PAGES in wp-plugin/includes/fws/static-pages.php.
    */
   val StaticSlugs: Map[String, (String, String)] = Map(
     "funktionen" -> ("funktionen", "features"), "pricing" -> ("preise", "pricing"), "excel" -> ("excel", "excel"),

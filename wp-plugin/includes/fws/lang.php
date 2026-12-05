@@ -3,7 +3,7 @@
 /**
  * Sprachfassungen der Website-Variante (TOURNEY_FWS = true): Deutsch unter /…, Englisch unter /en/….
  *
- * Die englische Startseite /en/ und die englischen statischen Seiten (/en/features/ …, includes/static-pages.php)
+ * Die englische Startseite /en/ und die englischen statischen Seiten (/en/features/ …, includes/fws/static-pages.php)
  * werden per Rewrite-Regel abgebildet, ohne WordPress-Seiten. Die Sprache kommt aus der URL (Query-Variable
  * tourney_lang) und wird dem Client über data-lang übergeben; dazu <html lang>, hreflang-Verweise und og:locale.
  */

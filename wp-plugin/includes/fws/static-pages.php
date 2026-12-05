@@ -2,7 +2,7 @@
 
 /**
  * Eigene URLs für die statischen Seiten der Website-Variante (TOURNEY_FWS = true), z. B. /impressum/ oder /preise/,
- * englisch unter /en/imprint/ bzw. /en/pricing/ (Sprache siehe includes/lang.php).
+ * englisch unter /en/imprint/ bzw. /en/pricing/ (Sprache siehe includes/fws/lang.php).
  *
  * Eine Rewrite-Regel bildet die Slugs auf die Query-Variable tourney_static ab, ohne WordPress-Seiten anzulegen.
  * Der Inhalt kommt aus pages/<datei>.html (kopiert aus site/content) und steht schon im Server-HTML (SEO);

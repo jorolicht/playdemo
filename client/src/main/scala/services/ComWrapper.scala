@@ -16,7 +16,7 @@ import shared.basic.*
 trait ComWrapper: 
 
   /**
-   * Gesperrtes Demo-Turnier (Server: demo_locked, wp-plugin/includes/demo.php): einmalig einen Hinweis zeigen, da
+   * Gesperrtes Demo-Turnier (Server: demo_locked, wp-plugin/includes/fws/demo.php): einmalig einen Hinweis zeigen, da
    * Änderungen sonst still verworfen würden.
    *
    * @param err Fehler der Anfrage.

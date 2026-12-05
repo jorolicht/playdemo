@@ -318,7 +318,7 @@ Die Testfälle sind nach **UseCases / Seiten** strukturiert und berücksichtigen
 
 ---
 
-## 20. SEO der Website-Variante (`includes/seo.php`)
+## 20. SEO der Website-Variante (`includes/fws/seo.php`)
 
 ### 20.1 Anonymer Nutzer / Crawler (🌐)
 - [x] **TC-SEO-01 [🌐]:** Startseite liefert im Server-HTML genau einen `<title>`, eine Meta-Description, Open-Graph- und Twitter-Card-Tags (Vorschaubild `img/og-image.jpg` erreichbar) sowie JSON-LD `WebApplication` und `Organization`.
@@ -329,7 +329,7 @@ Die Testfälle sind nach **UseCases / Seiten** strukturiert und berücksichtigen
 
 ---
 
-## 21. Statische Seiten mit eigener URL (`includes/static-pages.php`)
+## 21. Statische Seiten mit eigener URL (`includes/fws/static-pages.php`)
 
 ### 21.1 Anonymer Nutzer / Crawler (🌐)
 - [x] **TC-STATIC-01 [🌐]:** `/funktionen/`, `/preise/`, `/excel/`, `/plugin/`, `/historie/`, `/impressum/`, `/datenschutz/`, `/kontakt/` und `/agb/` liefern Status 200, genau einen passenden `<title>`, eine Canonical-URL, eine Meta-Description und den Seiteninhalt (mit `<h1>`) im Server-HTML; alle stehen in `wp-sitemap-tourneystatic-1.xml`. Unbekannte URLs liefern weiterhin 404.
@@ -339,7 +339,7 @@ Die Testfälle sind nach **UseCases / Seiten** strukturiert und berücksichtigen
 
 ---
 
-## 22. Sprachfassungen (`includes/lang.php`)
+## 22. Sprachfassungen (`includes/fws/lang.php`)
 
 ### 22.1 Anonymer Nutzer / Crawler (🌐)
 - [x] **TC-LANG-01 [🌐]:** `/en/` und `/en/features/`, `/en/pricing/`, `/en/excel/`, `/en/plugin/`, `/en/history/`, `/en/imprint/`, `/en/privacy/`, `/en/contact/`, `/en/terms/` liefern Status 200 mit `<html lang="en-GB">`, englischem Inhalt, Canonical-URL, `og:locale en_GB` und gegenseitigen `hreflang`-Verweisen (de, en, x-default = de); die englischen URLs stehen in der Sitemap. Deutsche Slugs unter `/en/` liefern 404.
@@ -562,7 +562,7 @@ Statt der WordPress-Standardseiten: Antrag und neues Passwort in der App, eigene
 - [x] **TC-PW-04 [🌐]:** Fremde Rücksprung-Adresse wird nicht übernommen; zweiter Antrag innerhalb von 2 Minuten ohne weitere Mail; ab dem 6. Antrag je IP in 15 Minuten 429.
 - [x] **TC-PW-05 [🌐]:** Website: `wp-login.php?action=lostpassword`, `?checkemail=confirm` und `?action=rp` leiten in die App um; die von WordPress selbst verschickte Reset-Mail hat den eigenen Text und den App-Link.
 
-## 45. UseCase: Anmeldung mit Google (`pages.UserLogin`, `wp-plugin/includes/api/google.php`; `google_login.spec.ts`)
+## 45. UseCase: Anmeldung mit Google (`pages.UserLogin`, `wp-plugin/includes/fws/google.php`; `google_login.spec.ts`)
 Nur Website-Variante (TOURNEY_FWS) und nur mit konfiguriertem OAuth-Client (`WP_GOOGLE_CLIENT_ID/SECRET`). OAuth 2.0 / OpenID Connect mit PKCE als Weiterleitung, kein JavaScript von Google. Google selbst wird im Test simuliert (Test-Codes nur auf Dev).
 ### 45.1 Besucher (🌐)
 - [x] **TC-GL-01 [🌐]:** Button „Mit Google anmelden“ auf der Anmeldung, „Mit Google registrieren“ auf der Registrierung; beim Seitenaufruf keine Anfrage der Seite an Google; Weiterleitung mit Client-ID, Callback-Adresse, Scope `openid email profile`, PKCE S256 und state; Abbruch bei Google → Meldung „abgebrochen“, Parameter aus der Adresszeile entfernt.

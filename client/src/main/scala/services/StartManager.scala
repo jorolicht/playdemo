@@ -61,7 +61,7 @@ object StartManager extends ComWrapper:
   /**
    * fws=true und angemeldet: Anlage in der Cloud (nur mit Recht zum Anlegen). Turnier und Wettbewerb brauchen
    * Kontingent oder Lizenz (sonst gleich der Hinweis); das Demo-Turnier geht ohne (eingeschränkt, siehe
-   * wp-plugin/includes/demo.php).
+   * wp-plugin/includes/fws/demo.php).
    */
   private def startInCloud(kind: StartKind): Unit =
     if (!Global.canCreateTourney) {

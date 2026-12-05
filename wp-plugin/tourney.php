@@ -121,10 +121,6 @@ function my_multilingual_registration_msgs( $msgs ) {
 require_once TOURNEY_PLUGIN_PATH . 'includes/user.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/organizer.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/cpt.php';
-// Tourney-Konfigurator (Einstellungsseite) nur bei Full Web Site
-if (TOURNEY_FWS) {
-    require_once TOURNEY_PLUGIN_PATH . 'includes/settings.php';
-}
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/user.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/webauthn.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/password.php';
@@ -139,24 +135,25 @@ require_once TOURNEY_PLUGIN_PATH . 'includes/api/stage.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/changelog.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/logo.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/stats.php';
-require_once TOURNEY_PLUGIN_PATH . 'includes/stats-mail.php';
-register_deactivation_hook(__FILE__, 'tourney_stats_mail_unschedule');
-require_once TOURNEY_PLUGIN_PATH . 'includes/seo.php';
-require_once TOURNEY_PLUGIN_PATH . 'includes/home-static.php';
-require_once TOURNEY_PLUGIN_PATH . 'includes/static-pages.php';
-require_once TOURNEY_PLUGIN_PATH . 'includes/lang.php';
-// Payhip-Webhook (Kauf von Turnier-Kontingent) nur bei Full Web Site
-if (TOURNEY_FWS) {
-    require_once TOURNEY_PLUGIN_PATH . 'includes/api/payhip.php';
-    require_once TOURNEY_PLUGIN_PATH . 'includes/api/google.php';
-    require_once TOURNEY_PLUGIN_PATH . 'includes/api/hallplan.php';
-    require_once TOURNEY_PLUGIN_PATH . 'includes/demo.php';
-    register_deactivation_hook(__FILE__, 'tourney_demo_unschedule');
-}
 require_once TOURNEY_PLUGIN_PATH . 'includes/helpers.php';
-// Offline-App /app/ (Progressive Web App, lokale Turniere) nur bei Full Web Site
+
+// Nur Full Web Site (turnier-service.info): includes/fws/ fehlt im Embed-ZIP (APP_FWS=false, packageWpPlugin).
+// Einstellungsseite, Statistik-Mail, SEO, statische Seiten, Sprachfassungen, Payhip-Webhook (Turnier-Kontingent),
+// Anmeldung mit Google, Hallenplan, Demo-Turniere, Offline-App (PWA)
 if (TOURNEY_FWS) {
-    require_once TOURNEY_PLUGIN_PATH . 'includes/pwa.php';
+    require_once TOURNEY_PLUGIN_PATH . 'includes/fws/settings.php';
+    require_once TOURNEY_PLUGIN_PATH . 'includes/fws/stats-mail.php';
+    register_deactivation_hook(__FILE__, 'tourney_stats_mail_unschedule');
+    require_once TOURNEY_PLUGIN_PATH . 'includes/fws/seo.php';
+    require_once TOURNEY_PLUGIN_PATH . 'includes/fws/home-static.php';
+    require_once TOURNEY_PLUGIN_PATH . 'includes/fws/static-pages.php';
+    require_once TOURNEY_PLUGIN_PATH . 'includes/fws/lang.php';
+    require_once TOURNEY_PLUGIN_PATH . 'includes/fws/payhip.php';
+    require_once TOURNEY_PLUGIN_PATH . 'includes/fws/google.php';
+    require_once TOURNEY_PLUGIN_PATH . 'includes/fws/hallplan.php';
+    require_once TOURNEY_PLUGIN_PATH . 'includes/fws/demo.php';
+    register_deactivation_hook(__FILE__, 'tourney_demo_unschedule');
+    require_once TOURNEY_PLUGIN_PATH . 'includes/fws/pwa.php';
 }
 
 
@@ -200,7 +197,7 @@ function tourney_render($atts) {
     $tourney   = isset($_GET['tourney']) ? sanitize_title($_GET['tourney']) : '';
     $isHome    = is_front_page() || (TOURNEY_FWS && tourney_is_en_home());
 
-    // Statische Seite (/impressum/, /preise/ …, includes/static-pages.php): Client öffnet sie über data-page
+    // Statische Seite (/impressum/, /preise/ …, includes/fws/static-pages.php): Client öffnet sie über data-page
     $staticPage = TOURNEY_FWS ? tourney_static_current() : null;
     if ($staticPage) {
         $atts['page'] = 'static:' . $staticPage['page'];
@@ -208,7 +205,7 @@ function tourney_render($atts) {
         $post   = null;
         $slug   = '';
     } elseif (TOURNEY_FWS && tourney_is_app()) {
-        // Offline-App /app/ (includes/pwa.php): Client öffnet pages.AppView
+        // Offline-App /app/ (includes/fws/pwa.php): Client öffnet pages.AppView
         $atts['page'] = 'app';
         $isHome = false;
         $pageId = 0;
@@ -220,7 +217,7 @@ function tourney_render($atts) {
         $post   = get_post($pageId);
         $slug   = $post ? $post->post_name : '';
     }
-    // Sprache aus der URL für Startseite und statische Seiten (includes/lang.php), sonst entscheidet der Client
+    // Sprache aus der URL für Startseite und statische Seiten (includes/fws/lang.php), sonst entscheidet der Client
     $pageLang = (TOURNEY_FWS && ($isHome || $staticPage)) ? tourney_lang() : '';
 
     // Check request URI path to see if a tournament permalink URL was called (e.g. /tourney/organizer/slug/)

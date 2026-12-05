@@ -92,6 +92,29 @@ def writeWpConfig(pluginDir: File): Unit =
        |define('TOURNEY_FWS', ${fws});
        |""".stripMargin)
 
+/**
+ * Dateien, die nur die Full Web Site (APP_FWS=true) braucht und die nicht ins Embed-ZIP gehören:
+ * PHP-Module in includes/fws/, statische Seiten (pages/), Downloads der Excel-Seite (download/),
+ * Bilder für SEO, PWA und Preisseite sowie Testdaten der Bibliotheken (vendor/…/_test/).
+ */
+val fwsOnlyPaths: Seq[String] = Seq(
+  "includes/fws/", "pages/", "download/",
+  "img/contact.gif", "img/favicon.ico", "img/og-image.jpg", "img/pwa-192.png", "img/pwa-512.png",
+  "img/shop.png", "img/shop_fun.png"
+)
+
+/**
+ * Prüft, ob eine Plugin-Datei nur zur Full Web Site gehört (siehe fwsOnlyPaths).
+ *
+ * @param relPath Pfad relativ zum Plugin-Verzeichnis, z. B. "includes/fws/pwa.php"
+ * @return true, wenn die Datei im Embed-ZIP fehlen soll
+ */
+def isFwsOnlyFile(relPath: String): Boolean = {
+  val p = relPath.replace('\\', '/')
+  fwsOnlyPaths.exists(x => if (x.endsWith("/")) p.startsWith(x) else p == x) ||
+    (p.startsWith("vendor/") && p.contains("/_test/"))
+}
+
 ThisBuild / scalaVersion := "3.3.7"
 ThisBuild / organization := appOrganization
 ThisBuild / version      := appVersion
@@ -404,12 +427,14 @@ lazy val server = project
         IO.copyDirectory(wpPluginDir / "data", stageDataDir)
       }
 
-      // 8. Bereinigung: Ausschluss von Entwicklungs- und OS-Artefakten (.DS_Store, ~, tmp, .git)
+      // 8. Bereinigung: Ausschluss von Entwicklungs- und OS-Artefakten (.DS_Store, ~, tmp, .git);
+      //    im Embed-ZIP (APP_FWS=false) außerdem alles, was nur die Full Web Site braucht
       val allFiles = (stageTourneyDir ** "*").get.filter(_.isFile)
         .filterNot { f =>
           val name = f.getName
           name == ".DS_Store" || name.endsWith("~") || name.endsWith(".tmp") || name.startsWith(".git")
         }
+        .filterNot(f => !fws && isFwsOnlyFile(IO.relativize(stageTourneyDir, f).getOrElse("")))
 
       // 9. ZIP-Archiv unter target/wordpress/tourney-<version>.zip erzeugen
       val outDir = rootDir / "target" / "wordpress"

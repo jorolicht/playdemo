@@ -246,7 +246,7 @@ object Global:
   var hostPageId = 0
   var wpNonce   = ""
   var turnstileSitekey = ""
-  /** Anmeldung mit Google verfügbar (Website-Variante mit konfiguriertem OAuth-Client, wp-plugin/includes/api/google.php). */
+  /** Anmeldung mit Google verfügbar (Website-Variante mit konfiguriertem OAuth-Client, wp-plugin/includes/fws/google.php). */
   var googleLogin = false
   /** Social-Media-Links für den Footer (aus .env über data-Attribute; leer = Button ausgeblendet). */
   var socialFacebook  = ""

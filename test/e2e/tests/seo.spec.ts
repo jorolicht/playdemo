@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 /**
- * SEO der Website-Variante (includes/seo.php): Prüft das Server-HTML ohne JavaScript,
+ * SEO der Website-Variante (includes/fws/seo.php): Prüft das Server-HTML ohne JavaScript,
  * so wie es Crawler und Link-Vorschauen (Facebook, X, WhatsApp) sehen.
  */
 test.describe('SEO (Server-HTML)', () => {

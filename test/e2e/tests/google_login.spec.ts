@@ -2,7 +2,7 @@ import { test, expect, Page } from '@playwright/test';
 import { execSync } from 'child_process';
 
 /**
- * UseCase 45: Anmeldung mit Google (wp-plugin/includes/api/google.php, Website-Variante).
+ * UseCase 45: Anmeldung mit Google (wp-plugin/includes/fws/google.php, Website-Variante).
  *
  * Google selbst lässt sich nicht automatisiert bedienen: Die Weiterleitung zu accounts.google.com wird abgefangen und
  * direkt mit einem Test-Code ("test:<base64url(Claims)>") auf die Callback-Adresse zurückgeleitet. Test-Codes werden

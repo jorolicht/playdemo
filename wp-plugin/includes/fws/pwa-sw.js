@@ -1,7 +1,7 @@
 /**
  * Service Worker der Offline-App /app/ (Website-Variante, TOURNEY_FWS = true).
  *
- * Wird von includes/pwa.php unter <home>/?tourney_pwa=sw ausgeliefert; davor steht
+ * Wird von includes/fws/pwa.php unter <home>/?tourney_pwa=sw ausgeliefert; davor steht
  * `self.TOURNEY_PWA = { version: "<TOURNEY_VERSION>", precache: [...] }`. Scope ist /app/.
  *
  * Strategien (nur GET):

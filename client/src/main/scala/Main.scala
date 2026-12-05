@@ -245,7 +245,7 @@ object Main extends BaseComp with ComWrapper with JsWrapper with Mgmt:
     val query = new org.scalajs.dom.URLSearchParams(org.scalajs.dom.window.location.search)
     if (query.has("tourney_rp")) { pages.loadPage(pages.PasswordReset.name, "set"); return }
     if (query.has("tourney_pw")) { pages.loadPage(pages.PasswordReset.name, query.get("tourney_pw")); return }
-    // Rückkehr von der Anmeldung mit Google mit Fehlercode (wp-plugin/includes/api/google.php)
+    // Rückkehr von der Anmeldung mit Google mit Fehlercode (wp-plugin/includes/fws/google.php)
     if (query.has("tourney_google")) { pages.loadPage(pages.UserLogin.name, "google:" + query.get("tourney_google")); return }
     startPage match {
       case "login"    => pages.loadPage(pages.UserLogin.name, "")

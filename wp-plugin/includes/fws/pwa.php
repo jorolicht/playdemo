@@ -6,7 +6,7 @@
  * Die Seite /app/ (Menü Tools → Offline-App) startet den Client mit data-page="app" (pages.AppView):
  * App installieren und lokale Turniere im Browser verwalten, auch ohne Netz.
  * - Manifest:        <home>/?tourney_pwa=manifest
- * - Service Worker:  <home>/?tourney_pwa=sw (Inhalt aus includes/pwa-sw.js), Scope /app/
+ * - Service Worker:  <home>/?tourney_pwa=sw (Inhalt aus includes/fws/pwa-sw.js), Scope /app/
  * Voraussetzung ist HTTPS (bzw. localhost).
  */
 
@@ -58,7 +58,7 @@ function tourney_pwa_serve() {
         header('Cache-Control: no-cache');
         $config = array('version' => TOURNEY_VERSION, 'precache' => tourney_pwa_precache_urls());
         echo 'self.TOURNEY_PWA = ' . wp_json_encode($config, JSON_UNESCAPED_SLASHES) . ";\n";
-        readfile(TOURNEY_PLUGIN_PATH . 'includes/pwa-sw.js');
+        readfile(TOURNEY_PLUGIN_PATH . 'includes/fws/pwa-sw.js');
         exit;
     }
     if ($what === 'manifest') {

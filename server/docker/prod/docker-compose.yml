@@ -44,7 +44,7 @@ services:
       WORDPRESS_DB_NAME: ${DB_NAME}
       TURNSTILE_SITEKEY: ${TURNSTILE_SITEKEY}
       TURNSTILE_SECRET: ${TURNSTILE_SECRET}
-      # Anmeldung mit Google (leer = aus), siehe wp-plugin/includes/api/google.php
+      # Anmeldung mit Google (leer = aus), siehe wp-plugin/includes/fws/google.php
       WP_GOOGLE_CLIENT_ID: ${WP_GOOGLE_CLIENT_ID:-}
       WP_GOOGLE_CLIENT_SECRET: ${WP_GOOGLE_CLIENT_SECRET:-}
       # Payhip-Webhook: API-Schlüssel zur Prüfung der Signatur (leer = Webhook lehnt alles ab)

@@ -110,7 +110,7 @@ function tourney_seo_is_noindex() {
     }
     $post = get_queried_object();
     return in_array($post->ID, tourney_seo_noindex_ids(), true) || has_shortcode($post->post_content, 'tourney_stats')
-        || (function_exists('tourney_is_demo') && tourney_is_demo($post->ID));   // Demo-Turnier (includes/demo.php)
+        || (function_exists('tourney_is_demo') && tourney_is_demo($post->ID));   // Demo-Turnier (includes/fws/demo.php)
 }
 
 /**
@@ -132,7 +132,7 @@ function tourney_seo_head() {
 
     $static = tourney_static_current();
     if ($static) {
-        // Statische Seite (includes/static-pages.php): WordPress gibt dafür keine Canonical-URL aus
+        // Statische Seite (includes/fws/static-pages.php): WordPress gibt dafür keine Canonical-URL aus
         $url  = tourney_static_url($static['de'], $static['lang']);
         $desc = $static['desc'];
         echo '<link rel="canonical" href="' . esc_url($url) . '" />' . "\n";
@@ -147,7 +147,7 @@ function tourney_seo_head() {
         $desc .= ' Auslosung und Ergebnisse live bei TurnierService.';
     } elseif (is_front_page() || tourney_is_en_home()) {
         if (tourney_is_en_home()) {
-            // Englische Startseite (includes/lang.php): kein WordPress-Beitrag, daher eigene Canonical-URL
+            // Englische Startseite (includes/fws/lang.php): kein WordPress-Beitrag, daher eigene Canonical-URL
             $url = home_url('/en/');
             echo '<link rel="canonical" href="' . esc_url($url) . '" />' . "\n";
         }

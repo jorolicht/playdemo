@@ -498,7 +498,7 @@ function tourney_api_create(WP_REST_Request $request) {
         // Check UserProfile available count limit for TourneyAdmin / Author / Subscriber
         // (gilt nur für neue Posts; beim Überschreiben wird erst nach der Existenzprüfung entschieden)
         // Kontingent bzw. Lizenz des Inhabers: Verein bei Mitgliedern, sonst der Benutzer; Demo-Turnier (demo=1, nur
-        // Website) ohne Kontingent, dafür eingeschränkt (includes/demo.php)
+        // Website) ohne Kontingent, dafür eingeschränkt (includes/fws/demo.php)
         $is_demo = defined('TOURNEY_FWS') && TOURNEY_FWS && $request->get_param('demo') === '1' && function_exists('tourney_demo_mark');
         $limit_reached = !$is_demo && !tourney_user_can_create_tourney($current_user);
         $limit_error = ApiHelper::error(
@@ -665,7 +665,7 @@ function tourney_api_search(WP_REST_Request $request) {
         'post_parent__not_in' => [0],
         'orderby'        => 'date',
         'order'          => 'DESC',
-        // Demo-Turniere nicht in der Suche (includes/demo.php)
+        // Demo-Turniere nicht in der Suche (includes/fws/demo.php)
         'meta_query'     => [['key' => '_demo', 'compare' => 'NOT EXISTS']],
     ];
 
@@ -782,7 +782,7 @@ function tourney_read_aci(WP_REST_Request $request)
     // Schreibrecht des angemeldeten Benutzers (gleiche Prüfung wie bei Schreibzugriffen); der Client blendet damit
     // Administration und Bearbeiten ein, statt es aus dem Veranstalter-Text abzuleiten
     $aci->canEdit = tourney_user_can_edit_post($post_id);
-    // Hallenbild (includes/api/hallplan.php, nur Website): Adresse im Hallenplan ergänzen
+    // Hallenbild (includes/fws/hallplan.php, nur Website): Adresse im Hallenplan ergänzen
     $hall_url = function_exists('tourney_hallplan_url') ? tourney_hallplan_url($post_id) : '';
     if (isset($aci->hallPlan) && is_object($aci->hallPlan)) {
         $aci->hallPlan->imageUrl = $hall_url;

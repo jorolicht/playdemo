@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 /**
- * Sprachfassungen (wp-plugin/includes/lang.php, static-pages.php): Deutsch unter /…, Englisch unter /en/…,
+ * Sprachfassungen (wp-plugin/includes/fws/lang.php, static-pages.php): Deutsch unter /…, Englisch unter /en/…,
  * mit hreflang, <html lang>, Sprachumschalter und gemerkter Sprache für Seiten ohne Sprach-URL.
  */
 const EN_PAGES: Record<string, string> = {
