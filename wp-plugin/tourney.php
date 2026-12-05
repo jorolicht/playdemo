@@ -5,7 +5,7 @@
  * Description: Tourney WordPress Plugin - Professionelle Turnierverwaltung für Tischtennis und Turniersport
  * Version: 1.5.42
  * Requires at least: 6.0
- * Requires PHP: 8.0
+ * Requires PHP: 8.2
  * Author: Robert Lichtenegger
  * Author URI: https://turnier-service.info
  * License: GPLv2 or later

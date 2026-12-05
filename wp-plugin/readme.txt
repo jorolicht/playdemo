@@ -1,300 +1,299 @@
 === Tourney ===
 Contributors: rolicht
 Donate link: https://turnier-service.info
-Tags: tournament, table tennis, sports, scalajs, playframework
+Tags: tournament, table tennis, sports, swiss system, round robin
 Requires at least: 6.0
-Tested up to: 6.7
-Requires PHP: 8.0
+Tested up to: 7.1
+Requires PHP: 8.2
 Stable tag: 1.5.42
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Tourney WordPress Plugin zur Organisation und Durchführung von Tischtennisturnieren und Turniersportarten.
+Organize and run table tennis and other sports tournaments in WordPress: registration, draws, groups, knockout and Swiss system, live results.
 
 == Description ==
 
-Das Tourney Plugin verbindet eine moderne reaktive Single-Page-Application (Scala.js) mit WordPress und dem Playframework Server. Es ermöglicht die vollständige Verwaltung von Turnieren, Konkurrenzen, Spielern, Vereinen und Spielplänen direkt in WordPress.
+Tourney turns a WordPress page into a complete tournament management application. Organizers create tournaments with several competitions, manage players and clubs, run the draw and enter results; players and spectators follow the tournament live on the same page.
 
-Hauptmerkmale:
-* Nahtlose Integration als WordPress Custom Post Type (CPT `tourney`) und per Shortcode `[tourney]`.
-* Schnelle reaktive Benutzeroberfläche powered by Scala.js und Bootstrap 5.
-* Turniersysteme: Gruppenphase, KO-System, Schweizer System (SwissSys) und Round Robin.
-* Automatische Auslosung und Setzung nach Ranglisten/TTR-Werten.
-* Druck und Anzeige von Schiedsrichterzetteln, Spielberichten und Urkunden.
-* Integrierter Schutz gegen Bots über Cloudflare Turnstile.
-* Synchronisierte Mehrsprachigkeit (Deutsch und Englisch).
+The application runs in the browser as a single-page application and stores all data in your WordPress database (custom post type `tourney` and the REST namespace `tourney/v1`). It is embedded into your theme with the shortcode `[tourney]`.
+
+= Features =
+
+* Tournaments with several competitions (singles and doubles), players and clubs.
+* Tournament formats: groups, knockout (single elimination), Swiss system and round robin, also combined in several stages.
+* Draw and seeding based on rankings or rating values.
+* Result entry with automatic standings and brackets.
+* Printing of referee sheets, match reports and certificates.
+* Public online registration for players with waiting list (optionally protected by Cloudflare Turnstile).
+* Announcements to players, optionally as push notifications to their devices.
+* Login with passkeys (WebAuthn) in addition to WordPress passwords.
+* User interface in German and English.
+
+= Source code and build =
+
+The JavaScript file `js/main.js` is compiled from Scala source code with Scala.js and minified with terser; a source map (`js/main.js.map`) is included. The complete, human-readable source code of the plugin and the client is available at:
+
+https://github.com/jorolicht/playdemo
+
+Build: install sbt, Node.js and Composer, then run `APP_FWS=false sbt packageWp` in the repository root. The installable ZIP is created as `target/wordpress/tourney-embed-<version>.zip`. Details are described in `README.md` of the repository.
+
+== External services ==
+
+This plugin connects to the following external services. No data is sent to any service operated by the plugin author.
+
+= Cloudflare Turnstile (optional) =
+
+Used to protect the user registration, the public player registration and repeated login attempts against bots. It is only active if a Turnstile site key and secret key are configured (options of the plugin "Simple Cloudflare Turnstile" `cfturnstile_key`/`cfturnstile_secret`, or the environment variables `TURNSTILE_SITEKEY`/`TURNSTILE_SECRET`).
+
+* When a protected form is shown, the visitor's browser loads the Turnstile script from `challenges.cloudflare.com`.
+* When the form is submitted, the WordPress server sends the Turnstile token, the secret key and the visitor's IP address to `https://challenges.cloudflare.com/turnstile/v0/siteverify` to verify it.
+
+Service provider: Cloudflare, Inc. – [Terms of Use](https://www.cloudflare.com/website-terms/), [Privacy Policy](https://www.cloudflare.com/privacypolicy/)
+
+= Web Push services of the browser vendors (optional) =
+
+Players can subscribe to push notifications for a tournament. The subscription address is provided by the push service of the player's browser (for example Google Firebase Cloud Messaging for Chrome, Mozilla Push Service for Firefox, Apple Push Notification service for Safari). When an organizer sends an announcement, the WordPress server sends the encrypted message to that address. Nothing is sent if no device has subscribed.
+
+* Google: [Terms of Service](https://policies.google.com/terms), [Privacy Policy](https://policies.google.com/privacy)
+* Mozilla: [Terms](https://www.mozilla.org/about/legal/terms/services/), [Privacy Notice](https://www.mozilla.org/privacy/firefox/)
+* Apple: [Terms](https://www.apple.com/legal/internet-services/), [Privacy Policy](https://www.apple.com/legal/privacy/)
+
+= Links to map and calendar services =
+
+The tournament page contains links to OpenStreetMap, Google Maps and Google Calendar (venue address and tournament date). No data is transferred unless the visitor clicks such a link.
 
 == Installation ==
 
-1. Laden Sie das Plugin in das Verzeichnis `/wp-content/plugins/tourney` hoch.
-2. Aktivieren Sie das Plugin über das Menü 'Plugins' in WordPress.
-3. Konfigurieren Sie unter den Tourney-Einstellungen die Playframework-Server-URL und optional den Cloudflare Turnstile Sitekey.
-4. Fügen Sie den Shortcode `[tourney]` in eine Seite ein oder erstellen Sie einen Beitrag vom Typ 'Turnier' (`tourney`).
+1. Upload the plugin ZIP via "Plugins > Add New > Upload Plugin" or extract it to `/wp-content/plugins/tourney`.
+2. Activate the plugin in the "Plugins" menu.
+3. Create a page and insert the shortcode `[tourney]`. Logged-in users with edit rights for this page can create and manage tournaments there.
+4. Optional: open a specific view with `[tourney page="login"]`, `[tourney page="register"]` or `[tourney page="verify"]`.
+5. Optional: configure Cloudflare Turnstile (see "External services").
 
 == Frequently Asked Questions ==
 
-= Wie wird das Plugin aktualisiert? =
-Das Plugin verwendet Semantic Versioning (SemVer) `MAJOR.MINOR.PATCH`. Datenbankaktualisierungen und Schema-Migrationen werden automatisch über `tourney_db_version` beim Aktivieren oder nach einem Plugin-Update ausgeführt.
+= Where are the tournament data stored? =
 
-= Wie funktioniert das Cache-Busting für Scripts und Styles? =
-Alle JavaScript- und CSS-Dateien werden dynamisch mit dem Änderungszeitstempel (`filemtime`) oder der aktuellen Plugin-Version versioniert, sodass Browser-Caches nach Updates sofort invalidiert werden.
+In your WordPress database: tournaments as posts of the custom post type `tourney`, additional data in post meta and three own tables (`tourney_stats`, `tourney_push`, `tourney_changelog`). No data is stored outside your WordPress installation.
+
+= Which sports are supported? =
+
+The plugin was developed for table tennis, but groups, knockout, Swiss system and round robin can be used for other sports with matches between two players or teams as well.
+
+= Which languages are available? =
+
+The user interface is available in German and English. The language follows the browser or can be switched in the application.
+
+= Does the plugin work with my theme? =
+
+The application is displayed inside the content area of your theme and uses Bootstrap 5, which is bundled with the plugin.
+
+== Privacy ==
+
+The plugin stores personal data of players entered by organizers or through the public registration (name, club, year of birth, gender, e-mail address, WhatsApp number, rating). Organizers are responsible for informing players according to the applicable data protection law. Usage statistics are counted per day without IP addresses or other personal data.
 
 == Changelog ==
 
 = 1.5.42 =
-* Fehlende Texte ergänzt.
+* Missing texts added.
 
 = 1.5.41 =
-* Registrierungsmail auch auf Englisch.
+* Registration email also in English.
 
 = 1.5.40 =
-* Plugin-Seite zeigt die letzten Änderungen.
+* Plugin page shows the latest changes.
 
 = 1.5.39 =
-* Aufgeräumt: ungenutzte JWT-Anmeldung entfernt.
+* Cleanup: unused JWT authentication removed.
 
 = 1.5.38 =
-* Verschobene Turniere und Demos wieder bearbeitbar.
+* Moved tournaments and demos editable again.
 
 = 1.5.37 =
-* Fehler beim Anzeigen werden verständlich gemeldet.
+* Display errors are reported clearly.
 
 = 1.5.36 =
-* Kontaktseite mit Foto des Ansprechpartners.
+* Contact page with photo.
 
 = 1.5.35 =
-* Verwaltungsseite (Management) in der englischen Oberfläche auf Englisch.
+* Management page in English.
 
 = 1.5.34 =
-* Englische Oberfläche: restliche Texte (Dialoge, Ergebniseingabe, Anmeldung, Turnierseite) übersetzt.
-* REST-API: einheitliches Fehlerformat; Fehlermeldungen verständlich statt Fehlercode.
+* English interface complete, clearer error messages.
 
 = 1.5.33 =
-* Anmeldung: Menü „Teilnahme“ (alle bzw. keiner nimmt teil) für die Anwesenheit am Turniertag.
-* click-TT-Update: Zuordnung berücksichtigt Jahrgang und Verein (gleichnamige Spieler).
-* Demo-Turnier mit direktem Vergleich; Hinweise und Fehlermeldungen auch auf Englisch.
+* Attendance on tournament day, better click-TT matching.
 
 = 1.5.32 =
-* Neu angelegte Turniere und Wettbewerbe erscheinen sofort unter „Meine Turniere“.
+* New tournaments appear immediately under „My tournaments“.
 
 = 1.5.31 =
-* Einstellungen: Funktionen je Turnier ein- und ausschalten (Messages, Hallenplan, InfoAnzeige, Durchsagen, click-TT, Aushang).
+* New: switch features on and off per tournament.
 
 = 1.5.30 =
-* Hallenplan: Bild der Halle oder Raster mit Tischnummern, auf der Turnierseite sichtbar (nur Cloud-Turniere).
+* New: hall plan with table numbers.
 
 = 1.5.29 =
-* Aufgeräumt: nicht mehr genutzte Programmteile und REST-Altnamen (rounds, rounds-sync) entfernt.
+* Technical clean-up.
 
 = 1.5.28 =
-* Sicherheit: XML-RPC auf der Website abgeschaltet (xmlrpc.php antwortet mit 403).
+* Security: XML-RPC disabled.
 
 = 1.5.27 =
-* Verwaltung: Speichern von Benutzer- und Vereinskontingent überschreibt keinen zwischenzeitlichen Kauf mehr.
+* Administration: purchases are kept when saving.
 
 = 1.5.26 =
-* Nach einem Kauf in einem anderen Tab gilt das neue Kontingent ohne Neuladen der Seite.
-* WordPress-Profil: Speichern überschreibt keinen zwischenzeitlichen Kauf mehr.
+* Purchased tournaments available right away.
 
 = 1.5.25 =
-* Payhip: Pakete (z. B. 5er-Paket) werden mit der richtigen Anzahl Turniere gutgeschrieben.
+* Tournament packs are credited in full.
 
 = 1.5.24 =
-* Turnierübersicht: Hallenaushang mit QR-Code auf „Mein Turnier“ zum Ausdrucken (nur Cloud-Turniere).
+* Hall poster with QR code for “My Tournament”.
 
 = 1.5.23 =
-* Hilfe: Abschnitt „Internet in der Halle“ (mobiler Router bzw. Hotspot).
+* Help: tips for internet in the hall.
 
 = 1.5.22 =
-* Layout: Buttons im Untermenü und im Kopf der Turnierübersicht bleiben bei schmalem Fenster vollständig sichtbar.
+* Buttons fully visible in narrow windows.
 
 = 1.5.21 =
-* Layout: einheitlicher Abstand zwischen Inhalt und Seitenende auf allen Seiten.
+* Consistent spacing to the end of the page on all pages.
 
 = 1.5.20 =
-* Turnierübersicht: Durchsagen-Karte auf- und zuklappbar; Abstand zum Footer.
+* Announcements card can be collapsed.
 
 = 1.5.19 =
-* Website-Variante: Durchsagen im Demo-Turnier ausprobieren; bei lokalen Turnieren Hinweis auf Durchsagen in der Cloud.
+* Try announcements in the demo tournament.
 
 = 1.5.18 =
-* Ergebniseingabe: Aufgabe und kampflose Spiele nach den WO-Regeln (Auffüllen bis zum Sieg, 0:11 je Satz, offene Spiele Ausgeschiedener automatisch kampflos).
-* click-TT-Export: Prüfung vor dem Export, Liste der in click-TT zu kennzeichnenden Spiele, Kurzanleitung; Zuordnung der Konkurrenz und der Doppel korrigiert.
+* New: retirements and walkovers according to the rules; improved click-TT export.
 
 = 1.5.17 =
-* Konten: Kurzname (Adresse der Turniere ohne Verein) wird automatisch als neutraler Code vergeben; keine Abfrage mehr bei Registrierung und Google-Login.
+* Easier sign-up: the short name is assigned automatically.
 
 = 1.5.16 =
-* Website-Variante: Demo-Turnier in der Cloud ohne Kontingent (eingeschränkt, nach 7 Tagen gelöscht); Hinweis auf fehlendes Kontingent gleich beim Start.
+* New: try the demo tournament in the cloud without a quota.
 
 = 1.5.15 =
-* Konten: Jedes neue Konto kann Turniere verwalten (Kontingent 0, Hinweis statt Fehler); Kurzname als Adresse der Turniere ohne Verein.
-* Website-Variante: Vereine mit gemeinsamem Kontingent und Lizenz, Vereins-Admins nehmen Mitglieder auf („Mein Verein“); Payhip-Webhook mit Signaturprüfung.
-* Sicherheit: Turnier-Admins ohne Recht zum Hochladen in die Mediathek (Logo-Upload weiterhin möglich).
+* New: clubs with a shared quota, club admins and short names.
 
 = 1.5.14 =
-* Sicherheit: Organizer/Verein eines Benutzers nur durch den Administrator änderbar; alte Endpunkte save-json/get-json entfernt; Website: wp-admin und schreibende Aufrufe der WordPress-API nur für Administrator und Redakteur.
+* Security: tighter permissions for tournament admins.
 
 = 1.5.13 =
-* Datenschutz: Bootstrap, Bootstrap Icons und QR-Code-Bibliothek werden lokal aus dem Plugin geladen statt von jsDelivr; Cloudflare Turnstile erst bei Bedarf.
-* Website-Variante: Anmeldung mit Google (optional), Kauf-Buttons ohne payhip.js.
+* New: sign in with Google; no connections to third parties on page load.
 
 = 1.5.12 =
-* Eigener Passwort-Reset in der App: Anforderung, eigene Mail (de/en) und neues Passwort in einheitlicher Oberfläche statt der WordPress-Standardseiten; Schutz gegen Missbrauch (Grenzen je Konto und IP).
+* New: reset your password directly in the app.
 
 = 1.5.11 =
-* Ergebniseingabe: Bemerkung zu einem Spiel im Spielinfo-Dialog; Spiele mit Bemerkung sind mit „!“ gekennzeichnet.
-* Matchboard: Spieler als „Nachname, Vorname“ wie in der Ergebniseingabe.
+* New: remarks on matches; match board with “Last name, First name”.
 
 = 1.5.10 =
-* Ergebniseingabe: Einzel als „Nachname, Vorname“ (über 20 Zeichen mit gekürztem Vornamen); Spielinfo mit vollen Namen.
+* Result entry: player names as “Last name, First name”.
 
 = 1.5.9 =
-* „Mein Turnier“: eigene Statistik (Spiele, Siege, Sätze, längstes Spiel, voraussichtliche TTR-Veränderung).
+* New: personal statistics in “My Tournament”.
 
 = 1.5.8 =
-* Medaillenspiegel (Vereinswertung) und Spielerstatistik (Spiele, Siege, Sätze, längstes Spiel, voraussichtliche TTR-Veränderung) als Reiter auf „Platzierungen & Ergebnisse“.
-* Export: Platzierungen, Spielergebnisse, Medaillenspiegel und Spielerstatistik als CSV für Excel; Druckansicht (PDF).
-* Push-Benachrichtigungen für Durchsagen der Turnierleitung („Mein Turnier“).
+* New: medal table, player statistics, export for Excel/PDF and push notifications for announcements.
 
 = 1.5.7 =
-* Seitenlayout: nur noch ein Scrollbalken, kein übergroßer Abstand zwischen Inhalt und Fußzeile.
+* Fix: page layout with a single scrollbar.
 
 = 1.5.6 =
-* Durchsagen der Turnierleitung: Eingabe in der Turnierübersicht, Anzeige in „Mein Turnier“ und auf dem Matchboard.
-* Matchboard: Kopfleiste mit Logo (Verein bzw. Turnierprogramm), Turniername und Uhr.
+* New: announcements from the tournament management in “My Tournament” and on the match board.
 
 = 1.5.5 =
-* Tabellen: Direkter Vergleich bei Punktgleichheit (Einzel und Doppel) – bei gleicher Spieldifferenz entscheiden zuerst die Spiele untereinander (Wertungssystem Version 3, gilt für neue Wettbewerbe).
+* New: head-to-head when tied on points in tables.
 
 = 1.5.4 =
-* Mannschaften: K.-o.-Begegnung im Braunschweiger System wird bei 5:5 über Satz- und Balldifferenz entschieden (bisher blieb sie offen).
-* Bezeichnungen für Sportart, Wettbewerbsformate, Spiel/Satz/Ball und Gewinnsätze kommen aus dem Wertungssystem; englische Begriffe jetzt auch in Tabellen und Eingabe.
+* Fix for the Braunschweig system in knockouts; names from the scoring system.
 
 = 1.5.3 =
-* Neue Seite „Wertungssystem“: Satz- und Spielwertung, Kurzschreibweise, Tabellenkriterien, Schweizer System und alle Spielsysteme für Mannschaften; Verweis aus der Hilfe.
+* New: “Scoring System” page – scoring and tables explained in detail.
 
 = 1.5.2 =
-* Fußzeile der Website: Links zum TTC Freising Lerchenfeld und zum Bayerischen Tischtennis-Verband (BTTV).
+* New: links to TTC Freising Lerchenfeld and the BTTV in the footer.
 
 = 1.5.1 =
-* Online-Anmeldung mit Warteliste: Höchstzahl je Wettbewerb, weitere Anmeldungen kommen auf die Warteliste und rücken automatisch nach; Bestätigung per E-Mail, falls angegeben.
+* New: online registration with waiting list and email confirmation.
 
 = 1.5.0 =
-* Turnier kopieren: Vorlage für das nächste Turnier mit Wettbewerben, Spielphasen, Startzeiten, Ort, Kontakt und Homepage-Texten – ohne Spieler und Ergebnisse; alle Termine werden auf das neue Datum verschoben.
+* New: copy a tournament – template from last year.
 
 = 1.4.9 =
-* Demo-Turnier: laufende Spiele zeigen eine realistische Spielzeit.
+* Demo tournament: running matches show a realistic playing time.
 
 = 1.4.8 =
-* Hilfe & Benutzerhandbuch jetzt auch auf Englisch (/en/help/) mit englischen Screenshots.
-* Englische Oberfläche: Turnierseite (Begrüßung, Datum, Kartenhinweis) und Auslosung (Setzen, Feldgröße) übersetzt.
+* Help & user guide now also in English.
 
 = 1.4.7 =
-* Neue Seite „Hilfe“: Benutzerhandbuch mit Screenshots – vom Turnier anlegen über Auslosung und Ergebniseingabe bis zu Urkunden, Online-Anmeldung und „Mein Turnier“.
+* New: help & user guide with screenshots (German).
 
 = 1.4.6 =
-* Schweizer System: optimale Auslosung der Folgerunden (Blossom-Matching) – Punktgruppen, keine Wiederholungen, Vereinsschutz und Freilos für die unterste Punktgruppe.
+* Swiss system: optimal pairing of subsequent rounds.
 
 = 1.4.5 =
-* Seite „Funktionen“ aktualisiert: Doppeltes K.-o., Mannschaftswettbewerbe, Online-Anmeldung, „Mein Turnier“, mehrere Bearbeiter, Urkunden mit Logo, Offline-App.
+* Feature overview updated: teams, online registration, “My Tournament” and more.
 
 = 1.4.4 =
-* Seite „Support/Kosten“: Einzelturnier und 5er-Paket direkt über Payhip kaufen.
+* Single tournament and 5-pack can now be bought online.
 
 = 1.4.3 =
-* Neues Kostenmodell auf der Seite „Support/Kosten“: Testturnier, Einzelturnier, 5er-Paket, Vereins- und Verbandslizenz.
-* Abrechnung: Anlegen reserviert ein Turnier, Löschen ohne Ergebnis gibt es zurück; gekaufte Turniere 2 Jahre gültig.
-* Archiv: Cloud-Turniere sind 1 Jahr nach Turnierende schreibgeschützt und bleiben öffentlich sichtbar (nicht mit Lizenz).
-* Vereins-/Verbandslizenz im Benutzerprofil und in der Management-Konsole.
+* New pricing: single tournament, 5-pack, club and association licence.
 
 = 1.4.2 =
-* Eigenes Logo je Turnier: Upload in der Turnier-Administration (Reiter „Homepage“; PNG, JPG oder WebP bis 2 MB, Verkleinerung auf 400 px). Anzeige auf der Turnierseite und auf den Urkunden, in eigenen Urkundenvorlagen über den Platzhalter #Logo.
+* Custom logo per tournament on the tournament page and certificates.
 
 = 1.4.1 =
-* „Mein Turnier“: Spieler wählen auf der Turnierseite ihren Namen (ohne Konto, im Browser gemerkt) und sehen ihre nächsten Spiele mit Gegner und Tisch, ihre Ergebnisse sowie Tabellenplatz bzw. Stand im K.-o.-Baum; Aktualisierung alle 30 Sekunden.
+* “My Tournament”: personal view for players with next matches, results and standings.
 
 = 1.4.0 =
-* Online-Anmeldung auf der Turnierseite: Spieler melden sich mit Name, Vorname, Verein, TTR (optional Jahrgang, E-Mail, WhatsApp) und Captcha zu einem Einzel-Wettbewerb an; Status „registriert“.
-* Wettbewerb: Anmeldezeitraum (ab/bis) und „Anmeldung beendet“; Hinweis nach der Anmeldung im Reiter „Homepage“ einstellbar.
-* Datenschutz: E-Mail und WhatsApp-Nummer der Spieler nur für Bearbeiter des Turniers abrufbar.
-* Mehrbenutzer-Betrieb (Website): Live-Abgleich der Ergebnisse, Zusammenführen je Spiel, Änderungsprotokoll.
-* DSGVO-konforme Karte auf der Turnierseite (Website); Export lokaler und Cloud-Turniere über „Meine Turniere“.
+* Online registration for competitions, multi-user editing with change log.
 
 = 1.3.1 =
-* Statistik: Jeden Morgen um 8 Uhr erhält der Administrator der Website die Nutzungszahlen (gestern, letzte 7 und 30 Tage, Vormonat) per E-Mail.
+* Daily statistics mail to the website administrator.
 
 = 1.3.0 =
-* Spielmodus „Doppelte Runde“: Hin- und Rückrunde mit gespiegelten Paarungen, Gesamttabelle aus beiden Runden.
-* Spielmodus „Doppeltes K.-o.“: Gewinner- und Verliererrunde mit Finale, optional mit Rückspiel; Platzierung aller Teilnehmer.
-* Gekoppelte Abschnitte werden gemeinsam angezeigt, umgeschaltet und gelöscht.
+* New modes: double round robin (first and second leg) and double elimination.
 
 = 1.2.2 =
-* ClickTT: Import, Update und Export über das Menü „ClickTT“ in der Turnierübersicht (bisher Administration bzw. „Lade ClickTT-Daten“).
-* Start-Buttons (Turnier erstellen, Spielphase, Nachfolger, Runden im Schweizer System) einheitlich mit Start-Symbol.
-* „Wettbewerb finalisieren“ auch in der Administration eines Abschnitts.
-* Demo-Ergebnisse bei Mannschaften: jeder Spieler nur in einem Doppel.
+* ClickTT menu in the tournament overview, consistent start buttons and finalizing in the administration.
 
 = 1.2.1 =
-* Mannschaftsaufstellung: Jeder Spieler kann nur in einem Doppel eingesetzt werden.
-* Auslosung: Der Start-Button nennt die Spielphase („⤳ Start <Name>“).
-* Offline-App: Der Sicherungshinweis verweist auf „Meine Turniere → Turnier exportieren in Datei“.
+* Fixes: team lineup, draw start button and Offline App hint.
 
 = 1.2.0 =
-* Mannschaftswettbewerbe für 2er-, 3er-, 4er- und 6er-Mannschaften mit passenden Spielsystemen und Ergebniseingabe je Begegnung; Mannschaften auch per CSV-Import.
-* Wertungssysteme je Sportart, versioniert und je Wettbewerb festgelegt.
-* Wettbewerbsabschnitte: Nachfolger direkt aus der Abschnittsliste oder den Ergebnissen starten, Wettbewerb finalisieren mit Urkunden-Abschnitt.
-* Auslosung nach dem Start der Spiele gesperrt; gestartete Wettbewerbe nur eingeschränkt bearbeitbar.
-* Menü „Meine Turniere“, einheitliche Dialoge, CSV-Import mit Jahrgang, E-Mail und WhatsApp.
-* Druck: alle Schiri-Zettel und Stage-Ergebnisse werden vollständig gedruckt.
+* Team competitions, scoring systems per sport and a reworked competition workflow.
 
 = 1.1.0 =
-* Website-Variante: neue Offline-App (Menü Tools → Offline-App, Seite /app/), als Progressive Web App installierbar; lokale Turniere ohne Internet, Sicherung per JSON-Export.
-* Eingebettetes Plugin: keine funktionalen Änderungen.
+* New offline app: organize tournaments in your browser without internet, installable as an app.
 
 = 1.0.8 =
-* Startseite (Website-Variante): neue Farben für Symbole und Buttons, Fußzeile direkt unter dem Inhalt.
-* Kontakt-Seite: E-Mail-Adresse info@turnier-service.org.
+* New colors on the home page, a more compact layout, and a new contact email address.
 
 = 1.0.7 =
-* Korrektur: Die MailCatcher-Umleitung (phpmailer_init) greift nur noch mit TOURNEY_MAILCATCHER (Dev-Umgebung). Seit 1.0.4 wurden alle WordPress-Mails an mailcatcher:1025 umgeleitet.
+* Fix: emails (registration, password) are sent through the configured mail server again.
 
 = 1.0.6 =
-* Login-Fehler (z. B. falsches Passwort) und fehlgeschlagener Passkey-Login im Fehlerdialog: nur der Fehlertext, Code und CallStack über "Details".
-* Website-Variante: Registrierungsseite (Slug "registrierung") auf noindex.
+* Login errors in the error dialog with details, plus search engine fixes.
 
 = 1.0.5 =
-* Turnier-Info: Wettbewerbsliste als Baum mit Stages und direkt anklickbaren Stage-Reitern.
-* Neuer Stage-Reiter „Urkunden“ (Ergebnisansicht mit Urkunden-Button pro Spieler).
-* Fehlerdialog mit Details (Code, CallStack) statt Browser-Alert.
-* Gültige REST-Nonces nach Login/Logout und Passkey-Registrierung.
-* Website-Variante: Startseite und statische Seiten serverseitig im HTML, eigene URLs, englische Fassung unter /en/ (hreflang, Sprachumschalter), SEO-Head-Tags und Sitemap.
-* Website-Variante: Social-Media-Links im Footer, anonyme Nutzungsstatistik mit Shortcode [tourney_stats].
+* Competition list as a tree with stages, certificates tab, error dialog with details, plus page URLs and an English version of the website.
 
 = 1.0.4 =
-* Zwei Varianten: Website-Version und einbettbares Plugin (tourney-embed) ohne Verwaltungs-, Konfigurator- und Payhip-Funktionen.
-* Öffentlicher Download-Bereich für das Plugin unter /downloads/.
-* Startansicht abhängig von Schreibrecht auf die Seite; alle schreibenden REST-Aufrufe verlangen Schreibrecht auf den Post.
-* Einheitliche Neuanlage von Demo, Turnier und Wettbewerb mit Überschreib-Bestätigung.
-* Keine Play-Server-Aufrufe im Plugin-, Lokal- und Demo-Modus.
-* Warnung beim Verlassen der Seite, solange Änderungen noch nicht gespeichert sind.
-* Ergebnisliste: Die gewählte Urkundenphase wird auch bei KO-Phasen ausgewertet.
-* Ergänzte englische Übersetzungen.
+* Embeddable plugin with download area, permission checks based on write access, unified creation, and a warning for unsaved changes.
 
 = 1.0.3 =
-* Einführung des Semantic Versioning (SemVer) MAJOR.MINOR.PATCH Schemas.
-* Vollständige Versionssynchronisation zwischen Plugin-Header, readme.txt, tourney_db_version und Scala.js Client.
-* Cache-Busting für alle Frontend-Assets (Scripts und Styles) via Filemtime und TOURNEY_VERSION.
-* Automatisierte DB-Schema-Migration bei Plugin-Updates.
-* Unterstützung für MailCatcher im Docker-Netzwerk und verbesserte E2E-Testunterstützung.
+* Status bar for last tournament (Local/Cloud) with quick load & delete, streamlined demo start, and improved stage/result entry.
 
 = 1.0.2 =
-* Erweiterung um Cloudflare Turnstile CAPTCHA für Benutzerregistrierungen und Formulare.
-* Korrektur von Twirl-Templates bei Stage-Layouts und Internationalisierung.
+* Cloudflare Turnstile CAPTCHA protection for registration, extended backup configuration, and Docker improvements.
 
 = 1.0.1 =
-* Bereitstellung von Shortcode-Optionen für verschiedene Anzeigemodi (`pure`, `home`, `view`).
-* Erweiterung der REST-API um WebAuthn/Passkey-Endpunkte.
+* Shortcode options for display modes and WebAuthn/Passkey support.
 
 = 1.0.0 =
-* Initiale Veröffentlichung des Tourney WordPress Plugins mit Scala.js Client-Integration.
+* Initial release of the Tourney WordPress Plugin with Scala.js client integration.

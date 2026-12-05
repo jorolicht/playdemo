@@ -401,6 +401,7 @@ function tourney_public_register_verify_captcha($token)
 
     // Timeout 15 s statt WordPress-Standard 5 s: Cloudflare antwortet zeitweise erst nach mehreren Sekunden,
     // ein Abbruch würde ein gültiges Captcha als captcha_failed ablehnen
+    // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- serverseitiger API-Aufruf (Turnstile siteverify), lädt kein Asset; dokumentiert in readme.txt "External services"
     $response = wp_remote_post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
         'timeout' => 15,
         'body' => [

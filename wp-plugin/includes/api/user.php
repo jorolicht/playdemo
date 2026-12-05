@@ -139,6 +139,7 @@ function pd_api_login_handler($request) {
             );
         }
 
+        // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- serverseitiger API-Aufruf (Turnstile siteverify), lädt kein Asset; dokumentiert in readme.txt "External services"
         $response = wp_remote_post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
             'body' => [
                 'secret'   => $secret_key,
@@ -269,6 +270,7 @@ function pd_api_register_user($request) {
             return new WP_Error('turnstile_failed', 'Sicherheitsprüfung fehlgeschlagen (Fehlendes Token).', array('status' => 403));
         }
 
+        // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- serverseitiger API-Aufruf (Turnstile siteverify), lädt kein Asset; dokumentiert in readme.txt "External services"
         $response = wp_remote_post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
             'body' => [
                 'secret'   => $secret_key,

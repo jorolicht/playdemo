@@ -10,7 +10,7 @@ Aufruf (im Projektverzeichnis):
         [--detail-de "<strong>Thema:</strong> Text"]... [--detail-en "..."]... \
         [--date 2026-12-03] [--no-build] [--dry-run] [--root <Projektverzeichnis>]
 
-- --de/--en: Kurzfassung für Historie (data-summary), News-Zeile der Startseite (nur --de) und readme.txt (--de).
+- --de/--en: Kurzfassung für Historie (data-summary), News-Zeile der Startseite (nur --de) und readme.txt (--en, WordPress.org verlangt Englisch).
 - --detail-de/--detail-en: Punkte der Historie (HTML erlaubt, je Aufruf ein <li>); ohne Angabe die Kurzfassung.
 - --date: Datum des Releases (Standard: heute).
 - --dry-run: nur anzeigen, was sich ändern würde (unified diff), nichts schreiben, nicht bauen.
@@ -166,7 +166,7 @@ def main() -> None:
 
     def ed_readme(t):
         t = sub_once(t, rf"Stable tag: {re.escape(old)}", f"Stable tag: {new}", "readme.txt (Stable tag)")
-        return sub_once(t, r"== Changelog ==\n\n", f"== Changelog ==\n\n= {new} =\n* {a.de}\n\n", "readme.txt (Changelog)")
+        return sub_once(t, r"== Changelog ==\n\n", f"== Changelog ==\n\n= {new} =\n* {a.en}\n\n", "readme.txt (Changelog)")
 
     def ed_base(t):
         t = sub_once(t, rf">v{re.escape(old)}<", f">v{new}<", "Base.scala.html (Version)")
