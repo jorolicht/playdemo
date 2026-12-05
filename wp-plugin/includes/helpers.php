@@ -1,4 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Kein direkter Aufruf
+}
 
 if (!class_exists('ApiHelper')) {
     class ApiHelper {

@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Kein direkter Aufruf
+}
+
 /**
  * Vereine, Vereins-Admins, Kurznamen und gemeinsames Kontingent (Website-Variante, siehe doc/AccountMgmt.md).
  *
@@ -150,7 +154,7 @@ function tourney_transfer_credit_to_club( $user_id, $club_id ) {
     }
     $club = tourney_club_get_profile( $club_id );
     $club['lots']      = array_merge( $club['lots'], $lots );
-    $club['history'][] = array( 'date' => date( 'YmdHi' ), 'count' => $sum, 'price' => 0.0 );
+    $club['history'][] = array( 'date' => gmdate( 'YmdHi' ), 'count' => $sum, 'price' => 0.0 );
     unset( $club['available'] );
     tourney_club_update_profile( $club_id, $club );
 
@@ -415,7 +419,7 @@ function tourney_purchase_for_user( $user_id, $count, $price = 0.0, $date = null
         return;
     }
     $count   = max( 1, intval( $count ) );
-    $date    = empty( $date ) ? date( 'YmdHi' ) : (string) $date;
+    $date    = empty( $date ) ? gmdate( 'YmdHi' ) : (string) $date;
     $profile = tourney_club_get_profile( $owner['id'] );
     $bought  = DateTime::createFromFormat( 'YmdHi', substr( $date, 0, 12 ) ) ?: new DateTime();
     $profile['lots'][]    = array( 'remaining' => $count, 'expires' => $bought->modify( '+' . TOURNEY_CREDIT_VALID_YEARS . ' years' )->format( 'Y-m-d' ) );
@@ -777,11 +781,11 @@ function tourney_club_redirect() {
         return;
     }
     $map  = (array) get_option( 'tourney_club_redirects', array() );
-    $path = trim( (string) parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' );
+    $path = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' );
     $seg  = explode( '/', $path );
     if ( count( $seg ) >= 2 && $seg[0] === 'tourney' && isset( $map[ $seg[1] ] ) ) {
         $seg[1] = $map[ $seg[1] ];
-        $query  = (string) parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY );
+        $query  = (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY );
         wp_safe_redirect( home_url( '/' . implode( '/', $seg ) . '/' ) . ( $query !== '' ? '?' . $query : '' ), 301 );
         exit;
     }

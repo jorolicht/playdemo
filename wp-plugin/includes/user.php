@@ -1,4 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Kein direkter Aufruf
+}
 
 /**
  * Helper to check if a user (or current user) is an Administrator or Editor/TourneyMaster.
@@ -359,7 +362,7 @@ function tourney_user_profile_add_purchase( $user_id, $count, $price = 0.0, $dat
     $count = max( 1, intval( $count ) );
     $price = floatval( $price );
     if ( empty( $date ) ) {
-        $date = date( 'YmdHi' );
+        $date = gmdate( 'YmdHi' );
     }
 
     $profile = tourney_get_user_profile( $user_id );
@@ -521,7 +524,7 @@ function tourney_add_custom_user_profile_fields( $user ) {
         <?php if ( $owner['type'] === 'club' ) : ?>
         <tr>
             <th><?php esc_html_e( 'Kontingent', 'tourney' ); ?></th>
-            <td><span class="description"><?php echo esc_html( sprintf( __( 'Die folgenden Angaben gelten für den Verein „%s“ (gemeinsames Kontingent und Lizenz).', 'tourney' ), $owner['name'] ) ); ?></span></td>
+            <td><span class="description"><?php echo esc_html( sprintf( /* translators: %s: Name des Vereins */ __( 'Die folgenden Angaben gelten für den Verein „%s“ (gemeinsames Kontingent und Lizenz).', 'tourney' ), $owner['name'] ) ); ?></span></td>
         </tr>
         <?php endif; ?>
         <tr>
@@ -727,7 +730,7 @@ function tourney_get_unmatched_purchases() {
                 'email'        => strtolower( sanitize_email( $decoded['email'] ) ),
                 'count'        => isset( $decoded['count'] ) ? max( 1, intval( $decoded['count'] ) ) : 1,
                 'price'        => isset( $decoded['price'] ) ? floatval( $decoded['price'] ) : 0.0,
-                'date'         => isset( $decoded['date'] ) ? (string) $decoded['date'] : date( 'YmdHi' ),
+                'date'         => isset( $decoded['date'] ) ? (string) $decoded['date'] : gmdate( 'YmdHi' ),
                 'product_name' => isset( $decoded['product_name'] ) ? sanitize_text_field( $decoded['product_name'] ) : '',
             );
         }
@@ -748,7 +751,7 @@ function tourney_get_unmatched_purchases() {
 function tourney_add_unmatched_purchase( $email, $count, $price = 0.0, $date = null, $product_name = '' ) {
     $file = tourney_get_unmatched_purchases_file();
     if ( empty( $date ) ) {
-        $date = date( 'YmdHi' );
+        $date = gmdate( 'YmdHi' );
     }
     $entry = array(
         'email'        => strtolower( sanitize_email( $email ) ),
@@ -776,7 +779,7 @@ function tourney_save_unmatched_purchases( array $entries ) {
                 'email'        => strtolower( sanitize_email( $entry['email'] ) ),
                 'count'        => max( 1, intval( $entry['count'] ) ),
                 'price'        => floatval( $entry['price'] ),
-                'date'         => (string) ( $entry['date'] ?? date( 'YmdHi' ) ),
+                'date'         => (string) ( $entry['date'] ?? gmdate( 'YmdHi' ) ),
                 'product_name' => sanitize_text_field( $entry['product_name'] ?? '' ),
             );
             $content .= wp_json_encode( $clean_entry ) . "\n";

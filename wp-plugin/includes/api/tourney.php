@@ -1,4 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Kein direkter Aufruf
+}
 
 /**
  * Registriert die REST-API-Endpunkte für die Turnier-Verwaltung.

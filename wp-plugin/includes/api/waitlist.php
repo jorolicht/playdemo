@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Kein direkter Aufruf
+}
+
 /**
  * Warteliste der Online-Anmeldung: Mails an Spieler.
  *

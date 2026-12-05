@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Kein direkter Aufruf
+}
+
 /**
  * Eigener Passwort-Reset in der App statt der WordPress-Standardseiten (wp-login.php?action=lostpassword / rp).
  *

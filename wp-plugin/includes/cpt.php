@@ -1,4 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Kein direkter Aufruf
+}
 
 function trny_custom_post_type() {
     register_post_type('tourney',
@@ -159,7 +162,7 @@ add_action('rest_api_init', function () {
             return null;
         },
         'schema' => [
-            'description' => __('Polylang translations IDs mapping.'),
+            'description' => __('Polylang translations IDs mapping.', 'tourney'),
             'type'        => 'object',
         ],
     ]);

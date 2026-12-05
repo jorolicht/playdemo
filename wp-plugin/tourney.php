@@ -221,7 +221,7 @@ function tourney_render($atts) {
     $pageLang = (TOURNEY_FWS && ($isHome || $staticPage)) ? tourney_lang() : '';
 
     // Check request URI path to see if a tournament permalink URL was called (e.g. /tourney/organizer/slug/)
-    $uriPath  = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    $uriPath  = trim(wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
     $segments = array_values(array_filter(explode('/', $uriPath)));
     if (count($segments) >= 2 && $segments[0] === 'tourney') {
         $tourney = end($segments);
@@ -490,6 +490,7 @@ function tourney_render_direct_blank_page() {
     </head>
     <body <?php body_class(); ?>>
         <?php 
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- tourney_render() escaped alle dynamischen Werte selbst (esc_attr/esc_url), sonst nur Konstanten bzw. statisches HTML aus dem Plugin
         echo tourney_render( tourney_shortcode_atts_of_current_post() );
         wp_footer(); 
         ?>

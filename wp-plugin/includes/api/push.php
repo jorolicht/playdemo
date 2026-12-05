@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Kein direkter Aufruf
+}
+
 /**
  * Push-Benachrichtigungen für Durchsagen (Web Push, Bibliothek minishlink/web-push).
  *
@@ -86,6 +90,7 @@ function tourney_push_serve_sw() {
         header('Content-Type: application/javascript; charset=utf-8');
         header('Cache-Control: no-cache');
         header('Service-Worker-Allowed: ' . wp_parse_url(home_url('/'), PHP_URL_PATH));
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- statische Datei aus dem Plugin-Verzeichnis (Service Worker)
         readfile(TOURNEY_PLUGIN_PATH . 'includes/push-sw.js');
         exit;
     }

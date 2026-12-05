@@ -1,4 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Kein direkter Aufruf
+}
 
 /**
  * Anonyme Nutzungsstatistik: Tageszähler für Homepage-Aufrufe und Start-Buttons.
@@ -113,18 +116,19 @@ function tourney_stats_render() {
     $keys = [];
     if ($week) {
         for ($i = 0; $i < 12; $i++) {
-            $keys[] = date('oW', strtotime("$today -$i week"));
+            $keys[] = gmdate('oW', strtotime("$today -$i week"));
         }
-        $from = date('Y-m-d', strtotime('-11 week', strtotime('monday this week', strtotime($today))));
+        $from = gmdate('Y-m-d', strtotime('-11 week', strtotime('monday this week', strtotime($today))));
         $sql  = "SELECT YEARWEEK(day, 3) AS k, event, SUM(hits) AS hits FROM $table WHERE day >= %s GROUP BY k, event";
     } else {
         for ($i = 0; $i < 30; $i++) {
-            $keys[] = date('Y-m-d', strtotime("$today -$i day"));
+            $keys[] = gmdate('Y-m-d', strtotime("$today -$i day"));
         }
         $from = $keys[29];
         $sql  = "SELECT day AS k, event, hits FROM $table WHERE day >= %s";
     }
     $data = [];
+    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $sql enthält nur den Tabellennamen aus $wpdb->prefix, Werte über prepare()
     foreach ($wpdb->get_results($wpdb->prepare($sql, $from)) as $row) {
         $data[$row->k][$row->event] = (int) $row->hits;
     }

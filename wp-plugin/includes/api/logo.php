@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Kein direkter Aufruf
+}
+
 /**
  * Eigenes Logo eines Turniers (Turnier-Administration, Reiter "Homepage").
  *

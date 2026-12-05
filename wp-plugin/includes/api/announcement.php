@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Kein direkter Aufruf
+}
+
 /**
  * Durchsagen der Turnierleitung (z. B. „Siegerehrung Herren A um 16 Uhr“).
  *

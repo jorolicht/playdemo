@@ -1,4 +1,7 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Kein direkter Aufruf
+}
 
 require_once plugin_dir_path(__FILE__) . '../../vendor/autoload.php';
 

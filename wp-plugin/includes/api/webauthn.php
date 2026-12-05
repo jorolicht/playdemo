@@ -1,4 +1,8 @@
 <?php
+if ( ! defined( 'ABSPATH' ) ) {
+    exit; // Kein direkter Aufruf
+}
+
 /**
  * WebAuthn (Passkeys) API for Tourney
  * Library: lbuchs/WebAuthn
@@ -9,7 +13,7 @@ use lbuchs\WebAuthn\WebAuthn;
 // Function to get WebAuthn instance
 function pd_get_webauthn() {
     $rpName = 'TurnierService';
-    $rpId = parse_url(home_url(), PHP_URL_HOST);
+    $rpId = wp_parse_url(home_url(), PHP_URL_HOST);
     // Use localhost if domain is not set (for development)
     if (empty($rpId)) $rpId = 'localhost';
     
