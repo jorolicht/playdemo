@@ -88,6 +88,9 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [x] Konsole: Demo-Spieler anmelden (`competition 8`), Gruppenergebnisse mit direktem Vergleich für 3er/4er/5er-Gruppen (`result 2`), click-TT-Nachmeldungen aus `CTTTestUpdate.xml` mit Tippfehlern (`competition 9`) (E2E TC-ADDON-01..05, HeadToHeadDemoSuite)
 - [x] Unbenutzte Server-Routen geprüft: `rounds`/`rounds-sync` entfernt (Admin-Skripte auf `stages` umgestellt); `convert-to-page`, `convert-to-cpt` und `GET meta-data` bleiben als Admin-Werkzeuge (1.5.29)
 
+### Embed-Plugin / WordPress.org
+- [ ] Bootstrap auf `.tourney-spa-root` beschränken (eigener Build): Bootstrap Reboot ändert auf Seiten mit `[tourney]` noch Schrift und Linkfarben von Theme-Header/-Footer
+
 ## Test
 - [x] PassKey passwordlose Authentisierung und Registrierung
 - [x] Nutzung ohne Anmeldung

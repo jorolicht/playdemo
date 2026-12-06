@@ -498,5 +498,7 @@ Kurzfassung für einen frischen Ubuntu-Server mit Docker und Docker Compose v2:
 
 ## Lizenz
 
-Das WordPress-Plugin `tourney` steht unter der **GPLv2 oder später**
-([GPL-2.0](https://www.gnu.org/licenses/gpl-2.0.html)).
+Das Projekt steht unter der **GPLv2 oder später** ([GPL-2.0](https://www.gnu.org/licenses/gpl-2.0.html), Text in
+[LICENSE](LICENSE)). Das gilt für das WordPress-Plugin `tourney` und für den Scala-Quelltext (`client/`, `shared/`),
+aus dem `js/main.js` des Plugins erzeugt wird. Mitgelieferte Bibliotheken behalten ihre eigenen, GPL-kompatiblen
+Lizenzen (z. B. Bootstrap: MIT, Scala.js: Apache 2.0).
