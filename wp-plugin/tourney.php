@@ -3,7 +3,7 @@
  * Plugin Name: Tourney
  * Plugin URI: https://turnier-service.info/en/plugin/
  * Description: Tournament management for table tennis and other sports: tournaments, competitions, players and clubs.
- * Version: 1.5.43
+ * Version: 1.5.44
  * Requires at least: 6.0
  * Requires PHP: 8.2
  * Author: Robert Lichtenegger
@@ -19,7 +19,7 @@ if (!defined('ABSPATH')) {
 }
 
 // SemVer MAJOR.MINOR.PATCH Versionskonstanten
-define('TOURNEY_VERSION', '1.5.43');
+define('TOURNEY_VERSION', '1.5.44');
 define('TOURNEY_DB_VERSION', '1.2.0');
 
 // Define Plugin-Path

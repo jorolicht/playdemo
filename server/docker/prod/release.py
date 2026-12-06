@@ -239,7 +239,8 @@ def main() -> None:
 
 
 def check_zip(root: Path, version: str) -> None:
-    """Prüft das Plugin-ZIP: vendor/minishlink (Push), Version, Historie, Demo-Daten, Embed-ZIP."""
+    """Prüft die Plugin-ZIPs: Push (includes/webpush.php), Passkeys (vendor/lbuchs, nur Website), Version, Historie,
+    Demo-Daten, Meldungen; Embed-ZIP ohne vendor/ und mit den auf die App beschränkten Stylesheets."""
     z = root / f"target/wordpress/tourney-{version}.zip"
     embed = root / f"target/wordpress/tourney-embed-{version}.zip"
     if not z.exists():
@@ -250,8 +251,13 @@ def check_zip(root: Path, version: str) -> None:
         names = zf.namelist()
         php = zf.read("tourney/tourney.php").decode()
         hist = zf.read("tourney/pages/history.html").decode()
+    with zipfile.ZipFile(embed) as zf:
+        enames = zf.namelist()
     checks = {
-        "vendor/minishlink vorhanden": any("vendor/minishlink/" in n for n in names),
+        "Push (includes/webpush.php)": "tourney/includes/webpush.php" in names and "tourney/includes/webpush.php" in enames,
+        "Passkeys (vendor/lbuchs, Website)": any("vendor/lbuchs/" in n for n in names),
+        "Embed ohne vendor/": not any(n.startswith("tourney/vendor/") for n in enames),
+        "Embed mit css/*.scoped.css": "tourney/css/bootstrap.scoped.css" in enames and "tourney/css/main.scoped.css" in enames,
         f"tourney.php Version {version}": f"define('TOURNEY_VERSION', '{version}')" in php and f"* Version: {version}" in php,
         f"Historie {version}": f'data-version="{version}"' in hist,
         "Demo-Daten": "tourney/data/demo_tourney.json" in names and "tourney/data/demo_competition.json" in names,
