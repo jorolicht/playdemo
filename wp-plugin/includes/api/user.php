@@ -33,13 +33,6 @@ add_action('rest_api_init', function () {
         'permission_callback' => 'tourney_api_create_get_permissions_check' 
     ]);
 
-    // Endpunkt: LOGIN
-    register_rest_route('tourney/v1', '/auth/login', array(
-        'methods' => 'POST',
-        'callback' => 'tourney_api_login_handler',
-        'permission_callback' => '__return_true', // öffentlich: Anmeldung (Turnstile nach Fehlversuchen)
-    ));
-
     // Endpunkt: LOGOUT
     register_rest_route('tourney/v1', '/auth/logout', array(
         'methods' => 'POST',
@@ -47,19 +40,25 @@ add_action('rest_api_init', function () {
         'permission_callback' => '__return_true', // öffentlich: meldet nur den aktuellen Benutzer ab
     ));
 
-    // Endpunkt: REGISTER
-    register_rest_route('tourney/v1', '/auth/register', array(
-        'methods' => 'POST',
-        'callback' => 'tourney_api_register_user',
-        'permission_callback' => '__return_true', // öffentlich: Registrierung (users_can_register im Embed-Plugin, Turnstile)
-    ));
-    
-    // Endpunkt: VERIFY
-    register_rest_route('tourney/v1', '/auth/verify', array(
-        'methods' => 'POST',
-        'callback' => 'tourney_api_verify_handler',
-        'permission_callback' => '__return_true', // öffentlich: Bestätigung der E-Mail-Adresse über geheimen Hash
-    ));
+    // Eigene Konten (Login, Registrierung, Bestätigung) nur auf der Website; im Embed-Plugin meldet man sich
+    // über WordPress an (wp-login.php)
+    if (TOURNEY_FWS) {
+        register_rest_route('tourney/v1', '/auth/login', array(
+            'methods' => 'POST',
+            'callback' => 'tourney_api_login_handler',
+            'permission_callback' => '__return_true', // öffentlich: Anmeldung (Turnstile nach Fehlversuchen)
+        ));
+        register_rest_route('tourney/v1', '/auth/register', array(
+            'methods' => 'POST',
+            'callback' => 'tourney_api_register_user',
+            'permission_callback' => '__return_true', // öffentlich: Registrierung (Turnstile)
+        ));
+        register_rest_route('tourney/v1', '/auth/verify', array(
+            'methods' => 'POST',
+            'callback' => 'tourney_api_verify_handler',
+            'permission_callback' => '__return_true', // öffentlich: Bestätigung der E-Mail-Adresse über geheimen Hash
+        ));
+    }
 
     // Endpunkte der Management-Seite (Benutzer, UserProfile, Payhip-Käufe) nur bei Full Web Site
     if (TOURNEY_FWS) {
@@ -260,13 +259,6 @@ function tourney_normalize_username($email) {
 function tourney_api_register_user($request) {
     $params = $request->get_json_params() ?: array();
 
-    // Embed-Plugin auf fremden Websites: Registrierung nur, wenn der Administrator sie erlaubt
-    // (Einstellungen > Allgemein > „Jeder kann sich registrieren“). Neue Konten erhalten die Rolle tourney_admin
-    // (edit_posts), das darf ohne Freigabe nicht möglich sein. Die Website (TOURNEY_FWS) registriert immer selbst.
-    if (!TOURNEY_FWS && !get_option('users_can_register')) {
-        return new WP_Error('registration_disabled', __( 'Registration is not enabled on this website.', 'tourney' ), array('status' => 403));
-    }
-
     // Cloudflare Turnstile Verifizierung
     $turnstile_key = tourney_turnstile('key');
     if (!empty($turnstile_key)) {
@@ -416,16 +408,21 @@ function tourney_api_callback_user($request) {
         $current_user     = wp_get_current_user();
         $username         = $current_user->user_login;
         $email            = $current_user->user_email;     
-        $organizer        = get_user_meta($user_id, 'organizer' , true );
-        // Kontingent des Inhabers: Verein bei Mitgliedern, sonst das eigene
-        $owner            = tourney_booking_owner($user_id);
-        $user_profile     = tourney_owner_get_profile($owner);
-        $allowed_tourneys = $user_profile['available'];
-        $quota_owner      = $owner['type'];
-        $license_until    = tourney_owner_license_until($owner);
-        $shortname        = (string) get_user_meta($user_id, 'pd_shortname', true);
-        $org_master       = tourney_user_is_org_master($user_id);
-        $can_create       = tourney_user_can_create_tourney($current_user);
+        if (TOURNEY_FWS) {
+            $organizer        = get_user_meta($user_id, 'organizer' , true );
+            // Kontingent des Inhabers: Verein bei Mitgliedern, sonst das eigene
+            $owner            = tourney_booking_owner($user_id);
+            $user_profile     = tourney_owner_get_profile($owner);
+            $allowed_tourneys = $user_profile['available'];
+            $quota_owner      = $owner['type'];
+            $license_until    = tourney_owner_license_until($owner);
+            $shortname        = (string) get_user_meta($user_id, 'pd_shortname', true);
+            $org_master       = tourney_user_is_org_master($user_id);
+            $can_create       = tourney_user_can_create_tourney($current_user);
+        } else {
+            // Embed-Plugin: kein Kontingent und kein Verein, es zählt nur das WordPress-Schreibrecht auf die Seite
+            $can_create       = current_user_can('edit_posts');
+        }
         $firstname        = $current_user->first_name;
         $lastname         = $current_user->last_name;
         $description      = $current_user->description;

@@ -9,7 +9,7 @@ import base.*
 import base.Messages.gM
 
 /**
- * Eigener Passwort-Reset in der App (statt wp-login.php), siehe wp-plugin/includes/api/password.php.
+ * Eigener Passwort-Reset in der App (statt wp-login.php), siehe wp-plugin/includes/fws/password.php.
  *
  * - Parameter "forgot": E-Mail-Adresse eingeben, Reset-Mail anfordern (Antwort immer gleich).
  * - Parameter "sent":   Hinweis „Mail ist unterwegs“ (Umleitung von wp-login.php?checkemail=confirm).

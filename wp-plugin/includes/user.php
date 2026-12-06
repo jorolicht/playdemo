@@ -30,7 +30,7 @@ function tourney_is_admin_or_editor( $user = null ) {
  * Schreibrecht besteht bei WordPress-Recht 'edit_post' für den Post oder, für Benutzer mit
  * 'edit_posts' (z. B. TourneyAdmin), wenn das Turnier unter dem eigenen Parent liegt (Verein, Kurzname bzw.
  * Benutzername, siehe tourney_user_parent_name) oder der Veranstalter des Turniers dem eigenen Veranstalter,
- * Benutzernamen oder der E-Mail-Adresse entspricht (Altbestand).
+ * Benutzernamen oder der E-Mail-Adresse entspricht (Altbestand). Im Embed-Plugin zählt nur 'edit_post'.
  *
  * @param int $post_id Die WordPress Post-ID.
  * @return bool True, wenn der aktuelle Benutzer den Post bearbeiten darf.
@@ -43,7 +43,8 @@ function tourney_user_can_edit_post( $post_id ) {
     if ( current_user_can( 'edit_post', $post_id ) ) {
         return true;
     }
-    if ( ! current_user_can( 'edit_posts' ) ) {
+    // Embed-Plugin: nur das WordPress-Schreibrecht auf die Seite, keine Rechte über Verein bzw. Veranstalter
+    if ( ! TOURNEY_FWS || ! current_user_can( 'edit_posts' ) ) {
         return false;
     }
     $user   = wp_get_current_user();
@@ -162,7 +163,9 @@ function tourney_register_custom_roles() {
         add_role( 'tourney_master', __( 'TourneyMaster', 'tourney' ), $tourney_master_caps );
     }
 }
-add_action( 'init', 'tourney_register_custom_roles' );
+if ( TOURNEY_FWS ) {
+    add_action( 'init', 'tourney_register_custom_roles' );
+}
 
 /** Gültigkeit gekaufter Turniere in Jahren (ab Kaufdatum). */
 const TOURNEY_CREDIT_VALID_YEARS = 2;

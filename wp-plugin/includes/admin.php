@@ -2,7 +2,7 @@
 /**
  * Einstellungsseite des Embed-Plugins (Einstellungen → Tourney).
  *
- * Enthält die Schlüssel für Cloudflare Turnstile. Ohne Eintrag gelten die Werte des Plugins
+ * Enthält die Schlüssel für Cloudflare Turnstile (öffentliche Spieler-Anmeldung). Ohne Eintrag gelten die Werte des Plugins
  * „Simple Cloudflare Turnstile“ bzw. der Umgebungsvariablen (siehe tourney_turnstile()).
  * Wird nur in der Embed-Variante geladen; die FWS-Variante hat eine eigene Seite (includes/fws/settings.php).
  *
@@ -73,7 +73,7 @@ function tourney_admin_sanitize_key( $value ) {
  * @return void
  */
 function tourney_admin_turnstile_section() {
-    echo '<p>' . esc_html__( 'Turnstile protects the user registration, the public player registration and repeated login attempts against bots. Leave both fields empty to disable it.', 'tourney' ) . '</p>';
+    echo '<p>' . esc_html__( 'Turnstile protects the public player registration against bots. Without keys, a simple arithmetic question is asked instead.', 'tourney' ) . '</p>';
     echo '<p>' . esc_html__( 'Create a widget and its keys in your Cloudflare account under "Turnstile".', 'tourney' ) . '</p>';
 }
 

@@ -26,7 +26,7 @@ The application runs in the browser as a single-page application and stores all 
 * Printing of referee sheets, match reports and certificates.
 * Public online registration for players with waiting list (optionally protected by Cloudflare Turnstile).
 * Announcements to players, optionally as push notifications to their devices.
-* Login with passkeys (WebAuthn) in addition to WordPress passwords.
+* Organizers log in with their WordPress account; everyone with edit rights for the page can manage its tournament.
 * User interface in German and English.
 
 = Source code and build =
@@ -43,7 +43,7 @@ This plugin connects to the following external services. No data is sent to any 
 
 = Cloudflare Turnstile (optional) =
 
-Used to protect the user registration, the public player registration and repeated login attempts against bots. It is only active if a Turnstile site key and secret key are configured under "Settings > Tourney". If these fields are empty, the keys of the plugin "Simple Cloudflare Turnstile" or the environment variables `TURNSTILE_SITEKEY`/`TURNSTILE_SECRET` are used.
+Used to protect the public player registration against bots (without Turnstile, a simple arithmetic question is asked). It is only active if a Turnstile site key and secret key are configured under "Settings > Tourney". If these fields are empty, the keys of the plugin "Simple Cloudflare Turnstile" or the environment variables `TURNSTILE_SITEKEY`/`TURNSTILE_SECRET` are used.
 
 * When a protected form is shown, the visitor's browser loads the Turnstile script from `challenges.cloudflare.com`.
 * When the form is submitted, the WordPress server sends the Turnstile token, the secret key and the visitor's IP address to `https://challenges.cloudflare.com/turnstile/v0/siteverify` to verify it.
@@ -66,10 +66,8 @@ The tournament page contains links to OpenStreetMap, Google Maps and Google Cale
 
 1. Upload the plugin ZIP via "Plugins > Add New > Upload Plugin" or extract it to `/wp-content/plugins/tourney`.
 2. Activate the plugin in the "Plugins" menu.
-3. Create a page and insert the shortcode `[tourney]`. Logged-in users with edit rights for this page can create and manage tournaments there.
-4. Optional: to let visitors create their own organizer accounts, enable "Settings > General > Anyone can register". New accounts get the role "TourneyAdmin", which can create and manage own tournaments. Without this setting, registration through the plugin is disabled.
-5. Optional: open a specific view with `[tourney page="login"]`, `[tourney page="register"]` or `[tourney page="verify"]`.
-6. Optional: enter the Cloudflare Turnstile keys under "Settings > Tourney" (see "External services").
+3. Create a page and insert the shortcode `[tourney]`. Users with edit rights for this page log in with their WordPress account and create the tournament (or a single competition) directly in this page. Visitors see the tournament once it exists.
+4. Optional: enter the Cloudflare Turnstile keys under "Settings > Tourney" (see "External services").
 
 == Frequently Asked Questions ==
 
@@ -91,7 +89,7 @@ The application is displayed inside the content area of your theme and uses Boot
 
 = What happens when I delete the plugin? =
 
-Deleting the plugin removes its settings, its own database tables (statistics, push subscriptions, change log), scheduled tasks and temporary data. Tournaments, players, user accounts and the roles TourneyAdmin and TourneyMaster are kept, so a reinstallation finds them again. To remove them as well, add `define( 'TOURNEY_UNINSTALL_DELETE_DATA', true );` to `wp-config.php` before deleting the plugin. Users of the plugin roles then become subscribers; their accounts are not deleted.
+Deleting the plugin removes its settings, its own database tables (statistics, push subscriptions, change log), scheduled tasks and temporary data. Tournaments and players are kept, so a reinstallation finds them again. To remove them as well, add `define( 'TOURNEY_UNINSTALL_DELETE_DATA', true );` to `wp-config.php` before deleting the plugin. User accounts are never deleted.
 
 == Privacy ==
 

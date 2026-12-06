@@ -231,9 +231,9 @@ data-Attribute übergeben.
 
 ```
 [tourney]                     Startseite (abhängig von Variante, Startseite und Schreibrecht)
-[tourney page="login"]        Anmeldung
-[tourney page="register"]     Registrierung
-[tourney page="verify"]       E-Mail-Bestätigung
+[tourney page="login"]        Anmeldung (nur Website)
+[tourney page="register"]     Registrierung (nur Website)
+[tourney page="verify"]       E-Mail-Bestätigung (nur Website)
 [tourney_stats]               Nutzungsstatistik (nur Administratoren)
 ```
 
@@ -264,7 +264,11 @@ Browsersprache. Englischsprachige Besucher deutscher Seiten sehen einen Hinweis 
 | Seitengerüst | eigenes, ohne WordPress-Header/-Footer | Theme der einbettenden Seite |
 | Statische Seiten (`pages/`) | ja | nein |
 | Verwaltung, Konfigurator, Payhip | ja | nein |
-| Play-Server-Dienste | ja | nein |
+| Play-Server-Dienste (Matchboard, Karte, Schiedsrichter-Eingabe, Mehrbenutzer) | ja | nein |
+| Eigene Konten (Login, Registrierung, Passkeys, Passwort-Reset) | ja | nein, Anmeldung über WordPress (`wp-login.php`) |
+| Rollen TourneyAdmin/TourneyMaster, Kontingent, Vereine | ja | nein, es zählt das WordPress-Schreibrecht auf die Seite |
+| Shortcode-Attribute | `page="login\|register\|verify"` | keine |
+| Einstellungsseite | `includes/fws/settings.php` | Einstellungen → Tourney (Turnstile-Schlüssel) |
 | Offline-App `/app/` (PWA) | ja | nein |
 
 Welche Startseite erscheint, hängt von der Variante, davon, ob es die Homepage ist (`data-ishome`), und vom Schreibrecht auf

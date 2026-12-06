@@ -98,10 +98,11 @@ def writeWpConfig(pluginDir: File): Unit =
 /**
  * Dateien, die nur die Full Web Site (APP_FWS=true) braucht und die nicht ins Embed-ZIP gehören:
  * PHP-Module in includes/fws/, statische Seiten (pages/), Downloads der Excel-Seite (download/),
- * Bilder für SEO, PWA und Preisseite sowie Testdaten der Bibliotheken (vendor/…/_test/).
+ * Bilder für SEO, PWA und Preisseite sowie Testdaten der Bibliotheken (vendor/…/_test/) und die
+ * WebAuthn-Bibliothek (Passkeys nur auf der Website).
  */
 val fwsOnlyPaths: Seq[String] = Seq(
-  "includes/fws/", "pages/", "download/",
+  "includes/fws/", "pages/", "download/", "vendor/lbuchs/",
   "img/contact.gif", "img/favicon.ico", "img/og-image.jpg", "img/pwa-192.png", "img/pwa-512.png",
   "img/shop.png", "img/shop_fun.png"
 )

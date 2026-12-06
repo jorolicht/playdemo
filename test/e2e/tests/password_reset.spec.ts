@@ -4,7 +4,7 @@ import { MailcatcherHelper } from '../helpers/MailcatcherHelper';
 
 /**
  * UseCase 44: Eigener Passwort-Reset in der App statt der WordPress-Standardseiten
- * (pages.PasswordReset, wp-plugin/includes/api/password.php).
+ * (pages.PasswordReset, wp-plugin/includes/fws/password.php).
  *
  * Ein Testkonto wird per wp-cli angelegt; die Reset-Mail wird im Mailcatcher abgefangen. Die Zähler gegen Missbrauch
  * (Transients tourney_pw_*) werden vor jedem Test gelöscht, damit wiederholte Läufe nicht an die Grenze stoßen.

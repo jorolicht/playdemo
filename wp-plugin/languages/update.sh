@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Übersetzungen des Plugins aktualisieren (GNU gettext: xgettext, msgmerge, msgfmt).
 #
-#   1. tourney.pot aus den PHP-Dateien erzeugen (ohne includes/fws und vendor: nicht im Embed-ZIP)
+#   1. tourney.pot aus den PHP-Dateien erzeugen (ohne vendor und includes/fws außer webauthn.php/password.php)
 #   2. tourney-de_DE.po mit der neuen Vorlage abgleichen (neue Texte danach in der .po übersetzen)
 #   3. .mo für de_DE und die deutschen Varianten (formal, AT, CH) erzeugen
 #
@@ -9,7 +9,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-files=$(find tourney.php uninstall.php includes -name '*.php' -not -path 'includes/fws/*' | sort)
+# aus includes/fws nur die übersetzten Module der Website (Passkeys, Passwort-Reset)
+files=$( { find tourney.php uninstall.php includes -name '*.php' -not -path 'includes/fws/*'; echo includes/fws/webauthn.php; echo includes/fws/password.php; } | sort)
 
 # shellcheck disable=SC2086
 xgettext --language=PHP --from-code=UTF-8 --add-comments=translators: \

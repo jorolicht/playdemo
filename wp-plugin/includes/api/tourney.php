@@ -458,6 +458,10 @@ function tourney_api_create(WP_REST_Request $request) {
 
     // Prüfen, ob im 'pure'-Modus direkt in eine bestehende Seite gespeichert werden soll
     $target_page_id = intval($request->get_param('pageId'));
+    // Embed-Plugin: Turniere nur in der Seite mit dem Shortcode (kein Kontingent, keine Vereinsordner)
+    if (!TOURNEY_FWS && $target_page_id <= 0) {
+        return ApiHelper::error("missing_params", __( 'The target page is missing.', 'tourney' ), "", "tourney_api_create", HttpStatus::BAD_REQUEST);
+    }
     if ($target_page_id > 0) {
         $existing_page = get_post($target_page_id);
         if (!$existing_page) {

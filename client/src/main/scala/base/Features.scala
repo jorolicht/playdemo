@@ -34,7 +34,7 @@ object Features:
   def blockedBy(f: Feature, t: Tourney): Option[String] =
     import Feature.*
     f match
-      case HallPlan | Poster if !Global.fws => Some("features.onlyWebsite")
+      case HallPlan | Poster | Matchboard if !Global.fws => Some("features.onlyWebsite")   // Matchboard: Play-Server
       case HallPlan | Poster | Announcements if !cloud(t) => Some("features.onlyCloud")
       case HallPlan | ClickTT if t.ident == "SIMPLE" => Some("features.notSimple")
       case _ => None

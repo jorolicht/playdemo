@@ -551,7 +551,7 @@ function tourney_user_parent_name( $user ) {
 // REST: Mitglieder (Vereins-Admin), Vereine und Umbenennen (Administrator)
 // ---------------------------------------------------------------------------------------------------------------
 
-add_action( 'rest_api_init', function () {
+if ( TOURNEY_FWS ) add_action( 'rest_api_init', function () {
     register_rest_route( 'tourney/v1', '/org/members', array(
         'methods'             => 'GET',
         'callback'            => 'tourney_api_org_members',
@@ -790,4 +790,6 @@ function tourney_club_redirect() {
         exit;
     }
 }
-add_action( 'template_redirect', 'tourney_club_redirect' );
+if ( TOURNEY_FWS ) {
+    add_action( 'template_redirect', 'tourney_club_redirect' );
+}

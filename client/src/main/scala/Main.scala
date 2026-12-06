@@ -39,6 +39,7 @@ object Main extends BaseComp with ComWrapper with JsWrapper with Mgmt:
     Global.pageId   = getData(gE(ParamId), "pageid", 0)
     Global.hostPageId = Global.pageId
     Global.turnstileSitekey = getData(gE(ParamId), "turnstilesitekey", "")
+    Global.loginUrl         = getData(gE(ParamId), "loginurl", "")
     Global.googleLogin      = getData(gE(ParamId), "googlelogin", 0) == 1
     Global.socialFacebook   = getData(gE(ParamId), "socialfacebook", "")
     Global.socialX          = getData(gE(ParamId), "socialx", "")

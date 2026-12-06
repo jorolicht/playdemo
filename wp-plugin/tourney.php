@@ -138,8 +138,6 @@ require_once TOURNEY_PLUGIN_PATH . 'includes/user.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/organizer.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/cpt.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/user.php';
-require_once TOURNEY_PLUGIN_PATH . 'includes/api/webauthn.php';
-require_once TOURNEY_PLUGIN_PATH . 'includes/api/password.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/player.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/waitlist.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/announcement.php';
@@ -161,6 +159,9 @@ if (!TOURNEY_FWS && is_admin()) {
 // Anmeldung mit Google, Hallenplan, Demo-Turniere, Offline-App (PWA)
 if (TOURNEY_FWS) {
     require_once TOURNEY_PLUGIN_PATH . 'includes/fws/settings.php';
+    // Eigene Konten: Passkeys und Passwort-Reset (im Embed-Plugin meldet man sich über WordPress an)
+    require_once TOURNEY_PLUGIN_PATH . 'includes/fws/webauthn.php';
+    require_once TOURNEY_PLUGIN_PATH . 'includes/fws/password.php';
     require_once TOURNEY_PLUGIN_PATH . 'includes/fws/stats-mail.php';
     register_deactivation_hook(__FILE__, 'tourney_stats_mail_unschedule');
     require_once TOURNEY_PLUGIN_PATH . 'includes/fws/seo.php';
@@ -184,8 +185,8 @@ if (TOURNEY_FWS) {
  * a container for the application and a script tag that initializes the main
  * JavaScript application with the required data.
  *
- * The shortcode `[tourney]` embeds the application; `[tourney page="login"]`
- * (login, register, verify) opens a specific page directly. The start view is
+ * The shortcode `[tourney]` embeds the application; on the website (TOURNEY_FWS) `[tourney page="login"]`
+ * (login, register, verify) opens a specific page directly. The embed plugin has no attributes. The start view is
  * derived from TOURNEY_FWS, the WordPress homepage and the user's edit rights.
  *
  * @param array $atts Shortcode attributes.
@@ -193,9 +194,11 @@ if (TOURNEY_FWS) {
  */
 function tourney_render($atts) {
 
-    $atts = shortcode_atts( array(
+    // Website: [tourney page="login|register|verify"] öffnet eine bestimmte Seite; das Embed-Plugin kennt keine
+    // Attribute (Anmeldung über WordPress)
+    $atts = TOURNEY_FWS ? shortcode_atts( array(
         'page' => '',      // optional page parameter for more specific views (login, register, verify)
-    ), $atts );
+    ), $atts ) : array( 'page' => '' );
 
     $jsPath  = plugin_dir_path(__FILE__) . 'js/main.js';
     $jsVer   = file_exists($jsPath) ? filemtime($jsPath) : TOURNEY_VERSION;
@@ -267,6 +270,8 @@ function tourney_render($atts) {
 
     // Turnstile lädt der Client erst bei Bedarf (Registrierung, Captcha nach Fehlversuchen, öffentliche Anmeldung)
     $turnstile_key = tourney_turnstile('key');
+    // Embed-Plugin: Link „Anmelden“ für nicht angemeldete Besucher (WordPress-Login mit Rücksprung auf die Seite)
+    $loginUrl = (!TOURNEY_FWS && !is_user_logged_in()) ? wp_login_url((string) get_permalink()) : '';
 
     $output = '<div class="tourney-spa-root alignfull">';
     $output .= '<span id="Main_ParamId" 
@@ -289,6 +294,7 @@ function tourney_render($atts) {
         data-ishome="' . ($isHome ? '1' : '0') . '"
         data-lang="' . esc_attr($pageLang) . '"
         data-canedit="' . ($canEdit ? '1' : '0') . '"
+        data-loginurl="' . esc_url($loginUrl) . '"
     ></span>';   
    
     $output .= '<span id="Main_NavbarId"></span>';
