@@ -187,7 +187,7 @@ function tourney_get_organizer_fallback($post_id) {
     }
     
     $post = get_post($post_id);
-    if (!$post) return 'Unbekannt';
+    if (!$post) return '';
     
     $author_id = $post->post_author;
     $user_org = get_user_meta($author_id, 'organizer', true);
@@ -200,7 +200,7 @@ function tourney_get_organizer_fallback($post_id) {
         return !empty($user_data->display_name) ? $user_data->display_name : $user_data->user_login;
     }
     
-    return 'Unbekannt';
+    return '';
 }
 
 /**

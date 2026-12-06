@@ -70,7 +70,7 @@
             </div>
         }
         <div class="bracket-match-header">
-            <span>@{if(isThirdPlace) gMP("round_3rd") else s"Spiel ${m.gameNo}"}</span>
+            <span>@{if(isThirdPlace) gMP("round_3rd") else gMP("game_no", m.gameNo.toString)}</span>
             <span class="badge @{m.status match {
                 case MEntry.MS_FIN | MEntry.MS_FIX => "bg-success"
                 case MEntry.MS_RUN => "bg-warning text-dark animate-pulse"
