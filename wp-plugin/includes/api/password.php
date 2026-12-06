@@ -95,7 +95,7 @@ function tourney_pw_forgot(WP_REST_Request $request) {
     $params = $request->get_json_params() ?: [];
     $email  = sanitize_email($params['email'] ?? '');
     $lang   = ($params['lang'] ?? '') === 'en' ? 'en' : 'de';
-    $ip_key = 'tourney_pw_ip_' . md5($_SERVER['REMOTE_ADDR'] ?? '');
+    $ip_key = 'tourney_pw_ip_' . md5(tourney_client_ip());
     $count  = (int) get_transient($ip_key);
     if ($count >= TOURNEY_PW_IP_MAX) {
         return new WP_Error('too_many_requests', 'Too many requests', ['status' => 429]);
@@ -179,19 +179,21 @@ if (defined('TOURNEY_FWS') && TOURNEY_FWS) {
      * @return void
      */
     add_action('login_init', function () {
-        $action = $_REQUEST['action'] ?? '';
-        if (in_array($action, ['lostpassword', 'retrievepassword'], true) && $_SERVER['REQUEST_METHOD'] === 'GET') {
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- Weiterleitung der WordPress-Anmeldeseite (Links aus E-Mails), keine Aktion
+        $action = sanitize_key(wp_unslash($_REQUEST['action'] ?? ''));
+        if (in_array($action, ['lostpassword', 'retrievepassword'], true) && isset($_SERVER['REQUEST_METHOD']) && 'GET' === $_SERVER['REQUEST_METHOD']) {
             wp_safe_redirect(add_query_arg('tourney_pw', 'forgot', home_url('/')));
             exit;
         }
-        if (($_GET['checkemail'] ?? '') === 'confirm') {
+        if (sanitize_key(wp_unslash($_GET['checkemail'] ?? '')) === 'confirm') {
             wp_safe_redirect(add_query_arg('tourney_pw', 'sent', home_url('/')));
             exit;
         }
         if (in_array($action, ['rp', 'resetpass'], true) && isset($_GET['key'], $_GET['login'])) {
-            wp_safe_redirect(tourney_pw_link(home_url('/'), wp_unslash($_GET['login']), wp_unslash($_GET['key'])));
+            wp_safe_redirect(tourney_pw_link(home_url('/'), sanitize_user(wp_unslash($_GET['login'])), sanitize_text_field(wp_unslash($_GET['key']))));
             exit;
         }
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
     });
 
     /**

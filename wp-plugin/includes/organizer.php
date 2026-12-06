@@ -781,11 +781,11 @@ function tourney_club_redirect() {
         return;
     }
     $map  = (array) get_option( 'tourney_club_redirects', array() );
-    $path = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ), '/' );
+    $path = trim( (string) wp_parse_url( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ), PHP_URL_PATH ), '/' );
     $seg  = explode( '/', $path );
     if ( count( $seg ) >= 2 && $seg[0] === 'tourney' && isset( $map[ $seg[1] ] ) ) {
         $seg[1] = $map[ $seg[1] ];
-        $query  = (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_QUERY );
+        $query  = (string) wp_parse_url( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ), PHP_URL_QUERY );
         wp_safe_redirect( home_url( '/' . implode( '/', $seg ) . '/' ) . ( $query !== '' ? '?' . $query : '' ), 301 );
         exit;
     }

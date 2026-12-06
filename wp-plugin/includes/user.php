@@ -645,7 +645,8 @@ if ( TOURNEY_FWS ) {
  *
  * @param int $user_id The ID of the user being saved.
  */
-function ucfe_save_custom_user_profile_fields( $user_id ) {
+function tourney_save_custom_user_profile_fields( $user_id ) {
+    // phpcs:disable WordPress.Security.NonceVerification.Missing -- Nonce (update-user_<id>) prüft WordPress vor personal_options_update/edit_user_profile_update
     if ( ! current_user_can( 'edit_user', $user_id ) ) {
         return false;
     }
@@ -691,10 +692,11 @@ function ucfe_save_custom_user_profile_fields( $user_id ) {
         }
         tourney_owner_apply_edit( tourney_credit_owner( $user_id ), $values );
     }
+    // phpcs:enable WordPress.Security.NonceVerification.Missing
 }
 if ( TOURNEY_FWS ) {
-    add_action( 'personal_options_update', 'ucfe_save_custom_user_profile_fields' );
-    add_action( 'edit_user_profile_update', 'ucfe_save_custom_user_profile_fields' );
+    add_action( 'personal_options_update', 'tourney_save_custom_user_profile_fields' );
+    add_action( 'edit_user_profile_update', 'tourney_save_custom_user_profile_fields' );
 }
 
 /**
@@ -703,7 +705,7 @@ if ( TOURNEY_FWS ) {
  * @param int $user_id The ID of the user.
  * @return string The organization name, or an empty string if not set.
  */
-function ucfe_get_user_organizer( $user_id ) {
+function tourney_get_user_organizer_field( $user_id ) {
     return get_user_meta( $user_id, 'organizer', true );
 }
 

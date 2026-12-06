@@ -36,28 +36,28 @@ add_action('rest_api_init', function () {
     // Endpunkt: LOGIN
     register_rest_route('tourney/v1', '/auth/login', array(
         'methods' => 'POST',
-        'callback' => 'pd_api_login_handler',
+        'callback' => 'tourney_api_login_handler',
         'permission_callback' => '__return_true', // öffentlich: Anmeldung (Turnstile nach Fehlversuchen)
     ));
 
     // Endpunkt: LOGOUT
     register_rest_route('tourney/v1', '/auth/logout', array(
         'methods' => 'POST',
-        'callback' => 'pd_api_logout_handler',
+        'callback' => 'tourney_api_logout_handler',
         'permission_callback' => '__return_true', // öffentlich: meldet nur den aktuellen Benutzer ab
     ));
 
     // Endpunkt: REGISTER
     register_rest_route('tourney/v1', '/auth/register', array(
         'methods' => 'POST',
-        'callback' => 'pd_api_register_user',
+        'callback' => 'tourney_api_register_user',
         'permission_callback' => '__return_true', // öffentlich: Registrierung (users_can_register im Embed-Plugin, Turnstile)
     ));
     
     // Endpunkt: VERIFY
     register_rest_route('tourney/v1', '/auth/verify', array(
         'methods' => 'POST',
-        'callback' => 'pd_api_verify_handler',
+        'callback' => 'tourney_api_verify_handler',
         'permission_callback' => '__return_true', // öffentlich: Bestätigung der E-Mail-Adresse über geheimen Hash
     ));
 
@@ -93,12 +93,12 @@ add_action('rest_api_init', function () {
     }
 });
 
-function pd_api_login_handler($request) {
+function tourney_api_login_handler($request) {
     $params = $request->get_json_params();
 
     $email = trim($params['email'] ?? '');
     $password = $params['password'] ?? '';
-    $ip = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+    $ip = tourney_client_ip() ?: '127.0.0.1';
 
     $ip_fails_key = 'pd_login_fails_ip_' . md5($ip);
     $ip_lockout_key = 'pd_login_lockout_ip_' . md5($ip);
@@ -240,7 +240,7 @@ function pd_api_login_handler($request) {
     );
 }
 
-function pd_api_logout_handler() {
+function tourney_api_logout_handler() {
     wp_logout();
     return array(
         'status' => 'success',
@@ -249,7 +249,7 @@ function pd_api_logout_handler() {
     );
 }
 
-function pd_normalize_username($email) {
+function tourney_normalize_username($email) {
     $parts = explode('@', $email);
     $local_part = $parts[0];
     $subparts = explode('.', $local_part);
@@ -257,8 +257,8 @@ function pd_normalize_username($email) {
     return implode('', $capitalized);
 }
 
-function pd_api_register_user($request) {
-    $params = $request->get_json_params();
+function tourney_api_register_user($request) {
+    $params = $request->get_json_params() ?: array();
 
     // Embed-Plugin auf fremden Websites: Registrierung nur, wenn der Administrator sie erlaubt
     // (Einstellungen > Allgemein > „Jeder kann sich registrieren“). Neue Konten erhalten die Rolle tourney_admin
@@ -282,7 +282,7 @@ function pd_api_register_user($request) {
             'body' => [
                 'secret'   => $secret_key,
                 'response' => $token,
-                'remoteip' => $_SERVER['REMOTE_ADDR']
+                'remoteip' => tourney_client_ip()
             ]
         ]);
         
@@ -292,7 +292,12 @@ function pd_api_register_user($request) {
         }
     }
 
-    $username = pd_normalize_username($params['email']);
+    // E-Mail-Adresse ist Pflicht (Benutzername, Bestätigungsmail)
+    $email = sanitize_email($params['email'] ?? '');
+    if (!is_email($email)) {
+        return new WP_Error('invalid_email', 'Bitte geben Sie eine gültige E-Mail-Adresse an.', array('status' => 400));
+    }
+    $username = tourney_normalize_username($email);
     $base_username = $username;
     $suffix = 1;
     while (username_exists($username)) {
@@ -308,7 +313,7 @@ function pd_api_register_user($request) {
 
     $user_id = wp_insert_user(array(
         'user_login' => $username,
-        'user_email' => $params['email'],
+        'user_email' => $email,
         'display_name' => $username,
         'nickname'   => $username,
         'user_pass'  => $password,
@@ -334,10 +339,10 @@ function pd_api_register_user($request) {
         update_user_meta($user_id, 'locale', 'en_US');
     }
     [$subject, $message] = tourney_reg_mail($username, $verify_page_url, $lang);
-    wp_mail($params['email'], $subject, $message);
+    wp_mail($email, $subject, $message);
 
     // WebAuthn Creation Options generieren, um direkt bei der Registrierung den Fingerabdruck abzufragen
-    $webauthn = pd_get_webauthn();
+    $webauthn = tourney_get_webauthn();
     $args = $webauthn->getCreateArgs($user_id, $username, $username, 60, true, 'required', false);
     
     // Challenge in Transient speichern
@@ -351,7 +356,7 @@ function pd_api_register_user($request) {
     );
 }
 
-function pd_api_verify_handler($request) {
+function tourney_api_verify_handler($request) {
     $params = $request->get_json_params();
     $uid = $params['uid'];
     $hash = $params['hash'];

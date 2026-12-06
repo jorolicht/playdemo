@@ -193,7 +193,7 @@ function tourney_google_user($claims) {
         if (!$email) {
             return 'failed';
         }
-        $username = pd_normalize_username($email);
+        $username = tourney_normalize_username($email);
         $base = $username;
         for ($i = 1; username_exists($username); $i++) {
             $username = $base . $i;

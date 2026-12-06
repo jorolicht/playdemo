@@ -82,14 +82,16 @@ add_action('plugins_loaded', 'tourney_check_version');
  * @return void
  */
 function tourney_upgrade_db($from_version, $to_version) {
-    error_log(sprintf('Tourney DB upgraded from %s to %s', $from_version, $to_version));
+    if (defined('WP_DEBUG') && WP_DEBUG) {
+        error_log(sprintf('Tourney DB upgraded from %s to %s', $from_version, $to_version)); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- nur mit WP_DEBUG
+    }
 }
 
 
 // Update-sichere mehrsprachige Dialoge für WP-Members.
-add_filter( 'wpmem_default_msgs', 'my_multilingual_registration_msgs' );
+add_filter( 'wpmem_default_msgs', 'tourney_multilingual_registration_msgs' );
 
-function my_multilingual_registration_msgs( $msgs ) {
+function tourney_multilingual_registration_msgs( $msgs ) {
     // Sprache ermitteln (Polylang / WPML / WordPress Default)
     if ( function_exists('pll_current_language') ) {
         $lang = pll_current_language();
@@ -190,11 +192,12 @@ function tourney_render($atts) {
 
     $post = get_post($pageId);
     $slug = $post ? $post->post_name : '';
-    error_log('Slug=' . print_r($slug, true));
 
     // URL Parameter 
-    $logLevel  = isset($_GET['logLevel']) ? $_GET['logLevel'] : 'debug';
-    $tourney   = isset($_GET['tourney']) ? sanitize_title($_GET['tourney']) : '';
+    // phpcs:disable WordPress.Security.NonceVerification.Recommended -- URL-Parameter nur für die Anzeige (Log-Stufe, Turnier), keine Aktion
+    $logLevel  = isset($_GET['logLevel']) ? sanitize_key(wp_unslash($_GET['logLevel'])) : 'debug';
+    $tourney   = isset($_GET['tourney']) ? sanitize_title(wp_unslash($_GET['tourney'])) : '';
+    // phpcs:enable WordPress.Security.NonceVerification.Recommended
     $isHome    = is_front_page() || (TOURNEY_FWS && tourney_is_en_home());
 
     // Statische Seite (/impressum/, /preise/ …, includes/fws/static-pages.php): Client öffnet sie über data-page
@@ -221,7 +224,7 @@ function tourney_render($atts) {
     $pageLang = (TOURNEY_FWS && ($isHome || $staticPage)) ? tourney_lang() : '';
 
     // Check request URI path to see if a tournament permalink URL was called (e.g. /tourney/organizer/slug/)
-    $uriPath  = trim(wp_parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+    $uriPath  = trim((string) wp_parse_url(esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'] ?? '')), PHP_URL_PATH), '/');
     $segments = array_values(array_filter(explode('/', $uriPath)));
     if (count($segments) >= 2 && $segments[0] === 'tourney') {
         $tourney = end($segments);
@@ -398,7 +401,7 @@ function tourney_block_wp_admin() {
     if ( ! TOURNEY_FWS || wp_doing_ajax() || ! is_user_logged_in() || tourney_is_admin_or_editor() ) {
         return;
     }
-    if ( basename( (string) ( $_SERVER['SCRIPT_NAME'] ?? '' ) ) === 'admin-post.php' ) {
+    if ( basename( sanitize_text_field( wp_unslash( $_SERVER['SCRIPT_NAME'] ?? '' ) ) ) === 'admin-post.php' ) {
         return;
     }
     wp_safe_redirect( home_url( '/' ) );
@@ -534,7 +537,7 @@ function tourney_shortcode_atts_of_current_post() {
  *
  * @return void
  */
-function js_enqueue_scripts_styles() {
+function tourney_enqueue_scripts_styles() {
     // Basis-Stylesheet mit Cache-Busting (filemtime oder TOURNEY_VERSION)
     $style_css_path = TOURNEY_PLUGIN_PATH . 'css/style.css';
     $style_ver      = file_exists($style_css_path) ? filemtime($style_css_path) : TOURNEY_VERSION;
@@ -557,7 +560,7 @@ function js_enqueue_scripts_styles() {
     $main_ver      = file_exists($main_css_path) ? filemtime($main_css_path) : TOURNEY_VERSION;
     wp_enqueue_style( 'tourney_style', plugin_dir_url(__FILE__) . 'css/main.css', array(), $main_ver);
 }
-add_action('wp_enqueue_scripts', 'js_enqueue_scripts_styles');
+add_action('wp_enqueue_scripts', 'tourney_enqueue_scripts_styles');
 
 
 /**
@@ -571,13 +574,13 @@ add_action('wp_enqueue_scripts', 'js_enqueue_scripts_styles');
  * @param array $mimes An associative array of allowed MIME types and their extensions.
  * @return array The updated associative array of allowed MIME types.
  */
-function allow_json_mime_type( $mimes ) {
+function tourney_allow_json_mime_type( $mimes ) {
     $mimes['json'] = 'application/json';
     return $mimes;
 }
 // Nur Full Web Site; das Embed-Plugin lädt nur Bilder hoch (Logo) und erweitert die Upload-Typen fremder Websites nicht
 if ( TOURNEY_FWS ) {
-    add_filter( 'upload_mimes', 'allow_json_mime_type' );
+    add_filter( 'upload_mimes', 'tourney_allow_json_mime_type' );
 }
 
 /**

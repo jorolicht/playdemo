@@ -345,7 +345,7 @@ function tourney_sync_tourney(WP_REST_Request $request)
         return ApiHelper::error("auth_required", "Sie müssen angemeldet sein, um diese Aktion auszuführen.", "", "tourney_sync_tourney", HttpStatus::UNAUTHORIZED);
     }
 
-    $body = json_decode($request->get_body(), true);
+    $body = json_decode((string) $request->get_body(), true);
 
     if (!$body) {
         return ApiHelper::error("invalid_body", "Invalid JSON", "", "", HttpStatus::BAD_REQUEST);

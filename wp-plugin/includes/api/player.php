@@ -185,6 +185,7 @@ function tourney_public_register(WP_REST_Request $request)
 
     // Lesen-Ändern-Schreiben gegen gleichzeitige Anmeldungen zum selben Turnier absichern
     $lock = 'tourney_register_' . $post_id;
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- MySQL-Sperre gegen gleichzeitige Änderungen, nicht cachebar
     if (!$wpdb->get_var($wpdb->prepare("SELECT GET_LOCK(%s, 10)", $lock))) {
         return ApiHelper::error("busy", "Registration busy, please retry", "", "tourney_public_register", HttpStatus::CONFLICT);
     }
@@ -316,6 +317,7 @@ function tourney_public_register(WP_REST_Request $request)
         }
 
     } finally {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- MySQL-Sperre gegen gleichzeitige Änderungen, nicht cachebar
         $wpdb->query($wpdb->prepare("SELECT RELEASE_LOCK(%s)", $lock));
     }
 
@@ -407,7 +409,7 @@ function tourney_public_register_verify_captcha($token)
         'body' => [
             'secret'   => $secret_key,
             'response' => $token,
-            'remoteip' => $_SERVER['REMOTE_ADDR'] ?? ''
+            'remoteip' => tourney_client_ip()
         ]
     ]);
     $result = json_decode(wp_remote_retrieve_body($response), true);

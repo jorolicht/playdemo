@@ -79,18 +79,20 @@ add_action('rest_api_init', function () {
 function tourney_stats_hit(WP_REST_Request $request) {
     global $wpdb;
     $event = (string) $request->get_param('e');
-    $agent = $_SERVER['HTTP_USER_AGENT'] ?? '';
+    $agent = isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '';
 
     if (array_key_exists($event, TOURNEY_STATS_EVENTS) && !preg_match('/bot|crawl|spider|slurp/i', $agent)) {
-        $ip_key = 'pd_stats_ip_' . md5($_SERVER['REMOTE_ADDR'] ?? '');
+        $ip_key = 'pd_stats_ip_' . md5(tourney_client_ip());
         $count = (int) get_transient($ip_key);
         if ($count < TOURNEY_STATS_RATE_LIMIT) {
             set_transient($ip_key, $count + 1, MINUTE_IN_SECONDS);
             $table = tourney_stats_table();
+            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- eigene Tabelle des Plugins (Name aus $wpdb->prefix), Werte über prepare()
             $wpdb->query($wpdb->prepare(
                 "INSERT INTO $table (day, event, hits) VALUES (%s, %s, 1) ON DUPLICATE KEY UPDATE hits = hits + 1",
                 current_time('Y-m-d'), $event
             ));
+            // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
         }
     }
     return new WP_REST_Response(null, 204);
@@ -109,7 +111,8 @@ function tourney_stats_render() {
     }
     global $wpdb;
     $table = tourney_stats_table();
-    $week  = ($_GET['stats'] ?? '') === 'week';
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reiner Anzeige-Schalter (Tag/Woche), keine Aktion
+    $week  = sanitize_key(wp_unslash($_GET['stats'] ?? '')) === 'week';
     $today = current_time('Y-m-d');
 
     // Zeilenschlüssel (Tag bzw. ISO-Woche JJJJWW) vom neuesten zum ältesten, auch ohne Daten
@@ -128,7 +131,7 @@ function tourney_stats_render() {
         $sql  = "SELECT day AS k, event, hits FROM $table WHERE day >= %s";
     }
     $data = [];
-    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- $sql enthält nur den Tabellennamen aus $wpdb->prefix, Werte über prepare()
+    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- $sql enthält nur den Tabellennamen aus $wpdb->prefix, Werte über prepare()
     foreach ($wpdb->get_results($wpdb->prepare($sql, $from)) as $row) {
         $data[$row->k][$row->event] = (int) $row->hits;
     }

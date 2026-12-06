@@ -64,6 +64,7 @@ function tourney_announcements_read($post_id) {
 function tourney_announcements_change($post_id, callable $change) {
     global $wpdb;
     $lock = 'tourney_announcements_' . $post_id;
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- MySQL-Sperre gegen gleichzeitige Änderungen, nicht cachebar
     if (!$wpdb->get_var($wpdb->prepare("SELECT GET_LOCK(%s, 10)", $lock))) {
         return ApiHelper::error("busy", "Announcements busy, please retry", "", "tourney_announcements", HttpStatus::CONFLICT);
     }
@@ -72,6 +73,7 @@ function tourney_announcements_change($post_id, callable $change) {
         update_post_meta($post_id, 'announcements', wp_slash(wp_json_encode($list, JSON_UNESCAPED_UNICODE)));
         return ["announcements" => $list];
     } finally {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- MySQL-Sperre gegen gleichzeitige Änderungen, nicht cachebar
         $wpdb->query($wpdb->prepare("SELECT RELEASE_LOCK(%s)", $lock));
     }
 }

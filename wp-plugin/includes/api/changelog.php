@@ -88,6 +88,7 @@ function tourney_changelog_add($post_id, $obj, $entries) {
         if ($text === '') {
             continue;
         }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- eigene Tabelle des Plugins, Werte über Formatangaben
         $wpdb->insert(tourney_changelog_table(), [
             'post_id'   => intval($post_id),
             'ts'        => $now,
@@ -111,6 +112,7 @@ function tourney_changelog_delete_post($post_id) {
         return;
     }
     global $wpdb;
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- eigene Tabelle des Plugins, Werte über Formatangaben
     $wpdb->delete(tourney_changelog_table(), ['post_id' => intval($post_id)], ['%d']);
 }
 add_action('before_delete_post', 'tourney_changelog_delete_post');
@@ -146,10 +148,12 @@ function tourney_get_changelog(WP_REST_Request $request) {
     global $wpdb;
     $limit = min(500, max(1, intval($request->get_param('limit') ?: 200)));
     $table = tourney_changelog_table();
+    // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- eigene Tabelle des Plugins (Name aus $wpdb->prefix), Werte über prepare()
     $rows  = $wpdb->get_results($wpdb->prepare(
         "SELECT ts, user_name, obj, obj_id, text FROM $table WHERE post_id = %d ORDER BY id DESC LIMIT %d",
         $post_id, $limit
     ));
+    // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
     $entries = array_map(function ($r) {
         return [
             "ts"    => $r->ts,

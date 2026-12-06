@@ -3,7 +3,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // Kein direkter Aufruf
 }
 
-function trny_custom_post_type() {
+function tourney_custom_post_type() {
     register_post_type('tourney',
         array(
             'labels'      => array(
@@ -26,10 +26,10 @@ function trny_custom_post_type() {
         )
     );
 }
-add_action('init', 'trny_custom_post_type');
+add_action('init', 'tourney_custom_post_type');
 
 
-function register_trny_custom_meta_fields() {
+function tourney_register_custom_meta_fields() {
     $meta_fields = [
         'tourney'       => 'Turniergrunddaten',
         'clubs'         => 'Vereine',
@@ -80,7 +80,7 @@ function register_trny_custom_meta_fields() {
         ) );
     }
 }
-add_action( 'rest_api_init', 'register_trny_custom_meta_fields' );
+add_action( 'rest_api_init', 'tourney_register_custom_meta_fields' );
 
 
 add_action('rest_api_init', function () {

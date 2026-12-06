@@ -49,7 +49,7 @@ test.describe('UseCase 47: Rechte eines Turnier-Admins begrenzen', () => {
 
   test('TC-ORG-01 [🌐]: Turnier-Admin kann den Organizer im Profil nicht ändern; wp-admin leitet auf die Startseite', async ({ page }) => {
     // Speichern des Profils als Turnier-Admin (wie wp-admin/profile.php) mit fremdem Verein
-    wp(`eval 'wp_set_current_user(${uid}); $_POST["organizer"] = "Fremder Verein"; ucfe_save_custom_user_profile_fields(${uid});'`);
+    wp(`eval 'wp_set_current_user(${uid}); $_POST["organizer"] = "Fremder Verein"; tourney_save_custom_user_profile_fields(${uid});'`);
     expect(wp(`user meta get ${uid} organizer`)).toBe(ORG);
 
     await login(page);

@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 use lbuchs\WebAuthn\WebAuthn;
 
 // Function to get WebAuthn instance
-function pd_get_webauthn() {
+function tourney_get_webauthn() {
     $rpName = 'TurnierService';
     $rpId = wp_parse_url(home_url(), PHP_URL_HOST);
     // Use localhost if domain is not set (for development)
@@ -24,51 +24,51 @@ add_action('rest_api_init', function () {
     // REGISTRATION: Get Args
     register_rest_route('tourney/v1', '/auth/webauthn/register-args', [
         'methods' => 'GET',
-        'callback' => 'pd_webauthn_register_args',
+        'callback' => 'tourney_webauthn_register_args',
         'permission_callback' => function() { return is_user_logged_in(); }
     ]);
 
     // REGISTRATION: Process
     register_rest_route('tourney/v1', '/auth/webauthn/register', [
         'methods' => 'POST',
-        'callback' => 'pd_webauthn_register_process',
+        'callback' => 'tourney_webauthn_register_process',
         'permission_callback' => function() { return is_user_logged_in(); }
     ]);
 
     // REGISTRATION PUBLIC: Process during signup (unauthenticated)
     register_rest_route('tourney/v1', '/auth/webauthn/register-public', [
         'methods' => 'POST',
-        'callback' => 'pd_webauthn_register_public',
+        'callback' => 'tourney_webauthn_register_public',
         'permission_callback' => '__return_true' // öffentlich: Passkey direkt nach der Registrierung, nur mit der dabei ausgegebenen Challenge (10 min)
     ]);
 
     // REGISTRATION: Delete
     register_rest_route('tourney/v1', '/auth/webauthn/delete', [
         'methods' => 'DELETE',
-        'callback' => 'pd_webauthn_delete',
+        'callback' => 'tourney_webauthn_delete',
         'permission_callback' => function() { return is_user_logged_in(); }
     ]);
 
     // LOGIN: Get Args
     register_rest_route('tourney/v1', '/auth/webauthn/login-args', [
         'methods' => 'GET',
-        'callback' => 'pd_webauthn_login_args',
+        'callback' => 'tourney_webauthn_login_args',
         'permission_callback' => '__return_true' // öffentlich: Challenge für die Anmeldung mit Passkey
     ]);
 
     // LOGIN: Process
     register_rest_route('tourney/v1', '/auth/webauthn/login', [
         'methods' => 'POST',
-        'callback' => 'pd_webauthn_login_process',
+        'callback' => 'tourney_webauthn_login_process',
         'permission_callback' => '__return_true' // öffentlich: Anmeldung mit Passkey (Signatur wird geprüft)
     ]);
 });
 
 // --- CALLBACKS ---
 
-function pd_webauthn_register_args() {
+function tourney_webauthn_register_args() {
     $user = wp_get_current_user();
-    $webauthn = pd_get_webauthn();
+    $webauthn = tourney_get_webauthn();
     
     // Check if user already has credentials (for residents key logic)
     // parameters: $userId, $userName, $userDisplayName, $timeout, $requireResidentKey, $requireUserVerification, $crossPlatformAttachment
@@ -81,11 +81,11 @@ function pd_webauthn_register_args() {
 }
 
 // Helper function to decode base64url payloads from browser
-function pd_base64url_decode($data) {
+function tourney_base64url_decode($data) {
     return base64_decode(strtr($data, '-_', '+/') . str_repeat('=', (4 - strlen($data) % 4) % 4));
 }
 
-function pd_webauthn_register_process($request) {
+function tourney_webauthn_register_process($request) {
     $user = wp_get_current_user();
     $params = $request->get_json_params();
     $challenge_hex = get_transient('pd_webauthn_challenge_' . $user->ID);
@@ -96,10 +96,10 @@ function pd_webauthn_register_process($request) {
     $challenge = \lbuchs\WebAuthn\Binary\ByteBuffer::fromHex($challenge_hex);
 
     try {
-        $webauthn = pd_get_webauthn();
+        $webauthn = tourney_get_webauthn();
         $credential = $webauthn->processCreate(
-            pd_base64url_decode($params['clientDataJSON']),
-            pd_base64url_decode($params['attestationObject']),
+            tourney_base64url_decode($params['clientDataJSON']),
+            tourney_base64url_decode($params['attestationObject']),
             $challenge,
             true, // require user presence
             true, // require user verification
@@ -123,7 +123,7 @@ function pd_webauthn_register_process($request) {
     }
 }
 
-function pd_webauthn_register_public($request) {
+function tourney_webauthn_register_public($request) {
     $params = $request->get_json_params();
     $user_id = (int)$params['user_id'];
     if (!$user_id) {
@@ -137,10 +137,10 @@ function pd_webauthn_register_public($request) {
     $challenge = \lbuchs\WebAuthn\Binary\ByteBuffer::fromHex($challenge_hex);
 
     try {
-        $webauthn = pd_get_webauthn();
+        $webauthn = tourney_get_webauthn();
         $credential = $webauthn->processCreate(
-            pd_base64url_decode($params['clientDataJSON']),
-            pd_base64url_decode($params['attestationObject']),
+            tourney_base64url_decode($params['clientDataJSON']),
+            tourney_base64url_decode($params['attestationObject']),
             $challenge,
             true, // require user presence
             true, // require user verification
@@ -165,8 +165,8 @@ function pd_webauthn_register_public($request) {
     }
 }
 
-function pd_webauthn_login_args() {
-    $webauthn = pd_get_webauthn();
+function tourney_webauthn_login_args() {
+    $webauthn = tourney_get_webauthn();
     $args = $webauthn->getGetArgs([], 60, true, true, true, true, true, true); // Allow all users (discoverable credentials), require user verification
     
     // Store challenge in transient. Since we don't know the user yet, we use a random ID (hex encoded)
@@ -179,7 +179,7 @@ function pd_webauthn_login_args() {
     ];
 }
 
-function pd_webauthn_login_process($request) {
+function tourney_webauthn_login_process($request) {
     $params = $request->get_json_params();
     $challengeId = $params['challengeId'];
     $challenge_hex = get_transient('pd_webauthn_login_challenge_' . $challengeId);
@@ -196,7 +196,7 @@ function pd_webauthn_login_process($request) {
     }
 
     // Convert client's base64url credential ID to hex to match DB storage
-    $client_cred_id_hex = bin2hex(pd_base64url_decode($params['id']));
+    $client_cred_id_hex = bin2hex(tourney_base64url_decode($params['id']));
 
     $keys = get_user_meta($userId, 'pd_webauthn_keys', true) ?: [];
     $foundKey = null;
@@ -212,11 +212,11 @@ function pd_webauthn_login_process($request) {
     }
 
     try {
-        $webauthn = pd_get_webauthn();
+        $webauthn = tourney_get_webauthn();
         $webauthn->processGet(
-            pd_base64url_decode($params['clientDataJSON']),
-            pd_base64url_decode($params['authenticatorData']),
-            pd_base64url_decode($params['signature']),
+            tourney_base64url_decode($params['clientDataJSON']),
+            tourney_base64url_decode($params['authenticatorData']),
+            tourney_base64url_decode($params['signature']),
             $foundKey['publicKey'],
             $challenge
         );
@@ -231,7 +231,7 @@ function pd_webauthn_login_process($request) {
     }
 }
 
-function pd_webauthn_delete() {
+function tourney_webauthn_delete() {
     $user = wp_get_current_user();
     delete_user_meta($user->ID, 'pd_webauthn_keys');
     return ['status' => 'success', 'message' => 'Passkey(s) erfolgreich gelöscht.'];

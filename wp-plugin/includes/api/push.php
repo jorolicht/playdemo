@@ -86,7 +86,8 @@ function tourney_push_vapid() {
  * @return void
  */
 function tourney_push_serve_sw() {
-    if (isset($_GET['tourney_push']) && sanitize_key($_GET['tourney_push']) === 'sw') {
+    // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Abruf des Service Workers durch den Browser, keine Aktion
+    if (isset($_GET['tourney_push']) && sanitize_key(wp_unslash($_GET['tourney_push'])) === 'sw') {
         header('Content-Type: application/javascript; charset=utf-8');
         header('Cache-Control: no-cache');
         header('Service-Worker-Allowed: ' . wp_parse_url(home_url('/'), PHP_URL_PATH));
@@ -149,14 +150,18 @@ function tourney_push_subscribe(WP_REST_Request $request) {
         return ApiHelper::error("invalid_param", "Invalid subscription", "", "tourney_push_subscribe", HttpStatus::BAD_REQUEST);
     }
     $table = tourney_push_table();
+    // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- eigene Tabelle des Plugins (Name aus $wpdb->prefix), Werte über prepare()
     $count = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $table WHERE post_id = %d", $post_id));
+    // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
     if ($count >= TOURNEY_PUSH_MAX_PER_TOURNEY) {
         return ApiHelper::error("limit", "Too many subscriptions", "", "tourney_push_subscribe", 429);
     }
+    // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- eigene Tabelle des Plugins (Name aus $wpdb->prefix), Werte über prepare()
     $wpdb->replace($table, [
         'post_id' => $post_id, 'ep_hash' => sha1($endpoint), 'endpoint' => $endpoint,
         'p256dh' => $p256dh, 'auth' => $auth, 'lang' => $lang, 'created' => current_time('mysql'),
     ], ['%d', '%s', '%s', '%s', '%s', '%s', '%s']);
+    // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
     return ["subscribed" => true];
 }
 
@@ -172,6 +177,7 @@ function tourney_push_unsubscribe(WP_REST_Request $request) {
     $body     = json_decode($request->get_body(), true);
     $endpoint = strval(is_array($body) ? ($body['endpoint'] ?? '') : '');
     if ($post_id && $endpoint !== '') {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- eigene Tabelle des Plugins, Werte über Formatangaben
         $wpdb->delete(tourney_push_table(), ['post_id' => $post_id, 'ep_hash' => sha1($endpoint)], ['%d', '%s']);
     }
     return ["subscribed" => false];
@@ -185,6 +191,7 @@ function tourney_push_unsubscribe(WP_REST_Request $request) {
  */
 function tourney_push_delete_for_post($post_id) {
     global $wpdb;
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- eigene Tabelle des Plugins, Werte über Formatangaben
     $wpdb->delete(tourney_push_table(), ['post_id' => intval($post_id)], ['%d']);
 }
 add_action('before_delete_post', 'tourney_push_delete_for_post');
@@ -201,7 +208,9 @@ add_action('before_delete_post', 'tourney_push_delete_for_post');
 function tourney_push_announcement($post_id, array $entry) {
     global $wpdb;
     $table = tourney_push_table();
+    // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- eigene Tabelle des Plugins (Name aus $wpdb->prefix), Werte über prepare()
     $subs  = $wpdb->get_results($wpdb->prepare("SELECT id, endpoint, p256dh, auth, lang FROM $table WHERE post_id = %d", $post_id), ARRAY_A);
+    // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
     if (empty($subs)) {
         return ['sent' => 0, 'removed' => 0];
     }
@@ -235,12 +244,15 @@ function tourney_push_announcement($post_id, array $entry) {
             if ($report->isSuccess()) {
                 $sent++;
             } elseif ($report->isSubscriptionExpired()) {
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- eigene Tabelle des Plugins, Werte über Formatangaben
                 $wpdb->delete($table, ['post_id' => $post_id, 'ep_hash' => sha1($report->getEndpoint())], ['%d', '%s']);
                 $removed++;
             }
         }
     } catch (\Throwable $e) {
-        error_log('tourney_push_announcement: ' . $e->getMessage());
+        if (defined('WP_DEBUG') && WP_DEBUG) {
+            error_log('tourney_push_announcement: ' . $e->getMessage()); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- nur mit WP_DEBUG
+        }
     }
     return ['sent' => $sent, 'removed' => $removed];
 }

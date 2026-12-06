@@ -47,10 +47,12 @@ if (!class_exists('ApiHelper')) {
                             // 3. Try matching by post_name containing the slug
                             global $wpdb;
                             $escaped_slug = '%' . $wpdb->esc_like($slug) . '%';
+                            // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Fallback-Suche nach Teil des Slugs (LIKE auf post_name), dafür gibt es keine WordPress-Funktion
                             $post_id_val = $wpdb->get_var($wpdb->prepare(
                                 "SELECT ID FROM $wpdb->posts WHERE post_type IN ('tourney', 'page', 'post') AND post_status != 'trash' AND post_name LIKE %s LIMIT 1",
                                 $escaped_slug
                             ));
+                            // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
                             if ($post_id_val) {
                                 $post_id = intval($post_id_val);
                             }
@@ -123,3 +125,15 @@ function tourney_rest_unify_error($result, $server, $request) {
     return $result;
 }
 add_filter('rest_post_dispatch', 'tourney_rest_unify_error', 20, 3);
+
+/**
+ * IP-Adresse des aufrufenden Clients (REMOTE_ADDR), bereinigt und auf ein gültiges IP-Format geprüft.
+ *
+ * Verwendet für Begrenzungen je IP (Passwort vergessen, Statistik) und für die Prüfung von Cloudflare Turnstile.
+ *
+ * @return string IPv4- bzw. IPv6-Adresse oder leerer String.
+ */
+function tourney_client_ip() {
+    $ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+    return filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : '';
+}
