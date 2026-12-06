@@ -13,6 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `server/docker/dev` – Docker-Setup der Development-Umgebung, `server/docker/prod` – Produktiv-Umgebung, `server/docker/embed` – einfache WordPress-Testinstallation ohne Traefik/Play-Server für das Embed-Plugin (`deploy.sh <ssh-ziel>`, dort `start.sh` + `setup.sh`)
 - `test/` – Shell-/curl-Testskripte für die WordPress-API (`test/API`, `test/tourney`, `test/admin`, `test/misc`, `test/payhip`) sowie Playwright E2E-Tests (`test/e2e`)
 - `site/content` – statische Seiten, werden nach `wp-plugin/pages` kopiert
+- `site/wporg` – WordPress.org-Veröffentlichung: Grafiken (`assets/`, erzeugt von `make_assets.cjs`) und SVN-Skript `svn_deploy.sh <version> [--commit]`
 - `site/data` – Demo-Daten (`demo_tourney.json`, `demo_competition.json`), werden nach `wp-plugin/data` kopiert (`copyDemoFiles` in build.sbt)
 - `TODO.md` – offene Punkte und Stand der Releases (im Git)
 - `doc/` – lokale Notizen (nicht im Git, per `.gitignore` ausgeschlossen; u. a. `doc/build.md`: ausführliche Beschreibung aller sbt-Tasks); die Projektdoku steht in `README.md`

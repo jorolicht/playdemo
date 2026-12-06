@@ -474,6 +474,21 @@ Entwicklungsumgebung.
 Der **Download-Bereich** (`/downloads/`) wird von einem eigenen nginx-Container ausgeliefert und enthält nur die
 Plugin-Variante zum Einbetten (`tourney-embed-*.zip`). `tourney-embed-latest.zip` ist die feste Adresse für externe Links.
 
+**WordPress.org** (Plugin-Verzeichnis, Slug `tourney`): Das Embed-Plugin wird zusätzlich per SVN veröffentlicht
+(Subversion nötig, z. B. `brew install subversion`). Grafiken (Icon, Banner, Screenshots) liegen in `site/wporg/assets`;
+die Bildunterschriften der Screenshots stehen in `wp-plugin/readme.txt` unter „Screenshots“.
+
+```bash
+NODE_PATH=test/e2e/node_modules node site/wporg/make_assets.cjs          # Icon und Banner neu erzeugen
+WP_URL=… WP_PW=… EMPTY_URL=… TOURNEY_URL=… \
+  NODE_PATH=test/e2e/node_modules node site/wporg/make_assets.cjs --screenshots   # auch Screenshots (server/docker/embed, Sprache Englisch)
+site/wporg/svn_deploy.sh <version>             # trunk/, tags/<version>/, assets/ in target/wporg-svn vorbereiten
+site/wporg/svn_deploy.sh <version> --commit    # übertragen (Benutzer joroli, SVN-Passwort aus dem WordPress.org-Profil)
+```
+
+Das Skript prüft Embed-Variante, Version und `Stable tag`, überschreibt kein vorhandenes Tag und setzt den MIME-Typ der
+Grafiken.
+
 ---
 
 ## Produktivserver einrichten

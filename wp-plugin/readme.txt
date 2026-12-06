@@ -95,6 +95,15 @@ Deleting the plugin removes its settings, its own database tables (statistics, p
 
 The plugin stores personal data of players entered by organizers or through the public registration (name, club, year of birth, gender, e-mail address, WhatsApp number, rating). Organizers are responsible for informing players according to the applicable data protection law. Usage statistics are counted per day without IP addresses or other personal data.
 
+== Screenshots ==
+
+1. Start view of a page with the [tourney] shortcode for editors: try the demo, create a full tournament or a single competition.
+2. Tournament administration: competitions, announcements and tournament data.
+3. Round robin group with standings.
+4. Knockout bracket with results.
+5. Public tournament page for visitors: competitions, schedule and registration status.
+6. Settings page for Cloudflare Turnstile (protection of the public player registration).
+
 == Changelog ==
 
 = 1.5.42 =
