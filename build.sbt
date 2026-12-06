@@ -213,36 +213,7 @@ lazy val server = project
       
       msgFiles.map { msgFile =>
         log.info(s"Converting ${msgFile.getAbsolutePath} to JSON...")
-        if (s"msgConverter ${msgFile.getAbsolutePath}".! != 0) {
-          sys.error(s"msgConverter failed for $msgFile")
-        }
-        
-        val generatedFile = new File(msgFile.getAbsolutePath + "_json")
-        
-        log.info(s"Sorting ${generatedFile.getAbsolutePath} alphabetically...")
-        val lines = IO.readLines(generatedFile)
-        val entries = lines.flatMap { line =>
-          val cleanLine = line.trim
-          if (cleanLine.startsWith("\"") && cleanLine.contains("\": \"")) {
-            val idx = cleanLine.indexOf("\": \"")
-            val key = cleanLine.substring(1, idx)
-            val valueWithQuotes = cleanLine.substring(idx + 4)
-            val value = if (valueWithQuotes.endsWith(",")) {
-              valueWithQuotes.substring(0, valueWithQuotes.length - 2)
-            } else {
-              valueWithQuotes.substring(0, valueWithQuotes.length - 1)
-            }
-            Some((key, value))
-          } else {
-            None
-          }
-        }
-        
-        val sortedEntries = entries.sortBy(_._1)
-        val jsonLines = sortedEntries.map { case (k, v) =>
-          s"""  "$k": "$v""""
-        }
-        val sortedJsonContent = "{\n" + jsonLines.mkString(",\n") + "\n}"
+        val sortedJsonContent = playMessagesToJson(IO.readLines(msgFile, IO.utf8))
         
         val lang = msgFile.name.split('.').last
         val targetFileSrv  = baseDirectory.value / ".." / "server" / "public" / "data" / ("msgs_" + lang + ".json")
@@ -777,6 +748,37 @@ def copySportFiles(rootDir: File): Unit = {
   val jsons = ((rootDir / "shared" / "sports") * "*.json").get.sortBy(_.getName)
   jsons.foreach(f => IO.copyFile(f, dataDir / s"sport_${f.getName}"))
   IO.write(dataDir / "sport_index.json", jsons.map(f => "\"" + f.getName + "\"").mkString("[", ",", "]"))
+}
+
+/**
+ * Wandelt eine Play-Nachrichtendatei (`schlüssel = text`) in ein nach Schlüsseln sortiertes JSON-Objekt um
+ * (früher externes Werkzeug `msgConverter`).
+ *
+ * Leere Zeilen und Kommentare (`#`) entfallen, getrennt wird am ersten `=`, das nicht als `\=` geschrieben ist.
+ * Im Schlüssel werden `\=` und `\\` zu `=` bzw. `\`, der Text bleibt unverändert (nur getrimmt). Bei doppelten
+ * Schlüsseln gilt der letzte. Ausgabe: eine Zeile je Eintrag, zwei Leerzeichen eingerückt, Nicht-ASCII unverändert.
+ *
+ * @param lines Zeilen der Nachrichtendatei
+ * @return JSON-Text (ohne abschließenden Zeilenumbruch)
+ */
+def playMessagesToJson(lines: Seq[String]): String = {
+  def esc(s: String): String = s.flatMap {
+    case '"'  => "\\\""
+    case '\\' => "\\\\"
+    case '\b' => "\\b"
+    case '\f' => "\\f"
+    case '\n' => "\\n"
+    case '\r' => "\\r"
+    case '\t' => "\\t"
+    case c if c < ' ' => f"\\u${c.toInt}%04x"
+    case c => c.toString
+  }
+  val entries = lines.filterNot(l => l.trim.isEmpty || l.trim.startsWith("#")).flatMap { line =>
+    line.indices.find(i => line(i) == '=' && (i == 0 || line(i - 1) != '\\')).map { i =>
+      line.substring(0, i).trim.replace("\\=", "=").replace("\\\\", "\\") -> line.substring(i + 1).trim
+    }
+  }.toMap
+  entries.toSeq.sortBy(_._1).map { case (k, v) => s"""  "${esc(k)}": "${esc(v)}"""" }.mkString("{\n", ",\n", "\n}")
 }
 
 /**

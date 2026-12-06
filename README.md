@@ -135,7 +135,6 @@ unter `server/docker/*/wp_data/.../plugins/tourney`.
 | JDK 21 | Server und Build |
 | sbt 1.9+ | Build |
 | Docker mit Docker Compose v2 | Entwicklungs- und Produktivumgebung |
-| `msgConverter` im `PATH` | Umwandlung der Übersetzungsdateien in JSON (`convertMessagesToJson`) |
 | GNU gettext (`xgettext`, `msgmerge`, `msgfmt`) | Übersetzungen des PHP-Codes (`wp-plugin/languages/update.sh`) |
 | Node.js 20+ und npm | Playwright-Tests; `npx` für die Minimierung von `main.js` im Plugin-ZIP (terser) |
 | ffmpeg (optional) | Werbevideo |
