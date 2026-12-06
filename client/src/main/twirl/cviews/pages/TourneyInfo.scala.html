@@ -30,7 +30,7 @@
                         @defining(s"${slugName.trim}-${tourney.wpId}") { slugParam =>
                           @defining(if (base.Global.playUrl.nonEmpty) base.Global.playUrl.trim else "/srv") { playBase =>
                             @defining(if (base.Global.homeUrl.nonEmpty) base.Global.homeUrl.trim else "") { homeBase =>
-                              <a href="@homeBase/@tourneyPath" target="_blank" class="badge bg-light text-primary text-decoration-none ms-2 small fw-normal">
+                              <a href="@{if (base.Global.fws) s"$homeBase/$tourneyPath" else base.Global.tourneyUrl(tourney.slug)}" target="_blank" class="badge bg-light text-primary text-decoration-none ms-2 small fw-normal">
                                   <i class="bi bi-link-45deg me-1"></i>@gM("tourneyInfo.badgeTourney")
                               </a>
                               @if(base.Global.usePlayServer && base.Features.enabled(Feature.Matchboard, tourney)) {

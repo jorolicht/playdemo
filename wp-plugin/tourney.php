@@ -216,7 +216,7 @@ function tourney_render($atts) {
     // URL Parameter 
     // phpcs:disable WordPress.Security.NonceVerification.Recommended -- URL-Parameter nur für die Anzeige (Log-Stufe, Turnier), keine Aktion
     $logLevel  = isset($_GET['logLevel']) ? sanitize_key(wp_unslash($_GET['logLevel'])) : 'debug';
-    $tourney   = isset($_GET['tourney']) ? sanitize_title(wp_unslash($_GET['tourney'])) : '';
+    $tourney   = (TOURNEY_FWS && isset($_GET['tourney'])) ? sanitize_title(wp_unslash($_GET['tourney'])) : '';
     // phpcs:enable WordPress.Security.NonceVerification.Recommended
     $isHome    = is_front_page() || (TOURNEY_FWS && tourney_is_en_home());
 
@@ -246,9 +246,9 @@ function tourney_render($atts) {
     // Check request URI path to see if a tournament permalink URL was called (e.g. /tourney/organizer/slug/)
     $uriPath  = trim((string) wp_parse_url(esc_url_raw(wp_unslash($_SERVER['REQUEST_URI'] ?? '')), PHP_URL_PATH), '/');
     $segments = array_values(array_filter(explode('/', $uriPath)));
-    if (count($segments) >= 2 && $segments[0] === 'tourney') {
+    if (TOURNEY_FWS && count($segments) >= 2 && $segments[0] === 'tourney') {
         $tourney = end($segments);
-    } elseif ($post && $post->post_type === 'tourney') {
+    } elseif ($post && tourney_has_tourney($post->ID)) {
         $tourney = $slug;
     }
 
@@ -278,7 +278,8 @@ function tourney_render($atts) {
         data-version="' . esc_attr(TOURNEY_VERSION) . '" 
         data-page="' . esc_attr($atts['page']) . '" 
         data-slug="' . esc_attr($slug) . '"
-        data-posttype="' . esc_attr($post ? $post->post_type : '') . '"
+        data-posttype="' . esc_attr($post ? (tourney_has_tourney($post->ID) ? 'tourney' : $post->post_type) : '') . '"
+        data-pageurl="' . esc_url(TOURNEY_FWS || !$post ? '' : (string) get_permalink($post)) . '"
         data-dataurl="' . esc_url($dataUrl) . '" 
         data-imgurl="' . esc_url($imgUrl) . '" 
         data-homeurl="' . esc_url($homeUrl) . '" 
@@ -360,22 +361,6 @@ function tourney_unautop_shortcode($content) {
 }
 add_filter('the_content', 'tourney_unautop_shortcode', 12);
 
-
-/**
- * Nutzt bei eingebettetem Plugin (TOURNEY_FWS = false) das Seiten-Template ('page.php') statt des Beitrags-Templates ('single.php'),
- * damit keine Beitrags-Metadaten ("Verfasst von ...", Kategorien, Kommentare) angezeigt werden.
- *
- * @param array $templates Liste der Template-Dateinamen.
- * @return array Angepasste Template-Hierarchie.
- */
-function tourney_pure_mode_page_hierarchy( $templates ) {
-    $post = get_post();
-    if ( ! TOURNEY_FWS && $post && $post->post_type === 'tourney' ) {
-        array_unshift( $templates, 'page.php' );
-    }
-    return $templates;
-}
-add_filter( 'single_template_hierarchy', 'tourney_pure_mode_page_hierarchy' );
 
 /**
  * 2. Das leere Template erzwingen, bei Full Web Site (TOURNEY_FWS = true) für alle Frontend-Seiten:

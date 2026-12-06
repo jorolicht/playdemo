@@ -40,6 +40,7 @@ object Main extends BaseComp with ComWrapper with JsWrapper with Mgmt:
     Global.hostPageId = Global.pageId
     Global.turnstileSitekey = getData(gE(ParamId), "turnstilesitekey", "")
     Global.loginUrl         = getData(gE(ParamId), "loginurl", "")
+    Global.pageUrl          = getData(gE(ParamId), "pageurl", "")
     Global.googleLogin      = getData(gE(ParamId), "googlelogin", 0) == 1
     Global.socialFacebook   = getData(gE(ParamId), "socialfacebook", "")
     Global.socialX          = getData(gE(ParamId), "socialx", "")
@@ -144,7 +145,7 @@ object Main extends BaseComp with ComWrapper with JsWrapper with Mgmt:
    *
    * @param startPage     Optionale Startseite aus dem Shortcode-Attribut page (login, register, verify) bzw. "app" (Offline-App /app/)
    * @param tourneyParam  Optionaler Turnier-Slug (URL-Parameter, Permalink oder CPT-Slug)
-   * @param isTourneyPost True, wenn die einbettende Seite ein CPT 'tourney' ist
+   * @param isTourneyPost True, wenn die einbettende Seite ein Turnier enthält (Website: CPT 'tourney', Embed-Plugin: Seite mit Turnierdaten; data-posttype)
    */
   def initApp(startPage: String, tourneyParam: String, isTourneyPost: Boolean): Unit =
     import services.*
@@ -234,12 +235,12 @@ object Main extends BaseComp with ComWrapper with JsWrapper with Mgmt:
    * Wählt die Startseite abhängig von Plugin-Variante (fws), Homepage und Schreibrechten:
    *  - fws, Homepage: MainView
    *  - fws, andere Seite: Turnier im Edit- bzw. View-Modus, ohne gültiges Turnier Fehlermeldung
-   *  - eingebettet, CPT 'tourney' mit Turnier: Edit- bzw. View-Modus
+   *  - eingebettet, Seite mit Turnier: Edit- bzw. View-Modus
    *  - eingebettet, ohne Turnier: PureView (Schreibrecht) bzw. Hinweisseite
    *
    * @param startPage     Optionale Startseite aus dem Shortcode-Attribut page (login, register, verify) bzw. "app" (Offline-App /app/)
    * @param tourneyParam  Optionaler Turnier-Slug
-   * @param isTourneyPost True, wenn die einbettende Seite ein CPT 'tourney' ist
+   * @param isTourneyPost True, wenn die einbettende Seite ein Turnier enthält (Website: CPT 'tourney', Embed-Plugin: Seite mit Turnierdaten; data-posttype)
    */
   private def runDefaultRouting(startPage: String, tourneyParam: String, isTourneyPost: Boolean): Unit =
     // Passwort-Reset (Link aus der Mail bzw. Umleitung von wp-login.php), siehe pages.PasswordReset

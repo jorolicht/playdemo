@@ -248,6 +248,18 @@ object Global:
   var turnstileSitekey = ""
   /** WordPress-Login mit Rücksprung auf die Seite; nur im Embed-Plugin für nicht angemeldete Besucher gesetzt. */
   var loginUrl = ""
+  /** Adresse der Seite mit dem Shortcode; nur im Embed-Plugin gesetzt (das Turnier liegt in dieser Seite). */
+  var pageUrl = ""
+
+  /**
+   * Öffentliche Adresse eines Cloud-Turniers: im Embed-Plugin die Seite mit dem Shortcode, sonst Website + Slug.
+   *
+   * @param slug Slug des Turniers, z. B. "tourney/ttc-musterstadt/20300401-meisterschaft"
+   * @return absolute Adresse mit abschließendem "/"
+   */
+  def tourneyUrl(slug: String): String =
+    if (!fws && pageUrl.nonEmpty) pageUrl
+    else s"${homeUrl.stripSuffix("/")}/${slug.trim.stripPrefix("/").stripSuffix("/")}/"
   /** Anmeldung mit Google verfügbar (Website-Variante mit konfiguriertem OAuth-Client, wp-plugin/includes/fws/google.php). */
   var googleLogin = false
   /** Social-Media-Links für den Footer (aus .env über data-Attribute; leer = Button ausgeblendet). */

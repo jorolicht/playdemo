@@ -68,8 +68,8 @@ add_action('rest_api_init', function () {
         }
     ]);
 
-    // POST /tourney/v1/convert-to-page
-    register_rest_route('tourney/v1', '/convert-to-page', [
+    // POST /tourney/v1/convert-to-page (nur Website, das Embed-Plugin hat kein CPT 'tourney')
+    if (TOURNEY_FWS) register_rest_route('tourney/v1', '/convert-to-page', [
         'methods' => 'POST',
         'callback' => 'tourney_api_convert_to_page',
         'permission_callback' => function (WP_REST_Request $request) {
@@ -157,7 +157,7 @@ function tourney_api_delete(WP_REST_Request $request) {
         return ApiHelper::error("missing_param", "Post ID or Slug missing", "", "", HttpStatus::BAD_REQUEST);
     }
 
-    if (get_post_type($post_id) !== 'tourney') {
+    if (!tourney_has_tourney($post_id)) {
         return ApiHelper::error("invalid_type", "Post is not a tournament", "", "", HttpStatus::BAD_REQUEST);
     }
 
@@ -383,8 +383,8 @@ function tourney_sync_tourney(WP_REST_Request $request)
         
         // Index meta fields for searching if this is the basic meta
         if ($meta === 'basic') {
-            // 1. Seitentitel synchronisieren
-            if (!empty($new_tourney['name'])) {
+            // 1. Seitentitel synchronisieren (nur Website; im Embed-Plugin behält die Seite ihren Titel)
+            if (TOURNEY_FWS && !empty($new_tourney['name'])) {
                 wp_update_post([
                     'ID'         => $post_id,
                     'post_title' => $new_tourney['name']
@@ -471,12 +471,8 @@ function tourney_api_create(WP_REST_Request $request) {
             return ApiHelper::error("forbidden", __( 'No write permission for the target page.', 'tourney' ), "", "tourney_api_create", HttpStatus::FORBIDDEN);
         }
 
-        // Ggf. Seite in CPT 'tourney' umwandeln
-        if ($existing_page->post_type !== 'tourney') {
-            set_post_type($target_page_id, 'tourney');
-            clean_post_cache($target_page_id);
-            $existing_page = get_post($target_page_id);
-        }
+        // Die Seite behält ihren Typ (und damit Adresse, Startseite, Menüeinträge); das Turnier steht in ihren
+        // Metadaten (tourney_has_tourney); das CPT 'tourney' gibt es im Embed-Plugin nicht.
 
         $result_id = $target_page_id;
         $parent_id = intval($existing_page->post_parent);
@@ -485,13 +481,17 @@ function tourney_api_create(WP_REST_Request $request) {
         // Bestehende Turnier-Metadaten auf dieser Seite bereinigen
         tourney_clear_post_meta($result_id);
 
-        // Seitentitel aktualisieren
-        wp_update_post([
-            'ID'         => $result_id,
-            'post_title' => $tourney_name,
-        ]);
+        // Seitentitel aktualisieren (nur Website; im Embed-Plugin behält die Seite ihren Titel, z. B. für Menü und Startseite)
+        if (TOURNEY_FWS) {
+            wp_update_post([
+                'ID'         => $result_id,
+                'post_title' => $tourney_name,
+            ]);
+        }
 
-        if ($parent_id > 0) {
+        if ($existing_page->post_type !== 'tourney') {
+            $full_slug = get_page_uri($existing_page);   // Pfad der Seite, z. B. "verein/turnier"
+        } elseif ($parent_id > 0) {
             $parent_post = get_post($parent_id);
             $p_slug = $parent_post ? $parent_post->post_name : 'unbekannt';
             $full_slug = "tourney/" . $p_slug . "/" . $existing_page->post_name;

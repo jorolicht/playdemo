@@ -124,7 +124,7 @@ add_action('rest_api_init', function () {
  */
 function tourney_push_is_tourney($post_id) {
     $post = $post_id ? get_post($post_id) : null;
-    return $post && $post->post_type === 'tourney' && $post->post_status === 'publish';
+    return $post && tourney_has_tourney($post->ID) && $post->post_status === 'publish';
 }
 
 /**

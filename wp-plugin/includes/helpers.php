@@ -127,6 +127,23 @@ function tourney_rest_unify_error($result, $server, $request) {
 add_filter('rest_post_dispatch', 'tourney_rest_unify_error', 20, 3);
 
 /**
+ * Enthält der Post ein Turnier?
+ *
+ * Website: Beiträge vom Typ `tourney`. Embed-Plugin (ohne CPT `tourney`): Seiten bzw. Beiträge mit dem Shortcode, in
+ * denen ein Turnier gespeichert ist (Meta `basic`); sie behalten ihren Typ und damit ihre Adresse.
+ *
+ * @param int $post_id Post-ID.
+ * @return bool
+ */
+function tourney_has_tourney( $post_id ) {
+    $post_id = intval( $post_id );
+    if ( $post_id <= 0 ) {
+        return false;
+    }
+    return TOURNEY_FWS ? get_post_type( $post_id ) === 'tourney' : metadata_exists( 'post', $post_id, 'basic' );
+}
+
+/**
  * Schlüssel für Cloudflare Turnstile.
  *
  * Reihenfolge: Einstellungsseite des Plugins (`tourney_turnstile_*`), Plugin „Simple Cloudflare Turnstile“

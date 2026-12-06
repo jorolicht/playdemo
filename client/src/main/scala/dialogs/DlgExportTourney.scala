@@ -44,7 +44,7 @@ object DlgExportTourney extends BaseDialog with JsWrapper:
   def cloudLink(tourney: Tourney): Option[String] =
     val slug = Option(tourney.slug).getOrElse("").trim.stripPrefix("/").stripSuffix("/")
     if Global.isLocalMode || Global.isDemoMode || tourney.wpId == 999999 || slug.isEmpty || slug == "local" then None
-    else Some(s"${Global.homeUrl.stripSuffix("/")}/$slug/")
+    else Some(Global.tourneyUrl(slug))
 
   /**
    * Maskiert Text für die Ausgabe in HTML (Inhalt und Attribute).

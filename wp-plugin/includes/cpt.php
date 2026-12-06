@@ -26,7 +26,10 @@ function tourney_custom_post_type() {
         )
     );
 }
-add_action('init', 'tourney_custom_post_type');
+// Nur Website: das Embed-Plugin speichert Turniere in der Seite mit dem Shortcode (tourney_has_tourney)
+if ( TOURNEY_FWS ) {
+    add_action('init', 'tourney_custom_post_type');
+}
 
 
 function tourney_register_custom_meta_fields() {
@@ -80,9 +83,13 @@ function tourney_register_custom_meta_fields() {
         ) );
     }
 }
-add_action( 'rest_api_init', 'tourney_register_custom_meta_fields' );
+if ( TOURNEY_FWS ) {
+    add_action( 'rest_api_init', 'tourney_register_custom_meta_fields' );
+}
 
 
+// Umwandeln in einen anderen Beitragstyp (z. B. CPT 'tourney'): nur Website
+if ( TOURNEY_FWS ) {
 add_action('rest_api_init', function () {
     register_rest_route('tourney/v1', '/convert-to-cpt', [
         'methods' => 'POST',
@@ -145,6 +152,7 @@ add_action('rest_api_init', function () {
         }
     ]);
 });
+}
 
 add_action('rest_api_init', function () {
     // Registriert das Feld 'translations' für Seiten (page) und Beiträge (post)

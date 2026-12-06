@@ -54,6 +54,36 @@ function tourney_uninstall_site( $delete_data ) {
 			wp_delete_post( $post_id, true );
 		}
 
+		// Embed-Plugin: Turniere in Seiten (Meta `basic` u. a.); die Seiten selbst bleiben erhalten.
+		$page_ids = get_posts(
+			array(
+				'post_type'      => 'any',
+				'post_status'    => 'any',
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'meta_key'       => 'basic', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- einmalig beim Deinstallieren
+			)
+		);
+		$meta_keys = array( 'basic', 'basic_ts', 'startDate', 'endDate', 'ident', 'category', 'organizer', 'clicktt', 'aci', 'clubs', 'clubs_ts', 'players', 'players_ts', 'announcements', 'tourney_logo' );
+		for ( $i = 1; $i <= 64; $i++ ) {
+			$meta_keys[] = sprintf( 'competition%02d', $i );
+			$meta_keys[] = sprintf( '_competition%02d_ts', $i );
+		}
+		for ( $i = 1; $i <= 128; $i++ ) {
+			$meta_keys[] = sprintf( 'stage%03d', $i );
+			$meta_keys[] = sprintf( '_stage%03d_ts', $i );
+		}
+		foreach ( $page_ids as $page_id ) {
+			// nur das vom Plugin hochgeladene Logo löschen, andere Anhänge der Seite bleiben
+			$logo_id = intval( get_post_meta( $page_id, 'tourney_logo', true ) );
+			if ( $logo_id > 0 ) {
+				wp_delete_attachment( $logo_id, true );
+			}
+			foreach ( $meta_keys as $meta_key ) {
+				delete_post_meta( $page_id, $meta_key );
+			}
+		}
+
 		$user_meta_keys = array(
 			'organizer',
 			'user_profile',

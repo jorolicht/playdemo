@@ -267,6 +267,7 @@ Browsersprache. Englischsprachige Besucher deutscher Seiten sehen einen Hinweis 
 | Play-Server-Dienste (Matchboard, Karte, Schiedsrichter-Eingabe, Mehrbenutzer) | ja | nein |
 | Eigene Konten (Login, Registrierung, Passkeys, Passwort-Reset) | ja | nein, Anmeldung über WordPress (`wp-login.php`) |
 | Rollen TourneyAdmin/TourneyMaster, Kontingent, Vereine | ja | nein, es zählt das WordPress-Schreibrecht auf die Seite |
+| Speicherort eines Turniers | Beitrag vom Typ `tourney` unter `/tourney/<verein>/<turnier>/` | Metadaten der Seite mit dem Shortcode; Seite behält Typ, Titel und Adresse, kein CPT `tourney` |
 | Shortcode-Attribute | `page="login\|register\|verify"` | keine |
 | Einstellungsseite | `includes/fws/settings.php` | Einstellungen → Tourney (Turnstile-Schlüssel) |
 | Offline-App `/app/` (PWA) | ja | nein |
