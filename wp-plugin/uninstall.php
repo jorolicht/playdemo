@@ -102,6 +102,8 @@ function tourney_uninstall_site( $delete_data ) {
 		'tourney_vapid',
 		'tourney_club_redirects',
 		'tourney_server_url',
+		'tourney_turnstile_key',
+		'tourney_turnstile_secret',
 		'tourney_lang_rules',
 		'tourney_app_rules',
 		'tourney_static_rules',

@@ -127,6 +127,25 @@ function tourney_rest_unify_error($result, $server, $request) {
 add_filter('rest_post_dispatch', 'tourney_rest_unify_error', 20, 3);
 
 /**
+ * Schlüssel für Cloudflare Turnstile.
+ *
+ * Reihenfolge: Einstellungsseite des Plugins (`tourney_turnstile_*`), Plugin „Simple Cloudflare Turnstile“
+ * (`cfturnstile_*`), Umgebungsvariable (`TURNSTILE_SITEKEY`/`TURNSTILE_SECRET`). Der erste nicht leere Wert gilt.
+ *
+ * @param string $which 'key' (Site-Key, öffentlich) oder 'secret' (geheimer Schlüssel).
+ * @return string Schlüssel oder leerer String, wenn Turnstile nicht eingerichtet ist.
+ */
+function tourney_turnstile( $which ) {
+    $env = $which === 'secret' ? 'TURNSTILE_SECRET' : 'TURNSTILE_SITEKEY';
+    foreach ( array( get_option( 'tourney_turnstile_' . $which ), get_option( 'cfturnstile_' . $which ), getenv( $env ) ) as $value ) {
+        if ( is_string( $value ) && trim( $value ) !== '' ) {
+            return trim( $value );
+        }
+    }
+    return '';
+}
+
+/**
  * IP-Adresse des aufrufenden Clients (REMOTE_ADDR), bereinigt und auf ein gültiges IP-Format geprüft.
  *
  * Verwendet für Begrenzungen je IP (Passwort vergessen, Statistik) und für die Prüfung von Cloudflare Turnstile.

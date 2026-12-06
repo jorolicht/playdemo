@@ -152,6 +152,9 @@ require_once TOURNEY_PLUGIN_PATH . 'includes/api/changelog.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/logo.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/stats.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/helpers.php';
+if (!TOURNEY_FWS && is_admin()) {
+    require_once TOURNEY_PLUGIN_PATH . 'includes/admin.php'; // Einstellungsseite (Turnstile)
+}
 
 // Nur Full Web Site (turnier-service.info): includes/fws/ fehlt im Embed-ZIP (APP_FWS=false, packageWpPlugin).
 // Einstellungsseite, Statistik-Mail, SEO, statische Seiten, Sprachfassungen, Payhip-Webhook (Turnier-Kontingent),
@@ -263,7 +266,7 @@ function tourney_render($atts) {
         && !(tourney_is_archived($editPostId) && !tourney_is_admin_or_editor());
 
     // Turnstile lädt der Client erst bei Bedarf (Registrierung, Captcha nach Fehlversuchen, öffentliche Anmeldung)
-    $turnstile_key = get_option('cfturnstile_key', getenv('TURNSTILE_SITEKEY') ?: '');
+    $turnstile_key = tourney_turnstile('key');
 
     $output = '<div class="tourney-spa-root alignfull">';
     $output .= '<span id="Main_ParamId" 

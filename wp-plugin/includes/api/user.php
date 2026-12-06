@@ -126,10 +126,10 @@ function tourney_api_login_handler($request) {
     $requires_captcha = ($ip_fails >= $max_fails_before_captcha || $user_fails >= $max_fails_before_captcha);
 
     // 2. Dynamisches Risk-Based Captcha (Erst nach >= 3 Fehllogins erforderlich)
-    $turnstile_key = get_option('cfturnstile_key', getenv('TURNSTILE_SITEKEY') ?: '');
+    $turnstile_key = tourney_turnstile('key');
     if (!empty($turnstile_key) && $requires_captcha) {
         $token = $params['turnstileToken'] ?? '';
-        $secret_key = get_option('cfturnstile_secret', getenv('TURNSTILE_SECRET') ?: '');
+        $secret_key = tourney_turnstile('secret');
         
         if (empty($token) || empty($secret_key)) {
             return new WP_Error(
@@ -268,10 +268,10 @@ function tourney_api_register_user($request) {
     }
 
     // Cloudflare Turnstile Verifizierung
-    $turnstile_key = get_option('cfturnstile_key', getenv('TURNSTILE_SITEKEY') ?: '');
+    $turnstile_key = tourney_turnstile('key');
     if (!empty($turnstile_key)) {
         $token = $params['turnstileToken'] ?? '';
-        $secret_key = get_option('cfturnstile_secret', getenv('TURNSTILE_SECRET') ?: '');
+        $secret_key = tourney_turnstile('secret');
         
         if (empty($token) || empty($secret_key)) {
             return new WP_Error('turnstile_failed', __( 'Security check failed (missing token).', 'tourney' ), array('status' => 403));

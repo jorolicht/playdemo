@@ -391,12 +391,12 @@ function tourney_public_register_is_open($post_id, array $comp)
  */
 function tourney_public_register_verify_captcha($token)
 {
-    $site_key = get_option('cfturnstile_key', getenv('TURNSTILE_SITEKEY') ?: '');
+    $site_key = tourney_turnstile('key');
     if (empty($site_key)) {
         return null;
     }
 
-    $secret_key = get_option('cfturnstile_secret', getenv('TURNSTILE_SECRET') ?: '');
+    $secret_key = tourney_turnstile('secret');
     if (empty($token) || empty($secret_key)) {
         return ApiHelper::error("captcha_failed", "Captcha token missing", "", "tourney_public_register", HttpStatus::FORBIDDEN);
     }

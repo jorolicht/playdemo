@@ -1,5 +1,5 @@
 === Tourney ===
-Contributors: rolicht
+Contributors: joroli
 Donate link: https://turnier-service.info
 Tags: tournament, table tennis, sports, swiss system, round robin
 Requires at least: 6.0
@@ -43,7 +43,7 @@ This plugin connects to the following external services. No data is sent to any 
 
 = Cloudflare Turnstile (optional) =
 
-Used to protect the user registration, the public player registration and repeated login attempts against bots. It is only active if a Turnstile site key and secret key are configured (options of the plugin "Simple Cloudflare Turnstile" `cfturnstile_key`/`cfturnstile_secret`, or the environment variables `TURNSTILE_SITEKEY`/`TURNSTILE_SECRET`).
+Used to protect the user registration, the public player registration and repeated login attempts against bots. It is only active if a Turnstile site key and secret key are configured under "Settings > Tourney". If these fields are empty, the keys of the plugin "Simple Cloudflare Turnstile" or the environment variables `TURNSTILE_SITEKEY`/`TURNSTILE_SECRET` are used.
 
 * When a protected form is shown, the visitor's browser loads the Turnstile script from `challenges.cloudflare.com`.
 * When the form is submitted, the WordPress server sends the Turnstile token, the secret key and the visitor's IP address to `https://challenges.cloudflare.com/turnstile/v0/siteverify` to verify it.
@@ -69,7 +69,7 @@ The tournament page contains links to OpenStreetMap, Google Maps and Google Cale
 3. Create a page and insert the shortcode `[tourney]`. Logged-in users with edit rights for this page can create and manage tournaments there.
 4. Optional: to let visitors create their own organizer accounts, enable "Settings > General > Anyone can register". New accounts get the role "TourneyAdmin", which can create and manage own tournaments. Without this setting, registration through the plugin is disabled.
 5. Optional: open a specific view with `[tourney page="login"]`, `[tourney page="register"]` or `[tourney page="verify"]`.
-6. Optional: configure Cloudflare Turnstile (see "External services").
+6. Optional: enter the Cloudflare Turnstile keys under "Settings > Tourney" (see "External services").
 
 == Frequently Asked Questions ==
 

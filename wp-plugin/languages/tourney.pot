@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tourney 1.5.42\n"
 "Report-Msgid-Bugs-To: https://github.com/jorolicht/playdemo/issues\n"
-"POT-Creation-Date: 2026-12-06 14:43+0100\n"
+"POT-Creation-Date: 2026-12-06 14:58+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,6 +16,42 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+
+#: includes/admin.php:37
+msgid "Cloudflare Turnstile"
+msgstr ""
+
+#: includes/admin.php:43
+msgid "Site key"
+msgstr ""
+
+#: includes/admin.php:51
+msgid "Secret key"
+msgstr ""
+
+#: includes/admin.php:76
+msgid "Turnstile protects the user registration, the public player registration and repeated login attempts against bots. Leave both fields empty to disable it."
+msgstr ""
+
+#: includes/admin.php:77
+msgid "Create a widget and its keys in your Cloudflare account under \"Turnstile\"."
+msgstr ""
+
+#: includes/admin.php:96
+msgid "Currently taken from the plugin \"Simple Cloudflare Turnstile\" or an environment variable."
+msgstr ""
+
+#: includes/admin.php:107
+msgid "Tourney settings"
+msgstr ""
+
+#: includes/admin.php:108
+msgid "Tourney"
+msgstr ""
+
+#: includes/admin.php:146
+msgid "Settings"
+msgstr ""
 
 #: includes/api/tourney.php:107
 msgid "Post does not exist or is not a tournament"
@@ -343,7 +379,7 @@ msgstr ""
 msgid "No purchases."
 msgstr ""
 
-#: tourney.php:467
+#: tourney.php:470
 msgid "XML-RPC is disabled."
 msgstr ""
 

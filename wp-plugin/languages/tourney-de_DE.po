@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Tourney\n"
 "Report-Msgid-Bugs-To: https://github.com/jorolicht/playdemo/issues\n"
-"POT-Creation-Date: 2026-12-06 14:43+0100\n"
+"POT-Creation-Date: 2026-12-06 14:58+0100\n"
 "PO-Revision-Date: 2026-12-06 12:00+0100\n"
 "Last-Translator: Tourney\n"
 "Language-Team: German\n"
@@ -13,6 +13,42 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: includes/admin.php:37
+msgid "Cloudflare Turnstile"
+msgstr "Cloudflare Turnstile"
+
+#: includes/admin.php:43
+msgid "Site key"
+msgstr "Site-Key"
+
+#: includes/admin.php:51
+msgid "Secret key"
+msgstr "Geheimer Schlüssel"
+
+#: includes/admin.php:76
+msgid "Turnstile protects the user registration, the public player registration and repeated login attempts against bots. Leave both fields empty to disable it."
+msgstr "Turnstile schützt die Benutzer-Registrierung, die öffentliche Spieler-Anmeldung und wiederholte Anmeldeversuche vor Bots. Beide Felder leer lassen, um es abzuschalten."
+
+#: includes/admin.php:77
+msgid "Create a widget and its keys in your Cloudflare account under \"Turnstile\"."
+msgstr "Widget und Schlüssel im Cloudflare-Konto unter „Turnstile“ anlegen."
+
+#: includes/admin.php:96
+msgid "Currently taken from the plugin \"Simple Cloudflare Turnstile\" or an environment variable."
+msgstr "Derzeit aus dem Plugin „Simple Cloudflare Turnstile“ bzw. einer Umgebungsvariablen übernommen."
+
+#: includes/admin.php:107
+msgid "Tourney settings"
+msgstr "Tourney-Einstellungen"
+
+#: includes/admin.php:108
+msgid "Tourney"
+msgstr "Tourney"
+
+#: includes/admin.php:146
+msgid "Settings"
+msgstr "Einstellungen"
 
 #: includes/api/tourney.php:107
 msgid "Post does not exist or is not a tournament"
@@ -340,7 +376,7 @@ msgstr "Preis (€)"
 msgid "No purchases."
 msgstr "Keine Käufe vorhanden."
 
-#: tourney.php:467
+#: tourney.php:470
 msgid "XML-RPC is disabled."
 msgstr "XML-RPC ist deaktiviert."
 
