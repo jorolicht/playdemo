@@ -90,6 +90,7 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 
 ### Embed-Plugin / WordPress.org
 - [ ] Bootstrap auf `.tourney-spa-root` beschränken (eigener Build): Bootstrap Reboot ändert auf Seiten mit `[tourney]` noch Schrift und Linkfarben von Theme-Header/-Footer
+- [ ] Web Push ohne `minishlink/web-push` (VAPID-Token ES256 und Verschlüsselung aes128gcm nach RFC 8291 mit PHP-OpenSSL, ca. 150–200 Zeilen): `vendor/` entfällt im Embed-Plugin (2,9 MB von 3,7 MB im ZIP, 18 Fremdpakete); Tests gegen Chrome, Firefox und Safari; dabei `vendor/autoload.php` in `includes/api/user.php` nur noch auf der Website laden
 
 ## Test
 - [x] PassKey passwordlose Authentisierung und Registrierung
