@@ -4,15 +4,15 @@
 # Aufruf:  ./deploy.sh <ssh-ziel> [zip] [zielverzeichnis]
 #   ssh-ziel        z. B. shuttle
 #   zip             Plugin-ZIP; Default: target/wordpress/tourney-embed.zip (aus "APP_FWS=false sbt packageWp")
-#   zielverzeichnis Default: ~/std
+#   zielverzeichnis Default: ~/embed
 #
-# Danach auf dem Zielrechner: cd ~/std && ./start.sh && ./setup.sh
+# Danach auf dem Zielrechner: cd ~/embed && ./start.sh && ./setup.sh
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 set -euo pipefail
 
 TARGET="${1:?Aufruf: $0 <ssh-ziel> [zip] [zielverzeichnis]}"
 ZIP="${2:-$SCRIPT_DIR/../../../target/wordpress/tourney-embed.zip}"
-DEST="${3:-std}"
+DEST="${3:-embed}"
 
 [ -f "$ZIP" ] || { echo "❌ $ZIP fehlt"; exit 1; }
 unzip -p "$ZIP" tourney/includes/config.php 2>/dev/null | grep -q "TOURNEY_FWS', false" \

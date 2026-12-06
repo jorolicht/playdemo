@@ -4,15 +4,15 @@
 # Start:  ./start.sh        Einrichtung + Plugin:  ./setup.sh <zip-datei|url>
 # Stopp:  ./stop.sh         alles löschen:         ./reset.sh
 
-name: ${APP_NAME:-tourney-std}
+name: ${APP_NAME:-tourney-embed}
 
 services:
   # WordPress (Apache, PHP 8.3) mit GMP-Erweiterung (benötigt von minishlink/web-push im Plugin)
   wordpress:
-    image: tourney-std-wordpress
+    image: tourney-embed-wordpress
     build:
       context: wordpress
-    container_name: std-wordpress
+    container_name: embed-wordpress
     restart: unless-stopped
     depends_on:
       - db
@@ -33,7 +33,7 @@ services:
 
   db:
     image: mariadb:10.11
-    container_name: std-db
+    container_name: embed-db
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}

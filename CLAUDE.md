@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `client/` – Scala.js Client mit optionalem `addon`; `addon` bietet eine Console zum Testen in der JavaScript-Console des Browsers (`startConsole()`)
 - `shared/` – Code, der sowohl für Server als auch Client übersetzt wird (crossProject, `CrossType.Pure`)
 - `wp-plugin/` – WordPress-Plugin `tourney`; Inhalt wird beim Übersetzen nach `server/docker/<env>/wp_data/wp-content/plugins/tourney` kopiert
-- `server/docker/dev` – Docker-Setup der Development-Umgebung, `server/docker/prod` – Produktiv-Umgebung, `server/docker/std` – einfache WordPress-Testinstallation ohne Traefik/Play-Server für das Embed-Plugin (`deploy.sh <ssh-ziel>`, dort `start.sh` + `setup.sh`)
+- `server/docker/dev` – Docker-Setup der Development-Umgebung, `server/docker/prod` – Produktiv-Umgebung, `server/docker/embed` – einfache WordPress-Testinstallation ohne Traefik/Play-Server für das Embed-Plugin (`deploy.sh <ssh-ziel>`, dort `start.sh` + `setup.sh`)
 - `test/` – Shell-/curl-Testskripte für die WordPress-API (`test/API`, `test/tourney`, `test/admin`, `test/misc`, `test/payhip`) sowie Playwright E2E-Tests (`test/e2e`)
 - `site/content` – statische Seiten, werden nach `wp-plugin/pages` kopiert
 - `site/data` – Demo-Daten (`demo_tourney.json`, `demo_competition.json`), werden nach `wp-plugin/data` kopiert (`copyDemoFiles` in build.sbt)
