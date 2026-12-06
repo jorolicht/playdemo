@@ -320,6 +320,7 @@ lazy val server = project
       IO.copyDirectory(wpCssDestination, wpCssDestination2)
 
       IO.copyFile(wpPluginDir / "tourney.php", dockerWpPluginDir / "tourney.php")
+      IO.copyFile(wpPluginDir / "uninstall.php", dockerWpPluginDir / "uninstall.php")
       IO.copyDirectory(wpPluginDir / "includes", dockerWpPluginDir / "includes")
       writeWpConfig(dockerWpPluginDir)
       if (fws) IO.copyDirectory(wpPluginDir / "pages", dockerWpPluginDir / "pages")
@@ -377,6 +378,7 @@ lazy val server = project
 
       // 3. PHP-, Konfigurations- und Dokumentationsdateien kopieren
       IO.copyFile(wpPluginDir / "tourney.php", stageTourneyDir / "tourney.php")
+      IO.copyFile(wpPluginDir / "uninstall.php", stageTourneyDir / "uninstall.php")
       if ((wpPluginDir / "readme.txt").exists()) {
         IO.copyFile(wpPluginDir / "readme.txt", stageTourneyDir / "readme.txt")
       }

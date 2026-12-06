@@ -89,6 +89,10 @@ The user interface is available in German and English. The language follows the 
 
 The application is displayed inside the content area of your theme and uses Bootstrap 5, which is bundled with the plugin.
 
+= What happens when I delete the plugin? =
+
+Deleting the plugin removes its settings, its own database tables (statistics, push subscriptions, change log), scheduled tasks and temporary data. Tournaments, players, user accounts and the roles TourneyAdmin and TourneyMaster are kept, so a reinstallation finds them again. To remove them as well, add `define( 'TOURNEY_UNINSTALL_DELETE_DATA', true );` to `wp-config.php` before deleting the plugin. Users of the plugin roles then become subscribers; their accounts are not deleted.
+
 == Privacy ==
 
 The plugin stores personal data of players entered by organizers or through the public registration (name, club, year of birth, gender, e-mail address, WhatsApp number, rating). Organizers are responsible for informing players according to the applicable data protection law. Usage statistics are counted per day without IP addresses or other personal data.
