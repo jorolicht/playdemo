@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Tourney
- * Plugin URI: https://turnier-service.info
+ * Plugin URI: https://turnier-service.info/en/plugin/
  * Description: Tournament management for table tennis and other sports: tournaments, competitions, players and clubs.
  * Version: 1.5.43
  * Requires at least: 6.0
