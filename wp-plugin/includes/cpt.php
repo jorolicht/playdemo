@@ -118,7 +118,7 @@ add_action('rest_api_init', function () {
             }
 
             if (!$post_id) {
-                return ApiHelper::error("not_found", "Post nicht gefunden (ID oder Slug ungültig)", "", "", HttpStatus::NOT_FOUND);
+                return ApiHelper::error("not_found", __( 'Post not found (invalid ID or slug)', 'tourney' ), "", "", HttpStatus::NOT_FOUND);
             }
 
             if (!tourney_user_can_edit_post($post_id)) {
@@ -128,7 +128,7 @@ add_action('rest_api_init', function () {
             $post = get_post($post_id);
 
             if (!$post) {
-                return ApiHelper::error("not_found", "Post nicht gefunden", "", "", HttpStatus::NOT_FOUND);
+                return ApiHelper::error("not_found", __( 'Post not found', 'tourney' ), "", "", HttpStatus::NOT_FOUND);
             }
 
             // Update
@@ -196,8 +196,8 @@ function tourney_check_author_creation_limit( $data, $postarr ) {
         // Kontingent bzw. Lizenz des Inhabers (Verein bei Mitgliedern, sonst der Benutzer)
         if ( ! tourney_user_can_create_tourney( $user ) ) {
             wp_die(
-                esc_html__( 'Sie haben keine verfügbaren Turniere mehr (available = 0). Bitte kaufen Sie weitere Turniere über die Preisseite.', 'tourney' ),
-                esc_html__( 'Turnier-Erstellung nicht möglich', 'tourney' ),
+                esc_html__( 'You have no tournaments left (available = 0). Please buy more tournaments on the pricing page.', 'tourney' ),
+                esc_html__( 'Tournament cannot be created', 'tourney' ),
                 array( 'response' => 403, 'back_link' => true )
             );
         }

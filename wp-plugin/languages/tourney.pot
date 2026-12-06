@@ -1,0 +1,352 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the Tourney package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: Tourney 1.5.42\n"
+"Report-Msgid-Bugs-To: https://github.com/jorolicht/playdemo/issues\n"
+"POT-Creation-Date: 2026-12-06 14:43+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: includes/api/tourney.php:107
+msgid "Post does not exist or is not a tournament"
+msgstr ""
+
+#: includes/api/tourney.php:174
+msgid "Could not delete the tournament"
+msgstr ""
+
+#: includes/api/tourney.php:345 includes/api/tourney.php:438
+msgid "You must be logged in to perform this action."
+msgstr ""
+
+#: includes/api/tourney.php:444
+msgid "A JSON payload is required."
+msgstr ""
+
+#: includes/api/tourney.php:452
+msgid "Name and start date are required."
+msgstr ""
+
+#: includes/api/tourney.php:464
+msgid "Target page not found."
+msgstr ""
+
+#: includes/api/tourney.php:467
+msgid "No write permission for the target page."
+msgstr ""
+
+#: includes/api/tourney.php:509
+msgid "No tournament quota available: buy quota or have it unlocked by your club."
+msgstr ""
+
+#: includes/api/tourney.php:557
+msgid "A tournament with this name already exists."
+msgstr ""
+
+#: includes/api/tourney.php:563
+msgid "No write permission for the existing tournament."
+msgstr ""
+
+#: includes/api/user.php:110
+msgid "Too many failed login attempts. Your access has been temporarily blocked for 5 minutes."
+msgstr ""
+
+#: includes/api/user.php:137
+msgid "Because of several failed login attempts, a security check (captcha) is required."
+msgstr ""
+
+#: includes/api/user.php:155
+msgid "Security check failed. Please confirm that you are human."
+msgstr ""
+
+#: includes/api/user.php:162
+msgid "Email and password are required."
+msgstr ""
+
+#: includes/api/user.php:167
+msgid "Please log in with your email address."
+msgstr ""
+
+#: includes/api/user.php:180 includes/api/user.php:216
+msgid "Too many failed login attempts. Access blocked for 5 minutes."
+msgstr ""
+
+#: includes/api/user.php:185 includes/api/user.php:222
+msgid "Invalid email address or password."
+msgstr ""
+
+#: includes/api/user.php:193
+msgid "Please confirm your email address first (link in the welcome email)."
+msgstr ""
+
+#: includes/api/user.php:196
+msgid "Your account has not been approved by the administrator yet."
+msgstr ""
+
+#: includes/api/user.php:267
+msgid "Registration is not enabled on this website."
+msgstr ""
+
+#: includes/api/user.php:277
+msgid "Security check failed (missing token)."
+msgstr ""
+
+#: includes/api/user.php:291
+msgid "Please confirm that you are human."
+msgstr ""
+
+#: includes/api/user.php:298
+msgid "Please enter a valid email address."
+msgstr ""
+
+#: includes/api/user.php:376
+msgid "Email address confirmed. You are now logged in."
+msgstr ""
+
+#: includes/api/user.php:379
+msgid "Invalid or expired link."
+msgstr ""
+
+#: includes/api/user.php:494
+msgid "You are not logged in."
+msgstr ""
+
+#: includes/api/user.php:497
+msgid "You do not have administrator permissions."
+msgstr ""
+
+#: includes/api/user.php:572
+msgid "Invalid user ID."
+msgstr ""
+
+#: includes/api/user.php:577
+msgid "User not found."
+msgstr ""
+
+#: includes/api/user.php:586
+msgid "The club name is already used as a short name or user name."
+msgstr ""
+
+#: includes/api/user.php:601
+msgid "Short name too short or already taken."
+msgstr ""
+
+#: includes/api/user.php:617
+msgid "Club changed."
+msgstr ""
+
+#: includes/api/user.php:652
+msgid "Invalid target user ID."
+msgstr ""
+
+#: includes/api/user.php:657
+msgid "Target user not found."
+msgstr ""
+
+#: includes/api/user.php:662
+msgid "There are no unassigned purchases."
+msgstr ""
+
+#: includes/api/user.php:678
+msgid "Matching unassigned purchase not found."
+msgstr ""
+
+#: includes/api/user.php:695
+msgid "Purchase assigned to the user."
+msgstr ""
+
+#: includes/api/webauthn.php:120
+msgid "Passkey added."
+msgstr ""
+
+#: includes/api/webauthn.php:130 includes/api/webauthn.php:195
+msgid "The user could not be identified."
+msgstr ""
+
+#: includes/api/webauthn.php:211
+msgid "Passkey not found in your account."
+msgstr ""
+
+#: includes/api/webauthn.php:237
+msgid "Passkey(s) deleted."
+msgstr ""
+
+#: includes/cpt.php:121
+msgid "Post not found (invalid ID or slug)"
+msgstr ""
+
+#: includes/cpt.php:131
+msgid "Post not found"
+msgstr ""
+
+#: includes/cpt.php:165
+msgid "Polylang translations IDs mapping."
+msgstr ""
+
+#: includes/cpt.php:199
+msgid "You have no tournaments left (available = 0). Please buy more tournaments on the pricing page."
+msgstr ""
+
+#: includes/cpt.php:200
+msgid "Tournament cannot be created"
+msgstr ""
+
+#: includes/organizer.php:618
+msgid "Not possible for this address."
+msgstr ""
+
+#: includes/organizer.php:701
+msgid "Club not found."
+msgstr ""
+
+#: includes/organizer.php:769
+msgid "Renaming is not possible."
+msgstr ""
+
+#: includes/user.php:77
+msgid "The tournament is archived and can no longer be edited."
+msgstr ""
+
+#: includes/user.php:144
+msgid "TourneyAdmin"
+msgstr ""
+
+#: includes/user.php:162
+msgid "TourneyMaster"
+msgstr ""
+
+#: includes/user.php:508
+msgid "Additional profile information (UserProfile)"
+msgstr ""
+
+#: includes/user.php:512
+msgid "Organizer/club"
+msgstr ""
+
+#: includes/user.php:521
+msgid "Choose a club from the list (fixed spelling); a new name creates a new club. Empty = no club. Clubs can only be renamed in the app (management)."
+msgstr ""
+
+#: includes/user.php:524
+msgid "Set by the administrator or club admin (determines which tournaments you may edit)."
+msgstr ""
+
+#: includes/user.php:529
+msgid "Organizer/club master"
+msgstr ""
+
+#: includes/user.php:532
+msgid "Club admin: may add tournament admins to or remove them from their own club (only with organizer/club)."
+msgstr ""
+
+#: includes/user.php:536
+msgid "Short name"
+msgstr ""
+
+#: includes/user.php:539
+msgid "Address of tournaments without a club (at least 8 characters, unique). Only the administrator can change it; existing tournaments keep their previous address."
+msgstr ""
+
+#: includes/user.php:544
+msgid "Quota"
+msgstr ""
+
+#. translators: %s: club name
+#: includes/user.php:545
+#, php-format
+msgid "The following details apply to the club “%s” (shared quota and license)."
+msgstr ""
+
+#: includes/user.php:549
+msgid "Available tournaments (available)"
+msgstr ""
+
+#: includes/user.php:554
+msgid "Number of tournaments this user can still create."
+msgstr ""
+
+#: includes/user.php:557
+msgid "Number of new tournaments you can still create."
+msgstr ""
+
+#: includes/user.php:562
+msgid "Tournaments held (executed)"
+msgstr ""
+
+#: includes/user.php:567
+msgid "Number of tournaments the user has already held."
+msgstr ""
+
+#: includes/user.php:574
+msgid "Credit (valid until)"
+msgstr ""
+
+#: includes/user.php:578
+msgid "Tournaments"
+msgstr ""
+
+#: includes/user.php:578
+msgid "valid until"
+msgstr ""
+
+#: includes/user.php:583
+msgid "expired"
+msgstr ""
+
+#: includes/user.php:583
+msgid "unlimited"
+msgstr ""
+
+#: includes/user.php:589
+msgid "No credit."
+msgstr ""
+
+#: includes/user.php:591
+msgid "Purchased tournaments are valid for 2 years from purchase; manually credited ones without time limit."
+msgstr ""
+
+#: includes/user.php:595
+msgid "Club/association license valid until"
+msgstr ""
+
+#: includes/user.php:601
+msgid "While the license is valid: create tournaments without credit, no archive deadline. Empty = no license."
+msgstr ""
+
+#: includes/user.php:608
+msgid "Purchase history (history)"
+msgstr ""
+
+#: includes/user.php:614
+msgid "Date (yyyymmddhhmm)"
+msgstr ""
+
+#: includes/user.php:615
+msgid "Count"
+msgstr ""
+
+#: includes/user.php:616
+msgid "Price (€)"
+msgstr ""
+
+#: includes/user.php:630
+msgid "No purchases."
+msgstr ""
+
+#: tourney.php:467
+msgid "XML-RPC is disabled."
+msgstr ""
+
+#. Description of the plugin
+msgid "Tournament management for table tennis and other sports: tournaments, competitions, players and clubs."
+msgstr ""

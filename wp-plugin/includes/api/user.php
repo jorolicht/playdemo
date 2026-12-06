@@ -107,7 +107,7 @@ function tourney_api_login_handler($request) {
     if (get_transient($ip_lockout_key)) {
         return new WP_Error(
             'account_locked',
-            'Zu viele fehlgeschlagene Anmeldeversuche. Dein Zugriff wurde für 5 Minuten temporär gesperrt.',
+            __( 'Too many failed login attempts. Your access has been temporarily blocked for 5 minutes.', 'tourney' ),
             array('status' => 429)
         );
     }
@@ -134,7 +134,7 @@ function tourney_api_login_handler($request) {
         if (empty($token) || empty($secret_key)) {
             return new WP_Error(
                 'captcha_required',
-                'Aufgrund mehrerer fehlgeschlagener Anmeldeversuche ist eine Sicherheitsüberprüfung (Captcha) erforderlich.',
+                __( 'Because of several failed login attempts, a security check (captcha) is required.', 'tourney' ),
                 array('status' => 403, 'require_captcha' => true)
             );
         }
@@ -152,19 +152,19 @@ function tourney_api_login_handler($request) {
         if (empty($body['success']) || $body['success'] !== true) {
             return new WP_Error(
                 'bot_detected',
-                'Sicherheitsüberprüfung fehlgeschlagen. Bitte bestätige, dass du ein Mensch bist.',
+                __( 'Security check failed. Please confirm that you are human.', 'tourney' ),
                 array('status' => 403, 'require_captcha' => true)
             );
         }
     }
 
     if ( empty($email) || empty($password) ) {
-        return new WP_Error('missing_params', 'E-Mail und Passwort sind erforderlich.', array('status' => 400));
+        return new WP_Error('missing_params', __( 'Email and password are required.', 'tourney' ), array('status' => 400));
     }
 
     // Beim Login nur E-Mail-Adresse zulassen
     if (strpos($email, '@') === false) {
-        return new WP_Error('login_failed', 'Bitte melde dich mit deiner E-Mail-Adresse an.', array('status' => 403));
+        return new WP_Error('login_failed', __( 'Please log in with your email address.', 'tourney' ), array('status' => 403));
     }
 
     // 1. Benutzer suchen nur per E-Mail
@@ -177,12 +177,12 @@ function tourney_api_login_handler($request) {
         set_transient($ip_fails_key, $new_ip_fails, 15 * MINUTE_IN_SECONDS);
         if ($new_ip_fails >= 5) {
             set_transient($ip_lockout_key, true, 5 * MINUTE_IN_SECONDS);
-            return new WP_Error('account_locked', 'Zu viele fehlgeschlagene Anmeldeversuche. Zugriff für 5 Minuten gesperrt.', array('status' => 429));
+            return new WP_Error('account_locked', __( 'Too many failed login attempts. Access blocked for 5 minutes.', 'tourney' ), array('status' => 429));
         }
         $req_cap = ($new_ip_fails >= 3);
         return new WP_Error(
             $req_cap ? 'login_failed_captcha' : 'login_failed',
-            'E-Mail-Adresse oder Passwort ungültig.',
+            __( 'Invalid email address or password.', 'tourney' ),
             array('status' => 403, 'require_captcha' => $req_cap)
         );
     }
@@ -190,10 +190,10 @@ function tourney_api_login_handler($request) {
     // 2. Status prüfen, bevor wir den eigentlichen Login versuchen
     $status = get_user_meta($user_obj->ID, 'pd_status', true);
     if ($status === 'email_pending') {
-        return new WP_Error('pending_email', 'Bitte bestätige zuerst deine E-Mail-Adresse (Link in der Willkommens-Mail).', array('status' => 403));
+        return new WP_Error('pending_email', __( 'Please confirm your email address first (link in the welcome email).', 'tourney' ), array('status' => 403));
     }
     if ($status === 'organizer_pending') {
-        return new WP_Error('pending_approval', 'Dein Account wurde noch nicht vom Administrator freigeschaltet.', array('status' => 403));
+        return new WP_Error('pending_approval', __( 'Your account has not been approved by the administrator yet.', 'tourney' ), array('status' => 403));
     }
 
     // 3. Login Versuch
@@ -213,13 +213,13 @@ function tourney_api_login_handler($request) {
 
         if ($new_ip_fails >= 5 || $new_user_fails >= 5) {
             set_transient($ip_lockout_key, true, 5 * MINUTE_IN_SECONDS);
-            return new WP_Error('account_locked', 'Zu viele fehlgeschlagene Anmeldeversuche. Zugriff für 5 Minuten gesperrt.', array('status' => 429));
+            return new WP_Error('account_locked', __( 'Too many failed login attempts. Access blocked for 5 minutes.', 'tourney' ), array('status' => 429));
         }
 
         $req_cap = ($new_ip_fails >= 3 || $new_user_fails >= 3);
         return new WP_Error(
             $req_cap ? 'login_failed_captcha' : 'login_failed',
-            'E-Mail-Adresse oder Passwort ungültig.',
+            __( 'Invalid email address or password.', 'tourney' ),
             array('status' => 403, 'require_captcha' => $req_cap)
         );
     }
@@ -264,7 +264,7 @@ function tourney_api_register_user($request) {
     // (Einstellungen > Allgemein > „Jeder kann sich registrieren“). Neue Konten erhalten die Rolle tourney_admin
     // (edit_posts), das darf ohne Freigabe nicht möglich sein. Die Website (TOURNEY_FWS) registriert immer selbst.
     if (!TOURNEY_FWS && !get_option('users_can_register')) {
-        return new WP_Error('registration_disabled', 'Die Registrierung ist auf dieser Website nicht freigegeben.', array('status' => 403));
+        return new WP_Error('registration_disabled', __( 'Registration is not enabled on this website.', 'tourney' ), array('status' => 403));
     }
 
     // Cloudflare Turnstile Verifizierung
@@ -274,7 +274,7 @@ function tourney_api_register_user($request) {
         $secret_key = get_option('cfturnstile_secret', getenv('TURNSTILE_SECRET') ?: '');
         
         if (empty($token) || empty($secret_key)) {
-            return new WP_Error('turnstile_failed', 'Sicherheitsprüfung fehlgeschlagen (Fehlendes Token).', array('status' => 403));
+            return new WP_Error('turnstile_failed', __( 'Security check failed (missing token).', 'tourney' ), array('status' => 403));
         }
 
         // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- serverseitiger API-Aufruf (Turnstile siteverify), lädt kein Asset; dokumentiert in readme.txt "External services"
@@ -288,14 +288,14 @@ function tourney_api_register_user($request) {
         
         $body = json_decode(wp_remote_retrieve_body($response), true);
         if (empty($body['success']) || $body['success'] !== true) {
-            return new WP_Error('bot_detected', 'Bitte bestätigen Sie, dass Sie ein Mensch sind.', array('status' => 403));
+            return new WP_Error('bot_detected', __( 'Please confirm that you are human.', 'tourney' ), array('status' => 403));
         }
     }
 
     // E-Mail-Adresse ist Pflicht (Benutzername, Bestätigungsmail)
     $email = sanitize_email($params['email'] ?? '');
     if (!is_email($email)) {
-        return new WP_Error('invalid_email', 'Bitte geben Sie eine gültige E-Mail-Adresse an.', array('status' => 400));
+        return new WP_Error('invalid_email', __( 'Please enter a valid email address.', 'tourney' ), array('status' => 400));
     }
     $username = tourney_normalize_username($email);
     $base_username = $username;
@@ -373,10 +373,10 @@ function tourney_api_verify_handler($request) {
         return array(
             'status' => 'success',
             'logged_in' => 'true',
-            'message' => 'E-Mail erfolgreich bestätigt. Du bist jetzt eingeloggt.'
+            'message' => __( 'Email address confirmed. You are now logged in.', 'tourney' )
         );
     }
-    return new WP_Error('verify_failed', 'Ungültiger oder abgelaufener Link.', array('status' => 403));
+    return new WP_Error('verify_failed', __( 'Invalid or expired link.', 'tourney' ), array('status' => 403));
 }
 
 
@@ -491,10 +491,10 @@ function tourney_reg_mail($username, $link, $lang) {
 function tourney_api_admin_permissions_check( WP_REST_Request $request ) {
     $current_user = wp_get_current_user();
     if ( ! $current_user || ! $current_user->exists() ) {
-        return new WP_Error( 'rest_not_logged_in', 'Sie sind nicht angemeldet.', array( 'status' => 401 ) );
+        return new WP_Error( 'rest_not_logged_in', __( 'You are not logged in.', 'tourney' ), array( 'status' => 401 ) );
     }
     if ( ! tourney_is_admin_or_editor( $current_user ) ) {
-        return new WP_Error( 'rest_forbidden', 'Sie haben keine Administrationsrechte.', array( 'status' => 403 ) );
+        return new WP_Error( 'rest_forbidden', __( 'You do not have administrator permissions.', 'tourney' ), array( 'status' => 403 ) );
     }
     return true;
 }
@@ -569,12 +569,12 @@ function tourney_api_admin_update_user_profile( WP_REST_Request $request ) {
     $params  = $request->get_json_params();
     $target_user_id = intval( $params['user_id'] ?? 0 );
     if ( $target_user_id <= 0 ) {
-        return new WP_Error( 'invalid_user', 'Ungültige Benutzer-ID.', array( 'status' => 400 ) );
+        return new WP_Error( 'invalid_user', __( 'Invalid user ID.', 'tourney' ), array( 'status' => 400 ) );
     }
 
     $user = get_userdata( $target_user_id );
     if ( ! $user ) {
-        return new WP_Error( 'user_not_found', 'Benutzer nicht gefunden.', array( 'status' => 404 ) );
+        return new WP_Error( 'user_not_found', __( 'User not found.', 'tourney' ), array( 'status' => 404 ) );
     }
 
     // Verein, Vereins-Admin und Kurzname (vor dem Kontingent: Beitritt überträgt das eigene Kontingent)
@@ -583,7 +583,7 @@ function tourney_api_admin_update_user_profile( WP_REST_Request $request ) {
         $club = sanitize_text_field( (string) $params['club'] );
         if ( $club !== (string) get_user_meta( $target_user_id, 'organizer', true ) ) {
             if ( ! tourney_user_set_club( $target_user_id, $club ) ) {
-                return ApiHelper::error( 'club_name_invalid', 'Vereinsname ist als Kurzname oder Benutzername vergeben.', '', 'tourney_api_admin_update_user_profile', HttpStatus::BAD_REQUEST );
+                return ApiHelper::error( 'club_name_invalid', __( 'The club name is already used as a short name or user name.', 'tourney' ), '', 'tourney_api_admin_update_user_profile', HttpStatus::BAD_REQUEST );
             }
             $club_changed = true;
         }
@@ -598,7 +598,7 @@ function tourney_api_admin_update_user_profile( WP_REST_Request $request ) {
         if ( $short !== (string) get_user_meta( $target_user_id, 'pd_shortname', true ) ) {
             $err = $short === '' ? '' : tourney_shortname_error( $short, $target_user_id );
             if ( $err !== '' ) {
-                return ApiHelper::error( $err, 'Kurzname zu kurz oder bereits vergeben.', '', 'tourney_api_admin_update_user_profile', HttpStatus::BAD_REQUEST );
+                return ApiHelper::error( $err, __( 'Short name too short or already taken.', 'tourney' ), '', 'tourney_api_admin_update_user_profile', HttpStatus::BAD_REQUEST );
             }
             if ( $short === '' ) {
                 delete_user_meta( $target_user_id, 'pd_shortname' );
@@ -614,7 +614,7 @@ function tourney_api_admin_update_user_profile( WP_REST_Request $request ) {
     if ( $club_changed ) {
         return rest_ensure_response( tourney_admin_user_info( get_userdata( $target_user_id ) ) + array(
             'success' => true,
-            'message' => 'Verein geändert.',
+            'message' => __( 'Club changed.', 'tourney' ),
         ) );
     }
     tourney_owner_apply_edit( tourney_credit_owner( $target_user_id ), (array) $params );
@@ -649,17 +649,17 @@ function tourney_api_admin_assign_unmatched_purchase( WP_REST_Request $request )
     $index = isset( $params['index'] ) ? intval( $params['index'] ) : -1;
 
     if ( $target_user_id <= 0 ) {
-        return new WP_Error( 'invalid_user', 'Ungültige Ziel-Benutzer-ID.', array( 'status' => 400 ) );
+        return new WP_Error( 'invalid_user', __( 'Invalid target user ID.', 'tourney' ), array( 'status' => 400 ) );
     }
 
     $user = get_userdata( $target_user_id );
     if ( ! $user ) {
-        return new WP_Error( 'user_not_found', 'Ziel-Benutzer nicht gefunden.', array( 'status' => 404 ) );
+        return new WP_Error( 'user_not_found', __( 'Target user not found.', 'tourney' ), array( 'status' => 404 ) );
     }
 
     $entries = tourney_get_unmatched_purchases();
     if ( empty( $entries ) ) {
-        return new WP_Error( 'no_entries', 'Keine nicht zugewiesenen Käufe vorhanden.', array( 'status' => 404 ) );
+        return new WP_Error( 'no_entries', __( 'There are no unassigned purchases.', 'tourney' ), array( 'status' => 404 ) );
     }
 
     $remaining_entries = array();
@@ -675,7 +675,7 @@ function tourney_api_admin_assign_unmatched_purchase( WP_REST_Request $request )
     }
 
     if ( empty( $assigned_entries ) ) {
-        return new WP_Error( 'entry_not_found', 'Passender nicht zugewiesener Kauf nicht gefunden.', array( 'status' => 404 ) );
+        return new WP_Error( 'entry_not_found', __( 'Matching unassigned purchase not found.', 'tourney' ), array( 'status' => 404 ) );
     }
 
     tourney_save_unmatched_purchases( $remaining_entries );
@@ -692,6 +692,6 @@ function tourney_api_admin_assign_unmatched_purchase( WP_REST_Request $request )
         'target_user_id'   => $target_user_id,
         'user_profile'     => $updated_profile,
         'remaining_count'  => count( $remaining_entries ),
-        'message'          => 'Kauf erfolgreich dem Benutzer zugewiesen.',
+        'message'          => __( 'Purchase assigned to the user.', 'tourney' ),
     ) );
 }

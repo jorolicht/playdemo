@@ -104,7 +104,7 @@ function tourney_api_convert_to_page(WP_REST_Request $request) {
 
     $post = get_post($post_id);
     if (!$post || $post->post_type !== 'tourney') {
-        return ApiHelper::error("invalid_type", "Post existiert nicht oder ist kein Turnier", "", "", HttpStatus::BAD_REQUEST);
+        return ApiHelper::error("invalid_type", __( 'Post does not exist or is not a tournament', 'tourney' ), "", "", HttpStatus::BAD_REQUEST);
     }
 
     // Post in eine Seite umwandeln und aus der Turnier-Hierarchie lösen
@@ -171,7 +171,7 @@ function tourney_api_delete(WP_REST_Request $request) {
     $result = wp_delete_post($post_id, true);
 
     if (!$result) {
-        return ApiHelper::error("delete_failed", "Konnte Turnier nicht löschen", "", "", HttpStatus::INTERNAL_SERVER_ERROR);
+        return ApiHelper::error("delete_failed", __( 'Could not delete the tournament', 'tourney' ), "", "", HttpStatus::INTERNAL_SERVER_ERROR);
     }
 
     return ['success' => true];
@@ -342,7 +342,7 @@ function tourney_sync_tourney(WP_REST_Request $request)
     }
 
     if (!tourney_user_can_edit_post($post_id)) {
-        return ApiHelper::error("auth_required", "Sie müssen angemeldet sein, um diese Aktion auszuführen.", "", "tourney_sync_tourney", HttpStatus::UNAUTHORIZED);
+        return ApiHelper::error("auth_required", __( 'You must be logged in to perform this action.', 'tourney' ), "", "tourney_sync_tourney", HttpStatus::UNAUTHORIZED);
     }
 
     $body = json_decode((string) $request->get_body(), true);
@@ -435,13 +435,13 @@ function tourney_sync_tourney(WP_REST_Request $request)
  */
 function tourney_api_create(WP_REST_Request $request) {
     if (!current_user_can('edit_posts')) {
-        return ApiHelper::error("auth_required", "Sie müssen angemeldet sein, um diese Aktion auszuführen.", "", "tourney_api_create", HttpStatus::UNAUTHORIZED);
+        return ApiHelper::error("auth_required", __( 'You must be logged in to perform this action.', 'tourney' ), "", "tourney_api_create", HttpStatus::UNAUTHORIZED);
     }
 
     $body = json_decode($request->get_body(), true);
 
     if (empty($body)) {
-        return ApiHelper::error("missing_payload", "JSON-Payload ist erforderlich.", "", "tourney_api_create", HttpStatus::BAD_REQUEST);
+        return ApiHelper::error("missing_payload", __( 'A JSON payload is required.', 'tourney' ), "", "tourney_api_create", HttpStatus::BAD_REQUEST);
     }
 
     $tourney_name = $body['name'] ?? '';
@@ -449,7 +449,7 @@ function tourney_api_create(WP_REST_Request $request) {
     $ident        = $body['ident'] ?? '';
 
     if (empty($tourney_name) || empty($start_date)) {
-        return ApiHelper::error("missing_params", "Name und Startdatum sind erforderlich.", "", "tourney_api_create", HttpStatus::BAD_REQUEST);
+        return ApiHelper::error("missing_params", __( 'Name and start date are required.', 'tourney' ), "", "tourney_api_create", HttpStatus::BAD_REQUEST);
     }
 
     $current_user = wp_get_current_user();
@@ -461,10 +461,10 @@ function tourney_api_create(WP_REST_Request $request) {
     if ($target_page_id > 0) {
         $existing_page = get_post($target_page_id);
         if (!$existing_page) {
-            return ApiHelper::error("post_not_found", "Zielseite nicht gefunden.", "", "tourney_api_create", HttpStatus::NOT_FOUND);
+            return ApiHelper::error("post_not_found", __( 'Target page not found.', 'tourney' ), "", "tourney_api_create", HttpStatus::NOT_FOUND);
         }
         if (!tourney_user_can_edit_post($target_page_id)) {
-            return ApiHelper::error("forbidden", "Keine Schreibrechte auf die Zielseite.", "", "tourney_api_create", HttpStatus::FORBIDDEN);
+            return ApiHelper::error("forbidden", __( 'No write permission for the target page.', 'tourney' ), "", "tourney_api_create", HttpStatus::FORBIDDEN);
         }
 
         // Ggf. Seite in CPT 'tourney' umwandeln
@@ -506,7 +506,7 @@ function tourney_api_create(WP_REST_Request $request) {
         $limit_reached = !$is_demo && !tourney_user_can_create_tourney($current_user);
         $limit_error = ApiHelper::error(
             "tourney_limit_reached",
-            "Kein Turnier-Kontingent verfügbar: Kontingent kaufen oder vom Verein freischalten lassen.",
+            __( 'No tournament quota available: buy quota or have it unlocked by your club.', 'tourney' ),
             "",
             "tourney_api_create",
             HttpStatus::FORBIDDEN
@@ -554,13 +554,13 @@ function tourney_api_create(WP_REST_Request $request) {
         ]);
 
         if (!empty($existing_posts) && !$overwrite) {
-            return ApiHelper::error("tourney_already_exists", "Ein Turnier mit diesem Namen existiert bereits.", "", "tourney_api_create", HttpStatus::CONFLICT);
+            return ApiHelper::error("tourney_already_exists", __( 'A tournament with this name already exists.', 'tourney' ), "", "tourney_api_create", HttpStatus::CONFLICT);
         }
 
         if (!empty($existing_posts)) {
             $result_id = $existing_posts[0]->ID;
             if (!tourney_user_can_edit_post($result_id)) {
-                return ApiHelper::error("forbidden", "Keine Schreibrechte auf das bestehende Turnier.", "", "tourney_api_create", HttpStatus::FORBIDDEN);
+                return ApiHelper::error("forbidden", __( 'No write permission for the existing tournament.', 'tourney' ), "", "tourney_api_create", HttpStatus::FORBIDDEN);
             }
             // Bestehende Turnier-Metadaten bereinigen und Titel aktualisieren
             tourney_clear_post_meta($result_id);

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Tourney
  * Plugin URI: https://turnier-service.info
- * Description: Tourney WordPress Plugin - Professionelle Turnierverwaltung für Tischtennis und Turniersport
+ * Description: Tournament management for table tennis and other sports: tournaments, competitions, players and clubs.
  * Version: 1.5.42
  * Requires at least: 6.0
  * Requires PHP: 8.2
@@ -11,6 +11,7 @@
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: tourney
+ * Domain Path: /languages
  */
 
 if (!defined('ABSPATH')) {
@@ -33,6 +34,19 @@ if (file_exists(TOURNEY_PLUGIN_PATH . 'includes/config.php')) {
 if (!defined('TOURNEY_FWS')) {
     define('TOURNEY_FWS', true);
 }
+
+/**
+ * Lädt die mitgelieferten Übersetzungen (languages/tourney-<locale>.mo).
+ *
+ * Quelltexte sind englisch; Sprachpakete von translate.wordpress.org (WP_LANG_DIR) haben Vorrang.
+ *
+ * @return void
+ */
+function tourney_load_textdomain() {
+    // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- mitgelieferte Übersetzungen, solange kein Sprachpaket existiert
+    load_plugin_textdomain('tourney', false, dirname(plugin_basename(__FILE__)) . '/languages');
+}
+add_action('init', 'tourney_load_textdomain');
 
 /**
  * Plugin activation hook.
@@ -450,7 +464,7 @@ function tourney_disable_xmlrpc() {
     if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
         status_header( 403 );
         header( 'Content-Type: text/plain; charset=utf-8' );
-        echo 'XML-RPC ist deaktiviert.';
+        esc_html_e( 'XML-RPC is disabled.', 'tourney' );
         exit;
     }
 }

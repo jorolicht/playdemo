@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Übersetzungen des Plugins aktualisieren (GNU gettext: xgettext, msgmerge, msgfmt).
+#
+#   1. tourney.pot aus den PHP-Dateien erzeugen (ohne includes/fws und vendor: nicht im Embed-ZIP)
+#   2. tourney-de_DE.po mit der neuen Vorlage abgleichen (neue Texte danach in der .po übersetzen)
+#   3. .mo für de_DE und die deutschen Varianten (formal, AT, CH) erzeugen
+#
+# Aufruf: wp-plugin/languages/update.sh
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+files=$(find tourney.php uninstall.php includes -name '*.php' -not -path 'includes/fws/*' | sort)
+
+# shellcheck disable=SC2086
+xgettext --language=PHP --from-code=UTF-8 --add-comments=translators: \
+    --keyword=__:1 --keyword=_e:1 --keyword=esc_html__:1 --keyword=esc_html_e:1 \
+    --keyword=esc_attr__:1 --keyword=esc_attr_e:1 --keyword=_x:1,2c --keyword=_n:1,2 \
+    --package-name=Tourney --package-version="$(sed -n 's/^ \* Version: //p' tourney.php)" \
+    --msgid-bugs-address=https://github.com/jorolicht/playdemo/issues \
+    --sort-by-file --no-wrap -o languages/tourney.pot $files
+
+# Beschreibung aus dem Plugin-Header (wird von WordPress über die Text-Domain übersetzt)
+desc=$(sed -n 's/^ \* Description: //p' tourney.php)
+printf '\n#. Description of the plugin\nmsgid "%s"\nmsgstr ""\n' "${desc//\"/\\\"}" >> languages/tourney.pot
+
+msgmerge --quiet --update --backup=none --no-wrap --no-fuzzy-matching languages/tourney-de_DE.po languages/tourney.pot
+msgfmt --check --statistics -o languages/tourney-de_DE.mo languages/tourney-de_DE.po
+for loc in de_DE_formal de_AT de_CH; do
+    cp languages/tourney-de_DE.mo "languages/tourney-$loc.mo"
+done

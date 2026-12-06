@@ -615,7 +615,7 @@ function tourney_api_org_member( WP_REST_Request $request ) {
     $email  = sanitize_email( (string) ( $params['email'] ?? '' ) );
     $me     = get_current_user_id();
     $org    = (string) get_user_meta( $me, 'organizer', true );
-    $denied = ApiHelper::error( 'member_not_possible', 'Für diese Adresse nicht möglich.', '', 'tourney_api_org_member', HttpStatus::BAD_REQUEST );
+    $denied = ApiHelper::error( 'member_not_possible', __( 'Not possible for this address.', 'tourney' ), '', 'tourney_api_org_member', HttpStatus::BAD_REQUEST );
 
     $user = $email ? get_user_by( 'email', $email ) : false;
     if ( ! $user || (int) $user->ID === $me || tourney_is_admin_or_editor( $user )
@@ -698,7 +698,7 @@ function tourney_api_admin_club_update( WP_REST_Request $request ) {
     $id = intval( $p['club_id'] ?? 0 );
     $post = $id > 0 ? get_post( $id ) : null;
     if ( ! $post || $post->post_type !== 'tourney' || (int) $post->post_parent !== 0 ) {
-        return ApiHelper::error( 'club_not_found', 'Verein nicht gefunden.', '', 'tourney_api_admin_club_update', HttpStatus::NOT_FOUND );
+        return ApiHelper::error( 'club_not_found', __( 'Club not found.', 'tourney' ), '', 'tourney_api_admin_club_update', HttpStatus::NOT_FOUND );
     }
     tourney_owner_apply_edit( array( 'type' => 'club', 'id' => $id ), $p );
     return array( 'success' => true, 'user_profile' => tourney_club_get_profile( $id ), 'license_until' => tourney_club_license_until( $id ) );
@@ -766,7 +766,7 @@ function tourney_api_admin_rename_club( WP_REST_Request $request ) {
     $p   = (array) $request->get_json_params();
     $res = tourney_rename_club( intval( $p['club_id'] ?? 0 ), (string) ( $p['name'] ?? '' ) );
     if ( $res !== true ) {
-        return ApiHelper::error( $res, 'Umbenennen nicht möglich.', '', 'tourney_api_admin_rename_club', HttpStatus::BAD_REQUEST );
+        return ApiHelper::error( $res, __( 'Renaming is not possible.', 'tourney' ), '', 'tourney_api_admin_rename_club', HttpStatus::BAD_REQUEST );
     }
     return array( 'success' => true, 'clubs' => tourney_api_admin_clubs() );
 }

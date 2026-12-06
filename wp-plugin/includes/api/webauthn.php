@@ -117,7 +117,7 @@ function tourney_webauthn_register_process($request) {
         ];
         update_user_meta($user->ID, 'pd_webauthn_keys', $keys);
 
-        return ['status' => 'success', 'message' => 'Passkey erfolgreich hinzugefügt.'];
+        return ['status' => 'success', 'message' => __( 'Passkey added.', 'tourney' )];
     } catch (\Exception $e) {
         return new WP_Error('registration_failed', $e->getMessage(), ['status' => 400]);
     }
@@ -127,7 +127,7 @@ function tourney_webauthn_register_public($request) {
     $params = $request->get_json_params();
     $user_id = (int)$params['user_id'];
     if (!$user_id) {
-        return new WP_Error('invalid_user', 'Benutzer konnte nicht identifiziert werden.', ['status' => 403]);
+        return new WP_Error('invalid_user', __( 'The user could not be identified.', 'tourney' ), ['status' => 403]);
     }
 
     $challenge_hex = get_transient('pd_webauthn_challenge_reg_' . $user_id);
@@ -192,7 +192,7 @@ function tourney_webauthn_login_process($request) {
     // Find user by userHandle (which is the user ID in our case)
     $userId = (int)$params['userHandle'];
     if (!$userId) {
-        return new WP_Error('invalid_user', 'Benutzer konnte nicht identifiziert werden.', ['status' => 403]);
+        return new WP_Error('invalid_user', __( 'The user could not be identified.', 'tourney' ), ['status' => 403]);
     }
 
     // Convert client's base64url credential ID to hex to match DB storage
@@ -208,7 +208,7 @@ function tourney_webauthn_login_process($request) {
     }
 
     if (!$foundKey) {
-        return new WP_Error('key_not_found', 'Passkey nicht in deinem Account gefunden.', ['status' => 403]);
+        return new WP_Error('key_not_found', __( 'Passkey not found in your account.', 'tourney' ), ['status' => 403]);
     }
 
     try {
@@ -234,5 +234,5 @@ function tourney_webauthn_login_process($request) {
 function tourney_webauthn_delete() {
     $user = wp_get_current_user();
     delete_user_meta($user->ID, 'pd_webauthn_keys');
-    return ['status' => 'success', 'message' => 'Passkey(s) erfolgreich gelöscht.'];
+    return ['status' => 'success', 'message' => __( 'Passkey(s) deleted.', 'tourney' )];
 }

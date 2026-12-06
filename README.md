@@ -136,6 +136,7 @@ unter `server/docker/*/wp_data/.../plugins/tourney`.
 | sbt 1.9+ | Build |
 | Docker mit Docker Compose v2 | Entwicklungs- und Produktivumgebung |
 | `msgConverter` im `PATH` | Umwandlung der Übersetzungsdateien in JSON (`convertMessagesToJson`) |
+| GNU gettext (`xgettext`, `msgmerge`, `msgfmt`) | Übersetzungen des PHP-Codes (`wp-plugin/languages/update.sh`) |
 | Node.js 20+ und npm | Playwright-Tests; `npx` für die Minimierung von `main.js` im Plugin-ZIP (terser) |
 | ffmpeg (optional) | Werbevideo |
 
@@ -391,6 +392,12 @@ Begegnungen, Spielen, Sätzen und Bällen; ein Unentschieden bringt die Punkte f
 Sprachen: Deutsch und Englisch. Bearbeitet werden nur die Teildateien `server/conf/messages/{de,en}/*.{de,en}`. Daraus erzeugt
 `sbt buildMsg` die Dateien `server/conf/messages.{de,en}`, `00_info.*` und `msgs_{de,en}.json`. Diese generierten Dateien
 nicht direkt bearbeiten.
+
+Die Texte im PHP-Code des Plugins (REST-Fehlermeldungen, Profilfelder im Backend) sind englisch und stehen in
+`__( '…', 'tourney' )`. Die deutsche Übersetzung liegt in `wp-plugin/languages/tourney-de_DE.po`. Nach Änderungen an
+diesen Texten `wp-plugin/languages/update.sh` aufrufen (GNU gettext): Das Skript erzeugt `tourney.pot`, gleicht die `.po`
+ab und schreibt die `.mo` für `de_DE`, `de_DE_formal`, `de_AT` und `de_CH`. Neue Texte danach in der `.po` übersetzen und
+das Skript erneut aufrufen. Mails an Spieler und Benutzer wählen die Sprache dagegen nach dem Parameter `lang` des Clients.
 
 ---
 

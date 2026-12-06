@@ -321,6 +321,9 @@ lazy val server = project
 
       IO.copyFile(wpPluginDir / "tourney.php", dockerWpPluginDir / "tourney.php")
       IO.copyFile(wpPluginDir / "uninstall.php", dockerWpPluginDir / "uninstall.php")
+      // Übersetzungen (.pot/.po/.mo, ohne update.sh)
+      IO.delete(dockerWpPluginDir / "languages")
+      IO.copy((wpPluginDir / "languages" * ("*.pot" || "*.po" || "*.mo")).get().map(f => f -> dockerWpPluginDir / "languages" / f.getName))
       IO.copyDirectory(wpPluginDir / "includes", dockerWpPluginDir / "includes")
       writeWpConfig(dockerWpPluginDir)
       if (fws) IO.copyDirectory(wpPluginDir / "pages", dockerWpPluginDir / "pages")
@@ -379,6 +382,9 @@ lazy val server = project
       // 3. PHP-, Konfigurations- und Dokumentationsdateien kopieren
       IO.copyFile(wpPluginDir / "tourney.php", stageTourneyDir / "tourney.php")
       IO.copyFile(wpPluginDir / "uninstall.php", stageTourneyDir / "uninstall.php")
+      // Übersetzungen (.pot/.po/.mo, ohne update.sh)
+      IO.delete(stageTourneyDir / "languages")
+      IO.copy((wpPluginDir / "languages" * ("*.pot" || "*.po" || "*.mo")).get().map(f => f -> stageTourneyDir / "languages" / f.getName))
       if ((wpPluginDir / "readme.txt").exists()) {
         IO.copyFile(wpPluginDir / "readme.txt", stageTourneyDir / "readme.txt")
       }

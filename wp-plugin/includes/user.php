@@ -74,7 +74,7 @@ function tourney_api_can_edit_request_post( WP_REST_Request $request ) {
     // Archivierte Turniere: nur noch lesen (Administratoren und Redakteure dürfen weiter bearbeiten)
     if ( ! in_array( $request->get_method(), array( 'GET', 'HEAD' ), true ) && tourney_is_archived( $post_id )
          && ! tourney_is_admin_or_editor() ) {
-        return new WP_Error( 'tourney_archived', 'Das Turnier ist archiviert und kann nicht mehr bearbeitet werden.', array( 'status' => 403 ) );
+        return new WP_Error( 'tourney_archived', __( 'The tournament is archived and can no longer be edited.', 'tourney' ), array( 'status' => 403 ) );
     }
     return true;
 }
@@ -505,11 +505,11 @@ function tourney_add_custom_user_profile_fields( $user ) {
     $profile = tourney_owner_get_profile( $owner );
     $org     = (string) get_user_meta( $user->ID, 'organizer', true );
     ?>
-    <h3><?php esc_html_e( 'Zusätzliche Profil-Informationen (UserProfile)', 'tourney' ); ?></h3>
+    <h3><?php esc_html_e( 'Additional profile information (UserProfile)', 'tourney' ); ?></h3>
 
     <table class="form-table">
         <tr>
-            <th><label for="organizer"><?php esc_html_e( 'Organizer/Verein', 'tourney' ); ?></label></th>
+            <th><label for="organizer"><?php esc_html_e( 'Organizer/club', 'tourney' ); ?></label></th>
             <td>
                 <?php if ( $can_edit_counter ) : ?>
                     <input type="text" name="organizer" id="organizer" list="tourney_clubs" value="<?php echo esc_attr( $org ); ?>" class="regular-text" autocomplete="off" />
@@ -518,102 +518,102 @@ function tourney_add_custom_user_profile_fields( $user ) {
                             <option value="<?php echo esc_attr( $c['name'] ); ?>"></option>
                         <?php endforeach; ?>
                     </datalist><br />
-                    <span class="description"><?php esc_html_e( 'Verein aus der Liste wählen (feste Schreibweise); ein neuer Name legt einen neuen Verein an. Leer = kein Verein. Umbenennen eines Vereins nur in der App (Management).', 'tourney' ); ?></span>
+                    <span class="description"><?php esc_html_e( 'Choose a club from the list (fixed spelling); a new name creates a new club. Empty = no club. Clubs can only be renamed in the app (management).', 'tourney' ); ?></span>
                 <?php else : ?>
                     <input type="text" id="organizer" value="<?php echo esc_attr( $org ); ?>" class="regular-text" disabled="disabled" /><br />
-                    <span class="description"><?php esc_html_e( 'Wird vom Administrator bzw. Vereins-Admin gesetzt (bestimmt, welche Turniere Sie bearbeiten dürfen).', 'tourney' ); ?></span>
+                    <span class="description"><?php esc_html_e( 'Set by the administrator or club admin (determines which tournaments you may edit).', 'tourney' ); ?></span>
                 <?php endif; ?>
             </td>
         </tr>
         <tr>
-            <th><label for="pd_org_master"><?php esc_html_e( 'Organizer/Verein Master', 'tourney' ); ?></label></th>
+            <th><label for="pd_org_master"><?php esc_html_e( 'Organizer/club master', 'tourney' ); ?></label></th>
             <td>
                 <input type="checkbox" name="pd_org_master" id="pd_org_master" value="1" <?php checked( get_user_meta( $user->ID, 'pd_org_master', true ), '1' ); ?> <?php disabled( ! $can_edit_counter ); ?> />
-                <span class="description"><?php esc_html_e( 'Vereins-Admin: darf Turnier-Admins in den eigenen Verein aufnehmen bzw. entfernen (nur mit Organizer/Verein).', 'tourney' ); ?></span>
+                <span class="description"><?php esc_html_e( 'Club admin: may add tournament admins to or remove them from their own club (only with organizer/club).', 'tourney' ); ?></span>
             </td>
         </tr>
         <tr>
-            <th><label for="pd_shortname"><?php esc_html_e( 'Kurzname', 'tourney' ); ?></label></th>
+            <th><label for="pd_shortname"><?php esc_html_e( 'Short name', 'tourney' ); ?></label></th>
             <td>
                 <input type="text" <?php echo $can_edit_counter ? 'name="pd_shortname"' : 'disabled="disabled"'; ?> id="pd_shortname" value="<?php echo esc_attr( get_user_meta( $user->ID, 'pd_shortname', true ) ); ?>" class="regular-text" /><br />
-                <span class="description"><?php esc_html_e( 'Adresse der Turniere ohne Verein (mind. 8 Zeichen, eindeutig). Ändern nur durch den Administrator; bestehende Turniere bleiben unter der bisherigen Adresse.', 'tourney' ); ?></span>
+                <span class="description"><?php esc_html_e( 'Address of tournaments without a club (at least 8 characters, unique). Only the administrator can change it; existing tournaments keep their previous address.', 'tourney' ); ?></span>
             </td>
         </tr>
         <?php if ( $owner['type'] === 'club' ) : ?>
         <tr>
-            <th><?php esc_html_e( 'Kontingent', 'tourney' ); ?></th>
-            <td><span class="description"><?php echo esc_html( sprintf( /* translators: %s: Name des Vereins */ __( 'Die folgenden Angaben gelten für den Verein „%s“ (gemeinsames Kontingent und Lizenz).', 'tourney' ), $owner['name'] ) ); ?></span></td>
+            <th><?php esc_html_e( 'Quota', 'tourney' ); ?></th>
+            <td><span class="description"><?php echo esc_html( sprintf( /* translators: %s: club name */ __( 'The following details apply to the club “%s” (shared quota and license).', 'tourney' ), $owner['name'] ) ); ?></span></td>
         </tr>
         <?php endif; ?>
         <tr>
-            <th><label for="user_profile_available"><?php esc_html_e( 'Verfügbare Turniere (available)', 'tourney' ); ?></label></th>
+            <th><label for="user_profile_available"><?php esc_html_e( 'Available tournaments (available)', 'tourney' ); ?></label></th>
             <td>
                 <?php if ( $can_edit_counter ) : ?>
                     <input type="number" min="0" name="user_profile_available" id="user_profile_available" value="<?php echo esc_attr( $profile['available'] ); ?>" class="regular-text" />
                     <input type="hidden" name="user_profile_available_orig" value="<?php echo esc_attr( $profile['available'] ); ?>" /><br />
-                    <span class="description"><?php esc_html_e( 'Anzahl der Turniere, die dieser Benutzer noch erstellen kann.', 'tourney' ); ?></span>
+                    <span class="description"><?php esc_html_e( 'Number of tournaments this user can still create.', 'tourney' ); ?></span>
                 <?php else : ?>
                     <input type="number" id="user_profile_available" value="<?php echo esc_attr( $profile['available'] ); ?>" class="regular-text" disabled="disabled" /><br />
-                    <span class="description"><?php esc_html_e( 'Anzahl der Turniere, die Sie noch neu erstellen dürfen.', 'tourney' ); ?></span>
+                    <span class="description"><?php esc_html_e( 'Number of new tournaments you can still create.', 'tourney' ); ?></span>
                 <?php endif; ?>
             </td>
         </tr>
         <tr>
-            <th><label for="user_profile_executed"><?php esc_html_e( 'Durchgeführte Turniere (executed)', 'tourney' ); ?></label></th>
+            <th><label for="user_profile_executed"><?php esc_html_e( 'Tournaments held (executed)', 'tourney' ); ?></label></th>
             <td>
                 <?php if ( $can_edit_counter ) : ?>
                     <input type="number" min="0" name="user_profile_executed" id="user_profile_executed" value="<?php echo esc_attr( $profile['executed'] ); ?>" class="regular-text" />
                     <input type="hidden" name="user_profile_executed_orig" value="<?php echo esc_attr( $profile['executed'] ); ?>" /><br />
-                    <span class="description"><?php esc_html_e( 'Anzahl der vom Benutzer bereits durchgeführten Turniere.', 'tourney' ); ?></span>
+                    <span class="description"><?php esc_html_e( 'Number of tournaments the user has already held.', 'tourney' ); ?></span>
                 <?php else : ?>
                     <input type="number" id="user_profile_executed" value="<?php echo esc_attr( $profile['executed'] ); ?>" class="regular-text" disabled="disabled" /><br />
                 <?php endif; ?>
             </td>
         </tr>
         <tr>
-            <th><?php esc_html_e( 'Guthaben (gültig bis)', 'tourney' ); ?></th>
+            <th><?php esc_html_e( 'Credit (valid until)', 'tourney' ); ?></th>
             <td>
                 <?php if ( ! empty( $profile['lots'] ) ) : ?>
                     <table class="widefat striped" style="max-width: 400px;">
-                        <thead><tr><th><?php esc_html_e( 'Turniere', 'tourney' ); ?></th><th><?php esc_html_e( 'gültig bis', 'tourney' ); ?></th></tr></thead>
+                        <thead><tr><th><?php esc_html_e( 'Tournaments', 'tourney' ); ?></th><th><?php esc_html_e( 'valid until', 'tourney' ); ?></th></tr></thead>
                         <tbody>
                             <?php foreach ( $profile['lots'] as $lot ) : ?>
                                 <tr<?php echo tourney_credit_lot_valid( $lot ) ? '' : ' style="opacity:.5"'; ?>>
                                     <td><?php echo esc_html( $lot['remaining'] ); ?></td>
-                                    <td><?php echo esc_html( $lot['expires'] === '' ? __( 'unbefristet', 'tourney' ) : wp_date( 'd.m.Y', strtotime( $lot['expires'] ) ) ); ?><?php echo tourney_credit_lot_valid( $lot ) ? '' : ' (' . esc_html__( 'abgelaufen', 'tourney' ) . ')'; ?></td>
+                                    <td><?php echo esc_html( $lot['expires'] === '' ? __( 'unlimited', 'tourney' ) : wp_date( 'd.m.Y', strtotime( $lot['expires'] ) ) ); ?><?php echo tourney_credit_lot_valid( $lot ) ? '' : ' (' . esc_html__( 'expired', 'tourney' ) . ')'; ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
                     </table>
                 <?php else : ?>
-                    <span class="description"><?php esc_html_e( 'Kein Guthaben.', 'tourney' ); ?></span>
+                    <span class="description"><?php esc_html_e( 'No credit.', 'tourney' ); ?></span>
                 <?php endif; ?>
-                <span class="description"><?php esc_html_e( 'Gekaufte Turniere gelten 2 Jahre ab Kauf; manuell gutgeschriebene unbefristet.', 'tourney' ); ?></span>
+                <span class="description"><?php esc_html_e( 'Purchased tournaments are valid for 2 years from purchase; manually credited ones without time limit.', 'tourney' ); ?></span>
             </td>
         </tr>
         <tr>
-            <th><label for="tourney_license_until"><?php esc_html_e( 'Vereins-/Verbandslizenz gültig bis', 'tourney' ); ?></label></th>
+            <th><label for="tourney_license_until"><?php esc_html_e( 'Club/association license valid until', 'tourney' ); ?></label></th>
             <td>
                 <?php $license_until = tourney_owner_license_until( $owner ); ?>
                 <?php if ( $can_edit_counter ) : ?>
                     <input type="date" name="tourney_license_until" id="tourney_license_until" value="<?php echo esc_attr( $license_until ); ?>" />
                     <input type="hidden" name="tourney_license_until_orig" value="<?php echo esc_attr( $license_until ); ?>" /><br />
-                    <span class="description"><?php esc_html_e( 'Solange die Lizenz gilt: Turniere ohne Guthaben anlegen, keine Archivfrist. Leer = keine Lizenz.', 'tourney' ); ?></span>
+                    <span class="description"><?php esc_html_e( 'While the license is valid: create tournaments without credit, no archive deadline. Empty = no license.', 'tourney' ); ?></span>
                 <?php else : ?>
                     <input type="date" id="tourney_license_until" value="<?php echo esc_attr( $license_until ); ?>" disabled="disabled" />
                 <?php endif; ?>
             </td>
         </tr>
         <tr>
-            <th><?php esc_html_e( 'Kaufhistorie (history)', 'tourney' ); ?></th>
+            <th><?php esc_html_e( 'Purchase history (history)', 'tourney' ); ?></th>
             <td>
                 <?php if ( ! empty( $profile['history'] ) ) : ?>
                     <table class="widefat striped" style="max-width: 600px;">
                         <thead>
                             <tr>
-                                <th><?php esc_html_e( 'Datum (yyyymmddhhmm)', 'tourney' ); ?></th>
-                                <th><?php esc_html_e( 'Anzahl', 'tourney' ); ?></th>
-                                <th><?php esc_html_e( 'Preis (€)', 'tourney' ); ?></th>
+                                <th><?php esc_html_e( 'Date (yyyymmddhhmm)', 'tourney' ); ?></th>
+                                <th><?php esc_html_e( 'Count', 'tourney' ); ?></th>
+                                <th><?php esc_html_e( 'Price (€)', 'tourney' ); ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -627,7 +627,7 @@ function tourney_add_custom_user_profile_fields( $user ) {
                         </tbody>
                     </table>
                 <?php else : ?>
-                    <span class="description"><?php esc_html_e( 'Keine Käufe vorhanden.', 'tourney' ); ?></span>
+                    <span class="description"><?php esc_html_e( 'No purchases.', 'tourney' ); ?></span>
                 <?php endif; ?>
             </td>
         </tr>
