@@ -546,15 +546,25 @@ function tourney_shortcode_atts_of_current_post() {
  * @return void
  */
 function tourney_enqueue_scripts_styles() {
-    // Basis-Stylesheet mit Cache-Busting (filemtime oder TOURNEY_VERSION)
-    $style_css_path = TOURNEY_PLUGIN_PATH . 'css/style.css';
-    $style_ver      = file_exists($style_css_path) ? filemtime($style_css_path) : TOURNEY_VERSION;
-    wp_enqueue_style( 
-        'mein-plugin-basis-style', 
-        plugin_dir_url( __FILE__ ) . 'css/style.css', 
-        array(), 
-        $style_ver 
-    );    
+    // Embed-Plugin: nur auf Seiten mit dem Shortcode [tourney], damit alle anderen Seiten des Themes unverändert bleiben
+    if ( ! TOURNEY_FWS ) {
+        $post = is_singular() ? get_queried_object() : null;
+        if ( ! ( $post instanceof WP_Post && has_shortcode( $post->post_content, 'tourney' ) ) ) {
+            return;
+        }
+    }
+
+    // Basis-Stylesheet der Website (Seiteninhalt ausblenden, Theme-Header/-Seitenleiste); nicht im Embed-Plugin
+    if ( TOURNEY_FWS ) {
+        $style_css_path = TOURNEY_PLUGIN_PATH . 'css/style.css';
+        $style_ver      = file_exists($style_css_path) ? filemtime($style_css_path) : TOURNEY_VERSION;
+        wp_enqueue_style(
+            'mein-plugin-basis-style',
+            plugin_dir_url( __FILE__ ) . 'css/style.css',
+            array(),
+            $style_ver
+        );
+    }
 
     // Bibliotheken lokal aus dem Plugin (lib/), keine Verbindung zu einem CDN beim Seitenaufruf
     $lib = plugin_dir_url( __FILE__ ) . 'lib/';

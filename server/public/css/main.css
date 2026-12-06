@@ -14,11 +14,6 @@
 }
 
 
-/* Sidebar Styling - HIDDEN */
-aside {
-  display: none !important;
-}
-
 /* Navbar height reduction */
 .navbar {
     padding-top: 0.25rem !important;
@@ -56,30 +51,10 @@ aside {
 }
 
 
-/* Header Styling */
-header {
-  width: 100%;
-  background-color: #6886a6;
-  color: white;
-  padding: 10px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-/* Hauptinhalt Styling */
-.content {
+/* Hauptinhalt Styling (nur in der App, Theme-Klassen bleiben unberührt) */
+.tourney-spa-root .content {
   flex-grow: 1;
   padding: 20px;
-}
-/* Responsive Anpassung */
-@media (max-width: 768px) {
-  }
-  aside {
-      width: 100%;
-      height: auto;
-      position: static;
-  }
 }
 
 /* Referee Stylesheet */

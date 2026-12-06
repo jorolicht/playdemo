@@ -1,3 +1,6 @@
+/* Nur Website (TOURNEY_FWS): wird im Embed-Plugin nicht geladen, damit Theme-Header, -Footer und Seiteninhalt
+   unverändert bleiben (tourney_enqueue_scripts_styles). */
+
 /* Zielgenaues Ansprechen des Content-Bereichs */
 .entry-content {
     margin-top: 0 !important;
@@ -12,4 +15,19 @@
 /* Server-Inhalt generell ausblenden (sowohl auf dem Bildschirm als auch beim Drucken) */
 .entry-content > *:not(.tourney-spa-root):not(#Main_AppWrapper):not(#Main_ParamId):not(#Main_NavbarId):not(#Main_ContextHeaderId):not(#Main_DynContentId):not(.tourney-stats) {
     display: none !important;
+}
+
+/* Theme-Elemente auf Seiten mit Theme-Template (z. B. Statistik [tourney_stats]): Seitenleiste aus, Header in App-Farbe */
+aside {
+  display: none !important;
+}
+
+header {
+  width: 100%;
+  background-color: #6886a6;
+  color: white;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
