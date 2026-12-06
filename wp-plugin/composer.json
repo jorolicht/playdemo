@@ -1,7 +1,6 @@
 {
     "require": {
-        "lbuchs/webauthn": "^2.2",
-        "minishlink/web-push": "^9"
+        "lbuchs/webauthn": "^2.2"
     },
     "config": {
         "platform": {

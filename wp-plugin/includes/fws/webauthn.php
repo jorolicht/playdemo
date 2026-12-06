@@ -10,6 +10,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 use lbuchs\WebAuthn\WebAuthn;
 
+require_once TOURNEY_PLUGIN_PATH . 'vendor/autoload.php'; // nur Website: Bibliothek lbuchs/webauthn (composer)
+
 // Function to get WebAuthn instance
 function tourney_get_webauthn() {
     $rpName = 'TurnierService';

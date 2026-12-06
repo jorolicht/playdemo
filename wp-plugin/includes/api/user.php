@@ -3,8 +3,6 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // Kein direkter Aufruf
 }
 
-require_once plugin_dir_path(__FILE__) . '../../vendor/autoload.php';
-
 /**
  * Hält $_COOKIE in der laufenden Anfrage synchron mit den gerade gesetzten Anmelde-Cookies.
  * wp_create_nonce() berechnet den Nonce mit dem Sitzungs-Token aus $_COOKIE; ohne diesen Abgleich

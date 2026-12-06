@@ -1,12 +1,13 @@
-import { test, expect, Browser, BrowserContext, Page } from '@playwright/test';
+import { test, expect, firefox, Browser, BrowserContext, Page } from '@playwright/test';
 import { ADMIN_STATE } from '../helpers/adminAuth';
 
 /**
  * UseCase 40: Push-Benachrichtigungen für Durchsagen (includes/api/push.php, includes/push-sw.js, services.Push).
  *
- * Die echte Zustellung über einen Push-Dienst (Google, Apple, Mozilla) ist im Test-Browser nicht möglich (die Anmeldung
- * beim Push-Dienst hängt in Playwright-Chromium). Geprüft wird alles bis zur Übergabe: Schlüssel, Service Worker,
- * An-/Abmeldung, Versand beim Senden einer Durchsage (ohne Abbruch bei Fehlern), Knopf und Direktlink in „Mein Turnier“.
+ * Geprüft werden Schlüssel, Service Worker, An-/Abmeldung, Versand beim Senden einer Durchsage (ohne Abbruch bei
+ * Fehlern), Knopf und Direktlink in „Mein Turnier“. Die echte Zustellung (Verschlüsselung und VAPID aus
+ * includes/webpush.php) prüft TC-PUSH-05 mit Firefox über den Mozilla-Push-Dienst (Internet nötig); in Playwright-Chromium
+ * hängt die Anmeldung beim Push-Dienst.
  */
 
 const USER = process.env.WP_ADMIN_USER || '';
@@ -128,5 +129,50 @@ test.describe('UseCase 40: Push-Benachrichtigungen für Durchsagen', () => {
     await expect(btn).toHaveAttribute('data-state', 'off');
     await expect(btn).toContainText('Durchsagen als Benachrichtigung erhalten');
     await ctx.close();
+  });
+
+  test('TC-PUSH-05 [👤]: Echte Zustellung über den Mozilla-Push-Dienst (Firefox): Durchsage erscheint als Benachrichtigung', async () => {
+    test.setTimeout(90000);
+    // Playwright-Firefox hat die Verbindung zum Push-Dienst abgeschaltet: Mozilla-Server ausdrücklich setzen
+    const ff = await firefox.launch({ firefoxUserPrefs: {
+      'dom.push.enabled': true, 'dom.push.connection.enabled': true, 'dom.push.alwaysConnect': true,
+      'dom.push.serverURL': 'wss://push.services.mozilla.com/', 'permissions.default.desktop-notification': 1,
+    } });
+    try {
+      const ctx = await ff.newContext({ ignoreHTTPSErrors: true, baseURL: process.env.WP_URL });
+      const p = await ctx.newPage();
+      await p.goto('/', { waitUntil: 'domcontentloaded' });
+      // Service Worker des Plugins registrieren und beim Push-Dienst anmelden (wie services.Push im Client)
+      const sub = await p.evaluate(async () => {
+        const key = (await (await fetch('/wp-json/tourney/v1/push-key')).json()).publicKey as string;
+        const reg = await navigator.serviceWorker.register('/?tourney_push=sw', { scope: '/tourney-push/' });
+        for (let i = 0; i < 50 && !reg.active; i++) await new Promise(r => setTimeout(r, 200));
+        const b64 = key.replace(/-/g, '+').replace(/_/g, '/') + '=='.slice(0, (4 - key.length % 4) % 4);
+        const s = await Promise.race([
+          reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(b64), c => c.charCodeAt(0)) }),
+          new Promise<never>((_, j) => setTimeout(() => j(new Error('timeout')), 20000)),
+        ]);
+        return s.toJSON();
+      }).catch((e: Error) => ({ error: e.message }));
+      test.skip('error' in sub, `Anmeldung beim Mozilla-Push-Dienst nicht möglich (Internet?): ${(sub as any).error}`);
+      const reg = await p.evaluate(async ([postId, s]: any) => (await fetch(`/wp-json/tourney/v1/push-subscribe?postId=${postId}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subscription: s, lang: 'de' }) })).status, [postId, sub]);
+      expect(reg).toBe(200);
+
+      const text = `Echte Zustellung ${stamp} – Siegerehrung ÄÖÜ`;
+      const res = await api(adminPage, 'POST', `announcements?postId=${postId}`, { text });
+      expect(res.status).toBe(200);
+      expect(res.json.push.sent).toBe(1);   // Push-Dienst hat angenommen (201)
+
+      // Firefox entschlüsselt, der Service Worker zeigt die Benachrichtigung
+      await expect.poll(async () => p.evaluate(async () => {
+        const r = await navigator.serviceWorker.getRegistration('/tourney-push/');
+        return (await r!.getNotifications()).map(n => n.body);
+      }), { timeout: 30000 }).toContain(text);
+
+      expect((await api(page, 'POST', `push-unsubscribe?postId=${postId}`, { endpoint: (sub as any).endpoint })).json.subscribed).toBe(false);
+    } finally {
+      await ff.close();
+    }
   });
 });

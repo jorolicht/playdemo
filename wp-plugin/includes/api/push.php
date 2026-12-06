@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Push-Benachrichtigungen für Durchsagen (Web Push, Bibliothek minishlink/web-push).
+ * Push-Benachrichtigungen für Durchsagen (Web Push ohne Fremdbibliothek, includes/webpush.php).
  *
  * - Schlüsselpaar (VAPID) je Installation, beim ersten Gebrauch erzeugt und in der Option `tourney_vapid` gespeichert.
  * - Geräte melden sich je Turnier in „Mein Turnier“ an; gespeichert in der Tabelle `<prefix>tourney_push`
@@ -19,11 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - POST /tourney/v1/push-unsubscribe?postId=<id>  {endpoint}
  */
 
-use Minishlink\WebPush\WebPush;
-use Minishlink\WebPush\Subscription;
-use Minishlink\WebPush\VAPID;
-
-require_once TOURNEY_PLUGIN_PATH . 'vendor/autoload.php';
+require_once TOURNEY_PLUGIN_PATH . 'includes/webpush.php';
 
 /** Höchstzahl angemeldeter Geräte je Turnier (Schutz vor Missbrauch). */
 const TOURNEY_PUSH_MAX_PER_TOURNEY = 5000;
@@ -74,7 +70,7 @@ add_action('plugins_loaded', 'tourney_push_install');
 function tourney_push_vapid() {
     $keys = get_option('tourney_vapid');
     if (!is_array($keys) || empty($keys['publicKey']) || empty($keys['privateKey'])) {
-        $keys = VAPID::createVapidKeys();
+        $keys = tourney_webpush_create_keys();
         update_option('tourney_vapid', $keys, false);
     }
     return $keys;
@@ -218,34 +214,27 @@ function tourney_push_announcement($post_id, array $entry) {
     $sent = 0;
     $removed = 0;
     try {
-        $push = new WebPush(
-            ['VAPID' => ['subject' => home_url('/'), 'publicKey' => $keys['publicKey'], 'privateKey' => $keys['privateKey']]],
-            ['TTL' => 3600, 'urgency' => 'high', 'topic' => substr(preg_replace('/[^A-Za-z0-9_-]/', '', 'ann' . $entry['id']), 0, 32)],
-            10,
-            ['timeout' => 10]
+        $payload = wp_json_encode([
+            'title' => html_entity_decode(get_the_title($post_id), ENT_QUOTES, 'UTF-8'),
+            'body'  => $entry['text'],
+            'url'   => get_permalink($post_id) . '#mein-turnier',
+            'tag'   => 'ann-' . $post_id,
+            'postId'=> intval($post_id),
+            'icon'  => plugins_url('img/pwa-192.png', TOURNEY_PLUGIN_PATH . 'tourney.php'),
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $status = tourney_webpush_send(
+            $subs,
+            $payload,
+            ['subject' => home_url('/'), 'publicKey' => $keys['publicKey'], 'privateKey' => $keys['privateKey']],
+            ['ttl' => 3600, 'urgency' => 'high', 'topic' => substr(preg_replace('/[^A-Za-z0-9_-]/', '', 'ann' . $entry['id']), 0, 32), 'timeout' => 10]
         );
-        $title = html_entity_decode(get_the_title($post_id), ENT_QUOTES, 'UTF-8');
-        $url   = get_permalink($post_id) . '#mein-turnier';
-        foreach ($subs as $s) {
-            $payload = wp_json_encode([
-                'title' => $title,
-                'body'  => $entry['text'],
-                'url'   => $url,
-                'tag'   => 'ann-' . $post_id,
-                'postId'=> intval($post_id),
-                'icon'  => plugins_url('img/pwa-192.png', TOURNEY_PLUGIN_PATH . 'tourney.php'),
-            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-            $push->queueNotification(Subscription::create([
-                'endpoint' => $s['endpoint'],
-                'keys'     => ['p256dh' => $s['p256dh'], 'auth' => $s['auth']],
-            ]), $payload);
-        }
-        foreach ($push->flush() as $report) {
-            if ($report->isSuccess()) {
+        foreach ($status as $i => $code) {
+            if ($code >= 200 && $code < 300) {
                 $sent++;
-            } elseif ($report->isSubscriptionExpired()) {
+            } elseif ($code === 404 || $code === 410) {
+                // abgelaufene Anmeldung (Push-Dienst kennt das Gerät nicht mehr)
                 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- eigene Tabelle des Plugins, Werte über Formatangaben
-                $wpdb->delete($table, ['post_id' => $post_id, 'ep_hash' => sha1($report->getEndpoint())], ['%d', '%s']);
+                $wpdb->delete($table, ['post_id' => $post_id, 'ep_hash' => sha1($subs[$i]['endpoint'])], ['%d', '%s']);
                 $removed++;
             }
         }
