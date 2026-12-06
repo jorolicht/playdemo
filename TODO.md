@@ -89,7 +89,7 @@ Verweise auf `doc/…` (AccountMgmt.md, AddonCommands.md, API.md, Competitor.md,
 - [x] Unbenutzte Server-Routen geprüft: `rounds`/`rounds-sync` entfernt (Admin-Skripte auf `stages` umgestellt); `convert-to-page`, `convert-to-cpt` und `GET meta-data` bleiben als Admin-Werkzeuge (1.5.29)
 
 ### Embed-Plugin / WordPress.org
-- [ ] Bootstrap auf `.tourney-spa-root` beschränken (eigener Build): Bootstrap Reboot ändert auf Seiten mit `[tourney]` noch Schrift und Linkfarben von Theme-Header/-Footer
+- [x] Bootstrap auf `.tourney-spa-root` beschränken (eigener Build): Bootstrap Reboot ändert auf Seiten mit `[tourney]` noch Schrift und Linkfarben von Theme-Header/-Footer
 - [x] Web Push ohne `minishlink/web-push` (VAPID-Token ES256 und Verschlüsselung aes128gcm nach RFC 8291 mit PHP-OpenSSL, ca. 150–200 Zeilen): `vendor/` entfällt im Embed-Plugin (2,9 MB von 3,7 MB im ZIP, 18 Fremdpakete); Tests gegen Chrome, Firefox und Safari; dabei `vendor/autoload.php` in `includes/api/user.php` nur noch auf der Website laden
 
 ## Test

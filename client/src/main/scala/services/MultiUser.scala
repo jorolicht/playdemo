@@ -177,7 +177,15 @@ object MultiUser extends ComWrapper:
       box.id = "mu-toast-container"
       box.className = "toast-container position-fixed bottom-0 end-0 p-3"
       box.setAttribute("style", "z-index: 1090")
-      dom.document.body.appendChild(box)
+      // im Bereich der Styles des Embed-Plugins (Container mit Klasse tourney-bs, wie JsWrapper.getOrCreateDiv)
+      var scope = dom.document.getElementById("Main_BodyScope")
+      if (scope == null) {
+        scope = dom.document.createElement("div")
+        scope.id = "Main_BodyScope"
+        scope.classList.add("tourney-bs")
+        dom.document.body.appendChild(scope)
+      }
+      scope.appendChild(box)
     }
     val toast = dom.document.createElement("div").asInstanceOf[dom.html.Element]
     toast.className = "toast show align-items-center text-bg-dark border-0 mu-toast"

@@ -758,7 +758,7 @@ object StageAdmin extends BasePage with JsWrapper:
       </div>
     """
     
-    dom.document.body.appendChild(modalDiv)
+    getOrCreateDiv(HtmlId("Main_BodyScope")).appendChild(modalDiv)   // im Bereich der Styles (tourney-bs)
 
     val input = dom.document.getElementById("customGroupInputVal").asInstanceOf[dom.html.Input]
     val okBtn = dom.document.getElementById("customGroupOkBtn").asInstanceOf[dom.html.Button]

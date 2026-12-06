@@ -118,3 +118,4 @@ __pycache__/
 server/docker/embed/wp_data
 server/docker/embed/db_data
 server/docker/embed/plugin/*.zip
+wp-plugin/css/*.scoped.css

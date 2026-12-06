@@ -288,6 +288,7 @@ lazy val server = project
 
       IO.copyDirectory(clientTargetDir, wpJsDestination)
       IO.copyDirectory(clientCssSource, wpCssDestination)
+      writeScopedCss(baseDirectory.value / "..", wpCssDestination)   // Embed-Plugin: Bootstrap/main.css nur in der App
       IO.copyDirectory(clientTargetDir, wpJsDestination2)
       IO.copyDirectory(wpCssDestination, wpCssDestination2)
 
@@ -393,6 +394,7 @@ lazy val server = project
       if ((wpPluginDir / "css").exists()) {
         IO.copyDirectory(wpPluginDir / "css", stageCssDir)
       }
+      writeScopedCss(rootDir, stageCssDir)
 
       // 6. Produktions-optimiertes JavaScript (fullLinkJS) einbinden
       val stageJsDir = stageTourneyDir / "js"
@@ -779,6 +781,103 @@ def playMessagesToJson(lines: Seq[String]): String = {
     }
   }.toMap
   entries.toSeq.sortBy(_._1).map { case (k, v) => s"""  "${esc(k)}": "${esc(v)}"""" }.mkString("{\n", ",\n", "\n}")
+}
+
+/** Bereich, auf den das Embed-Plugin Bootstrap und main.css beschränkt: die App und die Dialog-Container in `<body>`. */
+val cssScope = ":where(.tourney-spa-root,.tourney-bs)"
+
+/**
+ * Beschränkt ein Stylesheet auf [[cssScope]] (Embed-Plugin: Theme-Header, -Footer und übrige Seiteninhalte bleiben
+ * unverändert). Jeder Selektor bekommt den Bereich vorangestellt; `:root`, `html` und `body` werden zum Bereich selbst.
+ * `:where()` erhöht die Spezifität nicht, eigene Regeln (main.css) überschreiben Bootstrap daher wie bisher.
+ * Unverändert bleiben @keyframes/@font-face/@property/@page, die Hintergründe von Modal und Offcanvas, die
+ * Bootstrap selbst an `<body>` anhängt, und Selektoren, die schon mit `.tourney-spa-root` beginnen.
+ *
+ * @param css   Stylesheet (auch minimiert)
+ * @param scope Selektor des Bereichs
+ * @return beschränktes Stylesheet
+ */
+def scopeCss(css: String, scope: String = cssScope): String = {
+  val out = new StringBuilder
+  var i = 0
+  val n = css.length
+
+  // Ende eines Blocks ab der Position nach "{" (Klammern, Zeichenketten, Kommentare beachtet); Index nach "}"
+  def blockEnd(from: Int): Int = {
+    var depth = 1; var j = from
+    while (j < n && depth > 0) {
+      css(j) match {
+        case '"' | '\'' => val q = css(j); j += 1; while (j < n && css(j) != q) { if (css(j) == '\\') j += 1; j += 1 }
+        case '/' if j + 1 < n && css(j + 1) == '*' => j = css.indexOf("*/", j + 2) + 1
+        case '{' => depth += 1
+        case '}' => depth -= 1
+        case _ =>
+      }
+      j += 1
+    }
+    j
+  }
+  // Selektorliste an Kommas außerhalb von Klammern trennen
+  def splitSelectors(s: String): Seq[String] = {
+    val parts = Seq.newBuilder[String]; var depth = 0; var start = 0
+    for (k <- s.indices) s(k) match {
+      case '(' | '[' => depth += 1
+      case ')' | ']' => depth -= 1
+      case ',' if depth == 0 => parts += s.substring(start, k); start = k + 1
+      case _ =>
+    }
+    parts += s.substring(start)
+    parts.result().map(_.trim).filter(_.nonEmpty)
+  }
+  def scopeSelector(sel: String): String =
+    if (sel.contains("modal-backdrop") || sel.contains("offcanvas-backdrop") || sel.startsWith(".tourney-spa-root")) sel
+    else """^(:root|html|body)(?![\w-])""".r.findFirstMatchIn(sel) match {
+      case Some(m) => scope + sel.substring(m.end)
+      case None    => s"$scope $sel"
+    }
+  // Folge von Regeln bis zum Ende bzw. bis zur schließenden Klammer des umgebenden @-Blocks
+  def rules(until: Int): Unit = {
+    while (i < until) {
+      val c = css(i)
+      if (c.isWhitespace || c == '}') { out += c; i += 1 }
+      else if (c == '/' && i + 1 < n && css(i + 1) == '*') {
+        val e = css.indexOf("*/", i + 2) + 2; out ++= css.substring(i, e); i = e
+      } else {
+        val brace = css.indexOf('{', i)
+        val semi = css.indexOf(';', i)
+        if (c == '@' && (brace < 0 || (semi >= 0 && semi < brace))) {   // @charset, @import …
+          out ++= css.substring(i, semi + 1); i = semi + 1
+        } else {
+          val prelude = css.substring(i, brace)
+          val end = blockEnd(brace + 1)
+          if (c == '@') {
+            val name = prelude.drop(1).takeWhile(ch => ch.isLetterOrDigit || ch == '-').toLowerCase
+            if (Set("media", "supports", "container", "layer", "document")(name)) {
+              out ++= prelude; out += '{'; i = brace + 1; rules(end - 1); out += '}'; i = end
+            } else { out ++= css.substring(i, end); i = end }        // keyframes, font-face, property, page
+          } else {
+            out ++= splitSelectors(prelude).map(scopeSelector).mkString(",")
+            out ++= css.substring(brace, end); i = end
+          }
+        }
+      }
+    }
+  }
+  rules(n)
+  out.toString
+}
+
+/**
+ * Schreibt die auf die App beschränkten Stylesheets des Embed-Plugins nach `cssDir`: `bootstrap.scoped.css` (aus
+ * wp-plugin/lib/bootstrap) und `main.scoped.css` (aus server/public/css). Generiert, per .gitignore ausgeschlossen.
+ *
+ * @param rootDir Projekt-Wurzelverzeichnis
+ * @param cssDir  Zielverzeichnis (css/ des Plugins)
+ */
+def writeScopedCss(rootDir: File, cssDir: File): Unit = {
+  IO.createDirectory(cssDir)
+  IO.write(cssDir / "bootstrap.scoped.css", scopeCss(IO.read(rootDir / "wp-plugin" / "lib" / "bootstrap" / "bootstrap.min.css")))
+  IO.write(cssDir / "main.scoped.css", scopeCss(IO.read(rootDir / "server" / "public" / "css" / "main.css")))
 }
 
 /**

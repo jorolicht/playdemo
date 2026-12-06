@@ -62,6 +62,7 @@ trait JsWrapper:
       case _ =>
         val div = dom.document.createElement("div").asInstanceOf[HTMLElement]
         div.id = id.id
+        div.classList.add("tourney-bs")   // Bereich der Styles im Embed-Plugin (Dialoge liegen außerhalb der App in <body>)
         parent.appendChild(div)
         div
 

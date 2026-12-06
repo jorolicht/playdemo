@@ -568,15 +568,23 @@ function tourney_enqueue_scripts_styles() {
 
     // Bibliotheken lokal aus dem Plugin (lib/), keine Verbindung zu einem CDN beim Seitenaufruf
     $lib = plugin_dir_url( __FILE__ ) . 'lib/';
-    wp_enqueue_style( 'bootstrap', $lib . 'bootstrap/bootstrap.min.css', array(), '5.3.3' );
+    // Embed-Plugin: Bootstrap und main.css auf die App beschränkt (css/*.scoped.css, erzeugt von build.sbt scopeCss),
+    // damit Bootstrap Reboot nicht Schrift und Links von Theme-Header und -Footer ändert
+    $scoped = ! TOURNEY_FWS && file_exists( TOURNEY_PLUGIN_PATH . 'css/bootstrap.scoped.css' );
+    if ( $scoped ) {
+        wp_enqueue_style( 'bootstrap', plugin_dir_url( __FILE__ ) . 'css/bootstrap.scoped.css', array(), '5.3.3-' . filemtime( TOURNEY_PLUGIN_PATH . 'css/bootstrap.scoped.css' ) );
+    } else {
+        wp_enqueue_style( 'bootstrap', $lib . 'bootstrap/bootstrap.min.css', array(), '5.3.3' );
+    }
     wp_enqueue_style( 'bootstrap-icons', $lib . 'bootstrap-icons/bootstrap-icons.min.css', array(), '1.11.3' );
     wp_enqueue_script( 'bootstrap', $lib . 'bootstrap/bootstrap.bundle.min.js', array(), '5.3.3', false );
     // Payhip: kein Script (es lädt auf jeder Seite ein iframe mit Cookies); die Kaufbuttons sind einfache Links
 
     // Tourney-Haupt-Stylesheet mit Cache-Busting
-    $main_css_path = TOURNEY_PLUGIN_PATH . 'css/main.css';
+    $main_file     = $scoped ? 'css/main.scoped.css' : 'css/main.css';
+    $main_css_path = TOURNEY_PLUGIN_PATH . $main_file;
     $main_ver      = file_exists($main_css_path) ? filemtime($main_css_path) : TOURNEY_VERSION;
-    wp_enqueue_style( 'tourney_style', plugin_dir_url(__FILE__) . 'css/main.css', array(), $main_ver);
+    wp_enqueue_style( 'tourney_style', plugin_dir_url(__FILE__) . $main_file, array(), $main_ver);
 }
 add_action('wp_enqueue_scripts', 'tourney_enqueue_scripts_styles');
 
