@@ -127,12 +127,8 @@ trait ComWrapper:
 
   // genPath - encodes params to URL encoded 
   def genPath(host: String, route: String, params: List[(String,String)]): String = 
-    val activeHost = if (host.trim.nonEmpty) {
-      host
-    } else {
-      val isLocalhost = dom.window.location.hostname == "localhost" || dom.window.location.hostname == "127.0.0.1"
-      if (isLocalhost) "/srv" else "http://backend:9500"
-    }
+    // ohne Host: Play-Server unter /srv derselben Website (nicht der interne Docker-Name backend:9500)
+    val activeHost = if (host.trim.nonEmpty) host else "/srv"
     val urlParams = params.map(x => s"${x._1}=${x._2}").mkString("&") 
     if (params.isEmpty) s"${activeHost}${route}" else s"${activeHost}${route}?${urlParams}"
 
