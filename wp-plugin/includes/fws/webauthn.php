@@ -77,7 +77,7 @@ function tourney_webauthn_register_args() {
     $args = $webauthn->getCreateArgs($user->ID, $user->user_login, $user->display_name, 60, true, 'required', false);
     
     // Store challenge in transient for 10 minutes (hex encoded)
-    set_transient('pd_webauthn_challenge_' . $user->ID, bin2hex($webauthn->getChallenge()->getBinaryString()), 10 * MINUTE_IN_SECONDS);
+    set_transient('tourney_webauthn_challenge_' . $user->ID, bin2hex($webauthn->getChallenge()->getBinaryString()), 10 * MINUTE_IN_SECONDS);
     
     return $args;
 }
@@ -90,7 +90,7 @@ function tourney_base64url_decode($data) {
 function tourney_webauthn_register_process($request) {
     $user = wp_get_current_user();
     $params = $request->get_json_params();
-    $challenge_hex = get_transient('pd_webauthn_challenge_' . $user->ID);
+    $challenge_hex = get_transient('tourney_webauthn_challenge_' . $user->ID);
     
     if (!$challenge_hex) {
         return new WP_Error('challenge_expired', 'Challenge abgelaufen.', ['status' => 403]);
@@ -109,7 +109,7 @@ function tourney_webauthn_register_process($request) {
         );
 
         // Store credential in user meta
-        $keys = get_user_meta($user->ID, 'pd_webauthn_keys', true) ?: [];
+        $keys = get_user_meta($user->ID, 'tourney_webauthn_keys', true) ?: [];
         $keys[] = [
             'credentialId' => bin2hex($credential->credentialId),
             'publicKey' => $credential->credentialPublicKey,
@@ -117,9 +117,9 @@ function tourney_webauthn_register_process($request) {
             'counter' => $credential->signatureCounter,
             'userHandle' => $user->ID
         ];
-        update_user_meta($user->ID, 'pd_webauthn_keys', $keys);
+        update_user_meta($user->ID, 'tourney_webauthn_keys', $keys);
 
-        return ['status' => 'success', 'message' => __( 'Passkey added.', 'tourney' )];
+        return ['status' => 'success', 'message' => __( 'Passkey added.', 'turnierservice' )];
     } catch (\Exception $e) {
         return new WP_Error('registration_failed', $e->getMessage(), ['status' => 400]);
     }
@@ -129,10 +129,10 @@ function tourney_webauthn_register_public($request) {
     $params = $request->get_json_params();
     $user_id = (int)$params['user_id'];
     if (!$user_id) {
-        return new WP_Error('invalid_user', __( 'The user could not be identified.', 'tourney' ), ['status' => 403]);
+        return new WP_Error('invalid_user', __( 'The user could not be identified.', 'turnierservice' ), ['status' => 403]);
     }
 
-    $challenge_hex = get_transient('pd_webauthn_challenge_reg_' . $user_id);
+    $challenge_hex = get_transient('tourney_webauthn_challenge_reg_' . $user_id);
     if (!$challenge_hex) {
         return new WP_Error('challenge_expired', 'Challenge abgelaufen.', ['status' => 403]);
     }
@@ -150,7 +150,7 @@ function tourney_webauthn_register_public($request) {
         );
 
         // Store credential in user meta
-        $keys = get_user_meta($user_id, 'pd_webauthn_keys', true) ?: [];
+        $keys = get_user_meta($user_id, 'tourney_webauthn_keys', true) ?: [];
         $keys[] = [
             'credentialId' => bin2hex($credential->credentialId),
             'publicKey' => $credential->credentialPublicKey,
@@ -158,8 +158,8 @@ function tourney_webauthn_register_public($request) {
             'counter' => $credential->signatureCounter,
             'userHandle' => $user_id
         ];
-        update_user_meta($user_id, 'pd_webauthn_keys', $keys);
-        delete_transient('pd_webauthn_challenge_reg_' . $user_id);
+        update_user_meta($user_id, 'tourney_webauthn_keys', $keys);
+        delete_transient('tourney_webauthn_challenge_reg_' . $user_id);
 
         return ['status' => 'success', 'message' => 'Passkey erfolgreich registriert.'];
     } catch (\Exception $e) {
@@ -173,7 +173,7 @@ function tourney_webauthn_login_args() {
     
     // Store challenge in transient. Since we don't know the user yet, we use a random ID (hex encoded)
     $challengeId = wp_generate_password(16, false);
-    set_transient('pd_webauthn_login_challenge_' . $challengeId, bin2hex($webauthn->getChallenge()->getBinaryString()), 10 * MINUTE_IN_SECONDS);
+    set_transient('tourney_webauthn_login_challenge_' . $challengeId, bin2hex($webauthn->getChallenge()->getBinaryString()), 10 * MINUTE_IN_SECONDS);
     
     return [
         'args' => $args,
@@ -184,7 +184,7 @@ function tourney_webauthn_login_args() {
 function tourney_webauthn_login_process($request) {
     $params = $request->get_json_params();
     $challengeId = $params['challengeId'];
-    $challenge_hex = get_transient('pd_webauthn_login_challenge_' . $challengeId);
+    $challenge_hex = get_transient('tourney_webauthn_login_challenge_' . $challengeId);
     
     if (!$challenge_hex) {
         return new WP_Error('challenge_expired', 'Challenge abgelaufen.', ['status' => 403]);
@@ -194,13 +194,13 @@ function tourney_webauthn_login_process($request) {
     // Find user by userHandle (which is the user ID in our case)
     $userId = (int)$params['userHandle'];
     if (!$userId) {
-        return new WP_Error('invalid_user', __( 'The user could not be identified.', 'tourney' ), ['status' => 403]);
+        return new WP_Error('invalid_user', __( 'The user could not be identified.', 'turnierservice' ), ['status' => 403]);
     }
 
     // Convert client's base64url credential ID to hex to match DB storage
     $client_cred_id_hex = bin2hex(tourney_base64url_decode($params['id']));
 
-    $keys = get_user_meta($userId, 'pd_webauthn_keys', true) ?: [];
+    $keys = get_user_meta($userId, 'tourney_webauthn_keys', true) ?: [];
     $foundKey = null;
     foreach ($keys as $key) {
         if ($key['credentialId'] === $client_cred_id_hex) {
@@ -210,7 +210,7 @@ function tourney_webauthn_login_process($request) {
     }
 
     if (!$foundKey) {
-        return new WP_Error('key_not_found', __( 'Passkey not found in your account.', 'tourney' ), ['status' => 403]);
+        return new WP_Error('key_not_found', __( 'Passkey not found in your account.', 'turnierservice' ), ['status' => 403]);
     }
 
     try {
@@ -235,6 +235,6 @@ function tourney_webauthn_login_process($request) {
 
 function tourney_webauthn_delete() {
     $user = wp_get_current_user();
-    delete_user_meta($user->ID, 'pd_webauthn_keys');
-    return ['status' => 'success', 'message' => __( 'Passkey(s) deleted.', 'tourney' )];
+    delete_user_meta($user->ID, 'tourney_webauthn_keys');
+    return ['status' => 'success', 'message' => __( 'Passkey(s) deleted.', 'turnierservice' )];
 }

@@ -98,11 +98,12 @@ def writeWpConfig(pluginDir: File): Unit =
 /**
  * Dateien, die nur die Full Web Site (APP_FWS=true) braucht und die nicht ins Embed-ZIP gehören:
  * PHP-Module in includes/fws/, statische Seiten (pages/), Downloads der Excel-Seite (download/),
- * Bilder für SEO, PWA und Preisseite sowie die Composer-Bibliotheken (vendor/: nur WebAuthn für Passkeys der Website;
+ * Bilder für SEO, PWA und Preisseite, die mitgelieferten Übersetzungen (languages/: das Embed-Plugin bekommt sie von
+ * translate.wordpress.org) sowie die Composer-Bibliotheken (vendor/: nur WebAuthn für Passkeys der Website;
  * Web Push kommt ohne Bibliothek aus, includes/webpush.php). img/pwa-192.png bleibt als Symbol der Push-Nachrichten.
  */
 val fwsOnlyPaths: Seq[String] = Seq(
-  "includes/fws/", "pages/", "download/", "vendor/",
+  "includes/fws/", "pages/", "download/", "vendor/", "languages/",
   "img/contact.gif", "img/favicon.ico", "img/og-image.jpg", "img/pwa-512.png",
   "img/shop.png", "img/shop_fun.png"
 )
@@ -342,9 +343,10 @@ lazy val server = project
       val clientOptDir = (client / Compile / fullLinkJS / scalaJSLinkerOutputDirectory).value
       val clientCssSource = rootDir / "server" / "public" / "css"
 
-      // 2. Temporäres Staging-Verzeichnis vorbereiten (unter target/wordpress/stage/tourney)
+      // 2. Temporäres Staging-Verzeichnis vorbereiten (unter target/wordpress/stage/<ordner>): Website "tourney",
+      //    Embed-Plugin "turnierservice" (= Slug und Text-Domain auf WordPress.org)
       val stageBase = baseDirectory.value / "target" / "wordpress" / "stage"
-      val stageTourneyDir = stageBase / "tourney"
+      val stageTourneyDir = stageBase / (if (fws) "tourney" else "turnierservice")
 
       IO.delete(stageBase)
       IO.createDirectory(stageTourneyDir)

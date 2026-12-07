@@ -9,9 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  * - Verein: Parent-Post (Typ tourney, post_parent 0) mit Titel = Name des Vereins; Benutzer-Meta `organizer` eines
  *   Mitglieds ist dieser Name. Vereinskontingent (`club_profile`) und Vereinslizenz (`club_license_until`) liegen als
  *   Post-Meta am Vereins-Post.
- * - Vereins-Admin: Benutzer-Meta `pd_org_master` = '1' (setzt nur der Administrator); darf bei Turnier-Admins ohne
+ * - Vereins-Admin: Benutzer-Meta `tourney_org_master` = '1' (setzt nur der Administrator); darf bei Turnier-Admins ohne
  *   Verein den eigenen Verein eintragen und bei eigenen Mitgliedern wieder löschen.
- * - Kurzname: Benutzer-Meta `pd_shortname`, neutraler Code (t-xxxxxxxx), automatisch bei Registrierung bzw. erstem
+ * - Kurzname: Benutzer-Meta `tourney_shortname`, neutraler Code (t-xxxxxxxx), automatisch bei Registrierung bzw. erstem
  *   Google-Login vergeben (keine Personendaten in der URL, keine Vereinsnamen); Parent der Turniere ohne Verein.
  *   Ändern nur durch den Administrator (mind. 8 Zeichen, eindeutig).
  * - Kontingent-Inhaber ("owner"): Verein, wenn der Benutzer einen Organizer hat, sonst der Benutzer selbst.
@@ -90,7 +90,7 @@ function tourney_clubs_list() {
  * @return bool
  */
 function tourney_slug_is_user_parent( $slug ) {
-    return (bool) ( get_users( array( 'meta_key' => 'pd_shortname_slug', 'meta_value' => $slug, 'number' => 1, 'fields' => 'ID' ) )
+    return (bool) ( get_users( array( 'meta_key' => 'tourney_shortname_slug', 'meta_value' => $slug, 'number' => 1, 'fields' => 'ID' ) )
         || get_user_by( 'login', $slug ) || get_user_by( 'slug', $slug ) );
 }
 
@@ -101,8 +101,8 @@ function tourney_slug_is_user_parent( $slug ) {
  * @return bool
  */
 function tourney_user_is_org_master( $user_id ) {
-    return get_user_meta( $user_id, 'pd_org_master', true ) === '1'
-        && (string) get_user_meta( $user_id, 'organizer', true ) !== '';
+    return get_user_meta( $user_id, 'tourney_org_master', true ) === '1'
+        && (string) get_user_meta( $user_id, 'tourney_organizer', true ) !== '';
 }
 
 /**
@@ -117,10 +117,10 @@ function tourney_user_is_org_master( $user_id ) {
  */
 function tourney_user_set_club( $user_id, $name ) {
     $name   = trim( (string) $name );
-    $before = (string) get_user_meta( $user_id, 'organizer', true );
+    $before = (string) get_user_meta( $user_id, 'tourney_organizer', true );
     if ( $name === '' ) {
-        delete_user_meta( $user_id, 'organizer' );
-        delete_user_meta( $user_id, 'pd_org_master' );
+        delete_user_meta( $user_id, 'tourney_organizer' );
+        delete_user_meta( $user_id, 'tourney_org_master' );
         return true;
     }
     // Name darf nicht Kurzname oder Benutzername eines Benutzers sein: dessen Turniere liegen unter diesem Parent
@@ -131,7 +131,7 @@ function tourney_user_set_club( $user_id, $name ) {
     if ( ! $club ) {
         return false;
     }
-    update_user_meta( $user_id, 'organizer', $club->post_title );
+    update_user_meta( $user_id, 'tourney_organizer', $club->post_title );
     if ( $before === '' ) {
         tourney_transfer_credit_to_club( $user_id, $club->ID );
     }
@@ -175,7 +175,7 @@ function tourney_transfer_credit_to_club( $user_id, $club_id ) {
  * @return array Siehe tourney_normalize_profile.
  */
 function tourney_club_get_profile( $club_id ) {
-    return tourney_normalize_profile( get_post_meta( $club_id, 'club_profile', true ) );
+    return tourney_normalize_profile( get_post_meta( $club_id, 'tourney_club_profile', true ) );
 }
 
 /**
@@ -186,7 +186,7 @@ function tourney_club_get_profile( $club_id ) {
  * @return void
  */
 function tourney_club_update_profile( $club_id, array $profile ) {
-    update_post_meta( $club_id, 'club_profile', wp_slash( wp_json_encode( tourney_clean_profile( $profile ) ) ) );
+    update_post_meta( $club_id, 'tourney_club_profile', wp_slash( wp_json_encode( tourney_clean_profile( $profile ) ) ) );
 }
 
 /**
@@ -196,7 +196,7 @@ function tourney_club_update_profile( $club_id, array $profile ) {
  * @return string "Y-m-d" oder "".
  */
 function tourney_club_license_until( $club_id ) {
-    $until = (string) get_post_meta( $club_id, 'club_license_until', true );
+    $until = (string) get_post_meta( $club_id, 'tourney_club_license_until', true );
     return preg_match( '/^\d{4}-\d{2}-\d{2}$/', $until ) ? $until : '';
 }
 
@@ -210,9 +210,9 @@ function tourney_club_license_until( $club_id ) {
 function tourney_club_set_license( $club_id, $until ) {
     $until = trim( (string) $until );
     if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $until ) ) {
-        update_post_meta( $club_id, 'club_license_until', $until );
+        update_post_meta( $club_id, 'tourney_club_license_until', $until );
     } elseif ( $until === '' ) {
-        delete_post_meta( $club_id, 'club_license_until' );
+        delete_post_meta( $club_id, 'tourney_club_license_until' );
     }
 }
 
@@ -224,7 +224,7 @@ function tourney_club_set_license( $club_id, $until ) {
  * @return array ['type' => 'club'|'user', 'id' => int, 'name' => string].
  */
 function tourney_credit_owner( $user_id, $create = false ) {
-    $org = (string) get_user_meta( $user_id, 'organizer', true );
+    $org = (string) get_user_meta( $user_id, 'tourney_organizer', true );
     if ( $org !== '' ) {
         $club = tourney_club_post( $org, $create );
         if ( $club ) {
@@ -462,7 +462,7 @@ function tourney_shortname_error( $name, $user_id = 0 ) {
     if ( get_posts( array( 'name' => $slug, 'post_type' => 'tourney', 'post_parent' => 0, 'post_status' => 'any', 'posts_per_page' => 1, 'fields' => 'ids' ) ) ) {
         return 'shortname_taken';
     }
-    $users = get_users( array( 'meta_key' => 'pd_shortname_slug', 'meta_value' => $slug, 'number' => 1, 'fields' => 'ID' ) );
+    $users = get_users( array( 'meta_key' => 'tourney_shortname_slug', 'meta_value' => $slug, 'number' => 1, 'fields' => 'ID' ) );
     if ( $users && (int) $users[0] !== (int) $user_id ) {
         return 'shortname_taken';
     }
@@ -472,8 +472,8 @@ function tourney_shortname_error( $name, $user_id = 0 ) {
             return 'shortname_taken';
         }
     }
-    foreach ( get_users( array( 'meta_key' => 'organizer', 'fields' => 'ID' ) ) as $uid ) {
-        if ( sanitize_title( (string) get_user_meta( $uid, 'organizer', true ) ) === $slug ) {
+    foreach ( get_users( array( 'meta_key' => 'tourney_organizer', 'fields' => 'ID' ) ) as $uid ) {
+        if ( sanitize_title( (string) get_user_meta( $uid, 'tourney_organizer', true ) ) === $slug ) {
             return 'shortname_taken';
         }
     }
@@ -503,7 +503,7 @@ function tourney_generate_shortname() {
  * @return string Kurzname.
  */
 function tourney_user_assign_shortname( $user_id ) {
-    $short = (string) get_user_meta( $user_id, 'pd_shortname', true );
+    $short = (string) get_user_meta( $user_id, 'tourney_shortname', true );
     if ( $short === '' ) {
         $short = tourney_generate_shortname();
         tourney_user_set_shortname( $user_id, $short );
@@ -520,9 +520,9 @@ function tourney_user_assign_shortname( $user_id ) {
  */
 function tourney_user_set_shortname( $user_id, $name ) {
     $name = sanitize_text_field( trim( (string) $name ) );
-    update_user_meta( $user_id, 'pd_shortname', $name );
-    update_user_meta( $user_id, 'pd_shortname_slug', sanitize_title( $name ) );
-    delete_user_meta( $user_id, 'pd_needs_shortname' );
+    update_user_meta( $user_id, 'tourney_shortname', $name );
+    update_user_meta( $user_id, 'tourney_shortname_slug', sanitize_title( $name ) );
+    delete_user_meta( $user_id, 'tourney_needs_shortname' );
 }
 
 /**
@@ -532,16 +532,16 @@ function tourney_user_set_shortname( $user_id, $name ) {
  * @return string Name.
  */
 function tourney_user_parent_name( $user ) {
-    $org = (string) get_user_meta( $user->ID, 'organizer', true );
+    $org = (string) get_user_meta( $user->ID, 'tourney_organizer', true );
     if ( $org !== '' ) {
         return $org;
     }
-    $short = (string) get_user_meta( $user->ID, 'pd_shortname', true );
+    $short = (string) get_user_meta( $user->ID, 'tourney_shortname', true );
     if ( $short !== '' ) {
         return $short;
     }
     // Konten aus der Zeit der Kurzname-Abfrage (Google-Login 1.5.15/1.5.16): jetzt automatisch vergeben
-    if ( get_user_meta( $user->ID, 'pd_needs_shortname', true ) ) {
+    if ( get_user_meta( $user->ID, 'tourney_needs_shortname', true ) ) {
         return tourney_user_assign_shortname( $user->ID );
     }
     return (string) $user->user_login;
@@ -585,15 +585,15 @@ if ( TOURNEY_FWS ) add_action( 'rest_api_init', function () {
  * @return array Liste von ['user_id', 'username', 'email', 'master'].
  */
 function tourney_api_org_members() {
-    $org   = (string) get_user_meta( get_current_user_id(), 'organizer', true );
-    $users = get_users( array( 'meta_key' => 'organizer', 'meta_value' => $org, 'orderby' => 'user_email' ) );
+    $org   = (string) get_user_meta( get_current_user_id(), 'tourney_organizer', true );
+    $users = get_users( array( 'meta_key' => 'tourney_organizer', 'meta_value' => $org, 'orderby' => 'user_email' ) );
     $list  = array();
     foreach ( $users as $u ) {
         $list[] = array(
             'user_id'  => (int) $u->ID,
             'username' => (string) $u->user_login,
             'email'    => (string) $u->user_email,
-            'master'   => get_user_meta( $u->ID, 'pd_org_master', true ) === '1',
+            'master'   => get_user_meta( $u->ID, 'tourney_org_master', true ) === '1',
         );
     }
     return $list;
@@ -614,15 +614,15 @@ function tourney_api_org_member( WP_REST_Request $request ) {
     $action = (string) ( $params['action'] ?? '' );
     $email  = sanitize_email( (string) ( $params['email'] ?? '' ) );
     $me     = get_current_user_id();
-    $org    = (string) get_user_meta( $me, 'organizer', true );
-    $denied = ApiHelper::error( 'member_not_possible', __( 'Not possible for this address.', 'tourney' ), '', 'tourney_api_org_member', HttpStatus::BAD_REQUEST );
+    $org    = (string) get_user_meta( $me, 'tourney_organizer', true );
+    $denied = Tourney_Api_Helper::error( 'member_not_possible', __( 'Not possible for this address.', 'turnierservice' ), '', 'tourney_api_org_member', Tourney_Http_Status::BAD_REQUEST );
 
     $user = $email ? get_user_by( 'email', $email ) : false;
     if ( ! $user || (int) $user->ID === $me || tourney_is_admin_or_editor( $user )
          || ! in_array( 'tourney_admin', (array) $user->roles, true ) ) {
         return $denied;
     }
-    $current = (string) get_user_meta( $user->ID, 'organizer', true );
+    $current = (string) get_user_meta( $user->ID, 'tourney_organizer', true );
     if ( $action === 'add' ) {
         if ( $current !== '' ) {
             return $denied;
@@ -631,13 +631,13 @@ function tourney_api_org_member( WP_REST_Request $request ) {
         tourney_user_set_club( $user->ID, $org );
         tourney_org_member_mail( $user, $org, 'add', $moved );
     } elseif ( $action === 'remove' ) {
-        if ( $current !== $org || get_user_meta( $user->ID, 'pd_org_master', true ) === '1' ) {
+        if ( $current !== $org || get_user_meta( $user->ID, 'tourney_org_master', true ) === '1' ) {
             return $denied;
         }
         tourney_user_set_club( $user->ID, '' );
         tourney_org_member_mail( $user, $org, 'remove', 0 );
     } else {
-        return ApiHelper::error( 'invalid_action', 'action muss add oder remove sein.', '', 'tourney_api_org_member', HttpStatus::BAD_REQUEST );
+        return Tourney_Api_Helper::error( 'invalid_action', 'action muss add oder remove sein.', '', 'tourney_api_org_member', Tourney_Http_Status::BAD_REQUEST );
     }
     return array( 'success' => true, 'members' => tourney_api_org_members() );
 }
@@ -677,7 +677,7 @@ function tourney_org_member_mail( $user, $club, $action, $moved ) {
 function tourney_api_admin_clubs() {
     $list = array();
     foreach ( tourney_clubs_list() as $c ) {
-        $members = get_users( array( 'meta_key' => 'organizer', 'meta_value' => $c['name'], 'fields' => 'ID' ) );
+        $members = get_users( array( 'meta_key' => 'tourney_organizer', 'meta_value' => $c['name'], 'fields' => 'ID' ) );
         $list[]  = $c + array(
             'members'       => count( $members ),
             'user_profile'  => tourney_club_get_profile( $c['id'] ),
@@ -698,7 +698,7 @@ function tourney_api_admin_club_update( WP_REST_Request $request ) {
     $id = intval( $p['club_id'] ?? 0 );
     $post = $id > 0 ? get_post( $id ) : null;
     if ( ! $post || $post->post_type !== 'tourney' || (int) $post->post_parent !== 0 ) {
-        return ApiHelper::error( 'club_not_found', __( 'Club not found.', 'tourney' ), '', 'tourney_api_admin_club_update', HttpStatus::NOT_FOUND );
+        return Tourney_Api_Helper::error( 'club_not_found', __( 'Club not found.', 'turnierservice' ), '', 'tourney_api_admin_club_update', Tourney_Http_Status::NOT_FOUND );
     }
     tourney_owner_apply_edit( array( 'type' => 'club', 'id' => $id ), $p );
     return array( 'success' => true, 'user_profile' => tourney_club_get_profile( $id ), 'license_until' => tourney_club_license_until( $id ) );
@@ -732,14 +732,14 @@ function tourney_rename_club( $club_id, $new_name ) {
 
     // Turniere des Vereins (Kinder und Turniere mit diesem Organizer)
     $children = get_posts( array( 'post_type' => 'tourney', 'post_parent' => $club_id, 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids' ) );
-    $by_org   = get_posts( array( 'post_type' => 'tourney', 'meta_key' => 'organizer', 'meta_value' => $old_name, 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids' ) );
+    $by_org   = get_posts( array( 'post_type' => 'tourney', 'meta_key' => 'tourney_organizer', 'meta_value' => $old_name, 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids' ) );
     foreach ( array_unique( array_merge( $children, $by_org ) ) as $tid ) {
-        if ( get_post_meta( $tid, 'organizer', true ) === $old_name ) {
-            update_post_meta( $tid, 'organizer', $new_name );
+        if ( get_post_meta( $tid, 'tourney_organizer', true ) === $old_name ) {
+            update_post_meta( $tid, 'tourney_organizer', $new_name );
         }
     }
-    foreach ( get_users( array( 'meta_key' => 'organizer', 'meta_value' => $old_name, 'fields' => 'ID' ) ) as $uid ) {
-        update_user_meta( $uid, 'organizer', $new_name );
+    foreach ( get_users( array( 'meta_key' => 'tourney_organizer', 'meta_value' => $old_name, 'fields' => 'ID' ) ) as $uid ) {
+        update_user_meta( $uid, 'tourney_organizer', $new_name );
     }
 
     if ( $old_slug !== $new_slug ) {
@@ -766,7 +766,7 @@ function tourney_api_admin_rename_club( WP_REST_Request $request ) {
     $p   = (array) $request->get_json_params();
     $res = tourney_rename_club( intval( $p['club_id'] ?? 0 ), (string) ( $p['name'] ?? '' ) );
     if ( $res !== true ) {
-        return ApiHelper::error( $res, __( 'Renaming is not possible.', 'tourney' ), '', 'tourney_api_admin_rename_club', HttpStatus::BAD_REQUEST );
+        return Tourney_Api_Helper::error( $res, __( 'Renaming is not possible.', 'turnierservice' ), '', 'tourney_api_admin_rename_club', Tourney_Http_Status::BAD_REQUEST );
     }
     return array( 'success' => true, 'clubs' => tourney_api_admin_clubs() );
 }

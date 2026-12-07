@@ -1,8 +1,8 @@
-=== Tourney ===
+=== TurnierService Tournament Manager ===
 Contributors: joroli
 Donate link: https://turnier-service.info
 Tags: tournament, table tennis, sports, swiss system, round robin
-Requires at least: 6.0
+Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.2
 Stable tag: 1.5.44
@@ -13,7 +13,7 @@ Organize and run table tennis and other sports tournaments in WordPress: registr
 
 == Description ==
 
-Tourney turns a WordPress page into a complete tournament management application. Organizers create tournaments with several competitions, manage players and clubs, run the draw and enter results; players and spectators follow the tournament live on the same page.
+TurnierService Tournament Manager turns a WordPress page into a complete tournament management application. Organizers create tournaments with several competitions, manage players and clubs, run the draw and enter results; players and spectators follow the tournament live on the same page.
 
 The application runs in the browser as a single-page application and stores all data in your WordPress database (custom post type `tourney` and the REST namespace `tourney/v1`). It is embedded into your theme with the shortcode `[tourney]`.
 
@@ -43,7 +43,7 @@ This plugin connects to the following external services. No data is sent to any 
 
 = Cloudflare Turnstile (optional) =
 
-Used to protect the public player registration against bots (without Turnstile, a simple arithmetic question is asked). It is only active if a Turnstile site key and secret key are configured under "Settings > Tourney". If these fields are empty, the keys of the plugin "Simple Cloudflare Turnstile" or the environment variables `TURNSTILE_SITEKEY`/`TURNSTILE_SECRET` are used.
+Used to protect the public player registration against bots (without Turnstile, a simple arithmetic question is asked). It is only active if a Turnstile site key and secret key are configured under "Settings > TurnierService". If these fields are empty, the keys of the plugin "Simple Cloudflare Turnstile" or the environment variables `TURNSTILE_SITEKEY`/`TURNSTILE_SECRET` are used.
 
 * When a protected form is shown, the visitor's browser loads the Turnstile script from `challenges.cloudflare.com`.
 * When the form is submitted, the WordPress server sends the Turnstile token, the secret key and the visitor's IP address to `https://challenges.cloudflare.com/turnstile/v0/siteverify` to verify it.
@@ -67,7 +67,7 @@ The tournament page contains links to OpenStreetMap, Google Maps and Google Cale
 1. Upload the plugin ZIP via "Plugins > Add New > Upload Plugin" or extract it to `/wp-content/plugins/tourney`.
 2. Activate the plugin in the "Plugins" menu.
 3. Create a page and insert the shortcode `[tourney]`. Users with edit rights for this page log in with their WordPress account and create the tournament (or a single competition) directly in this page. Visitors see the tournament once it exists.
-4. Optional: enter the Cloudflare Turnstile keys under "Settings > Tourney" (see "External services").
+4. Optional: enter the Cloudflare Turnstile keys under "Settings > TurnierService" (see "External services").
 
 == Frequently Asked Questions ==
 

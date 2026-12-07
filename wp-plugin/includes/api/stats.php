@@ -82,7 +82,7 @@ function tourney_stats_hit(WP_REST_Request $request) {
     $agent = isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '';
 
     if (array_key_exists($event, TOURNEY_STATS_EVENTS) && !preg_match('/bot|crawl|spider|slurp/i', $agent)) {
-        $ip_key = 'pd_stats_ip_' . md5(tourney_client_ip());
+        $ip_key = 'tourney_stats_ip_' . md5(tourney_client_ip());
         $count = (int) get_transient($ip_key);
         if ($count < TOURNEY_STATS_RATE_LIMIT) {
             set_transient($ip_key, $count + 1, MINUTE_IN_SECONDS);

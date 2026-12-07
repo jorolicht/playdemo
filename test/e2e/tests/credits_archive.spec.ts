@@ -81,7 +81,7 @@ test.describe('UseCase 30: Abrechnung und Archiv', () => {
 
   test.beforeAll(async ({ browser }: { browser: Browser }) => {
     userId = Number(wp(`user create ${LOGIN} ${LOGIN}@example.com --role=tourney_admin --user_pass='${PASS}' --porcelain`));
-    wp(`user meta update ${userId} organizer ${LOGIN}`);
+    wp(`user meta update ${userId} tourney_organizer ${LOGIN}`);
     ctx = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'de-DE' });
     page = await ctx.newPage();
     await login(ctx, page, `${LOGIN}@example.com`, PASS);
@@ -125,13 +125,13 @@ test.describe('UseCase 30: Abrechnung und Archiv', () => {
     const demo = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../wp-plugin/data/demo_tourney.json'), 'utf8'));
     const stage = demo.tourney.tourney.stages.find((s: any) => s && s.id === 5);   // enthält beendete Spiele
     expect((await api(page, 'POST', `stages-sync?postId=${res.json.pageId}`, { events: [stage] })).status).toBe(200);
-    expect(wp(`post meta get ${res.json.pageId} _has_results`)).toBe('1');
+    expect(wp(`post meta get ${res.json.pageId} _tourney_has_results`)).toBe('1');
     expect((await api(page, 'DELETE', `delete?postId=${res.json.pageId}`)).status).toBe(200);
     expect(profile(userId).available).toBe(0);
   });
 
   test('TC-CR-03 [👤]: Abgelaufenes Guthaben zählt nicht', async () => {
-    wp(`user meta update ${userId} user_profile '{"available":2,"executed":0,"history":[],"lots":[{"remaining":2,"expires":"2020-01-01"}]}'`);
+    wp(`user meta update ${userId} tourney_user_profile '{"available":2,"executed":0,"history":[],"lots":[{"remaining":2,"expires":"2020-01-01"}]}'`);
     expect(profile(userId).available).toBe(0);
     expect((await create('Abgelaufen')).json.msgCode).toBe('tourney_limit_reached');
   });
@@ -144,7 +144,7 @@ test.describe('UseCase 30: Abrechnung und Archiv', () => {
     expect(res.status).toBe(200);
     expect(profile(userId).available).toBe(0);
     expect(profile(userId).executed).toBe(0);
-    expect(wp(`eval 'echo get_post_meta(${res.json.pageId}, "_counter_decremented", true);'`)).toBe('');
+    expect(wp(`eval 'echo get_post_meta(${res.json.pageId}, "_tourney_counter_decremented", true);'`)).toBe('');
   });
 
   test('TC-AR-01 [👤]: Archiv 1 Jahr nach Turnierende: schreibgeschützt für den Turnierleiter, öffentlich lesbar', async () => {

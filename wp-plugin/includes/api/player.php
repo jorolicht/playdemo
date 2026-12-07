@@ -37,17 +37,17 @@ add_action('rest_api_init', function () {
  */
 function tourney_get_players(WP_REST_Request $request)
 {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
     $meta = 'players';
 
     if (!$post_id) {
-        return ApiHelper::error("missing_param", "Post ID or Slug missing", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or Slug missing", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
     $meta_ver = $meta . "_ts";
-    $version = intval(get_post_meta($post_id, $meta_ver, true));
+    $version = intval(get_post_meta($post_id, tourney_meta_key($meta_ver), true));
 
-    $players_json = get_post_meta($post_id, $meta, true);
+    $players_json = get_post_meta($post_id, tourney_meta_key($meta), true);
     $players = $players_json ? json_decode($players_json, true) : [];
 
     // Datenschutz: Kontaktdaten (aus der öffentlichen Anmeldung) nur für Bearbeiter des Turniers
@@ -69,33 +69,33 @@ function tourney_get_players(WP_REST_Request $request)
  */
 function tourney_sync_players(WP_REST_Request $request)
 {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
     $meta = 'players';
 
     if (!$post_id) {
-        return ApiHelper::error("missing_param", "Post ID or Slug missing", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or Slug missing", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
     $body = json_decode($request->get_body(), true);
 
     if (!$body) {
-        return ApiHelper::error("invalid_body", "Invalid JSON", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("invalid_body", "Invalid JSON", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
     $client_ver = intval($body["version"] ?? 0);
     $new_players = $body["players"] ?? [];
     
     $meta_ver = $meta . "_ts";
-    $stored_ver = intval(get_post_meta($post_id, $meta_ver, true));
+    $stored_ver = intval(get_post_meta($post_id, tourney_meta_key($meta_ver), true));
 
     // 🔒 Optimistic locking Check (global für das gesamte Meta-Feld)
     if ($stored_ver !== 0 && $client_ver !== $stored_ver) {
-        return ApiHelper::error(
+        return Tourney_Api_Helper::error(
             "version_mismatch", 
             "Players have been modified by another user.", 
             "Stored Version: $stored_ver, Sent Version: $client_ver", 
             "tourney_sync_players", 
-            HttpStatus::CONFLICT
+            Tourney_Http_Status::CONFLICT
         );
     }
 
@@ -103,8 +103,8 @@ function tourney_sync_players(WP_REST_Request $request)
     $next_ver = $stored_ver + 1;
 
     // 💾 Gesamtes Array speichern
-    update_post_meta($post_id, $meta, wp_slash(wp_json_encode(array_values($new_players), JSON_UNESCAPED_UNICODE)));
-    update_post_meta($post_id, $meta_ver, $next_ver);
+    update_post_meta($post_id, tourney_meta_key($meta), wp_slash(wp_json_encode(array_values($new_players), JSON_UNESCAPED_UNICODE)));
+    update_post_meta($post_id, tourney_meta_key($meta_ver), $next_ver);
 
     return [
         "version" => $next_ver
@@ -133,14 +133,14 @@ function tourney_public_register(WP_REST_Request $request)
 {
     global $wpdb;
 
-    $post_id = ApiHelper::getPostId($request);
-    if (!$post_id || get_post_status($post_id) !== 'publish') {
-        return ApiHelper::error("not_found", "Tourney not found", "", "tourney_public_register", HttpStatus::NOT_FOUND);
+    $post_id = Tourney_Api_Helper::getPostId($request);
+    if (!$post_id || get_post_status($post_id) !== 'publish' || post_password_required($post_id)) {
+        return Tourney_Api_Helper::error("not_found", "Tourney not found", "", "tourney_public_register", Tourney_Http_Status::NOT_FOUND);
     }
 
     $body = json_decode($request->get_body(), true);
     if (!is_array($body)) {
-        return ApiHelper::error("invalid_body", "Invalid JSON", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("invalid_body", "Invalid JSON", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
     $first_name = trim(sanitize_text_field($body['firstName'] ?? ''));
@@ -157,25 +157,25 @@ function tourney_public_register(WP_REST_Request $request)
 
     foreach (array($first_name, $last_name, $club_name) as $value) {
         if ($value === '' || mb_strlen($value) > 100) {
-            return ApiHelper::error("invalid_input", "Name or club missing or too long", "", "tourney_public_register", HttpStatus::BAD_REQUEST);
+            return Tourney_Api_Helper::error("invalid_input", "Name or club missing or too long", "", "tourney_public_register", Tourney_Http_Status::BAD_REQUEST);
         }
     }
     if (($body['email'] ?? '') !== '' && !is_email($email)) {
-        return ApiHelper::error("invalid_input", "Invalid email", "", "tourney_public_register", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("invalid_input", "Invalid email", "", "tourney_public_register", Tourney_Http_Status::BAD_REQUEST);
     }
     if ($birth_year !== 0 && ($birth_year < 1900 || $birth_year > intval(wp_date('Y')))) {
-        return ApiHelper::error("invalid_input", "Invalid year of birth", "", "tourney_public_register", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("invalid_input", "Invalid year of birth", "", "tourney_public_register", Tourney_Http_Status::BAD_REQUEST);
     }
     if ($whatsapp !== '' && !preg_match('/^\+?[0-9 ()\/-]{6,25}$/', $whatsapp)) {
-        return ApiHelper::error("invalid_input", "Invalid WhatsApp number", "", "tourney_public_register", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("invalid_input", "Invalid WhatsApp number", "", "tourney_public_register", Tourney_Http_Status::BAD_REQUEST);
     }
     if ($comp_id < 1 || $comp_id > 64) {
-        return ApiHelper::error("invalid_input", "Invalid competition", "", "tourney_public_register", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("invalid_input", "Invalid competition", "", "tourney_public_register", Tourney_Http_Status::BAD_REQUEST);
     }
 
-    $aci = json_decode(get_post_meta($post_id, 'aci', true) ?: '{}', true);
+    $aci = json_decode(get_post_meta($post_id, 'tourney_aci', true) ?: '{}', true);
     if (empty($aci['allowRegistration'])) {
-        return ApiHelper::error("registration_closed", "Registration is not enabled", "", "tourney_public_register", HttpStatus::FORBIDDEN);
+        return Tourney_Api_Helper::error("registration_closed", "Registration is not enabled", "", "tourney_public_register", Tourney_Http_Status::FORBIDDEN);
     }
 
     $error = tourney_public_register_verify_captcha($body['turnstileToken'] ?? '');
@@ -187,21 +187,21 @@ function tourney_public_register(WP_REST_Request $request)
     $lock = 'tourney_register_' . $post_id;
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- MySQL-Sperre gegen gleichzeitige Änderungen, nicht cachebar
     if (!$wpdb->get_var($wpdb->prepare("SELECT GET_LOCK(%s, 10)", $lock))) {
-        return ApiHelper::error("busy", "Registration busy, please retry", "", "tourney_public_register", HttpStatus::CONFLICT);
+        return Tourney_Api_Helper::error("busy", "Registration busy, please retry", "", "tourney_public_register", Tourney_Http_Status::CONFLICT);
     }
 
     try {
         $comp_key = sprintf('competition%02d', $comp_id);
-        $comp = json_decode(get_post_meta($post_id, $comp_key, true) ?: '', true);
+        $comp = json_decode(get_post_meta($post_id, tourney_meta_key($comp_key), true) ?: '', true);
         if (!is_array($comp) || !empty($comp['deleted'])) {
-            return ApiHelper::error("not_found", "Competition not found", "", "tourney_public_register", HttpStatus::NOT_FOUND);
+            return Tourney_Api_Helper::error("not_found", "Competition not found", "", "tourney_public_register", Tourney_Http_Status::NOT_FOUND);
         }
         if (!tourney_public_register_is_open($post_id, $comp)) {
-            return ApiHelper::error("registration_closed", "Registration for this competition is closed", "", "tourney_public_register", HttpStatus::FORBIDDEN);
+            return Tourney_Api_Helper::error("registration_closed", "Registration for this competition is closed", "", "tourney_public_register", Tourney_Http_Status::FORBIDDEN);
         }
 
         // Verein: vom Client gefundenen bzw. namensgleichen Verein verwenden, sonst neu anlegen
-        $clubs = json_decode(get_post_meta($post_id, 'clubs', true) ?: '[]', true) ?: [];
+        $clubs = json_decode(get_post_meta($post_id, 'tourney_clubs', true) ?: '[]', true) ?: [];
         $club_idx = -1;
         $req_club_id = intval($body['clubId'] ?? 0);
         foreach ($clubs as $i => $c) {
@@ -228,7 +228,7 @@ function tourney_public_register(WP_REST_Request $request)
         $club_id = intval($club['id']);
 
         // Spieler: vorhandenen Spieler (Name + Verein) verwenden, sonst neu anlegen
-        $players = json_decode(get_post_meta($post_id, 'players', true) ?: '[]', true) ?: [];
+        $players = json_decode(get_post_meta($post_id, 'tourney_players', true) ?: '[]', true) ?: [];
         $player_id = 0;
         foreach ($players as $p) {
             if (($p['firstName'] ?? '') === $first_name && ($p['lastName'] ?? '') === $last_name && intval($p['clubId'] ?? 0) === $club_id) {
@@ -289,12 +289,12 @@ function tourney_public_register(WP_REST_Request $request)
         }
 
         if ($clubs_changed) {
-            update_post_meta($post_id, 'clubs', wp_slash(wp_json_encode(array_values($clubs), JSON_UNESCAPED_UNICODE)));
-            update_post_meta($post_id, 'clubs_ts', intval(get_post_meta($post_id, 'clubs_ts', true)) + 1);
+            update_post_meta($post_id, 'tourney_clubs', wp_slash(wp_json_encode(array_values($clubs), JSON_UNESCAPED_UNICODE)));
+            update_post_meta($post_id, 'tourney_clubs_ts', intval(get_post_meta($post_id, 'tourney_clubs_ts', true)) + 1);
         }
         if ($players_changed) {
-            update_post_meta($post_id, 'players', wp_slash(wp_json_encode(array_values($players), JSON_UNESCAPED_UNICODE)));
-            update_post_meta($post_id, 'players_ts', intval(get_post_meta($post_id, 'players_ts', true)) + 1);
+            update_post_meta($post_id, 'tourney_players', wp_slash(wp_json_encode(array_values($players), JSON_UNESCAPED_UNICODE)));
+            update_post_meta($post_id, 'tourney_players_ts', intval(get_post_meta($post_id, 'tourney_players_ts', true)) + 1);
         }
         if (!$registered) {
             $pants[] = [
@@ -311,9 +311,9 @@ function tourney_public_register(WP_REST_Request $request)
             // +2: Ein Client mit dem alten Stand sendet beim nächsten Speichern alte Version + 1;
             // das muss kleiner als die gespeicherte Version sein, damit er neu lädt statt die
             // Anmeldung zu überschreiben (siehe tourney_sync_competitions).
-            $comp['version'] = intval(get_post_meta($post_id, "_{$comp_key}_ts", true)) + 2;
-            update_post_meta($post_id, $comp_key, wp_slash(wp_json_encode($comp, JSON_UNESCAPED_UNICODE)));
-            update_post_meta($post_id, "_{$comp_key}_ts", $comp['version']);
+            $comp['version'] = intval(get_post_meta($post_id, tourney_meta_key("_{$comp_key}_ts"), true)) + 2;
+            update_post_meta($post_id, tourney_meta_key($comp_key), wp_slash(wp_json_encode($comp, JSON_UNESCAPED_UNICODE)));
+            update_post_meta($post_id, tourney_meta_key("_{$comp_key}_ts"), $comp['version']);
         }
 
     } finally {
@@ -366,7 +366,7 @@ function tourney_public_register_is_open($post_id, array $comp)
 
     $start_stage = intval($comp['startStage'] ?? 0);
     if ($start_stage > 0) {
-        $stage = json_decode(get_post_meta($post_id, sprintf('stage%03d', $start_stage), true) ?: '', true);
+        $stage = json_decode(get_post_meta($post_id, tourney_meta_key(sprintf('stage%03d', $start_stage)), true) ?: '', true);
         if (is_array($stage) && ($stage['status'] ?? '') !== 'CFG') {
             return false;
         }
@@ -398,7 +398,7 @@ function tourney_public_register_verify_captcha($token)
 
     $secret_key = tourney_turnstile('secret');
     if (empty($token) || empty($secret_key)) {
-        return ApiHelper::error("captcha_failed", "Captcha token missing", "", "tourney_public_register", HttpStatus::FORBIDDEN);
+        return Tourney_Api_Helper::error("captcha_failed", "Captcha token missing", "", "tourney_public_register", Tourney_Http_Status::FORBIDDEN);
     }
 
     // Timeout 15 s statt WordPress-Standard 5 s: Cloudflare antwortet zeitweise erst nach mehreren Sekunden,
@@ -414,7 +414,7 @@ function tourney_public_register_verify_captcha($token)
     ]);
     $result = json_decode(wp_remote_retrieve_body($response), true);
     if (empty($result['success'])) {
-        return ApiHelper::error("captcha_failed", "Captcha verification failed", "", "tourney_public_register", HttpStatus::FORBIDDEN);
+        return Tourney_Api_Helper::error("captcha_failed", "Captcha verification failed", "", "tourney_public_register", Tourney_Http_Status::FORBIDDEN);
     }
     return null;
 }

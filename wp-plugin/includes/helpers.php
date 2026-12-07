@@ -3,8 +3,8 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit; // Kein direkter Aufruf
 }
 
-if (!class_exists('ApiHelper')) {
-    class ApiHelper {
+if (!class_exists('Tourney_Api_Helper')) {
+    class Tourney_Api_Helper {
         public static function error($msgCode, $in1 = "", $in2 = "", $callStack = "", $status = 400) {
             return new WP_REST_Response([
                 "msgCode"   => $msgCode,
@@ -65,8 +65,8 @@ if (!class_exists('ApiHelper')) {
     }
 }
 
-if (!class_exists('HttpStatus')) {
-    class HttpStatus {
+if (!class_exists('Tourney_Http_Status')) {
+    class Tourney_Http_Status {
         public const OK = 200;
         public const CREATED = 201;
         public const BAD_REQUEST = 400;
@@ -81,7 +81,7 @@ if (!class_exists('HttpStatus')) {
  * Einheitliches Fehlerformat der Routen unter tourney/v1 (doc/API.md Abschnitt 14, Stufe 1).
  *
  * Jede Fehlerantwort (Status >= 400) enthält danach beide Formate:
- *  - msgCode, in1, in2, callStack (wie ApiHelper::error; der Client übersetzt msgCode),
+ *  - msgCode, in1, in2, callStack (wie Tourney_Api_Helper::error; der Client übersetzt msgCode),
  *  - code, message, data.status (WordPress-Format, für Skripte und Fremdclients).
  * WordPress-Fehler (WP_Error, permission_callback, ungültige Nonce) erhalten msgCode = code und in1 = message, damit
  * ohne Meldungstext im Client weiterhin der Servertext erscheint. Erfolgsantworten bleiben unverändert.
@@ -104,7 +104,7 @@ function tourney_rest_unify_error($result, $server, $request) {
         return $result;
     }
     if (isset($data['msgCode'])) {
-        // ApiHelper::error: WordPress-Felder ergänzen
+        // Tourney_Api_Helper::error: WordPress-Felder ergänzen
         $data += [
             'code'    => (string) $data['msgCode'],
             'message' => (string) ($data['in1'] ?? ''),
@@ -127,6 +127,22 @@ function tourney_rest_unify_error($result, $server, $request) {
 add_filter('rest_post_dispatch', 'tourney_rest_unify_error', 20, 3);
 
 /**
+ * Gespeicherter Name eines Meta-Werts des Plugins: Präfix tourney_ bzw. _tourney_ für versteckte Meta (mit "_").
+ * Bereits präfixierte Namen bleiben unverändert. Beispiele: basic → tourney_basic, competition01 → tourney_competition01,
+ * _competition01_ts → _tourney_competition01_ts.
+ *
+ * @param string $name Name ohne Präfix (wie in den Turnierdaten und der REST-Schnittstelle).
+ * @return string Meta-Schlüssel in der Datenbank.
+ */
+function tourney_meta_key( $name ) {
+    $name = (string) $name;
+    if ( strpos( $name, 'tourney_' ) === 0 || strpos( $name, '_tourney_' ) === 0 ) {
+        return $name;
+    }
+    return ( $name !== '' && $name[0] === '_' ) ? '_tourney_' . substr( $name, 1 ) : 'tourney_' . $name;
+}
+
+/**
  * Enthält der Post ein Turnier?
  *
  * Website: Beiträge vom Typ `tourney`. Embed-Plugin (ohne CPT `tourney`): Seiten bzw. Beiträge mit dem Shortcode, in
@@ -140,7 +156,7 @@ function tourney_has_tourney( $post_id ) {
     if ( $post_id <= 0 ) {
         return false;
     }
-    return TOURNEY_FWS ? get_post_type( $post_id ) === 'tourney' : metadata_exists( 'post', $post_id, 'basic' );
+    return TOURNEY_FWS ? get_post_type( $post_id ) === 'tourney' : metadata_exists( 'post', $post_id, 'tourney_basic' );
 }
 
 /**

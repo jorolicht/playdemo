@@ -61,17 +61,17 @@ function tourney_uninstall_site( $delete_data ) {
 				'post_status'    => 'any',
 				'posts_per_page' => -1,
 				'fields'         => 'ids',
-				'meta_key'       => 'basic', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- einmalig beim Deinstallieren
+				'meta_key'       => 'tourney_basic', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- einmalig beim Deinstallieren
 			)
 		);
-		$meta_keys = array( 'basic', 'basic_ts', 'startDate', 'endDate', 'ident', 'category', 'organizer', 'clicktt', 'aci', 'clubs', 'clubs_ts', 'players', 'players_ts', 'announcements', 'tourney_logo' );
+		$meta_keys = array( 'tourney_basic', 'tourney_basic_ts', 'tourney_startDate', 'tourney_endDate', 'tourney_ident', 'tourney_category', 'tourney_organizer', 'tourney_clicktt', 'tourney_aci', 'tourney_clubs', 'tourney_clubs_ts', 'tourney_players', 'tourney_players_ts', 'tourney_announcements', 'tourney_logo' );
 		for ( $i = 1; $i <= 64; $i++ ) {
-			$meta_keys[] = sprintf( 'competition%02d', $i );
-			$meta_keys[] = sprintf( '_competition%02d_ts', $i );
+			$meta_keys[] = sprintf( 'tourney_competition%02d', $i );
+			$meta_keys[] = sprintf( '_tourney_competition%02d_ts', $i );
 		}
 		for ( $i = 1; $i <= 128; $i++ ) {
-			$meta_keys[] = sprintf( 'stage%03d', $i );
-			$meta_keys[] = sprintf( '_stage%03d_ts', $i );
+			$meta_keys[] = sprintf( 'tourney_stage%03d', $i );
+			$meta_keys[] = sprintf( '_tourney_stage%03d_ts', $i );
 		}
 		foreach ( $page_ids as $page_id ) {
 			// nur das vom Plugin hochgeladene Logo löschen, andere Anhänge der Seite bleiben
@@ -85,21 +85,21 @@ function tourney_uninstall_site( $delete_data ) {
 		}
 
 		$user_meta_keys = array(
-			'organizer',
-			'user_profile',
-			'UserProfile',
+			'tourney_organizer',
+			'tourney_user_profile',
+			'tourney_UserProfile',
 			'tourney_license_until',
-			'payhip_kauf_status',
-			'payhip_last_purchase_date',
-			'pd_status',
-			'pd_verify_hash',
-			'pd_login_fails_count',
-			'pd_webauthn_keys',
-			'pd_google_sub',
-			'pd_org_master',
-			'pd_shortname',
-			'pd_shortname_slug',
-			'pd_needs_shortname',
+			'tourney_payhip_kauf_status',
+			'tourney_payhip_last_purchase_date',
+			'tourney_status',
+			'tourney_verify_hash',
+			'tourney_login_fails_count',
+			'tourney_webauthn_keys',
+			'tourney_google_sub',
+			'tourney_org_master',
+			'tourney_shortname',
+			'tourney_shortname_slug',
+			'tourney_needs_shortname',
 		);
 		foreach ( $user_meta_keys as $meta_key ) {
 			delete_metadata( 'user', 0, $meta_key, '', true );
@@ -130,6 +130,7 @@ function tourney_uninstall_site( $delete_data ) {
 		'tourney_push_db',
 		'tourney_changelog_db',
 		'tourney_vapid',
+		'tourney_unmatched_purchases',
 		'tourney_club_redirects',
 		'tourney_server_url',
 		'tourney_turnstile_key',
@@ -151,7 +152,7 @@ function tourney_uninstall_site( $delete_data ) {
 	wp_clear_scheduled_hook( 'tourney_demo_cleanup' );
 
 	// Transients: Passwort-Reset-Grenzen, Google-Login, WebAuthn-Challenges.
-	foreach ( array( 'tourney_pw_user_', 'tourney_g_', 'pd_webauthn_' ) as $prefix ) {
+	foreach ( array( 'tourney_pw_user_', 'tourney_g_', 'tourney_webauthn_' ) as $prefix ) {
 		$like_value   = $wpdb->esc_like( '_transient_' . $prefix ) . '%';
 		$like_timeout = $wpdb->esc_like( '_transient_timeout_' . $prefix ) . '%';
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Transients mit Präfix lassen sich nur per LIKE finden

@@ -63,7 +63,7 @@ function tourney_seo_tourney_data($post_id) {
     };
     $competitions = [];
     for ($i = 1; $i <= 64; $i++) {
-        $json = get_post_meta($post_id, sprintf('competition%02d', $i), true);
+        $json = get_post_meta($post_id, tourney_meta_key(sprintf('competition%02d', $i)), true);
         if (!$json) {
             continue;
         }
@@ -74,9 +74,9 @@ function tourney_seo_tourney_data($post_id) {
     }
     return [
         'name'         => get_the_title($post_id),
-        'organizer'    => (string) get_post_meta($post_id, 'organizer', true),
-        'start'        => $toDate(get_post_meta($post_id, 'startDate', true)),
-        'end'          => $toDate(get_post_meta($post_id, 'endDate', true)),
+        'organizer'    => (string) get_post_meta($post_id, 'tourney_organizer', true),
+        'start'        => $toDate(get_post_meta($post_id, 'tourney_startDate', true)),
+        'end'          => $toDate(get_post_meta($post_id, 'tourney_endDate', true)),
         'competitions' => $competitions,
     ];
 }
@@ -226,7 +226,7 @@ function tourney_seo_sitemap_query($args, $post_type) {
         $args['post__not_in'] = array_merge($args['post__not_in'] ?? [], tourney_seo_noindex_ids());
     }
     if ($post_type === 'tourney') {
-        $args['meta_query'] = array_merge($args['meta_query'] ?? [], [['key' => '_demo', 'compare' => 'NOT EXISTS']]);
+        $args['meta_query'] = array_merge($args['meta_query'] ?? [], [['key' => '_tourney_demo', 'compare' => 'NOT EXISTS']]);
     }
     return $args;
 }

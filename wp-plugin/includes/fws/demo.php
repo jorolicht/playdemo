@@ -42,7 +42,7 @@ $GLOBALS['tourney_demo_insert'] = false;
  * @return bool
  */
 function tourney_is_demo( $post_id ) {
-    return $post_id > 0 && get_post_meta( $post_id, '_demo', true ) === '1';
+    return $post_id > 0 && get_post_meta( $post_id, '_tourney_demo', true ) === '1';
 }
 
 /**
@@ -55,8 +55,8 @@ function tourney_demo_locked( $post_id ) {
     if ( ! tourney_is_demo( $post_id ) ) {
         return false;
     }
-    return get_post_meta( $post_id, '_demo_locked', true ) === '1'
-        || time() > intval( get_post_meta( $post_id, '_demo_setup_until', true ) );
+    return get_post_meta( $post_id, '_tourney_demo_locked', true ) === '1'
+        || time() > intval( get_post_meta( $post_id, '_tourney_demo_setup_until', true ) );
 }
 
 /**
@@ -70,7 +70,7 @@ function tourney_demo_mark( $post_id, $user_id ) {
     $old = get_posts( array(
         'post_type'      => 'tourney',
         'author'         => $user_id,
-        'meta_key'       => '_demo',
+        'meta_key'       => '_tourney_demo',
         'meta_value'     => '1',
         'post_status'    => 'any',
         'posts_per_page' => -1,
@@ -80,10 +80,10 @@ function tourney_demo_mark( $post_id, $user_id ) {
     foreach ( $old as $id ) {
         wp_delete_post( $id, true );
     }
-    update_post_meta( $post_id, '_demo', '1' );
-    update_post_meta( $post_id, '_demo_expires', time() + TOURNEY_DEMO_DAYS * DAY_IN_SECONDS );
-    update_post_meta( $post_id, '_demo_setup_until', time() + TOURNEY_DEMO_SETUP_SECONDS );
-    delete_post_meta( $post_id, '_demo_locked' );
+    update_post_meta( $post_id, '_tourney_demo', '1' );
+    update_post_meta( $post_id, '_tourney_demo_expires', time() + TOURNEY_DEMO_DAYS * DAY_IN_SECONDS );
+    update_post_meta( $post_id, '_tourney_demo_setup_until', time() + TOURNEY_DEMO_SETUP_SECONDS );
+    delete_post_meta( $post_id, '_tourney_demo_locked' );
 }
 
 /**
@@ -99,9 +99,9 @@ function tourney_demo_block_writes( $result, $server, $request ) {
          || ! in_array( $request->get_route(), TOURNEY_DEMO_LOCKED_ROUTES, true ) ) {
         return $result;
     }
-    $post_id = ApiHelper::getPostId( $request );
+    $post_id = Tourney_Api_Helper::getPostId( $request );
     if ( tourney_demo_locked( $post_id ) && ! tourney_is_admin_or_editor() ) {
-        return ApiHelper::error( 'demo_locked', 'Im Demo-Turnier können Turnierdaten, Vereine und Spieler nicht geändert werden.', '', 'tourney_demo_block_writes', HttpStatus::FORBIDDEN );
+        return Tourney_Api_Helper::error( 'demo_locked', 'Im Demo-Turnier können Turnierdaten, Vereine und Spieler nicht geändert werden.', '', 'tourney_demo_block_writes', Tourney_Http_Status::FORBIDDEN );
     }
     return $result;
 }
@@ -112,11 +112,11 @@ add_action( 'rest_api_init', function () {
     register_rest_route( 'tourney/v1', '/demo-lock', array(
         'methods'             => 'POST',
         'callback'            => function ( WP_REST_Request $request ) {
-            $post_id = ApiHelper::getPostId( $request );
+            $post_id = Tourney_Api_Helper::getPostId( $request );
             if ( ! tourney_is_demo( $post_id ) ) {
-                return ApiHelper::error( 'not_demo', 'Kein Demo-Turnier.', '', 'tourney_demo_lock', HttpStatus::BAD_REQUEST );
+                return Tourney_Api_Helper::error( 'not_demo', 'Kein Demo-Turnier.', '', 'tourney_demo_lock', Tourney_Http_Status::BAD_REQUEST );
             }
-            update_post_meta( $post_id, '_demo_locked', '1' );
+            update_post_meta( $post_id, '_tourney_demo_locked', '1' );
             return array( 'success' => true );
         },
         'permission_callback' => 'tourney_api_can_edit_request_post',
@@ -132,8 +132,8 @@ function tourney_demo_cleanup() {
     $ids = get_posts( array(
         'post_type'      => 'tourney',
         'meta_query'     => array(
-            array( 'key' => '_demo', 'value' => '1' ),
-            array( 'key' => '_demo_expires', 'value' => time(), 'compare' => '<', 'type' => 'NUMERIC' ),
+            array( 'key' => '_tourney_demo', 'value' => '1' ),
+            array( 'key' => '_tourney_demo_expires', 'value' => time(), 'compare' => '<', 'type' => 'NUMERIC' ),
         ),
         'post_status'    => 'any',
         'posts_per_page' => -1,

@@ -154,9 +154,9 @@ test.describe('UseCase 11: Automatische Benutzer-Registrierung via Mailcatcher (
 
     const wp = (args: string) => execSync(`docker exec wp-cli-instance wp --path=/var/www/html --allow-root ${args}`).toString().trim();
     expect(wp(`user get ${uid} --field=roles`)).toBe('tourney_admin');
-    expect(wp(`user meta get ${uid} pd_status`)).toBe('active');
+    expect(wp(`user meta get ${uid} tourney_status`)).toBe('active');
     // neutraler Code, keine Teile der E-Mail-Adresse
-    const short = wp(`user meta get ${uid} pd_shortname`);
+    const short = wp(`user meta get ${uid} tourney_shortname`);
     expect(short).toMatch(/^t-[a-hj-km-np-z2-9]{8}$/);
     expect(short).not.toContain('testadmin');
   });
@@ -204,7 +204,7 @@ test.describe('UseCase 11: Automatische Benutzer-Registrierung via Mailcatcher (
     const mail = await MailcatcherHelper.waitForMessage(testEmail, 15000);
     const uid = MailcatcherHelper.extractVerificationUrl(mail.plainBody)!.match(/uid=(\d+)/)![1];
     createdUserIds.push(uid);
-    const keys = execSync(`docker exec wp-cli-instance wp user meta get ${uid} pd_webauthn_keys --path=/var/www/html --allow-root`).toString();
+    const keys = execSync(`docker exec wp-cli-instance wp user meta get ${uid} tourney_webauthn_keys --path=/var/www/html --allow-root`).toString();
     expect(keys.trim()).not.toBe('');
   });
 

@@ -161,7 +161,7 @@ function tourney_pw_reset(WP_REST_Request $request) {
         return new WP_Error('weak_password', 'Password too short', ['status' => 400]);
     }
     reset_password($user, $password);
-    delete_user_meta($user->ID, 'pd_login_fails_count');
+    delete_user_meta($user->ID, 'tourney_login_fails_count');
     return ['status' => 'success'];
 }
 

@@ -75,24 +75,24 @@ function tourney_remove_hallplan($post_id) {
  *                                hallplan_type, hallplan_save).
  */
 function tourney_upload_hallplan(WP_REST_Request $request) {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
     if (!$post_id) {
-        return ApiHelper::error("missing_param", "Post ID or Slug missing", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or Slug missing", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
     $files = $request->get_file_params();
     $file  = $files['file'] ?? null;
     if (!$file || !empty($file['error']) || empty($file['tmp_name'])) {
-        return ApiHelper::error("hallplan_missing", "No file uploaded", "", "tourney_upload_hallplan", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("hallplan_missing", "No file uploaded", "", "tourney_upload_hallplan", Tourney_Http_Status::BAD_REQUEST);
     }
     if (intval($file['size']) > TOURNEY_HALLPLAN_MAX_BYTES) {
-        return ApiHelper::error("hallplan_too_large", "File larger than 5 MB", "", "tourney_upload_hallplan", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("hallplan_too_large", "File larger than 5 MB", "", "tourney_upload_hallplan", Tourney_Http_Status::BAD_REQUEST);
     }
     // Format anhand des Inhalts prüfen, nicht nur anhand der Endung
     $check = wp_check_filetype_and_ext($file['tmp_name'], $file['name']);
     $info  = @getimagesize($file['tmp_name']);
     if (empty($check['type']) || !in_array($check['type'], TOURNEY_HALLPLAN_MIME_TYPES, true)
         || !$info || !in_array($info['mime'], TOURNEY_HALLPLAN_MIME_TYPES, true)) {
-        return ApiHelper::error("hallplan_type", "Only PNG, JPG or WebP allowed", "", "tourney_upload_hallplan", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("hallplan_type", "Only PNG, JPG or WebP allowed", "", "tourney_upload_hallplan", Tourney_Http_Status::BAD_REQUEST);
     }
     $mime = $info['mime'];
 
@@ -106,7 +106,7 @@ function tourney_upload_hallplan(WP_REST_Request $request) {
     $editor = wp_get_image_editor($file['tmp_name']);
     if (is_wp_error($editor)) {
         remove_filter('wp_image_editors', $only_gd);
-        return ApiHelper::error("hallplan_save", $editor->get_error_message(), "", "tourney_upload_hallplan", HttpStatus::INTERNAL_SERVER_ERROR);
+        return Tourney_Api_Helper::error("hallplan_save", $editor->get_error_message(), "", "tourney_upload_hallplan", Tourney_Http_Status::INTERNAL_SERVER_ERROR);
     }
     if (method_exists($editor, 'maybe_exif_rotate')) {
         $editor->maybe_exif_rotate();   // Ausrichtung von Handyfotos übernehmen, bevor EXIF entfällt
@@ -121,7 +121,7 @@ function tourney_upload_hallplan(WP_REST_Request $request) {
     $saved  = $editor->save($target, $mime);
     remove_filter('wp_image_editors', $only_gd);
     if (is_wp_error($saved)) {
-        return ApiHelper::error("hallplan_save", $saved->get_error_message(), "", "tourney_upload_hallplan", HttpStatus::INTERNAL_SERVER_ERROR);
+        return Tourney_Api_Helper::error("hallplan_save", $saved->get_error_message(), "", "tourney_upload_hallplan", Tourney_Http_Status::INTERNAL_SERVER_ERROR);
     }
 
     $attachment_id = wp_insert_attachment([
@@ -131,7 +131,7 @@ function tourney_upload_hallplan(WP_REST_Request $request) {
     ], $saved['path'], $post_id);
     if (is_wp_error($attachment_id) || !$attachment_id) {
         @unlink($saved['path']);
-        return ApiHelper::error("hallplan_save", "Attachment failed", "", "tourney_upload_hallplan", HttpStatus::INTERNAL_SERVER_ERROR);
+        return Tourney_Api_Helper::error("hallplan_save", "Attachment failed", "", "tourney_upload_hallplan", Tourney_Http_Status::INTERNAL_SERVER_ERROR);
     }
     wp_update_attachment_metadata($attachment_id, wp_generate_attachment_metadata($attachment_id, $saved['path']));
 
@@ -149,9 +149,9 @@ function tourney_upload_hallplan(WP_REST_Request $request) {
  * @return array|WP_REST_Response ["success" => true] oder Fehler.
  */
 function tourney_delete_hallplan(WP_REST_Request $request) {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
     if (!$post_id) {
-        return ApiHelper::error("missing_param", "Post ID or Slug missing", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or Slug missing", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
     tourney_remove_hallplan($post_id);
     return ["success" => true];

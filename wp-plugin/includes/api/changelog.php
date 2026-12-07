@@ -138,9 +138,9 @@ add_action('rest_api_init', function () {
  * @return array|WP_REST_Response ["entries" => [["ts", "user", "obj", "objId", "text"], ...]] oder Fehler.
  */
 function tourney_get_changelog(WP_REST_Request $request) {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
     if (!$post_id) {
-        return ApiHelper::error("missing_param", "Post ID or Slug missing", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or Slug missing", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
     if (!tourney_changelog_enabled() || get_option('tourney_changelog_db') !== '1') {
         return ["entries" => []];

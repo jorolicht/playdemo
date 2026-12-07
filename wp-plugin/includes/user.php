@@ -53,11 +53,11 @@ function tourney_user_can_edit_post( $post_id ) {
     if ( $parent > 0 && $own !== '' && get_post_field( 'post_name', $parent ) === $own ) {
         return true;
     }
-    $organizer = get_post_meta( $post_id, 'organizer', true );
+    $organizer = get_post_meta( $post_id, 'tourney_organizer', true );
     if ( empty( $organizer ) ) {
         return false;
     }
-    $own_org = (string) get_user_meta( $user->ID, 'organizer', true );
+    $own_org = (string) get_user_meta( $user->ID, 'tourney_organizer', true );
     return in_array( $organizer, array_filter( array( $own_org, $user->user_login, $user->user_email ) ), true );
 }
 
@@ -68,14 +68,14 @@ function tourney_user_can_edit_post( $post_id ) {
  * @return bool True, wenn der aktuelle Benutzer den Post bearbeiten darf.
  */
 function tourney_api_can_edit_request_post( WP_REST_Request $request ) {
-    $post_id = ApiHelper::getPostId( $request );
+    $post_id = Tourney_Api_Helper::getPostId( $request );
     if ( ! tourney_user_can_edit_post( $post_id ) ) {
         return false;
     }
     // Archivierte Turniere: nur noch lesen (Administratoren und Redakteure dürfen weiter bearbeiten)
     if ( ! in_array( $request->get_method(), array( 'GET', 'HEAD' ), true ) && tourney_is_archived( $post_id )
          && ! tourney_is_admin_or_editor() ) {
-        return new WP_Error( 'tourney_archived', __( 'The tournament is archived and can no longer be edited.', 'tourney' ), array( 'status' => 403 ) );
+        return new WP_Error( 'tourney_archived', __( 'The tournament is archived and can no longer be edited.', 'turnierservice' ), array( 'status' => 403 ) );
     }
     return true;
 }
@@ -91,8 +91,15 @@ function tourney_api_can_edit_request_post( WP_REST_Request $request ) {
  * @return bool True, wenn der aktuelle Benutzer den Post lesen darf.
  */
 function tourney_api_can_read_request_post( WP_REST_Request $request ) {
-    $post_id = ApiHelper::getPostId( $request );
-    if ( ! $post_id || get_post_status( $post_id ) === 'publish' ) {
+    $post_id = Tourney_Api_Helper::getPostId( $request );
+    if ( ! $post_id ) {
+        return true;
+    }
+    // passwortgeschützte Seite: Turnierdaten erst mit Passwort (Cookie wp-postpass) bzw. für Bearbeiter
+    if ( post_password_required( $post_id ) && ! tourney_user_can_edit_post( $post_id ) ) {
+        return false;
+    }
+    if ( get_post_status( $post_id ) === 'publish' ) {
         return true;
     }
     return current_user_can( 'read_post', $post_id ) || tourney_user_can_edit_post( $post_id );
@@ -115,7 +122,7 @@ function tourney_is_archived( $post_id ) {
         return false;
     }
     $created = substr( (string) get_post_field( 'post_date', $post_id ), 0, 10 ) ?: wp_date( 'Y-m-d' );
-    $end     = intval( get_post_meta( $post_id, 'endDate', true ) ) ?: intval( get_post_meta( $post_id, 'startDate', true ) );
+    $end     = intval( get_post_meta( $post_id, 'tourney_endDate', true ) ) ?: intval( get_post_meta( $post_id, 'tourney_startDate', true ) );
     $end_dt  = $end > 19000101 ? DateTime::createFromFormat( 'Ymd', (string) $end ) : false;
     // Frist ab dem späteren Datum: Turnierende bzw. Anlegen (nachträglich angelegte Turniere bleiben 1 Jahr bearbeitbar)
     $base    = $end_dt && $end_dt->format( 'Y-m-d' ) > $created ? $end_dt->format( 'Y-m-d' ) : $created;
@@ -142,7 +149,7 @@ function tourney_register_custom_roles() {
     $tourney_admin_caps['edit_posts'] = true;
 
     if ( null === get_role( 'tourney_admin' ) ) {
-        add_role( 'tourney_admin', __( 'TourneyAdmin', 'tourney' ), $tourney_admin_caps );
+        add_role( 'tourney_admin', __( 'TourneyAdmin', 'turnierservice' ), $tourney_admin_caps );
     }
     // Jeder Registrierte ist TourneyAdmin: kein upload_files (Mediathek); der Logo-Upload prüft eigene Rechte
     $role = get_role( 'tourney_admin' );
@@ -160,7 +167,7 @@ function tourney_register_custom_roles() {
     );
 
     if ( null === get_role( 'tourney_master' ) ) {
-        add_role( 'tourney_master', __( 'TourneyMaster', 'tourney' ), $tourney_master_caps );
+        add_role( 'tourney_master', __( 'TourneyMaster', 'turnierservice' ), $tourney_master_caps );
     }
 }
 if ( TOURNEY_FWS ) {
@@ -183,9 +190,9 @@ const TOURNEY_CREDIT_VALID_YEARS = 2;
  *               lots (array of ["remaining" => int, "expires" => "Y-m-d" oder ""])
  */
 function tourney_get_user_profile( $user_id ) {
-    $meta = get_user_meta( $user_id, 'user_profile', true );
+    $meta = get_user_meta( $user_id, 'tourney_user_profile', true );
     if ( empty( $meta ) ) {
-        $meta = get_user_meta( $user_id, 'UserProfile', true );
+        $meta = get_user_meta( $user_id, 'tourney_UserProfile', true );
     }
     return tourney_normalize_profile( $meta );
 }
@@ -333,8 +340,8 @@ function tourney_credit_take( array &$lots ) {
  */
 function tourney_update_user_profile( $user_id, array $profile ) {
     $json_string = wp_json_encode( tourney_clean_profile( $profile ) );
-    update_user_meta( $user_id, 'user_profile', $json_string );
-    update_user_meta( $user_id, 'UserProfile', $json_string );
+    update_user_meta( $user_id, 'tourney_user_profile', $json_string );
+    update_user_meta( $user_id, 'tourney_UserProfile', $json_string );
     return true;
 }
 
@@ -506,13 +513,13 @@ function tourney_add_custom_user_profile_fields( $user ) {
     // Kontingent und Lizenz des Inhabers: Verein bei Mitgliedern, sonst der Benutzer
     $owner   = tourney_credit_owner( $user->ID );
     $profile = tourney_owner_get_profile( $owner );
-    $org     = (string) get_user_meta( $user->ID, 'organizer', true );
+    $org     = (string) get_user_meta( $user->ID, 'tourney_organizer', true );
     ?>
-    <h3><?php esc_html_e( 'Additional profile information (UserProfile)', 'tourney' ); ?></h3>
+    <h3><?php esc_html_e( 'Additional profile information (UserProfile)', 'turnierservice' ); ?></h3>
 
     <table class="form-table">
         <tr>
-            <th><label for="organizer"><?php esc_html_e( 'Organizer/club', 'tourney' ); ?></label></th>
+            <th><label for="organizer"><?php esc_html_e( 'Organizer/club', 'turnierservice' ); ?></label></th>
             <td>
                 <?php if ( $can_edit_counter ) : ?>
                     <input type="text" name="organizer" id="organizer" list="tourney_clubs" value="<?php echo esc_attr( $org ); ?>" class="regular-text" autocomplete="off" />
@@ -521,102 +528,102 @@ function tourney_add_custom_user_profile_fields( $user ) {
                             <option value="<?php echo esc_attr( $c['name'] ); ?>"></option>
                         <?php endforeach; ?>
                     </datalist><br />
-                    <span class="description"><?php esc_html_e( 'Choose a club from the list (fixed spelling); a new name creates a new club. Empty = no club. Clubs can only be renamed in the app (management).', 'tourney' ); ?></span>
+                    <span class="description"><?php esc_html_e( 'Choose a club from the list (fixed spelling); a new name creates a new club. Empty = no club. Clubs can only be renamed in the app (management).', 'turnierservice' ); ?></span>
                 <?php else : ?>
                     <input type="text" id="organizer" value="<?php echo esc_attr( $org ); ?>" class="regular-text" disabled="disabled" /><br />
-                    <span class="description"><?php esc_html_e( 'Set by the administrator or club admin (determines which tournaments you may edit).', 'tourney' ); ?></span>
+                    <span class="description"><?php esc_html_e( 'Set by the administrator or club admin (determines which tournaments you may edit).', 'turnierservice' ); ?></span>
                 <?php endif; ?>
             </td>
         </tr>
         <tr>
-            <th><label for="pd_org_master"><?php esc_html_e( 'Organizer/club master', 'tourney' ); ?></label></th>
+            <th><label for="tourney_org_master"><?php esc_html_e( 'Organizer/club master', 'turnierservice' ); ?></label></th>
             <td>
-                <input type="checkbox" name="pd_org_master" id="pd_org_master" value="1" <?php checked( get_user_meta( $user->ID, 'pd_org_master', true ), '1' ); ?> <?php disabled( ! $can_edit_counter ); ?> />
-                <span class="description"><?php esc_html_e( 'Club admin: may add tournament admins to or remove them from their own club (only with organizer/club).', 'tourney' ); ?></span>
+                <input type="checkbox" name="tourney_org_master" id="tourney_org_master" value="1" <?php checked( get_user_meta( $user->ID, 'tourney_org_master', true ), '1' ); ?> <?php disabled( ! $can_edit_counter ); ?> />
+                <span class="description"><?php esc_html_e( 'Club admin: may add tournament admins to or remove them from their own club (only with organizer/club).', 'turnierservice' ); ?></span>
             </td>
         </tr>
         <tr>
-            <th><label for="pd_shortname"><?php esc_html_e( 'Short name', 'tourney' ); ?></label></th>
+            <th><label for="tourney_shortname"><?php esc_html_e( 'Short name', 'turnierservice' ); ?></label></th>
             <td>
-                <input type="text" <?php echo $can_edit_counter ? 'name="pd_shortname"' : 'disabled="disabled"'; ?> id="pd_shortname" value="<?php echo esc_attr( get_user_meta( $user->ID, 'pd_shortname', true ) ); ?>" class="regular-text" /><br />
-                <span class="description"><?php esc_html_e( 'Address of tournaments without a club (at least 8 characters, unique). Only the administrator can change it; existing tournaments keep their previous address.', 'tourney' ); ?></span>
+                <input type="text" <?php echo $can_edit_counter ? 'name="tourney_shortname"' : 'disabled="disabled"'; ?> id="tourney_shortname" value="<?php echo esc_attr( get_user_meta( $user->ID, 'tourney_shortname', true ) ); ?>" class="regular-text" /><br />
+                <span class="description"><?php esc_html_e( 'Address of tournaments without a club (at least 8 characters, unique). Only the administrator can change it; existing tournaments keep their previous address.', 'turnierservice' ); ?></span>
             </td>
         </tr>
         <?php if ( $owner['type'] === 'club' ) : ?>
         <tr>
-            <th><?php esc_html_e( 'Quota', 'tourney' ); ?></th>
-            <td><span class="description"><?php echo esc_html( sprintf( /* translators: %s: club name */ __( 'The following details apply to the club “%s” (shared quota and license).', 'tourney' ), $owner['name'] ) ); ?></span></td>
+            <th><?php esc_html_e( 'Quota', 'turnierservice' ); ?></th>
+            <td><span class="description"><?php echo esc_html( sprintf( /* translators: %s: club name */ __( 'The following details apply to the club “%s” (shared quota and license).', 'turnierservice' ), $owner['name'] ) ); ?></span></td>
         </tr>
         <?php endif; ?>
         <tr>
-            <th><label for="user_profile_available"><?php esc_html_e( 'Available tournaments (available)', 'tourney' ); ?></label></th>
+            <th><label for="user_profile_available"><?php esc_html_e( 'Available tournaments (available)', 'turnierservice' ); ?></label></th>
             <td>
                 <?php if ( $can_edit_counter ) : ?>
                     <input type="number" min="0" name="user_profile_available" id="user_profile_available" value="<?php echo esc_attr( $profile['available'] ); ?>" class="regular-text" />
                     <input type="hidden" name="user_profile_available_orig" value="<?php echo esc_attr( $profile['available'] ); ?>" /><br />
-                    <span class="description"><?php esc_html_e( 'Number of tournaments this user can still create.', 'tourney' ); ?></span>
+                    <span class="description"><?php esc_html_e( 'Number of tournaments this user can still create.', 'turnierservice' ); ?></span>
                 <?php else : ?>
                     <input type="number" id="user_profile_available" value="<?php echo esc_attr( $profile['available'] ); ?>" class="regular-text" disabled="disabled" /><br />
-                    <span class="description"><?php esc_html_e( 'Number of new tournaments you can still create.', 'tourney' ); ?></span>
+                    <span class="description"><?php esc_html_e( 'Number of new tournaments you can still create.', 'turnierservice' ); ?></span>
                 <?php endif; ?>
             </td>
         </tr>
         <tr>
-            <th><label for="user_profile_executed"><?php esc_html_e( 'Tournaments held (executed)', 'tourney' ); ?></label></th>
+            <th><label for="user_profile_executed"><?php esc_html_e( 'Tournaments held (executed)', 'turnierservice' ); ?></label></th>
             <td>
                 <?php if ( $can_edit_counter ) : ?>
                     <input type="number" min="0" name="user_profile_executed" id="user_profile_executed" value="<?php echo esc_attr( $profile['executed'] ); ?>" class="regular-text" />
                     <input type="hidden" name="user_profile_executed_orig" value="<?php echo esc_attr( $profile['executed'] ); ?>" /><br />
-                    <span class="description"><?php esc_html_e( 'Number of tournaments the user has already held.', 'tourney' ); ?></span>
+                    <span class="description"><?php esc_html_e( 'Number of tournaments the user has already held.', 'turnierservice' ); ?></span>
                 <?php else : ?>
                     <input type="number" id="user_profile_executed" value="<?php echo esc_attr( $profile['executed'] ); ?>" class="regular-text" disabled="disabled" /><br />
                 <?php endif; ?>
             </td>
         </tr>
         <tr>
-            <th><?php esc_html_e( 'Credit (valid until)', 'tourney' ); ?></th>
+            <th><?php esc_html_e( 'Credit (valid until)', 'turnierservice' ); ?></th>
             <td>
                 <?php if ( ! empty( $profile['lots'] ) ) : ?>
                     <table class="widefat striped" style="max-width: 400px;">
-                        <thead><tr><th><?php esc_html_e( 'Tournaments', 'tourney' ); ?></th><th><?php esc_html_e( 'valid until', 'tourney' ); ?></th></tr></thead>
+                        <thead><tr><th><?php esc_html_e( 'Tournaments', 'turnierservice' ); ?></th><th><?php esc_html_e( 'valid until', 'turnierservice' ); ?></th></tr></thead>
                         <tbody>
                             <?php foreach ( $profile['lots'] as $lot ) : ?>
                                 <tr<?php echo tourney_credit_lot_valid( $lot ) ? '' : ' style="opacity:.5"'; ?>>
                                     <td><?php echo esc_html( $lot['remaining'] ); ?></td>
-                                    <td><?php echo esc_html( $lot['expires'] === '' ? __( 'unlimited', 'tourney' ) : wp_date( 'd.m.Y', strtotime( $lot['expires'] ) ) ); ?><?php echo tourney_credit_lot_valid( $lot ) ? '' : ' (' . esc_html__( 'expired', 'tourney' ) . ')'; ?></td>
+                                    <td><?php echo esc_html( $lot['expires'] === '' ? __( 'unlimited', 'turnierservice' ) : wp_date( 'd.m.Y', strtotime( $lot['expires'] ) ) ); ?><?php echo tourney_credit_lot_valid( $lot ) ? '' : ' (' . esc_html__( 'expired', 'turnierservice' ) . ')'; ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
                     </table>
                 <?php else : ?>
-                    <span class="description"><?php esc_html_e( 'No credit.', 'tourney' ); ?></span>
+                    <span class="description"><?php esc_html_e( 'No credit.', 'turnierservice' ); ?></span>
                 <?php endif; ?>
-                <span class="description"><?php esc_html_e( 'Purchased tournaments are valid for 2 years from purchase; manually credited ones without time limit.', 'tourney' ); ?></span>
+                <span class="description"><?php esc_html_e( 'Purchased tournaments are valid for 2 years from purchase; manually credited ones without time limit.', 'turnierservice' ); ?></span>
             </td>
         </tr>
         <tr>
-            <th><label for="tourney_license_until"><?php esc_html_e( 'Club/association license valid until', 'tourney' ); ?></label></th>
+            <th><label for="tourney_license_until"><?php esc_html_e( 'Club/association license valid until', 'turnierservice' ); ?></label></th>
             <td>
                 <?php $license_until = tourney_owner_license_until( $owner ); ?>
                 <?php if ( $can_edit_counter ) : ?>
                     <input type="date" name="tourney_license_until" id="tourney_license_until" value="<?php echo esc_attr( $license_until ); ?>" />
                     <input type="hidden" name="tourney_license_until_orig" value="<?php echo esc_attr( $license_until ); ?>" /><br />
-                    <span class="description"><?php esc_html_e( 'While the license is valid: create tournaments without credit, no archive deadline. Empty = no license.', 'tourney' ); ?></span>
+                    <span class="description"><?php esc_html_e( 'While the license is valid: create tournaments without credit, no archive deadline. Empty = no license.', 'turnierservice' ); ?></span>
                 <?php else : ?>
                     <input type="date" id="tourney_license_until" value="<?php echo esc_attr( $license_until ); ?>" disabled="disabled" />
                 <?php endif; ?>
             </td>
         </tr>
         <tr>
-            <th><?php esc_html_e( 'Purchase history (history)', 'tourney' ); ?></th>
+            <th><?php esc_html_e( 'Purchase history (history)', 'turnierservice' ); ?></th>
             <td>
                 <?php if ( ! empty( $profile['history'] ) ) : ?>
                     <table class="widefat striped" style="max-width: 600px;">
                         <thead>
                             <tr>
-                                <th><?php esc_html_e( 'Date (yyyymmddhhmm)', 'tourney' ); ?></th>
-                                <th><?php esc_html_e( 'Count', 'tourney' ); ?></th>
-                                <th><?php esc_html_e( 'Price (€)', 'tourney' ); ?></th>
+                                <th><?php esc_html_e( 'Date (yyyymmddhhmm)', 'turnierservice' ); ?></th>
+                                <th><?php esc_html_e( 'Count', 'turnierservice' ); ?></th>
+                                <th><?php esc_html_e( 'Price (€)', 'turnierservice' ); ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -630,7 +637,7 @@ function tourney_add_custom_user_profile_fields( $user ) {
                         </tbody>
                     </table>
                 <?php else : ?>
-                    <span class="description"><?php esc_html_e( 'No purchases.', 'tourney' ); ?></span>
+                    <span class="description"><?php esc_html_e( 'No purchases.', 'turnierservice' ); ?></span>
                 <?php endif; ?>
             </td>
         </tr>
@@ -659,16 +666,16 @@ function tourney_save_custom_user_profile_fields( $user_id ) {
         $club_changed = false;
         if ( isset( $_POST['organizer'] ) ) {
             $organizer = sanitize_text_field( wp_unslash( $_POST['organizer'] ) );
-            if ( $organizer !== (string) get_user_meta( $user_id, 'organizer', true ) ) {
+            if ( $organizer !== (string) get_user_meta( $user_id, 'tourney_organizer', true ) ) {
                 $club_changed = tourney_user_set_club( $user_id, $organizer );
             }
         }
-        ! empty( $_POST['pd_org_master'] ) && get_user_meta( $user_id, 'organizer', true ) !== ''
-            ? update_user_meta( $user_id, 'pd_org_master', '1' )
-            : delete_user_meta( $user_id, 'pd_org_master' );
-        if ( isset( $_POST['pd_shortname'] ) ) {
-            $short = trim( sanitize_text_field( wp_unslash( $_POST['pd_shortname'] ) ) );
-            if ( $short !== (string) get_user_meta( $user_id, 'pd_shortname', true ) && $short !== '' && tourney_shortname_error( $short, $user_id ) === '' ) {
+        ! empty( $_POST['tourney_org_master'] ) && get_user_meta( $user_id, 'tourney_organizer', true ) !== ''
+            ? update_user_meta( $user_id, 'tourney_org_master', '1' )
+            : delete_user_meta( $user_id, 'tourney_org_master' );
+        if ( isset( $_POST['tourney_shortname'] ) ) {
+            $short = trim( sanitize_text_field( wp_unslash( $_POST['tourney_shortname'] ) ) );
+            if ( $short !== (string) get_user_meta( $user_id, 'tourney_shortname', true ) && $short !== '' && tourney_shortname_error( $short, $user_id ) === '' ) {
                 tourney_user_set_shortname( $user_id, $short );
             }
         }
@@ -709,111 +716,91 @@ if ( TOURNEY_FWS ) {
  * @return string The organization name, or an empty string if not set.
  */
 function tourney_get_user_organizer_field( $user_id ) {
-    return get_user_meta( $user_id, 'organizer', true );
+    return get_user_meta( $user_id, 'tourney_organizer', true );
 }
 
 /**
- * Helper to get the log file path for unmatched purchases.
+ * Normalisiert einen Eintrag eines Kaufs ohne passendes Konto.
  *
- * @return string Absolute file path.
+ * @param array $entry Eintrag mit 'email', 'count', 'price', 'date', 'product_name'.
+ * @return array|null Bereinigter Eintrag oder null ohne E-Mail-Adresse.
  */
-function tourney_get_unmatched_purchases_file() {
-    $upload_dir = wp_upload_dir();
-    $dir = $upload_dir['basedir'];
-    if ( ! file_exists( $dir ) ) {
-        wp_mkdir_p( $dir );
+function tourney_clean_unmatched_purchase( $entry ) {
+    if ( ! is_array( $entry ) || empty( $entry['email'] ) ) {
+        return null;
     }
-    return $dir . '/tourney_unmatched_purchases.log';
+    return array(
+        'email'        => strtolower( sanitize_email( $entry['email'] ) ),
+        'count'        => max( 1, intval( $entry['count'] ?? 1 ) ),
+        'price'        => floatval( $entry['price'] ?? 0 ),
+        'date'         => (string) ( $entry['date'] ?? gmdate( 'YmdHi' ) ),
+        'product_name' => sanitize_text_field( $entry['product_name'] ?? '' ),
+    );
 }
 
 /**
- * Reads all unmatched purchase entries from log file.
+ * Liest alle Käufe ohne passendes Konto (Option tourney_unmatched_purchases, nicht automatisch geladen).
  *
- * @return array Array of unmatched purchase arrays: [ ['email' => ..., 'count' => ..., 'price' => ..., 'date' => ..., 'product_name' => ...], ... ]
+ * @return array Liste von ['email' => …, 'count' => …, 'price' => …, 'date' => …, 'product_name' => …].
  */
 function tourney_get_unmatched_purchases() {
-    $file = tourney_get_unmatched_purchases_file();
-    if ( ! file_exists( $file ) ) {
-        return array();
-    }
-    $content = file_get_contents( $file );
-    if ( empty( $content ) ) {
-        return array();
-    }
-    $lines = explode( "\n", trim( $content ) );
-    $entries = array();
-    foreach ( $lines as $line ) {
-        $line = trim( $line );
-        if ( empty( $line ) ) {
-            continue;
-        }
-        $decoded = json_decode( $line, true );
-        if ( is_array( $decoded ) && ! empty( $decoded['email'] ) ) {
-            $entries[] = array(
-                'email'        => strtolower( sanitize_email( $decoded['email'] ) ),
-                'count'        => isset( $decoded['count'] ) ? max( 1, intval( $decoded['count'] ) ) : 1,
-                'price'        => isset( $decoded['price'] ) ? floatval( $decoded['price'] ) : 0.0,
-                'date'         => isset( $decoded['date'] ) ? (string) $decoded['date'] : gmdate( 'YmdHi' ),
-                'product_name' => isset( $decoded['product_name'] ) ? sanitize_text_field( $decoded['product_name'] ) : '',
-            );
-        }
-    }
-    return $entries;
+    $stored = get_option( 'tourney_unmatched_purchases', array() );
+    return array_values( array_filter( array_map( 'tourney_clean_unmatched_purchase', is_array( $stored ) ? $stored : array() ) ) );
 }
 
 /**
- * Appends an unmatched purchase entry to the log file.
+ * Speichert einen Kauf ohne passendes Konto (Payhip-Webhook mit unbekannter E-Mail-Adresse).
  *
- * @param string $email
- * @param int    $count
- * @param float  $price
- * @param string|null $date
- * @param string $product_name
+ * @param string      $email        E-Mail-Adresse des Käufers.
+ * @param int         $count        Anzahl Turniere.
+ * @param float       $price        Preis.
+ * @param string|null $date         Kaufdatum (JJJJMMTTHHMM), Standard: jetzt.
+ * @param string      $product_name Produktname.
  * @return bool
  */
 function tourney_add_unmatched_purchase( $email, $count, $price = 0.0, $date = null, $product_name = '' ) {
-    $file = tourney_get_unmatched_purchases_file();
-    if ( empty( $date ) ) {
-        $date = gmdate( 'YmdHi' );
-    }
-    $entry = array(
-        'email'        => strtolower( sanitize_email( $email ) ),
-        'count'        => max( 1, intval( $count ) ),
-        'price'        => floatval( $price ),
-        'date'         => (string) $date,
-        'product_name' => sanitize_text_field( $product_name ),
-    );
-    $line = wp_json_encode( $entry ) . "\n";
-    return ( file_put_contents( $file, $line, FILE_APPEND | LOCK_EX ) !== false );
+    $entries   = tourney_get_unmatched_purchases();
+    $entries[] = array( 'email' => $email, 'count' => $count, 'price' => $price, 'date' => $date ?: gmdate( 'YmdHi' ), 'product_name' => $product_name );
+    return tourney_save_unmatched_purchases( $entries );
 }
 
 /**
- * Writes an array of unmatched purchase entries to the log file (overwriting existing content).
+ * Ersetzt die gespeicherten Käufe ohne passendes Konto.
  *
- * @param array $entries
+ * @param array $entries Einträge (siehe tourney_get_unmatched_purchases()).
  * @return bool
  */
 function tourney_save_unmatched_purchases( array $entries ) {
-    $file = tourney_get_unmatched_purchases_file();
-    $content = '';
-    foreach ( $entries as $entry ) {
-        if ( is_array( $entry ) && ! empty( $entry['email'] ) ) {
-            $clean_entry = array(
-                'email'        => strtolower( sanitize_email( $entry['email'] ) ),
-                'count'        => max( 1, intval( $entry['count'] ) ),
-                'price'        => floatval( $entry['price'] ),
-                'date'         => (string) ( $entry['date'] ?? gmdate( 'YmdHi' ) ),
-                'product_name' => sanitize_text_field( $entry['product_name'] ?? '' ),
-            );
-            $content .= wp_json_encode( $clean_entry ) . "\n";
+    $clean = array_values( array_filter( array_map( 'tourney_clean_unmatched_purchase', $entries ) ) );
+    update_option( 'tourney_unmatched_purchases', $clean, false );
+    return true;
+}
+
+/**
+ * Migration 1.3.0: übernimmt die frühere, öffentlich erreichbare Protokolldatei
+ * (uploads/tourney_unmatched_purchases.log, eine JSON-Zeile je Kauf) in die Option und löscht die Datei.
+ *
+ * @return void
+ */
+function tourney_migrate_unmatched_purchases_file() {
+    $file = trailingslashit( wp_upload_dir()['basedir'] ) . 'tourney_unmatched_purchases.log';
+    if ( ! file_exists( $file ) ) {
+        return;
+    }
+    $entries = tourney_get_unmatched_purchases();
+    foreach ( preg_split( '/\R/', (string) file_get_contents( $file ) ) as $line ) {
+        $decoded = json_decode( trim( $line ), true );
+        if ( is_array( $decoded ) ) {
+            $entries[] = $decoded;
         }
     }
-    return ( file_put_contents( $file, $content, LOCK_EX ) !== false );
+    tourney_save_unmatched_purchases( $entries );
+    wp_delete_file( $file );
 }
 
 /**
  * Schritt 2: Automatische Zuweisung bei Neuregistrierung (user_register Hook)
- * Checks log file for matching purchases when a new user registers and assigns them.
+ * Checks the stored unmatched purchases when a new user registers and assigns them.
  *
  * @param int $user_id The ID of the newly registered user.
  */
@@ -843,8 +830,8 @@ function tourney_assign_unmatched_purchases_on_register( $user_id ) {
 
     if ( $assigned_count > 0 ) {
         tourney_save_unmatched_purchases( $remaining_entries );
-        update_user_meta( $user_id, 'payhip_kauf_status', 'aktiv' );
-        update_user_meta( $user_id, 'payhip_last_purchase_date', current_time( 'mysql' ) );
+        update_user_meta( $user_id, 'tourney_payhip_kauf_status', 'aktiv' );
+        update_user_meta( $user_id, 'tourney_payhip_last_purchase_date', current_time( 'mysql' ) );
     }
 }
 if ( TOURNEY_FWS ) {

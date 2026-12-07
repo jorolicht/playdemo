@@ -39,8 +39,8 @@ test.describe('UseCase 47: Rechte eines Turnier-Admins begrenzen', () => {
   test.beforeAll(() => {
     uid = wp(`user create ${LOGIN} ${EMAIL} --role=tourney_admin --user_pass=${PW} --porcelain`);
     created.push(uid);
-    wp(`user meta update ${uid} pd_status active`);
-    wp(`user meta update ${uid} organizer "${ORG}"`);
+    wp(`user meta update ${uid} tourney_status active`);
+    wp(`user meta update ${uid} tourney_organizer "${ORG}"`);
   });
 
   test.afterAll(() => {
@@ -50,7 +50,7 @@ test.describe('UseCase 47: Rechte eines Turnier-Admins begrenzen', () => {
   test('TC-ORG-01 [🌐]: Turnier-Admin kann den Organizer im Profil nicht ändern; wp-admin leitet auf die Startseite', async ({ page }) => {
     // Speichern des Profils als Turnier-Admin (wie wp-admin/profile.php) mit fremdem Verein
     wp(`eval 'wp_set_current_user(${uid}); $_POST["organizer"] = "Fremder Verein"; tourney_save_custom_user_profile_fields(${uid});'`);
-    expect(wp(`user meta get ${uid} organizer`)).toBe(ORG);
+    expect(wp(`user meta get ${uid} tourney_organizer`)).toBe(ORG);
 
     await login(page);
     await page.goto('/wp-admin/profile.php');

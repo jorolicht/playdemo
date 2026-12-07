@@ -11,7 +11,7 @@
  *    iss/aud/exp/nonce/email_verified, sucht bzw. verknüpft bzw. legt das Konto an, meldet an und leitet auf die
  *    Startseite (Erfolg) bzw. auf returnUrl?tourney_google=<Fehlercode> weiter.
  *
- * Konten: zuerst über user_meta pd_google_sub; sonst über die von Google bestätigte E-Mail-Adresse (Verknüpfung);
+ * Konten: zuerst über user_meta tourney_google_sub; sonst über die von Google bestätigte E-Mail-Adresse (Verknüpfung);
  * sonst neues Konto mit Rolle tourney_admin (Kontingent 0), Status active, mit automatisch vergebenem Kurznamen. Ältere Veranstalter-Konten, die noch nicht freigeschaltet sind (organizer_pending), bleiben gesperrt.
  *
  * Konfiguration: Umgebungsvariablen WP_GOOGLE_CLIENT_ID und WP_GOOGLE_CLIENT_SECRET (Docker .env). In der Google Cloud
@@ -182,9 +182,9 @@ function tourney_google_claims($code, $verifier) {
 function tourney_google_user($claims) {
     $sub   = (string) $claims['sub'];
     $email = sanitize_email($claims['email'] ?? '');
-    $found = get_users(['meta_key' => 'pd_google_sub', 'meta_value' => $sub, 'number' => 1]);
+    $found = get_users(['meta_key' => 'tourney_google_sub', 'meta_value' => $sub, 'number' => 1]);
     $user  = $found ? $found[0] : ($email ? get_user_by('email', $email) : false);
-    $known = $user ? (string) get_user_meta($user->ID, 'pd_google_sub', true) : '';
+    $known = $user ? (string) get_user_meta($user->ID, 'tourney_google_sub', true) : '';
     if ($known !== '' && $known !== $sub) {
         return 'failed';   // Konto ist bereits mit einem anderen Google-Konto verknüpft
     }
@@ -211,19 +211,19 @@ function tourney_google_user($claims) {
         if (is_wp_error($uid)) {
             return 'failed';
         }
-        update_user_meta($uid, 'pd_status', 'active');
+        update_user_meta($uid, 'tourney_status', 'active');
         tourney_user_assign_shortname($uid);   // neutraler Code als Adresse der Turniere ohne Verein
         $user = get_user_by('id', $uid);
     }
 
     // E-Mail-Adresse ist von Google bestätigt: offene Bestätigung erledigt
-    $status = get_user_meta($user->ID, 'pd_status', true);
+    $status = get_user_meta($user->ID, 'tourney_status', true);
     if ($status === 'email_pending') {
-        delete_user_meta($user->ID, 'pd_verify_hash');
+        delete_user_meta($user->ID, 'tourney_verify_hash');
         $status = 'active';
-        update_user_meta($user->ID, 'pd_status', $status);
+        update_user_meta($user->ID, 'tourney_status', $status);
     }
-    update_user_meta($user->ID, 'pd_google_sub', $sub);
+    update_user_meta($user->ID, 'tourney_google_sub', $sub);
     return $status === 'organizer_pending' ? 'pending' : $user;
 }
 
@@ -259,7 +259,7 @@ function tourney_google_callback(WP_REST_Request $request) {
     if (is_string($user)) {
         $fail($user);
     }
-    delete_user_meta($user->ID, 'pd_login_fails_count');
+    delete_user_meta($user->ID, 'tourney_login_fails_count');
     wp_set_current_user($user->ID);
     wp_set_auth_cookie($user->ID, true);
     tourney_google_redirect(home_url('/'));

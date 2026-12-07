@@ -35,7 +35,7 @@ test.describe('UseCase 44: Eigener Passwort-Reset', () => {
 
   test.beforeAll(() => {
     uid = execSync(`${WP} user create ${LOGIN} ${EMAIL} --user_pass=${OLD_PW} --role=subscriber --porcelain`).toString().trim();
-    execSync(`${WP} user meta update ${uid} pd_status active`);
+    execSync(`${WP} user meta update ${uid} tourney_status active`);
   });
 
   test.afterAll(() => {

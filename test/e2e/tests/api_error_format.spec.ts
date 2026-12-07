@@ -13,7 +13,7 @@ function resetLoginFailures(): void {
   const wp = 'docker exec wp-cli-instance wp --path=/var/www/html --allow-root';
   try {
     const rows: { name: string }[] = JSON.parse(
-      execSync(`${wp} transient list --search='pd_login_*' --fields=name --format=json`).toString() || '[]');
+      execSync(`${wp} transient list --search='tourney_login_*' --fields=name --format=json`).toString() || '[]');
     for (const { name } of rows) execSync(`${wp} transient delete ${name}`);
   } catch { /* ohne lokale Docker-Umgebung nicht möglich */ }
 }

@@ -117,9 +117,9 @@ test.describe('UseCase 45: Anmeldung mit Google', () => {
     const id = userId(email);
     expect(id).not.toBe('');
     expect(wp(`user get ${id} --field=roles`)).toBe('tourney_admin');
-    expect(wp(`user meta get ${id} pd_shortname`)).toMatch(/^t-[a-hj-km-np-z2-9]{8}$/);   // automatisch vergebener Kurzname
-    expect(wp(`user meta get ${id} pd_status`)).toBe('active');
-    expect(wp(`user meta get ${id} pd_google_sub`)).toBe(`sub-new-${stamp}`);
+    expect(wp(`user meta get ${id} tourney_shortname`)).toMatch(/^t-[a-hj-km-np-z2-9]{8}$/);   // automatisch vergebener Kurzname
+    expect(wp(`user meta get ${id} tourney_status`)).toBe('active');
+    expect(wp(`user meta get ${id} tourney_google_sub`)).toBe(`sub-new-${stamp}`);
     expect(wp(`user meta get ${id} first_name`)).toBe('Greta');
 
     // gleiche Kennung, geänderte Google-Adresse: dasselbe Konto, kein neues
@@ -134,13 +134,13 @@ test.describe('UseCase 45: Anmeldung mit Google', () => {
     const email = `gexist_${stamp}@example.com`;
     created.push(email);
     const id = wp(`user create gexist${stamp} ${email} --role=subscriber --porcelain`);
-    wp(`user meta update ${id} pd_status email_pending`);
+    wp(`user meta update ${id} tourney_status email_pending`);
 
     await fakeGoogle(page, { sub: `sub-exist-${stamp}`, email });
     await googleLogin(page);
     expect(await isLoggedIn(page)).toBe(true);
-    expect(wp(`user meta get ${id} pd_status`)).toBe('active');
-    expect(wp(`user meta get ${id} pd_google_sub`)).toBe(`sub-exist-${stamp}`);
+    expect(wp(`user meta get ${id} tourney_status`)).toBe('active');
+    expect(wp(`user meta get ${id} tourney_google_sub`)).toBe(`sub-exist-${stamp}`);
 
     // anderes Google-Konto mit derselben Adresse: abgewiesen
     await page.context().clearCookies();
@@ -154,7 +154,7 @@ test.describe('UseCase 45: Anmeldung mit Google', () => {
     const email = `gorg_${stamp}@example.com`;
     created.push(email);
     const id = wp(`user create gorg${stamp} ${email} --role=tourney_admin --porcelain`);
-    wp(`user meta update ${id} pd_status organizer_pending`);
+    wp(`user meta update ${id} tourney_status organizer_pending`);
     await fakeGoogle(page, { sub: `sub-org-${stamp}`, email });
     await googleLogin(page);
     await expect(page.locator('#LoginErrorAlert')).toContainText('noch nicht vom Administrator freigeschaltet');

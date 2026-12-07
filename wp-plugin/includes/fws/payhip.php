@@ -140,9 +140,9 @@ function handle_payhip_webhook( WP_REST_Request $request ) {
     // 4. Search WordPress user by email address
     $user = get_user_by( 'email', $email );
     if ( ! $user ) {
-        // Schritt 1: Erfassung im Payhip-Webhook bei unbekannter E-Mail in wp-content/uploads/tourney_unmatched_purchases.log
+        // Schritt 1: Erfassung im Payhip-Webhook bei unbekannter E-Mail in der Option tourney_unmatched_purchases
         tourney_add_unmatched_purchase( $email, $tourneys_to_add, $price, date( 'YmdHi' ), $product_name );
-        return new WP_REST_Response( 'User nicht gefunden. Kauf in tourney_unmatched_purchases.log gespeichert.', 200 );
+        return new WP_REST_Response( 'User nicht gefunden. Kauf gespeichert (Option tourney_unmatched_purchases).', 200 );
     }
 
     // 5. Kauf beim Verein (Mitglied bzw. Vereins-Admin) oder beim eigenen Konto gutschreiben
@@ -153,8 +153,8 @@ function handle_payhip_webhook( WP_REST_Request $request ) {
         $user->set_role( 'tourney_admin' );
     }
 
-    update_user_meta( $user->ID, 'payhip_kauf_status', 'aktiv' );
-    update_user_meta( $user->ID, 'payhip_last_purchase_date', current_time( 'mysql' ) );
+    update_user_meta( $user->ID, 'tourney_payhip_kauf_status', 'aktiv' );
+    update_user_meta( $user->ID, 'tourney_payhip_last_purchase_date', current_time( 'mysql' ) );
 
     return new WP_REST_Response( 'User erfolgreich aktualisiert', 200 );
 }

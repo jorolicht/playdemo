@@ -32,7 +32,7 @@ test.describe('Nutzungsstatistik', () => {
   test.beforeEach(async ({ browserName }) => {
     test.skip(browserName !== 'chromium', 'Zähler in gemeinsamer Datenbank');
     // Rate-Limit-Transients zurücksetzen (alle Tests laufen von derselben IP-Adresse)
-    execSync(`${WP} eval 'global $wpdb; $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE \\"_transient%pd_stats_ip_%\\"");'`);
+    execSync(`${WP} eval 'global $wpdb; $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE \\"_transient%tourney_stats_ip_%\\"");'`);
   });
 
   test('TC-STAT-01 [🌐]: Homepage-Aufruf zählt einmal pro Browsersitzung', async ({ browser }) => {

@@ -55,7 +55,7 @@ add_action('rest_api_init', function () {
         'methods' => 'POST',
         'callback' => 'tourney_update_meta_data',
         'permission_callback' => function (WP_REST_Request $request) {
-            return tourney_user_can_edit_post(ApiHelper::getPostId($request));
+            return tourney_user_can_edit_post(Tourney_Api_Helper::getPostId($request));
         }
     ]);
 
@@ -64,7 +64,7 @@ add_action('rest_api_init', function () {
         'methods' => 'DELETE',
         'callback' => 'tourney_api_delete',
         'permission_callback' => function (WP_REST_Request $request) {
-            return tourney_user_can_edit_post(ApiHelper::getPostId($request));
+            return tourney_user_can_edit_post(Tourney_Api_Helper::getPostId($request));
         }
     ]);
 
@@ -73,7 +73,7 @@ add_action('rest_api_init', function () {
         'methods' => 'POST',
         'callback' => 'tourney_api_convert_to_page',
         'permission_callback' => function (WP_REST_Request $request) {
-            return tourney_user_can_edit_post(ApiHelper::getPostId($request));
+            return tourney_user_can_edit_post(Tourney_Api_Helper::getPostId($request));
         }
     ]);
 
@@ -97,14 +97,14 @@ add_action('rest_api_init', function () {
  * Wandelt ein Turnier (CPT 'tourney') in eine normale Seite ('page') um.
  */
 function tourney_api_convert_to_page(WP_REST_Request $request) {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
     if (!$post_id) {
-        return ApiHelper::error("missing_param", "Post ID or Slug missing", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or Slug missing", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
     $post = get_post($post_id);
     if (!$post || $post->post_type !== 'tourney') {
-        return ApiHelper::error("invalid_type", __( 'Post does not exist or is not a tournament', 'tourney' ), "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("invalid_type", __( 'Post does not exist or is not a tournament', 'turnierservice' ), "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
     // Post in eine Seite umwandeln und aus der Turnier-Hierarchie lösen
@@ -115,7 +115,7 @@ function tourney_api_convert_to_page(WP_REST_Request $request) {
     ]);
 
     if (is_wp_error($result)) {
-        return ApiHelper::error("update_failed", $result->get_error_message(), "", "", HttpStatus::INTERNAL_SERVER_ERROR);
+        return Tourney_Api_Helper::error("update_failed", $result->get_error_message(), "", "", Tourney_Http_Status::INTERNAL_SERVER_ERROR);
     }
 
     return [
@@ -134,17 +134,17 @@ function tourney_api_convert_to_page(WP_REST_Request $request) {
 function tourney_clear_post_meta($post_id) {
     $keys = ['basic', 'basic_ts', 'startDate', 'endDate', 'ident', 'category', 'organizer', 'clicktt', 'aci', 'clubs', 'clubs_ts', 'players', 'players_ts'];
     foreach ($keys as $k) {
-        delete_post_meta($post_id, $k);
+        delete_post_meta($post_id, tourney_meta_key($k));
     }
     for ($i = 1; $i <= 64; $i++) {
         $ck = sprintf('competition%02d', $i);
-        delete_post_meta($post_id, $ck);
-        delete_post_meta($post_id, "_{$ck}_ts");
+        delete_post_meta($post_id, tourney_meta_key($ck));
+        delete_post_meta($post_id, tourney_meta_key("_{$ck}_ts"));
     }
     for ($i = 1; $i <= 128; $i++) {
         $sk = sprintf('stage%03d', $i);
-        delete_post_meta($post_id, $sk);
-        delete_post_meta($post_id, "_{$sk}_ts");
+        delete_post_meta($post_id, tourney_meta_key($sk));
+        delete_post_meta($post_id, tourney_meta_key("_{$sk}_ts"));
     }
 }
 
@@ -152,13 +152,13 @@ function tourney_clear_post_meta($post_id) {
  * Löscht ein Turnier unwiderruflich (oder entfernt die Turnierdaten aus der Seite im pure-Modus).
  */
 function tourney_api_delete(WP_REST_Request $request) {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
     if (!$post_id) {
-        return ApiHelper::error("missing_param", "Post ID or Slug missing", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or Slug missing", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
     if (!tourney_has_tourney($post_id)) {
-        return ApiHelper::error("invalid_type", "Post is not a tournament", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("invalid_type", "Post is not a tournament", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
     // Eingebettetes Plugin: Turnierdaten aus der Seite entfernen, Seite selbst bleibt erhalten
@@ -171,7 +171,7 @@ function tourney_api_delete(WP_REST_Request $request) {
     $result = wp_delete_post($post_id, true);
 
     if (!$result) {
-        return ApiHelper::error("delete_failed", __( 'Could not delete the tournament', 'tourney' ), "", "", HttpStatus::INTERNAL_SERVER_ERROR);
+        return Tourney_Api_Helper::error("delete_failed", __( 'Could not delete the tournament', 'turnierservice' ), "", "", Tourney_Http_Status::INTERNAL_SERVER_ERROR);
     }
 
     return ['success' => true];
@@ -181,7 +181,7 @@ function tourney_api_delete(WP_REST_Request $request) {
  * Hilfsfunktion zum Abrufen des Organisators mit Fallback.
  */
 function tourney_get_organizer_fallback($post_id) {
-    $organizer = get_post_meta($post_id, 'organizer', true);
+    $organizer = get_post_meta($post_id, 'tourney_organizer', true);
     if (!empty($organizer)) {
         return $organizer;
     }
@@ -190,7 +190,7 @@ function tourney_get_organizer_fallback($post_id) {
     if (!$post) return '';
     
     $author_id = $post->post_author;
-    $user_org = get_user_meta($author_id, 'organizer', true);
+    $user_org = get_user_meta($author_id, 'tourney_organizer', true);
     if (!empty($user_org)) {
         return $user_org;
     }
@@ -207,18 +207,18 @@ function tourney_get_organizer_fallback($post_id) {
  * Gibt die speziellen Meta-Felder zurück.
  */
 function tourney_get_meta_data(WP_REST_Request $request) {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
     if (!$post_id) {
-        return ApiHelper::error("missing_param", "Post ID or Slug missing", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or Slug missing", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
     
     return [
-        'startDate' => get_post_meta($post_id, 'startDate', true),
-        'endDate'   => get_post_meta($post_id, 'endDate', true),
-        'ident'     => get_post_meta($post_id, 'ident', true),
-        'category'  => get_post_meta($post_id, 'category', true),
+        'startDate' => get_post_meta($post_id, 'tourney_startDate', true),
+        'endDate'   => get_post_meta($post_id, 'tourney_endDate', true),
+        'ident'     => get_post_meta($post_id, 'tourney_ident', true),
+        'category'  => get_post_meta($post_id, 'tourney_category', true),
         'organizer' => tourney_get_organizer_fallback($post_id),
-        'clicktt'   => get_post_meta($post_id, 'clicktt', true),
+        'clicktt'   => get_post_meta($post_id, 'tourney_clicktt', true),
     ];
 }
 
@@ -226,19 +226,19 @@ function tourney_get_meta_data(WP_REST_Request $request) {
  * Aktualisiert die speziellen Meta-Felder.
  */
 function tourney_update_meta_data(WP_REST_Request $request) {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
     if (!$post_id) {
-        return ApiHelper::error("missing_param", "Post ID or Slug missing", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or Slug missing", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
     $params = $request->get_json_params();
     
-    if (isset($params['startDate'])) update_post_meta($post_id, 'startDate', intval($params['startDate']));
-    if (isset($params['endDate']))   update_post_meta($post_id, 'endDate',   intval($params['endDate']));
-    if (isset($params['ident']))     update_post_meta($post_id, 'ident',     sanitize_text_field($params['ident']));
-    if (isset($params['category']))  update_post_meta($post_id, 'category',  sanitize_text_field($params['category']));
-    if (isset($params['organizer'])) update_post_meta($post_id, 'organizer', sanitize_text_field($params['organizer']));
-    if (isset($params['clicktt']))   update_post_meta($post_id, 'clicktt',   $params['clicktt']);
+    if (isset($params['startDate'])) update_post_meta($post_id, 'tourney_startDate', intval($params['startDate']));
+    if (isset($params['endDate']))   update_post_meta($post_id, 'tourney_endDate',   intval($params['endDate']));
+    if (isset($params['ident']))     update_post_meta($post_id, 'tourney_ident',     sanitize_text_field($params['ident']));
+    if (isset($params['category']))  update_post_meta($post_id, 'tourney_category',  sanitize_text_field($params['category']));
+    if (isset($params['organizer'])) update_post_meta($post_id, 'tourney_organizer', sanitize_text_field($params['organizer']));
+    if (isset($params['clicktt']))   update_post_meta($post_id, 'tourney_clicktt',   $params['clicktt']);
     
     return ['success' => true];
 }
@@ -283,17 +283,17 @@ function tourney_get_organizers(WP_REST_Request $request) {
  */
 function tourney_get_read(WP_REST_Request $request)
 {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
     $meta = 'basic';
 
     if (!$post_id) {
-        return ApiHelper::error("missing_param", "Post ID or Slug missing", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or Slug missing", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
     $meta_ver = $meta . "_ts";
-    $version = intval(get_post_meta($post_id, $meta_ver, true));
+    $version = intval(get_post_meta($post_id, tourney_meta_key($meta_ver), true));
 
-    $tourney_json = get_post_meta($post_id, $meta, true);
+    $tourney_json = get_post_meta($post_id, tourney_meta_key($meta), true);
     $tourney = $tourney_json ? json_decode($tourney_json, true) : null;
     
     // Migration & Consistency: Ensure wpId and organizer are correct and legacy id is removed
@@ -305,7 +305,7 @@ function tourney_get_read(WP_REST_Request $request)
             $tourney['organizer'] = tourney_get_organizer_fallback($post_id);
         }
         
-        $clicktt_val = get_post_meta($post_id, 'clicktt', true);
+        $clicktt_val = get_post_meta($post_id, 'tourney_clicktt', true);
         $tourney['clicktt'] = !empty($clicktt_val) ? $clicktt_val : ($tourney['clicktt'] ?? '');
         
         $post = get_post($post_id);
@@ -334,37 +334,37 @@ function tourney_get_read(WP_REST_Request $request)
  */
 function tourney_sync_tourney(WP_REST_Request $request)
 {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
     $meta = 'basic';
 
     if (!$post_id) {
-        return ApiHelper::error("missing_param", "Post ID or Slug missing", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or Slug missing", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
     if (!tourney_user_can_edit_post($post_id)) {
-        return ApiHelper::error("auth_required", __( 'You must be logged in to perform this action.', 'tourney' ), "", "tourney_sync_tourney", HttpStatus::UNAUTHORIZED);
+        return Tourney_Api_Helper::error("auth_required", __( 'You must be logged in to perform this action.', 'turnierservice' ), "", "tourney_sync_tourney", Tourney_Http_Status::UNAUTHORIZED);
     }
 
     $body = json_decode((string) $request->get_body(), true);
 
     if (!$body) {
-        return ApiHelper::error("invalid_body", "Invalid JSON", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("invalid_body", "Invalid JSON", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
     $client_ver = intval($body["version"] ?? 0);
     $new_tourney = $body["tourney"] ?? null;
     
     $meta_ver = $meta . "_ts";
-    $stored_ver = intval(get_post_meta($post_id, $meta_ver, true));
+    $stored_ver = intval(get_post_meta($post_id, tourney_meta_key($meta_ver), true));
 
     // 🔒 Optimistic locking Check
     if ($stored_ver !== 0 && $client_ver !== $stored_ver) {
-        return ApiHelper::error(
+        return Tourney_Api_Helper::error(
             "version_mismatch", 
             "Tournament data has been modified by another user.", 
             "Stored Version: $stored_ver, Sent Version: $client_ver", 
             "tourney_sync_tourney", 
-            HttpStatus::CONFLICT
+            Tourney_Http_Status::CONFLICT
         );
     }
 
@@ -375,11 +375,11 @@ function tourney_sync_tourney(WP_REST_Request $request)
     if ($new_tourney) {
         if ($meta === 'basic') {
             if (isset($new_tourney['clicktt'])) {
-                update_post_meta($post_id, 'clicktt', wp_slash($new_tourney['clicktt']));
+                update_post_meta($post_id, 'tourney_clicktt', wp_slash($new_tourney['clicktt']));
                 unset($new_tourney['clicktt']);
             }
         }
-        update_post_meta($post_id, $meta, wp_slash(wp_json_encode($new_tourney, JSON_UNESCAPED_UNICODE)));
+        update_post_meta($post_id, tourney_meta_key($meta), wp_slash(wp_json_encode($new_tourney, JSON_UNESCAPED_UNICODE)));
         
         // Index meta fields for searching if this is the basic meta
         if ($meta === 'basic') {
@@ -393,33 +393,33 @@ function tourney_sync_tourney(WP_REST_Request $request)
 
             // 2. Einzelne Metafelder für Abfragen synchronisieren
             if (isset($new_tourney['startDate'])) {
-                update_post_meta($post_id, 'startDate', intval($new_tourney['startDate']));
+                update_post_meta($post_id, 'tourney_startDate', intval($new_tourney['startDate']));
             }
             if (isset($new_tourney['endDate'])) {
-                update_post_meta($post_id, 'endDate', intval($new_tourney['endDate']));
+                update_post_meta($post_id, 'tourney_endDate', intval($new_tourney['endDate']));
             }
             if (isset($new_tourney['ident'])) {
-                update_post_meta($post_id, 'ident', sanitize_text_field($new_tourney['ident']));
+                update_post_meta($post_id, 'tourney_ident', sanitize_text_field($new_tourney['ident']));
             }
             if (isset($new_tourney['category'])) {
-                update_post_meta($post_id, 'category', sanitize_text_field($new_tourney['category']));
+                update_post_meta($post_id, 'tourney_category', sanitize_text_field($new_tourney['category']));
             }
             if (isset($new_tourney['clicktt'])) {
-                update_post_meta($post_id, 'clicktt', $new_tourney['clicktt']);
+                update_post_meta($post_id, 'tourney_clicktt', $new_tourney['clicktt']);
             }
 
             // Organizer Logik
             $organizer = $new_tourney['organizer'] ?? '';
             if (empty($organizer)) {
                 $author_id = get_post_field('post_author', $post_id);
-                $organizer = get_user_meta($author_id, 'organizer', true);
+                $organizer = get_user_meta($author_id, 'tourney_organizer', true);
             }
-            update_post_meta($post_id, 'organizer', sanitize_text_field($organizer));
+            update_post_meta($post_id, 'tourney_organizer', sanitize_text_field($organizer));
         }
     } else {
-        delete_post_meta($post_id, $meta);
+        delete_post_meta($post_id, tourney_meta_key($meta));
     }
-    update_post_meta($post_id, $meta_ver, $next_ver);
+    update_post_meta($post_id, tourney_meta_key($meta_ver), $next_ver);
 
     return [
         "version" => $next_ver
@@ -435,13 +435,13 @@ function tourney_sync_tourney(WP_REST_Request $request)
  */
 function tourney_api_create(WP_REST_Request $request) {
     if (!current_user_can('edit_posts')) {
-        return ApiHelper::error("auth_required", __( 'You must be logged in to perform this action.', 'tourney' ), "", "tourney_api_create", HttpStatus::UNAUTHORIZED);
+        return Tourney_Api_Helper::error("auth_required", __( 'You must be logged in to perform this action.', 'turnierservice' ), "", "tourney_api_create", Tourney_Http_Status::UNAUTHORIZED);
     }
 
     $body = json_decode($request->get_body(), true);
 
     if (empty($body)) {
-        return ApiHelper::error("missing_payload", __( 'A JSON payload is required.', 'tourney' ), "", "tourney_api_create", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_payload", __( 'A JSON payload is required.', 'turnierservice' ), "", "tourney_api_create", Tourney_Http_Status::BAD_REQUEST);
     }
 
     $tourney_name = $body['name'] ?? '';
@@ -449,26 +449,26 @@ function tourney_api_create(WP_REST_Request $request) {
     $ident        = $body['ident'] ?? '';
 
     if (empty($tourney_name) || empty($start_date)) {
-        return ApiHelper::error("missing_params", __( 'Name and start date are required.', 'tourney' ), "", "tourney_api_create", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_params", __( 'Name and start date are required.', 'turnierservice' ), "", "tourney_api_create", Tourney_Http_Status::BAD_REQUEST);
     }
 
     $current_user = wp_get_current_user();
     $username = ($current_user && $current_user->exists()) ? $current_user->user_login : '';
-    $organizer = ($current_user && $current_user->exists()) ? get_user_meta($current_user->ID, 'organizer', true) : '';
+    $organizer = ($current_user && $current_user->exists()) ? get_user_meta($current_user->ID, 'tourney_organizer', true) : '';
 
     // Prüfen, ob im 'pure'-Modus direkt in eine bestehende Seite gespeichert werden soll
     $target_page_id = intval($request->get_param('pageId'));
     // Embed-Plugin: Turniere nur in der Seite mit dem Shortcode (kein Kontingent, keine Vereinsordner)
     if (!TOURNEY_FWS && $target_page_id <= 0) {
-        return ApiHelper::error("missing_params", __( 'The target page is missing.', 'tourney' ), "", "tourney_api_create", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_params", __( 'The target page is missing.', 'turnierservice' ), "", "tourney_api_create", Tourney_Http_Status::BAD_REQUEST);
     }
     if ($target_page_id > 0) {
         $existing_page = get_post($target_page_id);
         if (!$existing_page) {
-            return ApiHelper::error("post_not_found", __( 'Target page not found.', 'tourney' ), "", "tourney_api_create", HttpStatus::NOT_FOUND);
+            return Tourney_Api_Helper::error("post_not_found", __( 'Target page not found.', 'turnierservice' ), "", "tourney_api_create", Tourney_Http_Status::NOT_FOUND);
         }
         if (!tourney_user_can_edit_post($target_page_id)) {
-            return ApiHelper::error("forbidden", __( 'No write permission for the target page.', 'tourney' ), "", "tourney_api_create", HttpStatus::FORBIDDEN);
+            return Tourney_Api_Helper::error("forbidden", __( 'No write permission for the target page.', 'turnierservice' ), "", "tourney_api_create", Tourney_Http_Status::FORBIDDEN);
         }
 
         // Die Seite behält ihren Typ (und damit Adresse, Startseite, Menüeinträge); das Turnier steht in ihren
@@ -508,12 +508,12 @@ function tourney_api_create(WP_REST_Request $request) {
         // Website) ohne Kontingent, dafür eingeschränkt (includes/fws/demo.php)
         $is_demo = defined('TOURNEY_FWS') && TOURNEY_FWS && $request->get_param('demo') === '1' && function_exists('tourney_demo_mark');
         $limit_reached = !$is_demo && !tourney_user_can_create_tourney($current_user);
-        $limit_error = ApiHelper::error(
+        $limit_error = Tourney_Api_Helper::error(
             "tourney_limit_reached",
-            __( 'No tournament quota available: buy quota or have it unlocked by your club.', 'tourney' ),
+            __( 'No tournament quota available: buy quota or have it unlocked by your club.', 'turnierservice' ),
             "",
             "tourney_api_create",
-            HttpStatus::FORBIDDEN
+            Tourney_Http_Status::FORBIDDEN
         );
         if ($limit_reached && !$overwrite) {
             return $limit_error;
@@ -558,13 +558,13 @@ function tourney_api_create(WP_REST_Request $request) {
         ]);
 
         if (!empty($existing_posts) && !$overwrite) {
-            return ApiHelper::error("tourney_already_exists", __( 'A tournament with this name already exists.', 'tourney' ), "", "tourney_api_create", HttpStatus::CONFLICT);
+            return Tourney_Api_Helper::error("tourney_already_exists", __( 'A tournament with this name already exists.', 'turnierservice' ), "", "tourney_api_create", Tourney_Http_Status::CONFLICT);
         }
 
         if (!empty($existing_posts)) {
             $result_id = $existing_posts[0]->ID;
             if (!tourney_user_can_edit_post($result_id)) {
-                return ApiHelper::error("forbidden", __( 'No write permission for the existing tournament.', 'tourney' ), "", "tourney_api_create", HttpStatus::FORBIDDEN);
+                return Tourney_Api_Helper::error("forbidden", __( 'No write permission for the existing tournament.', 'turnierservice' ), "", "tourney_api_create", Tourney_Http_Status::FORBIDDEN);
             }
             // Bestehende Turnier-Metadaten bereinigen und Titel aktualisieren
             tourney_clear_post_meta($result_id);
@@ -595,7 +595,7 @@ function tourney_api_create(WP_REST_Request $request) {
             $action = 'created';
 
             if (is_wp_error($result_id)) {
-                return ApiHelper::error("db_error", $result_id->get_error_message(), "", "tourney_api_create_tourney", HttpStatus::INTERNAL_SERVER_ERROR);
+                return Tourney_Api_Helper::error("db_error", $result_id->get_error_message(), "", "tourney_api_create_tourney", Tourney_Http_Status::INTERNAL_SERVER_ERROR);
             }
 
             // Full hierarchical slug for the response and stored basic meta
@@ -611,36 +611,36 @@ function tourney_api_create(WP_REST_Request $request) {
     $body['slug'] = $full_slug;
 
     // Speichere den gesamten Payload als initialen Stand in 'basic'
-    update_post_meta($result_id, 'basic', wp_slash(wp_json_encode($body, JSON_UNESCAPED_UNICODE)));
+    update_post_meta($result_id, 'tourney_basic', wp_slash(wp_json_encode($body, JSON_UNESCAPED_UNICODE)));
     
     // Index meta fields for searching
-    update_post_meta($result_id, 'startDate', intval($start_date));
+    update_post_meta($result_id, 'tourney_startDate', intval($start_date));
     // Veranstalter (Anzeige): wie eingegeben, sonst Verein, Kurzname bzw. Benutzername
     $org_meta = trim((string) ($body['organizer'] ?? ''));
     if ($org_meta === '' && $current_user && $current_user->exists()) {
         $org_meta = tourney_user_parent_name($current_user);
     }
-    update_post_meta($result_id, 'organizer', sanitize_text_field($org_meta));
+    update_post_meta($result_id, 'tourney_organizer', sanitize_text_field($org_meta));
     if (isset($body['endDate'])) {
-        update_post_meta($result_id, 'endDate', intval($body['endDate']));
+        update_post_meta($result_id, 'tourney_endDate', intval($body['endDate']));
     }
     if (isset($body['category'])) {
-        update_post_meta($result_id, 'category', sanitize_text_field($body['category']));
+        update_post_meta($result_id, 'tourney_category', sanitize_text_field($body['category']));
     }
 
     // Initialisiere Version auf 1, falls neu
     if ($action === 'created') {
-        update_post_meta($result_id, 'basic_ts', 1);
+        update_post_meta($result_id, 'tourney_basic_ts', 1);
     }
 
     // Setze ident Metafield
     if (!empty($ident)) {
-        update_post_meta($result_id, 'ident', $ident);
+        update_post_meta($result_id, 'tourney_ident', $ident);
     }
 
     // Setze clicktt Metafield
     if (isset($body['clicktt'])) {
-        update_post_meta($result_id, 'clicktt', $body['clicktt']);
+        update_post_meta($result_id, 'tourney_clicktt', $body['clicktt']);
     }
 
     return [
@@ -651,7 +651,7 @@ function tourney_api_create(WP_REST_Request $request) {
         'username' => $username,
         'organizer'=> $organizer,
         'slug'     => $full_slug,
-        'version'  => intval(get_post_meta($result_id, 'basic_ts', true))
+        'version'  => intval(get_post_meta($result_id, 'tourney_basic_ts', true))
     ];
 }
 
@@ -671,10 +671,11 @@ function tourney_api_search(WP_REST_Request $request) {
         'perm'           => 'readable', // private Turniere nur für Autor bzw. Benutzer mit read_private_posts
         'posts_per_page' => -1, // Wir holen alle und filtern/limitieren in PHP für maximale Kompatibilität
         'post_parent__not_in' => [0],
+        'has_password'   => false, // passwortgeschützte Turniere nicht in der öffentlichen Suche
         'orderby'        => 'date',
         'order'          => 'DESC',
         // Demo-Turniere nicht in der Suche (includes/fws/demo.php)
-        'meta_query'     => [['key' => '_demo', 'compare' => 'NOT EXISTS']],
+        'meta_query'     => [['key' => '_tourney_demo', 'compare' => 'NOT EXISTS']],
     ];
 
     if (!empty($q)) {
@@ -686,10 +687,10 @@ function tourney_api_search(WP_REST_Request $request) {
 
     $results = [];
     foreach ($posts as $post) {
-        $start_date = get_post_meta($post->ID, 'startDate', true);
+        $start_date = get_post_meta($post->ID, 'tourney_startDate', true);
         $org_meta   = tourney_get_organizer_fallback($post->ID);
         
-        $basic_json = get_post_meta($post->ID, 'basic', true);
+        $basic_json = get_post_meta($post->ID, 'tourney_basic', true);
         $basic = $basic_json ? json_decode($basic_json, true) : null;
         
         // Fallbacks für Altdaten aus dem JSON
@@ -770,12 +771,12 @@ function tourney_api_search(WP_REST_Request $request) {
  */
 function tourney_read_aci(WP_REST_Request $request)
 {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
     if (!$post_id) {
-        return ApiHelper::error("missing_param", "Post ID or Slug missing", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or Slug missing", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
     
-    $aci_json = get_post_meta($post_id, 'aci', true);
+    $aci_json = get_post_meta($post_id, 'tourney_aci', true);
     if (!$aci_json || !is_string($aci_json) || trim($aci_json) === '') {
         $aci_json = '{}';
     }
@@ -806,15 +807,15 @@ function tourney_read_aci(WP_REST_Request $request)
  */
 function tourney_save_aci(WP_REST_Request $request)
 {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
     if (!$post_id) {
-        return ApiHelper::error("missing_param", "Post ID or Slug missing", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or Slug missing", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
     
     $body = $request->get_body();
     $aci = json_decode($body, true);
     if (json_last_error() !== JSON_ERROR_NONE) {
-        return ApiHelper::error("invalid_json", "Invalid JSON payload", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("invalid_json", "Invalid JSON payload", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
     // logoUrl ergibt sich aus dem Logo-Anhang (tourney_logo_url) und wird nicht gespeichert
     if (is_array($aci)) {
@@ -828,6 +829,6 @@ function tourney_save_aci(WP_REST_Request $request)
         }
     }
     
-    update_post_meta($post_id, 'aci', wp_slash(json_encode($aci, JSON_UNESCAPED_UNICODE)));
+    update_post_meta($post_id, 'tourney_aci', wp_slash(json_encode($aci, JSON_UNESCAPED_UNICODE)));
     return new WP_REST_Response(array('success' => true), 200);
 }

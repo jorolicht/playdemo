@@ -1,17 +1,16 @@
 <?php
 /**
- * Plugin Name: Tourney
+ * Plugin Name: TurnierService Tournament Manager
  * Plugin URI: https://turnier-service.info/en/plugin/
  * Description: Tournament management for table tennis and other sports: tournaments, competitions, players and clubs.
  * Version: 1.5.44
- * Requires at least: 6.0
+ * Requires at least: 6.5
  * Requires PHP: 8.2
  * Author: Robert Lichtenegger
  * Author URI: https://turnier-service.info
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: tourney
- * Domain Path: /languages
+ * Text Domain: turnierservice
  */
 
 if (!defined('ABSPATH')) {
@@ -20,7 +19,7 @@ if (!defined('ABSPATH')) {
 
 // SemVer MAJOR.MINOR.PATCH Versionskonstanten
 define('TOURNEY_VERSION', '1.5.44');
-define('TOURNEY_DB_VERSION', '1.2.0');
+define('TOURNEY_DB_VERSION', '1.3.0');
 
 // Define Plugin-Path
 define('TOURNEY_PLUGIN_PATH', plugin_dir_path(__FILE__));
@@ -36,17 +35,19 @@ if (!defined('TOURNEY_FWS')) {
 }
 
 /**
- * Lädt die mitgelieferten Übersetzungen (languages/tourney-<locale>.mo).
+ * Lädt die mitgelieferten Übersetzungen (languages/turnierservice-<locale>.mo), nur auf der Website (TOURNEY_FWS).
  *
- * Quelltexte sind englisch; Sprachpakete von translate.wordpress.org (WP_LANG_DIR) haben Vorrang.
+ * Quelltexte sind englisch; das Embed-Plugin bekommt Sprachpakete von translate.wordpress.org (WP_LANG_DIR).
  *
  * @return void
  */
 function tourney_load_textdomain() {
-    // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- mitgelieferte Übersetzungen, solange kein Sprachpaket existiert
-    load_plugin_textdomain('tourney', false, dirname(plugin_basename(__FILE__)) . '/languages');
+    // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- nur Website: mitgelieferte Übersetzungen (das Embed-Plugin bekommt sie von translate.wordpress.org)
+    load_plugin_textdomain('turnierservice', false, dirname(plugin_basename(__FILE__)) . '/languages');
 }
-add_action('init', 'tourney_load_textdomain');
+if ( TOURNEY_FWS ) {
+    add_action('init', 'tourney_load_textdomain');
+}
 
 /**
  * Plugin activation hook.
@@ -96,11 +97,49 @@ add_action('plugins_loaded', 'tourney_check_version');
  * @return void
  */
 function tourney_upgrade_db($from_version, $to_version) {
+    if (version_compare($from_version, '1.3.0', '<')) {
+        tourney_migrate_meta_prefix();
+        tourney_migrate_unmatched_purchases_file();
+    }
     if (defined('WP_DEBUG') && WP_DEBUG) {
         error_log(sprintf('Tourney DB upgraded from %s to %s', $from_version, $to_version)); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- nur mit WP_DEBUG
     }
 }
 
+/**
+ * Migration 1.3.0: Meta-Namen bekommen das Präfix tourney_ (bzw. _tourney_ für versteckte Meta), siehe tourney_meta_key().
+ *
+ * - Post-Meta nur an Turnieren: Beiträge vom Typ `tourney` (Website) und Seiten mit Turnierdaten (Meta `basic`,
+ *   Embed-Plugin); gleichnamige Meta anderer Plugins an anderen Beiträgen bleiben unberührt.
+ * - Benutzer-Meta der Website (Veranstalter, Kontingent, Payhip) nur bei TOURNEY_FWS; die Meta mit dem früheren Präfix
+ *   pd_ (Kurzname, Status, Passkeys …) überall.
+ * Daten werden nur umbenannt, nicht gelöscht.
+ *
+ * @return void
+ */
+function tourney_migrate_meta_prefix() {
+    global $wpdb;
+    // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- einmalige Umbenennung von Meta-Schlüsseln, dafür gibt es keine WordPress-Funktion
+    $ids = array_unique(array_map('intval', array_merge(
+        $wpdb->get_col("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'tourney'"),
+        $wpdb->get_col("SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key = 'basic'")
+    )));
+    $names = '^(basic|basic_ts|clubs|clubs_ts|players|players_ts|announcements|aci|clicktt|organizer|category|startDate|endDate|ident|club_license_until|club_profile|competition[0-9]{2}|stage[0-9]{3})$';
+    $hidden = '^_(counter_decremented|credit_expires|credit_owner|demo|demo_expires|demo_locked|demo_setup_until|has_results|competition[0-9]{2}_ts|stage[0-9]{3}_ts)$';
+    foreach (array_chunk($ids, 500) as $chunk) {
+        $placeholders = implode(',', array_fill(0, count($chunk), '%d'));
+        // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Platzhalter %d je ID, Werte über prepare()
+        $wpdb->query($wpdb->prepare("UPDATE {$wpdb->postmeta} SET meta_key = CONCAT('tourney_', meta_key) WHERE post_id IN ($placeholders) AND meta_key REGEXP %s", array_merge($chunk, [$names])));
+        $wpdb->query($wpdb->prepare("UPDATE {$wpdb->postmeta} SET meta_key = CONCAT('_tourney_', SUBSTRING(meta_key, 2)) WHERE post_id IN ($placeholders) AND meta_key REGEXP %s", array_merge($chunk, [$hidden])));
+        // phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
+    }
+    $wpdb->query("UPDATE {$wpdb->usermeta} SET meta_key = CONCAT('tourney_', SUBSTRING(meta_key, 4)) WHERE meta_key LIKE 'pd\\_%'");
+    if (TOURNEY_FWS) {
+        $wpdb->query("UPDATE {$wpdb->usermeta} SET meta_key = CONCAT('tourney_', meta_key) WHERE meta_key IN ('organizer', 'user_profile', 'UserProfile', 'payhip_kauf_status', 'payhip_last_purchase_date')");
+    }
+    // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+    wp_cache_flush();
+}
 
 // Update-sichere mehrsprachige Dialoge für WP-Members.
 add_filter( 'wpmem_default_msgs', 'tourney_multilingual_registration_msgs' );
@@ -200,9 +239,6 @@ function tourney_render($atts) {
         'page' => '',      // optional page parameter for more specific views (login, register, verify)
     ), $atts ) : array( 'page' => '' );
 
-    $jsPath  = plugin_dir_path(__FILE__) . 'js/main.js';
-    $jsVer   = file_exists($jsPath) ? filemtime($jsPath) : TOURNEY_VERSION;
-    $jsUrl   = plugins_url('js/main.js', __FILE__) . '?v=' . $jsVer;
     $dataUrl = plugins_url('data/', __FILE__);
     $imgUrl  = plugins_url('img/', __FILE__);
     $playUrl = get_option('tourney_server_url', get_option('tourney_url', ''));
@@ -296,6 +332,8 @@ function tourney_render($atts) {
         data-lang="' . esc_attr($pageLang) . '"
         data-canedit="' . ($canEdit ? '1' : '0') . '"
         data-loginurl="' . esc_url($loginUrl) . '"
+        data-loglevel="' . esc_attr($logLevel) . '"
+        data-tourney="' . esc_attr($tourney) . '"
     ></span>';   
    
     $output .= '<span id="Main_NavbarId"></span>';
@@ -311,17 +349,12 @@ function tourney_render($atts) {
     } else {
         $homeHtml = (TOURNEY_FWS && $isHome && $tourney === '' && empty($atts['page'])) ? tourney_home_static_html() : '';
     }
-    $output .= $homeHtml !== '' ? $homeHtml : '      <div class="d-flex mt-5 justify-content-center"><span>Wird geladen...</span></div>';
+    $output .= $homeHtml !== '' ? $homeHtml : '      <div class="d-flex mt-5 justify-content-center"><span>' . esc_html__( 'Loading…', 'turnierservice' ) . '</span></div>';
     $output .= '   </div>';
     $output .= '   <span id="Main_FooterId"></span>';
     $output .= '</div>';
     $output .= '<span id="Footer_ConsoleClickId" data-command=""></span>';
     $output .= '<span id="Main_DynContentId"></span>';
-    $output .= '<script type="module">';
-
-    $output .= 'import { startApp } from "' . esc_url($jsUrl) . '";';
-    $output .= 'startApp("' . esc_attr(TOURNEY_VERSION) . '", "' . esc_attr($logLevel) . '", "' . esc_attr($tourney) . '");';
-    $output .= '</script>';
     $output .= '</div>';
 
     return $output;
@@ -363,6 +396,17 @@ add_filter('the_content', 'tourney_unautop_shortcode', 12);
 
 
 /**
+ * Nutzt die aktuelle Seite das leere Template der Website (TOURNEY_FWS, alle Frontend-Seiten außer der Statistik
+ * mit [tourney_stats])?
+ *
+ * @return bool
+ */
+function tourney_uses_blank_template() {
+    $post = is_singular() ? get_queried_object() : null;
+    return TOURNEY_FWS && ! ( $post instanceof WP_Post && has_shortcode( $post->post_content, 'tourney_stats' ) );
+}
+
+/**
  * 2. Das leere Template erzwingen, bei Full Web Site (TOURNEY_FWS = true) für alle Frontend-Seiten:
  *    es erscheinen keine WordPress-Header/-Footer, nur die vom Scala.js-Client erzeugten.
  *    Eingebettet (TOURNEY_FWS = false) bleiben Theme-Header und -Footer erhalten.
@@ -372,8 +416,7 @@ add_filter('the_content', 'tourney_unautop_shortcode', 12);
  * @return string Unverändertes Template im eingebetteten Betrieb bzw. auf der Statistik-Seite.
  */
 function tourney_force_blank_template( $template ) {
-    $post = is_singular() ? get_queried_object() : null;
-    if ( TOURNEY_FWS && !( $post instanceof WP_Post && has_shortcode( $post->post_content, 'tourney_stats' ) ) ) {
+    if ( tourney_uses_blank_template() ) {
         tourney_render_direct_blank_page();
         exit;
     }
@@ -458,7 +501,7 @@ function tourney_disable_xmlrpc() {
     if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
         status_header( 403 );
         header( 'Content-Type: text/plain; charset=utf-8' );
-        esc_html_e( 'XML-RPC is disabled.', 'tourney' );
+        esc_html_e( 'XML-RPC is disabled.', 'turnierservice' );
         exit;
     }
 }
@@ -478,26 +521,6 @@ function tourney_render_direct_blank_page() {
         // Lädt Header-Metas und CSS-Dateien
         wp_head(); 
         ?>
-        <style>
-            /* Nur das Fenster scrollt: overflow-x nur auf html (auf body würde body zum eigenen Scrollbereich und mit
-               der Admin-Leiste entstünden zwei senkrechte Scrollbalken), keine feste Höhe für html/body */
-            html {
-                margin: 0;
-                padding: 0;
-                overflow-x: hidden;
-            }
-            body {
-                margin: 0;
-                padding: 0;
-            }
-            /* App (Navbar, Kontextleiste, Inhalt, Footer) füllt genau das Fenster abzüglich der WordPress-Admin-Leiste;
-               der Inhalt nimmt den Rest, der Footer steht bei kurzen Seiten am unteren Fensterrand */
-            .tourney-spa-root {
-                display: flex;
-                flex-direction: column;
-                min-height: calc(100vh - var(--wp-admin--admin-bar--height, 0px));
-            }
-        </style>
     </head>
     <body <?php body_class(); ?>>
         <?php 
@@ -559,7 +582,7 @@ function tourney_enqueue_scripts_styles() {
         $style_css_path = TOURNEY_PLUGIN_PATH . 'css/style.css';
         $style_ver      = file_exists($style_css_path) ? filemtime($style_css_path) : TOURNEY_VERSION;
         wp_enqueue_style(
-            'mein-plugin-basis-style',
+            'tourney-base',
             plugin_dir_url( __FILE__ ) . 'css/style.css',
             array(),
             $style_ver
@@ -572,12 +595,12 @@ function tourney_enqueue_scripts_styles() {
     // damit Bootstrap Reboot nicht Schrift und Links von Theme-Header und -Footer ändert
     $scoped = ! TOURNEY_FWS && file_exists( TOURNEY_PLUGIN_PATH . 'css/bootstrap.scoped.css' );
     if ( $scoped ) {
-        wp_enqueue_style( 'bootstrap', plugin_dir_url( __FILE__ ) . 'css/bootstrap.scoped.css', array(), '5.3.3-' . filemtime( TOURNEY_PLUGIN_PATH . 'css/bootstrap.scoped.css' ) );
+        wp_enqueue_style( 'tourney-bootstrap', plugin_dir_url( __FILE__ ) . 'css/bootstrap.scoped.css', array(), '5.3.9-' . filemtime( TOURNEY_PLUGIN_PATH . 'css/bootstrap.scoped.css' ) );
     } else {
-        wp_enqueue_style( 'bootstrap', $lib . 'bootstrap/bootstrap.min.css', array(), '5.3.3' );
+        wp_enqueue_style( 'tourney-bootstrap', $lib . 'bootstrap/bootstrap.min.css', array(), '5.3.9' );
     }
-    wp_enqueue_style( 'bootstrap-icons', $lib . 'bootstrap-icons/bootstrap-icons.min.css', array(), '1.11.3' );
-    wp_enqueue_script( 'bootstrap', $lib . 'bootstrap/bootstrap.bundle.min.js', array(), '5.3.3', false );
+    wp_enqueue_style( 'tourney-bootstrap-icons', $lib . 'bootstrap-icons/bootstrap-icons.min.css', array(), '1.11.3' );
+    wp_enqueue_script( 'tourney-bootstrap', $lib . 'bootstrap/bootstrap.bundle.min.js', array(), '5.3.9', false );
     // Payhip: kein Script (es lädt auf jeder Seite ein iframe mit Cookies); die Kaufbuttons sind einfache Links
 
     // Tourney-Haupt-Stylesheet mit Cache-Busting
@@ -585,6 +608,37 @@ function tourney_enqueue_scripts_styles() {
     $main_css_path = TOURNEY_PLUGIN_PATH . $main_file;
     $main_ver      = file_exists($main_css_path) ? filemtime($main_css_path) : TOURNEY_VERSION;
     wp_enqueue_style( 'tourney_style', plugin_dir_url(__FILE__) . $main_file, array(), $main_ver);
+
+    // Leeres Template der Website: App füllt das Fenster (Inline-CSS zum Stylesheet der App)
+    if ( tourney_uses_blank_template() ) {
+        wp_add_inline_style( 'tourney_style', '    /* Nur das Fenster scrollt: overflow-x nur auf html (auf body würde body zum eigenen Scrollbereich und mit
+       der Admin-Leiste entstünden zwei senkrechte Scrollbalken), keine feste Höhe für html/body */
+    html {
+        margin: 0;
+        padding: 0;
+        overflow-x: hidden;
+    }
+    body {
+        margin: 0;
+        padding: 0;
+    }
+    /* App (Navbar, Kontextleiste, Inhalt, Footer) füllt genau das Fenster abzüglich der WordPress-Admin-Leiste;
+       der Inhalt nimmt den Rest, der Footer steht bei kurzen Seiten am unteren Fensterrand */
+    .tourney-spa-root {
+        display: flex;
+        flex-direction: column;
+        min-height: calc(100vh - var(--wp-admin--admin-bar--height, 0px));
+    }' );
+    }
+
+    // Scala.js-Client (ES-Modul) und Startmodul, das ihn mit den data-Attributen von #Main_ParamId startet; nur wo
+    // [tourney] ausgegeben wird (Website: leeres Template, Embed-Plugin: Seite mit dem Shortcode, siehe oben)
+    if ( TOURNEY_FWS && ! tourney_uses_blank_template() ) {
+        return;
+    }
+    $js_path = TOURNEY_PLUGIN_PATH . 'js/main.js';
+    wp_register_script_module( 'tourney-main', plugins_url( 'js/main.js', __FILE__ ), array(), file_exists( $js_path ) ? (string) filemtime( $js_path ) : TOURNEY_VERSION );
+    wp_enqueue_script_module( 'tourney-start', plugins_url( 'includes/start.js', __FILE__ ), array( 'tourney-main' ), TOURNEY_VERSION );
 }
 add_action('wp_enqueue_scripts', 'tourney_enqueue_scripts_styles');
 

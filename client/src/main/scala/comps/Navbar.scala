@@ -164,7 +164,9 @@ object Navbar extends BaseComp with base.JsWrapper with services.ComWrapper:
     ajaxPost[String, Map[String, String]]("/wp-json/tourney/v1/auth/logout", List(), "", host = Global.homeUrl).map { res =>
       res match {
         case Right(m) => m.get("nonce").foreach(n => Global.wpNonce = n)
-        case _ => // ignore
+        case Left(_)  =>
+          // Nonce abgelaufen (Seite lange offen): Abmeldung über WordPress selbst (mit Rückfrage)
+          org.scalajs.dom.window.location.href = s"${Global.homeUrl}/wp-login.php?action=logout"
       }
       Global.resetUser
       Global.currentSelection = shared.model.Selection()

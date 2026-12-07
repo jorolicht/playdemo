@@ -113,6 +113,32 @@ add_action('rest_api_init', function () {
 });
 
 /**
+ * Ist die Push-Adresse eine Adresse eines bekannten Push-Dienstes der Browser-Hersteller?
+ *
+ * Nur HTTPS und nur diese Hosts (bzw. ihre Unterdomains), damit der Server beim Versand keine beliebigen Adressen
+ * (z. B. im internen Netz) aufruft: Google (Chrome, Edge auf Android, Opera, Samsung), Mozilla (Firefox), Apple (Safari),
+ * Microsoft (Edge). Erweiterbar mit dem Filter `tourney_push_hosts`.
+ *
+ * @param string $endpoint Push-Adresse des Browsers.
+ * @return bool
+ */
+function tourney_push_endpoint_allowed($endpoint) {
+    $parts = wp_parse_url((string) $endpoint);
+    if (!is_array($parts) || ($parts['scheme'] ?? '') !== 'https' || empty($parts['host']) || isset($parts['port']) || isset($parts['user'])) {
+        return false;
+    }
+    $host  = strtolower($parts['host']);
+    $hosts = apply_filters('tourney_push_hosts', ['fcm.googleapis.com', 'push.services.mozilla.com', 'push.apple.com', 'notify.windows.com']);
+    foreach ((array) $hosts as $allowed) {
+        $allowed = strtolower((string) $allowed);
+        if ($host === $allowed || substr($host, -strlen('.' . $allowed)) === '.' . $allowed) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/**
  * Prüft, ob die Post-ID ein veröffentlichtes Turnier ist.
  *
  * @param int $post_id Post-ID.
@@ -120,7 +146,7 @@ add_action('rest_api_init', function () {
  */
 function tourney_push_is_tourney($post_id) {
     $post = $post_id ? get_post($post_id) : null;
-    return $post && tourney_has_tourney($post->ID) && $post->post_status === 'publish';
+    return $post && tourney_has_tourney($post->ID) && $post->post_status === 'publish' && !post_password_required($post);
 }
 
 /**
@@ -131,7 +157,7 @@ function tourney_push_is_tourney($post_id) {
  */
 function tourney_push_subscribe(WP_REST_Request $request) {
     global $wpdb;
-    $post_id  = ApiHelper::getPostId($request);
+    $post_id  = Tourney_Api_Helper::getPostId($request);
     $body     = json_decode($request->get_body(), true);
     $sub      = is_array($body) && is_array($body['subscription'] ?? null) ? $body['subscription'] : [];
     $endpoint = strval($sub['endpoint'] ?? '');
@@ -139,18 +165,18 @@ function tourney_push_subscribe(WP_REST_Request $request) {
     $auth     = strval($sub['keys']['auth'] ?? '');
     $lang     = ($body['lang'] ?? '') === 'en' ? 'en' : 'de';
     if (!tourney_push_is_tourney($post_id)) {
-        return ApiHelper::error("not_found", "Tourney not found", "", "tourney_push_subscribe", HttpStatus::NOT_FOUND);
+        return Tourney_Api_Helper::error("not_found", "Tourney not found", "", "tourney_push_subscribe", Tourney_Http_Status::NOT_FOUND);
     }
-    if (!wp_http_validate_url($endpoint) || strpos($endpoint, 'https://') !== 0 || strlen($endpoint) > 1000
+    if (!tourney_push_endpoint_allowed($endpoint) || strlen($endpoint) > 1000
         || !preg_match('/^[A-Za-z0-9_-]{20,200}={0,2}$/', $p256dh) || !preg_match('/^[A-Za-z0-9_-]{8,100}={0,2}$/', $auth)) {
-        return ApiHelper::error("invalid_param", "Invalid subscription", "", "tourney_push_subscribe", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("invalid_param", "Invalid subscription", "", "tourney_push_subscribe", Tourney_Http_Status::BAD_REQUEST);
     }
     $table = tourney_push_table();
     // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- eigene Tabelle des Plugins (Name aus $wpdb->prefix), Werte über prepare()
     $count = (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM $table WHERE post_id = %d", $post_id));
     // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
     if ($count >= TOURNEY_PUSH_MAX_PER_TOURNEY) {
-        return ApiHelper::error("limit", "Too many subscriptions", "", "tourney_push_subscribe", 429);
+        return Tourney_Api_Helper::error("limit", "Too many subscriptions", "", "tourney_push_subscribe", 429);
     }
     // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- eigene Tabelle des Plugins (Name aus $wpdb->prefix), Werte über prepare()
     $wpdb->replace($table, [
@@ -169,7 +195,7 @@ function tourney_push_subscribe(WP_REST_Request $request) {
  */
 function tourney_push_unsubscribe(WP_REST_Request $request) {
     global $wpdb;
-    $post_id  = ApiHelper::getPostId($request);
+    $post_id  = Tourney_Api_Helper::getPostId($request);
     $body     = json_decode($request->get_body(), true);
     $endpoint = strval(is_array($body) ? ($body['endpoint'] ?? '') : '');
     if ($post_id && $endpoint !== '') {
@@ -207,6 +233,8 @@ function tourney_push_announcement($post_id, array $entry) {
     // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- eigene Tabelle des Plugins (Name aus $wpdb->prefix), Werte über prepare()
     $subs  = $wpdb->get_results($wpdb->prepare("SELECT id, endpoint, p256dh, auth, lang FROM $table WHERE post_id = %d", $post_id), ARRAY_A);
     // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+    // nur Adressen bekannter Push-Dienste (auch für Anmeldungen aus früheren Versionen)
+    $subs = array_filter((array) $subs, fn($s) => tourney_push_endpoint_allowed($s['endpoint']));
     if (empty($subs)) {
         return ['sent' => 0, 'removed' => 0];
     }

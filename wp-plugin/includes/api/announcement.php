@@ -50,7 +50,7 @@ add_action('rest_api_init', function () {
  * @return array Liste der Durchsagen (neueste zuerst).
  */
 function tourney_announcements_read($post_id) {
-    $list = json_decode(get_post_meta($post_id, 'announcements', true) ?: '[]', true);
+    $list = json_decode(get_post_meta($post_id, 'tourney_announcements', true) ?: '[]', true);
     return is_array($list) ? array_values(array_filter($list, 'is_array')) : [];
 }
 
@@ -66,11 +66,11 @@ function tourney_announcements_change($post_id, callable $change) {
     $lock = 'tourney_announcements_' . $post_id;
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- MySQL-Sperre gegen gleichzeitige Änderungen, nicht cachebar
     if (!$wpdb->get_var($wpdb->prepare("SELECT GET_LOCK(%s, 10)", $lock))) {
-        return ApiHelper::error("busy", "Announcements busy, please retry", "", "tourney_announcements", HttpStatus::CONFLICT);
+        return Tourney_Api_Helper::error("busy", "Announcements busy, please retry", "", "tourney_announcements", Tourney_Http_Status::CONFLICT);
     }
     try {
         $list = array_slice(array_values($change(tourney_announcements_read($post_id))), 0, TOURNEY_ANNOUNCEMENT_MAX);
-        update_post_meta($post_id, 'announcements', wp_slash(wp_json_encode($list, JSON_UNESCAPED_UNICODE)));
+        update_post_meta($post_id, 'tourney_announcements', wp_slash(wp_json_encode($list, JSON_UNESCAPED_UNICODE)));
         return ["announcements" => $list];
     } finally {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- MySQL-Sperre gegen gleichzeitige Änderungen, nicht cachebar
@@ -85,9 +85,9 @@ function tourney_announcements_change($post_id, callable $change) {
  * @return array|WP_REST_Response {"announcements": [...]} oder Fehler.
  */
 function tourney_announcements_get(WP_REST_Request $request) {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
     if (!$post_id) {
-        return ApiHelper::error("missing_param", "Post ID missing", "", "tourney_announcements_get", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID missing", "", "tourney_announcements_get", Tourney_Http_Status::BAD_REQUEST);
     }
     return ["announcements" => tourney_announcements_read($post_id)];
 }
@@ -99,14 +99,14 @@ function tourney_announcements_get(WP_REST_Request $request) {
  * @return array|WP_REST_Response {"announcements": [...]} oder Fehler.
  */
 function tourney_announcements_add(WP_REST_Request $request) {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
     $body    = json_decode($request->get_body(), true);
     $text    = trim(sanitize_text_field(is_array($body) ? strval($body['text'] ?? '') : ''));
     if (!$post_id || $text === '') {
-        return ApiHelper::error("missing_param", "Post ID or text missing", "", "tourney_announcements_add", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or text missing", "", "tourney_announcements_add", Tourney_Http_Status::BAD_REQUEST);
     }
     if (mb_strlen($text) > TOURNEY_ANNOUNCEMENT_MAX_LEN) {
-        return ApiHelper::error("too_long", "Announcement too long", strval(TOURNEY_ANNOUNCEMENT_MAX_LEN), "tourney_announcements_add", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("too_long", "Announcement too long", strval(TOURNEY_ANNOUNCEMENT_MAX_LEN), "tourney_announcements_add", Tourney_Http_Status::BAD_REQUEST);
     }
     $entry  = ["id" => wp_generate_password(8, false, false), "text" => $text, "ts" => wp_date('Y-m-d H:i')];
     $result = tourney_announcements_change($post_id, fn($list) => array_merge([$entry], $list));
@@ -124,10 +124,10 @@ function tourney_announcements_add(WP_REST_Request $request) {
  * @return array|WP_REST_Response {"announcements": [...]} oder Fehler.
  */
 function tourney_announcements_delete(WP_REST_Request $request) {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
     $id      = sanitize_text_field(strval($request->get_param('id') ?? ''));
     if (!$post_id || $id === '') {
-        return ApiHelper::error("missing_param", "Post ID or id missing", "", "tourney_announcements_delete", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or id missing", "", "tourney_announcements_delete", Tourney_Http_Status::BAD_REQUEST);
     }
     return tourney_announcements_change($post_id, fn($list) => array_filter($list, fn($a) => ($a['id'] ?? '') !== $id));
 }

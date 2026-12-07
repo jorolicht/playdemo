@@ -29,10 +29,10 @@ add_action('rest_api_init', function () {
  */
 function tourney_get_competitions(WP_REST_Request $request)
 {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
 
     if (!$post_id) {
-        return ApiHelper::error("missing_param", "Post ID or Slug missing", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or Slug missing", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
     $competitions = [];
@@ -40,7 +40,7 @@ function tourney_get_competitions(WP_REST_Request $request)
     // Wettbewerbe 01–64 auslesen
     for ($i = 1; $i <= 64; $i++) {
         $key = sprintf('competition%02d', $i);
-        $val = get_post_meta($post_id, $key, true);
+        $val = get_post_meta($post_id, tourney_meta_key($key), true);
         if ($val) {
             $comp = json_decode($val, true);
             if ($comp) {
@@ -59,16 +59,16 @@ function tourney_get_competitions(WP_REST_Request $request)
  */
 function tourney_sync_competitions(WP_REST_Request $request)
 {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
 
     if (!$post_id) {
-        return ApiHelper::error("missing_param", "Post ID or Slug missing", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or Slug missing", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
     $body = json_decode($request->get_body(), true);
 
     if (!$body) {
-        return ApiHelper::error("invalid_body", "Invalid JSON", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("invalid_body", "Invalid JSON", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
     $events = $body["events"] ?? [];
@@ -83,18 +83,18 @@ function tourney_sync_competitions(WP_REST_Request $request)
         $key = sprintf('competition%02d', $id);
         $meta_ver = "_{$key}_ts"; // Wir nutzen das Feld für die Version
         
-        $stored_ver = intval(get_post_meta($post_id, $meta_ver, true));
+        $stored_ver = intval(get_post_meta($post_id, tourney_meta_key($meta_ver), true));
         $client_ver = intval($comp["version"] ?? 0);
 
         // Optimistic Locking:
         // Client version must be greater than or equal to stored version to prevent overwriting newer updates.
         if ($client_ver < $stored_ver) {
-            return ApiHelper::error(
+            return Tourney_Api_Helper::error(
                 "version_mismatch", 
                 "Competition $id has been modified by another user.", 
                 "Stored Version: $stored_ver, Sent Version: $client_ver", 
                 "tourney_sync_competitions", 
-                HttpStatus::CONFLICT
+                Tourney_Http_Status::CONFLICT
             );
         }
     }
@@ -112,8 +112,8 @@ function tourney_sync_competitions(WP_REST_Request $request)
         $client_ver = intval($comp["version"]);
         
         // Speichern des Wettbewerbs als JSON
-        update_post_meta($post_id, $key, wp_slash(wp_json_encode($comp, JSON_UNESCAPED_UNICODE)));
-        update_post_meta($post_id, $meta_ver, $client_ver);
+        update_post_meta($post_id, tourney_meta_key($key), wp_slash(wp_json_encode($comp, JSON_UNESCAPED_UNICODE)));
+        update_post_meta($post_id, tourney_meta_key($meta_ver), $client_ver);
     }
 
     return [

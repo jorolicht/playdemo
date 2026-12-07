@@ -34,13 +34,13 @@ function tourney_admin_register_settings() {
 
     add_settings_section(
         'tourney_turnstile',
-        __( 'Cloudflare Turnstile', 'tourney' ),
+        __( 'Cloudflare Turnstile', 'turnierservice' ),
         'tourney_admin_turnstile_section',
         'tourney'
     );
     add_settings_field(
         'tourney_turnstile_key',
-        __( 'Site key', 'tourney' ),
+        __( 'Site key', 'turnierservice' ),
         'tourney_admin_key_field',
         'tourney',
         'tourney_turnstile',
@@ -48,7 +48,7 @@ function tourney_admin_register_settings() {
     );
     add_settings_field(
         'tourney_turnstile_secret',
-        __( 'Secret key', 'tourney' ),
+        __( 'Secret key', 'turnierservice' ),
         'tourney_admin_key_field',
         'tourney',
         'tourney_turnstile',
@@ -73,8 +73,8 @@ function tourney_admin_sanitize_key( $value ) {
  * @return void
  */
 function tourney_admin_turnstile_section() {
-    echo '<p>' . esc_html__( 'Turnstile protects the public player registration against bots. Without keys, a simple arithmetic question is asked instead.', 'tourney' ) . '</p>';
-    echo '<p>' . esc_html__( 'Create a widget and its keys in your Cloudflare account under "Turnstile".', 'tourney' ) . '</p>';
+    echo '<p>' . esc_html__( 'Turnstile protects the public player registration against bots. Without keys, a simple arithmetic question is asked instead.', 'turnierservice' ) . '</p>';
+    echo '<p>' . esc_html__( 'Create a widget and its keys in your Cloudflare account under "Turnstile".', 'turnierservice' ) . '</p>';
 }
 
 /**
@@ -93,7 +93,7 @@ function tourney_admin_key_field( $args ) {
         esc_attr( $value )
     );
     if ( $value === '' && tourney_turnstile( $args['which'] ) !== '' ) {
-        echo '<p class="description">' . esc_html__( 'Currently taken from the plugin "Simple Cloudflare Turnstile" or an environment variable.', 'tourney' ) . '</p>';
+        echo '<p class="description">' . esc_html__( 'Currently taken from the plugin "Simple Cloudflare Turnstile" or an environment variable.', 'turnierservice' ) . '</p>';
     }
 }
 
@@ -104,8 +104,8 @@ function tourney_admin_key_field( $args ) {
  */
 function tourney_admin_menu() {
     add_options_page(
-        __( 'Tourney settings', 'tourney' ),
-        __( 'Tourney', 'tourney' ),
+        __( 'TurnierService settings', 'turnierservice' ),
+        __( 'TurnierService', 'turnierservice' ),
         'manage_options',
         'tourney',
         'tourney_admin_render_page'
@@ -143,7 +143,7 @@ function tourney_admin_render_page() {
  * @return string[] Links mit Einstellungs-Link am Anfang.
  */
 function tourney_admin_action_links( $links ) {
-    array_unshift( $links, '<a href="' . esc_url( admin_url( 'options-general.php?page=tourney' ) ) . '">' . esc_html__( 'Settings', 'tourney' ) . '</a>' );
+    array_unshift( $links, '<a href="' . esc_url( admin_url( 'options-general.php?page=tourney' ) ) . '">' . esc_html__( 'Settings', 'turnierservice' ) . '</a>' );
     return $links;
 }
 add_filter( 'plugin_action_links_' . plugin_basename( TOURNEY_PLUGIN_PATH . 'tourney.php' ), 'tourney_admin_action_links' );

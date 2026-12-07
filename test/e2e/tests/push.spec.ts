@@ -14,13 +14,12 @@ const USER = process.env.WP_ADMIN_USER || '';
 const PASS = process.env.WP_ADMIN_PASSWORD || '';
 
 /**
- * Formal gültige Anmeldung mit einer Push-Adresse ohne Push-Dienst (example.com antwortet mit 405): Die Zustellung
- * scheitert, gilt aber nicht als abgelaufen (das melden Push-Dienste mit 404/410 – im Test nicht nachstellbar).
- * Adressen, die sich nicht auflösen lassen oder intern sind, lehnt WordPress schon bei der Anmeldung ab
- * (wp_http_validate_url).
+ * Formal gültige Anmeldung bei Apples Push-Dienst mit erfundenem Gerät (Apple antwortet mit 400 BadDeviceToken): Die
+ * Zustellung scheitert, gilt aber nicht als abgelaufen (das melden Push-Dienste mit 404/410). Adressen außerhalb der
+ * bekannten Push-Dienste (Google, Mozilla, Apple, Microsoft) lehnt das Plugin schon bei der Anmeldung ab.
  */
 const fakeSub = (n: number) => ({
-  endpoint: `https://example.com/push-test/${n}-${Date.now()}`,
+  endpoint: `https://web.push.apple.com/QGtourneyTestFake${n}x${Date.now()}`,
   keys: { p256dh: 'B' + 'A'.repeat(86), auth: 'a'.repeat(22) },
 });
 
@@ -89,6 +88,9 @@ test.describe('UseCase 40: Push-Benachrichtigungen für Durchsagen', () => {
   test('TC-PUSH-02 [🌐]: Anmelden und Abmelden; ungültige Anmeldungen werden abgelehnt', async () => {
     expect((await api(page, 'POST', `push-subscribe?postId=${postId}`, { subscription: { endpoint: 'http://unsicher.example/x' } })).status).toBe(400);
     expect((await api(page, 'POST', `push-subscribe?postId=${postId}`, { subscription: { ...fakeSub(9), endpoint: 'https://127.0.0.1/intern' } })).status).toBe(400);
+    // nur bekannte Push-Dienste (kein Abruf beliebiger Adressen durch den Server)
+    expect((await api(page, 'POST', `push-subscribe?postId=${postId}`, { subscription: { ...fakeSub(8), endpoint: 'https://example.com/push' } })).status).toBe(400);
+    expect((await api(page, 'POST', `push-subscribe?postId=${postId}`, { subscription: { ...fakeSub(7), endpoint: 'https://fcm.googleapis.com.evil.example/x' } })).status).toBe(400);
     expect((await api(page, 'POST', `push-subscribe?postId=999999999`, { subscription: fakeSub(0) })).status).toBe(404);
     const sub = fakeSub(1);
     const ok = await api(page, 'POST', `push-subscribe?postId=${postId}`, { subscription: sub, lang: 'de' });
@@ -106,7 +108,7 @@ test.describe('UseCase 40: Push-Benachrichtigungen für Durchsagen', () => {
     const res = await api(adminPage, 'POST', `announcements?postId=${postId}`, { text: `Push-Durchsage ${stamp}` });
     expect(res.status).toBe(200);
     expect(res.json.announcements[0].text).toBe(`Push-Durchsage ${stamp}`);
-    // Versand wurde versucht und ist gescheitert (405), die Durchsage ist trotzdem gespeichert, die Anmeldung bleibt
+    // Versand wurde versucht und ist gescheitert (400), die Durchsage ist trotzdem gespeichert, die Anmeldung bleibt
     expect(res.json.push).toEqual({ sent: 0, removed: 0 });
     expect((await api(page, 'POST', `push-unsubscribe?postId=${postId}`, { endpoint: sub.endpoint })).json.subscribed).toBe(false);
   });

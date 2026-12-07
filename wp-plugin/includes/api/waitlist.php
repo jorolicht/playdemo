@@ -43,7 +43,7 @@ function tourney_registration_mail($to, $kind, $post_id, $comp_name, $player, $p
     $en      = $lang === 'en';
     $tourney = html_entity_decode(get_the_title($post_id), ENT_QUOTES, 'UTF-8');
     $url     = get_permalink($post_id);
-    $aci     = json_decode(get_post_meta($post_id, 'aci', true) ?: '{}', true);
+    $aci     = json_decode(get_post_meta($post_id, 'tourney_aci', true) ?: '{}', true);
     $hint    = trim(is_array($aci) && isset($aci['registrationHint']) ? strval($aci['registrationHint'])
         : ($en ? 'Please report to the tournament desk at least 30 minutes before the competition starts to secure your place.'
                : 'Bitte spätestens 30 Min vor Beginn des Wettbewerbs bei der Turnierleitung melden um Teilnahme zu gewährleisten.'));
@@ -93,22 +93,22 @@ function tourney_registration_mail($to, $kind, $post_id, $comp_name, $player, $p
  * @return array|WP_REST_Response ["sent" => Anzahl versendeter Mails] oder Fehler.
  */
 function tourney_waitlist_notify(WP_REST_Request $request) {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
     $body    = json_decode($request->get_body(), true);
     $comp_id = intval(is_array($body) ? ($body['compId'] ?? 0) : 0);
     $ids     = is_array($body['playerIds'] ?? null) ? array_map('intval', $body['playerIds']) : [];
     $lang    = ($body['lang'] ?? '') === 'en' ? 'en' : 'de';
     if (!$post_id || $comp_id < 1 || $comp_id > 64) {
-        return ApiHelper::error("missing_param", "Post ID or competition missing", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or competition missing", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
-    $comp = json_decode(get_post_meta($post_id, sprintf('competition%02d', $comp_id), true) ?: '', true);
+    $comp = json_decode(get_post_meta($post_id, tourney_meta_key(sprintf('competition%02d', $comp_id)), true) ?: '', true);
     if (!is_array($comp)) {
-        return ApiHelper::error("not_found", "Competition not found", "", "tourney_waitlist_notify", HttpStatus::NOT_FOUND);
+        return Tourney_Api_Helper::error("not_found", "Competition not found", "", "tourney_waitlist_notify", Tourney_Http_Status::NOT_FOUND);
     }
     $snos = array_map(fn($p) => $p['id'] ?? '', $comp['pants1Stage'] ?? []);
 
-    $players = json_decode(get_post_meta($post_id, 'players', true) ?: '[]', true) ?: [];
+    $players = json_decode(get_post_meta($post_id, 'tourney_players', true) ?: '[]', true) ?: [];
     $sent = 0;
     foreach ($players as $p) {
         $id = intval($p['id'] ?? 0);

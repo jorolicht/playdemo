@@ -29,10 +29,10 @@ add_action('rest_api_init', function () {
  */
 function tourney_get_stages(WP_REST_Request $request)
 {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
 
     if (!$post_id) {
-        return ApiHelper::error("missing_param", "Post ID or Slug missing", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or Slug missing", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
     $stages = [];
@@ -40,7 +40,7 @@ function tourney_get_stages(WP_REST_Request $request)
     // Stages 001–128 auslesen
     for ($i = 1; $i <= 128; $i++) {
         $key = sprintf('stage%03d', $i);
-        $val = get_post_meta($post_id, $key, true);
+        $val = get_post_meta($post_id, tourney_meta_key($key), true);
         if ($val) {
             $stage = json_decode($val, true);
             if ($stage) {
@@ -64,16 +64,16 @@ function tourney_get_stages(WP_REST_Request $request)
  */
 function tourney_sync_stages(WP_REST_Request $request)
 {
-    $post_id = ApiHelper::getPostId($request);
+    $post_id = Tourney_Api_Helper::getPostId($request);
 
     if (!$post_id) {
-        return ApiHelper::error("missing_param", "Post ID or Slug missing", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_param", "Post ID or Slug missing", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
     $body = json_decode($request->get_body(), true);
 
     if (!$body) {
-        return ApiHelper::error("invalid_body", "Invalid JSON", "", "", HttpStatus::BAD_REQUEST);
+        return Tourney_Api_Helper::error("invalid_body", "Invalid JSON", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
     $events = $body["events"] ?? [];
@@ -90,7 +90,7 @@ function tourney_sync_stages(WP_REST_Request $request)
         $key = sprintf('stage%03d', $id);
         $meta_ver = "_{$key}_ts"; // Wir nutzen das Feld für die Version
 
-        $stored_ver = intval(get_post_meta($post_id, $meta_ver, true));
+        $stored_ver = intval(get_post_meta($post_id, tourney_meta_key($meta_ver), true));
         $client_ver = intval($stage["version"] ?? 0);
 
         // Optimistic Locking:
@@ -100,12 +100,12 @@ function tourney_sync_stages(WP_REST_Request $request)
             ? $stored_ver !== intval($bases[(string)$id])
             : $client_ver < $stored_ver;
         if ($conflict) {
-            return ApiHelper::error(
+            return Tourney_Api_Helper::error(
                 "version_mismatch", 
                 "Stage $id has been modified by another user.", 
                 "Stored Version: $stored_ver, Sent Version: $client_ver", 
                 "tourney_sync_stages", 
-                HttpStatus::CONFLICT
+                Tourney_Http_Status::CONFLICT
             );
         }
     }
@@ -123,13 +123,13 @@ function tourney_sync_stages(WP_REST_Request $request)
         $client_ver = intval($stage["version"]);
         
         // Speichern der Stage als JSON
-        update_post_meta($post_id, $key, wp_slash(wp_json_encode($stage, JSON_UNESCAPED_UNICODE)));
-        update_post_meta($post_id, $meta_ver, $client_ver);
+        update_post_meta($post_id, tourney_meta_key($key), wp_slash(wp_json_encode($stage, JSON_UNESCAPED_UNICODE)));
+        update_post_meta($post_id, tourney_meta_key($meta_ver), $client_ver);
     }
 
     // Erstes Ergebnis vermerken: Turniere mit Ergebnis geben beim Löschen kein Guthaben zurück (cpt.php)
-    if (!get_post_meta($post_id, '_has_results', true) && tourney_stages_have_results($events)) {
-        update_post_meta($post_id, '_has_results', 1);
+    if (!get_post_meta($post_id, '_tourney_has_results', true) && tourney_stages_have_results($events)) {
+        update_post_meta($post_id, '_tourney_has_results', 1);
     }
 
     // Änderungsprotokoll (Ergebnisse), siehe includes/api/changelog.php

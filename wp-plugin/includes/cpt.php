@@ -59,7 +59,7 @@ function tourney_register_custom_meta_fields() {
     foreach ( $meta_fields as $key => $description ) {
 
         // Hauptfeld
-        register_post_meta( 'tourney', $key, array(
+        register_post_meta( 'tourney', tourney_meta_key($key), array(
             'show_in_rest'      => true,
             'single'            => true,
             'type'              => 'string',
@@ -71,7 +71,7 @@ function tourney_register_custom_meta_fields() {
         ) );
 
         // Shadow Timestamp Feld
-        register_post_meta( 'tourney', "_{$key}_ts", array(
+        register_post_meta( 'tourney', tourney_meta_key("_{$key}_ts"), array(
             'show_in_rest'      => true,
             'single'            => true,
             'type'              => 'integer',
@@ -103,11 +103,11 @@ add_action('rest_api_init', function () {
             $target_type = $request->get_param('target_type');
 
             if (!$post_id && !$slug) {
-                return ApiHelper::error("missing_params", "post_id oder slug fehlt", "", "", HttpStatus::BAD_REQUEST);
+                return Tourney_Api_Helper::error("missing_params", "post_id oder slug fehlt", "", "", Tourney_Http_Status::BAD_REQUEST);
             }
 
             if (!$target_type) {
-                return ApiHelper::error("missing_params", "target_type fehlt", "", "", HttpStatus::BAD_REQUEST);
+                return Tourney_Api_Helper::error("missing_params", "target_type fehlt", "", "", Tourney_Http_Status::BAD_REQUEST);
             }
 
             // Find post by slug if no ID provided
@@ -125,17 +125,17 @@ add_action('rest_api_init', function () {
             }
 
             if (!$post_id) {
-                return ApiHelper::error("not_found", __( 'Post not found (invalid ID or slug)', 'tourney' ), "", "", HttpStatus::NOT_FOUND);
+                return Tourney_Api_Helper::error("not_found", __( 'Post not found (invalid ID or slug)', 'turnierservice' ), "", "", Tourney_Http_Status::NOT_FOUND);
             }
 
             if (!tourney_user_can_edit_post($post_id)) {
-                return ApiHelper::error("forbidden", "Keine Schreibrechte auf den Post", "", "", HttpStatus::FORBIDDEN);
+                return Tourney_Api_Helper::error("forbidden", "Keine Schreibrechte auf den Post", "", "", Tourney_Http_Status::FORBIDDEN);
             }
 
             $post = get_post($post_id);
 
             if (!$post) {
-                return ApiHelper::error("not_found", __( 'Post not found', 'tourney' ), "", "", HttpStatus::NOT_FOUND);
+                return Tourney_Api_Helper::error("not_found", __( 'Post not found', 'turnierservice' ), "", "", Tourney_Http_Status::NOT_FOUND);
             }
 
             // Update
@@ -170,7 +170,7 @@ add_action('rest_api_init', function () {
             return null;
         },
         'schema' => [
-            'description' => __('Polylang translations IDs mapping.', 'tourney'),
+            'description' => __('Polylang translations IDs mapping.', 'turnierservice'),
             'type'        => 'object',
         ],
     ]);
@@ -204,8 +204,8 @@ function tourney_check_author_creation_limit( $data, $postarr ) {
         // Kontingent bzw. Lizenz des Inhabers (Verein bei Mitgliedern, sonst der Benutzer)
         if ( ! tourney_user_can_create_tourney( $user ) ) {
             wp_die(
-                esc_html__( 'You have no tournaments left (available = 0). Please buy more tournaments on the pricing page.', 'tourney' ),
-                esc_html__( 'Tournament cannot be created', 'tourney' ),
+                esc_html__( 'You have no tournaments left (available = 0). Please buy more tournaments on the pricing page.', 'turnierservice' ),
+                esc_html__( 'Tournament cannot be created', 'turnierservice' ),
                 array( 'response' => 403, 'back_link' => true )
             );
         }
@@ -233,7 +233,7 @@ function tourney_decrement_author_creation_counter( $post_id, $post, $update ) {
         return;
     }
 
-    if ( get_post_meta( $post_id, '_counter_decremented', true ) || ! empty( $GLOBALS['tourney_demo_insert'] ) ) {
+    if ( get_post_meta( $post_id, '_tourney_counter_decremented', true ) || ! empty( $GLOBALS['tourney_demo_insert'] ) ) {
         return;   // bereits gebucht bzw. Demo-Turnier (kein Kontingent)
     }
 
@@ -254,9 +254,9 @@ function tourney_decrement_author_creation_counter( $post_id, $post, $update ) {
     if ( ! $is_admin_or_editor && ! tourney_owner_license_valid( $owner ) ) {
         $expires = tourney_owner_reserve_tournament( $owner );
         if ( $expires !== false ) {
-            update_post_meta( $post_id, '_counter_decremented', 1 );
-            update_post_meta( $post_id, '_credit_expires', $expires );
-            update_post_meta( $post_id, '_credit_owner', tourney_owner_key( $owner ) );
+            update_post_meta( $post_id, '_tourney_counter_decremented', 1 );
+            update_post_meta( $post_id, '_tourney_credit_expires', $expires );
+            update_post_meta( $post_id, '_tourney_credit_owner', tourney_owner_key( $owner ) );
         }
     }
 }
@@ -269,16 +269,16 @@ function tourney_decrement_author_creation_counter( $post_id, $post, $update ) {
  * @return void
  */
 function tourney_refund_unused_tourney( $post_id ) {
-    if ( get_post_type( $post_id ) !== 'tourney' || ! get_post_meta( $post_id, '_counter_decremented', true )
-         || get_post_meta( $post_id, '_has_results', true ) ) {
+    if ( get_post_type( $post_id ) !== 'tourney' || ! get_post_meta( $post_id, '_tourney_counter_decremented', true )
+         || get_post_meta( $post_id, '_tourney_has_results', true ) ) {
         return;
     }
     $author_id = (int) get_post_field( 'post_author', $post_id );
-    $owner     = tourney_owner_from_key( (string) get_post_meta( $post_id, '_credit_owner', true ), $author_id );
+    $owner     = tourney_owner_from_key( (string) get_post_meta( $post_id, '_tourney_credit_owner', true ), $author_id );
     if ( $owner['id'] > 0 ) {
-        tourney_owner_refund_tournament( $owner, (string) get_post_meta( $post_id, '_credit_expires', true ) );
+        tourney_owner_refund_tournament( $owner, (string) get_post_meta( $post_id, '_tourney_credit_expires', true ) );
     }
-    delete_post_meta( $post_id, '_counter_decremented' );
+    delete_post_meta( $post_id, '_tourney_counter_decremented' );
 }
 if ( TOURNEY_FWS ) {
     add_action( 'before_delete_post', 'tourney_refund_unused_tourney' );

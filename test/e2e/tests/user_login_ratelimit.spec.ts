@@ -3,7 +3,7 @@ import { LoginPage } from '../pages/LoginPage';
 import { execSync } from 'child_process';
 
 /**
- * Setzt Fehllogin-Zähler und IP-Sperre (Transients pd_login_*) in WordPress zurück.
+ * Setzt Fehllogin-Zähler und IP-Sperre (Transients tourney_login_*) in WordPress zurück.
  * Sonst verlangt der Server nach 3 Fehlversuchen derselben IP 15 Minuten lang ein Captcha,
  * und parallel laufende Login-Tests (z. B. TC-REG-02) schlagen fehl.
  */
@@ -11,7 +11,7 @@ function resetLoginFailures(): void {
   const wp = 'docker exec wp-cli-instance wp --path=/var/www/html --allow-root';
   try {
     const rows: { name: string }[] = JSON.parse(
-      execSync(`${wp} transient list --search='pd_login_*' --fields=name --format=json`).toString() || '[]');
+      execSync(`${wp} transient list --search='tourney_login_*' --fields=name --format=json`).toString() || '[]');
     for (const { name } of rows) execSync(`${wp} transient delete ${name}`);
   } catch (e) {
     // Ohne lokale Docker-Umgebung (z. B. Test gegen entfernten Server) nicht möglich

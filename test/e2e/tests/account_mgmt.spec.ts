@@ -9,7 +9,7 @@ import { MailcatcherHelper } from '../helpers/MailcatcherHelper';
  * UseCase 48: Kontoverwaltung mit Vereinen (doc/AccountMgmt.md, wp-plugin/includes/organizer.php).
  *
  * - Jedes Konto ist Turnier-Admin mit Kontingent 0; ohne Kontingent erscheint ein Hinweis statt eines Fehlers.
- * - Vereins-Admin (pd_org_master) nimmt Turnier-Admins ohne Verein auf und entfernt eigene Mitglieder; das eigene
+ * - Vereins-Admin (tourney_org_master) nimmt Turnier-Admins ohne Verein auf und entfernt eigene Mitglieder; das eigene
  *   Kontingent geht beim Beitritt auf den Verein über, Turniere werden beim Verein gebucht.
  * - Käufe (Payhip) gehen an den Verein bzw. das eigene Konto; Spielerkonten werden dabei Turnier-Admin.
  * - Kurzname (mind. 8 Zeichen, eindeutig) ist die Adresse der Turniere ohne Verein; nach dem Google-Login wird er beim
@@ -47,15 +47,15 @@ function mkUser(name: string, o: { role?: string; shortname?: string; club?: str
   const email = `${login}@example.com`;
   const id = wp(`user create ${login} ${email} --role=${o.role ?? 'tourney_admin'} --user_pass=${PW} --porcelain`);
   users.push(id);
-  wp(`user meta update ${id} pd_status active`);
+  wp(`user meta update ${id} tourney_status active`);
   if (o.avail) php(`tourney_user_profile_add_purchase(${id}, ${o.avail}, 0);`);
   if (o.shortname) {
     php(`tourney_user_set_shortname(${id}, "${o.shortname}");`);
     clubs.push(o.shortname);   // Seite des Veranstalters (Titel = Kurzname) samt Turnieren in afterAll löschen
   }
   if (o.club) php(`tourney_user_set_club(${id}, "${o.club}");`);
-  if (o.master) wp(`user meta update ${id} pd_org_master 1`);
-  if (o.needsShortname) wp(`user meta update ${id} pd_needs_shortname 1`);
+  if (o.master) wp(`user meta update ${id} tourney_org_master 1`);
+  if (o.needsShortname) wp(`user meta update ${id} tourney_needs_shortname 1`);
   return { id, login, email };
 }
 
@@ -165,7 +165,7 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     const add = await m.post('org/member', { email: b.email, action: 'add' });
     expect(add.status()).toBe(200);
     expect((await add.json()).members.map((x: any) => x.email)).toContain(b.email);
-    expect(wp(`user meta get ${b.id} organizer`)).toBe(CLUB);
+    expect(wp(`user meta get ${b.id} tourney_organizer`)).toBe(CLUB);
     expect(clubAvail(CLUB)).toBe(2);
     expect(ownAvail(b)).toBe(0);
     const mail = await MailcatcherHelper.waitForMessage(b.email, 15000);   // Benachrichtigung mit Hinweis auf das Kontingent
@@ -181,7 +181,7 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     const created = await cr.json();
     expect(created.slug).toContain(`/am-verein-${stamp}/`);
     expect(clubAvail(CLUB)).toBe(1);
-    expect(wp(`post meta get ${created.pageId} _credit_owner`)).toMatch(/^club:\d+$/);
+    expect(wp(`post meta get ${created.pageId} _tourney_credit_owner`)).toMatch(/^club:\d+$/);
 
     // Vereins-Admin darf das Turnier des Mitglieds bearbeiten, ein fremder Verein nicht
     expect((await m.post(`meta-data?postId=${created.pageId}`, { ident: 'AM' })).status()).toBe(200);
@@ -238,7 +238,7 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     const a = await api(g, baseURL!);
     const cr = await a.create(`AM Google ${stamp}`);
     expect(cr.status()).toBe(200);
-    const short = wp(`user meta get ${g.id} pd_shortname`);
+    const short = wp(`user meta get ${g.id} tourney_shortname`);
     expect(short).toMatch(/^t-[a-hj-km-np-z2-9]{8}$/);
     expect((await cr.json()).slug).toContain(`/${short}/`);
     expect((await a.post('auth/shortname', { name: `amanders${stamp}` })).status()).toBe(404);   // kein Endpunkt mehr
@@ -254,11 +254,11 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
   test('TC-AM-06 [🌐]: Umbenennen eines Vereins: Mitglieder und Turniere umgestellt, alte Adresse leitet weiter', async ({ request }) => {
     const mem = mkUser('ren', { club: CLUB2, avail: 0 });
     php(`tourney_club_update_profile(tourney_club_post("${CLUB2}")->ID, ["available" => 1]);`);
-    const tid = php(`wp_set_current_user(${mem.id}); $p = wp_insert_post(["post_title"=>"AM Rename","post_name"=>"am-rename-${stamp}","post_parent"=>tourney_club_post("${CLUB2}")->ID,"post_type"=>"tourney","post_status"=>"publish","post_content"=>"[tourney]"]); update_post_meta($p, "organizer", "${CLUB2}"); echo $p;`);
+    const tid = php(`wp_set_current_user(${mem.id}); $p = wp_insert_post(["post_title"=>"AM Rename","post_name"=>"am-rename-${stamp}","post_parent"=>tourney_club_post("${CLUB2}")->ID,"post_type"=>"tourney","post_status"=>"publish","post_content"=>"[tourney]"]); update_post_meta($p, "tourney_organizer", "${CLUB2}"); echo $p;`);
     const NEW = `AM Neu ${stamp}`;
     expect(php(`var_export(tourney_rename_club(tourney_club_post("${CLUB2}")->ID, "${NEW}"));`)).toBe('true');
-    expect(wp(`user meta get ${mem.id} organizer`)).toBe(NEW);
-    expect(wp(`post meta get ${tid} organizer`)).toBe(NEW);
+    expect(wp(`user meta get ${mem.id} tourney_organizer`)).toBe(NEW);
+    expect(wp(`post meta get ${tid} tourney_organizer`)).toBe(NEW);
     const r = await request.get(`/tourney/am-andere-${stamp}/am-rename-${stamp}/`, { maxRedirects: 0 });
     expect(r.status()).toBe(301);
     expect(r.headers()['location']).toContain(`/tourney/am-neu-${stamp}/am-rename-${stamp}/`);
@@ -266,7 +266,7 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
   });
 
   test('TC-AM-07 [🌐]: Vereinslizenz verhindert die Archivierung von Vereinsturnieren', async () => {
-    const tid = php(`$c = tourney_club_post("${CLUB}"); $p = wp_insert_post(["post_title"=>"AM Archiv","post_name"=>"am-archiv-${stamp}","post_parent"=>$c->ID,"post_type"=>"tourney","post_status"=>"publish","post_date"=>"2020-01-01 10:00:00"]); update_post_meta($p, "endDate", 20200101); echo $p;`);
+    const tid = php(`$c = tourney_club_post("${CLUB}"); $p = wp_insert_post(["post_title"=>"AM Archiv","post_name"=>"am-archiv-${stamp}","post_parent"=>$c->ID,"post_type"=>"tourney","post_status"=>"publish","post_date"=>"2020-01-01 10:00:00"]); update_post_meta($p, "tourney_endDate", 20200101); echo $p;`);
     expect(php(`var_export(tourney_is_archived(${tid}));`)).toBe('true');
     php(`tourney_club_set_license(tourney_club_post("${CLUB}")->ID, "${new Date().getFullYear() + 1}-12-31");`);
     expect(php(`var_export(tourney_is_archived(${tid}));`)).toBe('false');
@@ -323,8 +323,8 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     await page.locator('button[id*="Management_BtnSaveUserProfile"]').click();
     await expect(page.locator('#mgmt-status-alert')).toContainText('erfolgreich gespeichert', { timeout: 10000 });
     await expect(page.locator('[data-testid="mgmt-owner-hint"]')).toContainText(CLUB);
-    expect(wp(`user meta get ${u.id} organizer`)).toBe(CLUB);
-    expect(wp(`user meta get ${u.id} pd_org_master`)).toBe('1');
+    expect(wp(`user meta get ${u.id} tourney_organizer`)).toBe(CLUB);
+    expect(wp(`user meta get ${u.id} tourney_org_master`)).toBe('1');
     expect(ownAvail(u)).toBe(0);   // Kontingent auf den Verein übertragen
     await expect(page.locator(`[data-testid="mgmt-clubs"] tr[data-club="am-verein-${stamp}"]`)).toBeVisible();
   });
@@ -419,9 +419,9 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     await page.goto('/');
     await page.locator('#MainView_BtnDemo').click();
     await expect(page.locator('body')).toContainText('Demo', { timeout: 20000 });
-    await expect.poll(() => php(`echo count(get_posts(["post_type"=>"tourney","author"=>${u.id},"meta_key"=>"_demo","meta_value"=>"1","post_status"=>"any","fields"=>"ids"]));`), { timeout: 20000 }).toBe('1');
-    const demoId = php(`echo get_posts(["post_type"=>"tourney","author"=>${u.id},"meta_key"=>"_demo","meta_value"=>"1","post_status"=>"any","fields"=>"ids"])[0];`);
-    await expect.poll(() => php(`echo get_post_meta(${demoId}, "_demo_locked", true);`), { timeout: 20000 }).toBe('1');
+    await expect.poll(() => php(`echo count(get_posts(["post_type"=>"tourney","author"=>${u.id},"meta_key"=>"_tourney_demo","meta_value"=>"1","post_status"=>"any","fields"=>"ids"]));`), { timeout: 20000 }).toBe('1');
+    const demoId = php(`echo get_posts(["post_type"=>"tourney","author"=>${u.id},"meta_key"=>"_tourney_demo","meta_value"=>"1","post_status"=>"any","fields"=>"ids"])[0];`);
+    await expect.poll(() => php(`echo get_post_meta(${demoId}, "_tourney_demo_locked", true);`), { timeout: 20000 }).toBe('1');
     expect(ownAvail(u)).toBe(0);
     expect(php(`echo tourney_get_user_profile(${u.id})["executed"];`)).toBe('0');   // nichts gebucht
 
@@ -446,7 +446,7 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     // Ein zweites Demo-Turnier ersetzt das erste; abgelaufene werden gelöscht
     const second = php(`$p = wp_insert_post(["post_title"=>"AM Demo 2","post_name"=>"am-demo2-${stamp}","post_parent"=>wp_get_post_parent_id(${demoId}),"post_type"=>"tourney","post_status"=>"publish","post_author"=>${u.id}]); tourney_demo_mark($p, ${u.id}); echo $p;`);
     expect(php(`echo get_post(${demoId}) ? 1 : 0;`)).toBe('0');
-    php(`update_post_meta(${second}, "_demo_expires", time() - 10); tourney_demo_cleanup();`);
+    php(`update_post_meta(${second}, "_tourney_demo_expires", time() - 10); tourney_demo_cleanup();`);
     expect(php(`echo get_post(${second}) ? 1 : 0;`)).toBe('0');
     expect(slug).not.toBe('');
   });
@@ -471,7 +471,7 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     await page.waitForLoadState('networkidle');
     const id = wp(`user get ${email} --field=ID`);
     users.push(id);
-    expect(wp(`user meta get ${id} pd_shortname`)).toMatch(/^t-[a-hj-km-np-z2-9]{8}$/);
+    expect(wp(`user meta get ${id} tourney_shortname`)).toMatch(/^t-[a-hj-km-np-z2-9]{8}$/);
     await page.waitForTimeout(1000);
     await expect(page.locator('#DlgMsgbox_ModalId')).not.toBeVisible();   // keine Abfrage
   });

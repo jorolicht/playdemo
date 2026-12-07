@@ -15,7 +15,7 @@ ZIP="${2:-$SCRIPT_DIR/../../../target/wordpress/tourney-embed.zip}"
 DEST="${3:-embed}"
 
 [ -f "$ZIP" ] || { echo "❌ $ZIP fehlt"; exit 1; }
-unzip -p "$ZIP" tourney/includes/config.php 2>/dev/null | grep -q "TOURNEY_FWS', false" \
+unzip -p "$ZIP" turnierservice/includes/config.php 2>/dev/null | grep -q "TOURNEY_FWS', false" \
     || echo "⚠️  $ZIP ist offenbar nicht die Embed-Variante (TOURNEY_FWS=false)"
 
 ssh "$TARGET" "mkdir -p $DEST/plugin $DEST/wordpress"

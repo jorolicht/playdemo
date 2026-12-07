@@ -120,7 +120,7 @@ test.describe('UseCase 26: Multiuser (Benachrichtigung, Zusammenführen, Protoko
 
   test.beforeAll(async ({ browser }) => {
     uid = execSync(`${WP} user create ${LOGIN} ${USER} --role=administrator --user_pass=${PASS} --porcelain`).toString().trim();
-    execSync(`${WP} user meta update ${uid} pd_status active`);
+    execSync(`${WP} user meta update ${uid} tourney_status active`);
     [ctxA, pageA] = await loggedIn(browser);
     [ctxB, pageB] = await loggedIn(browser);
     // B: eingehende Änderungsmeldungen bei Bedarf unterdrücken (Konflikt-Szenario)
