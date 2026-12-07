@@ -59,6 +59,24 @@ object Push:
     nav.serviceWorker.register(s"$home/?tourney_push=sw", js.Dynamic.literal(scope = scope))
       .asInstanceOf[js.Promise[js.Dynamic]].toFuture
 
+  /**
+   * Wartet, bis der Push-Service-Worker der Registrierung aktiv ist (höchstens etwa 10 Sekunden).
+   *
+   * Nicht navigator.serviceWorker.ready: das wartet auf einen Worker, der die aktuelle Seite steuert, und der
+   * Push-Worker steuert wegen seines eigenen Scopes (/tourney-push/) keine Seite – ready würde nie fertig.
+   *
+   * @param reg Registrierung des Push-Service-Workers
+   * @return dieselbe Registrierung, sobald ein Worker aktiv ist
+   */
+  private def whenActive(reg: js.Dynamic): Future[js.Dynamic] =
+    val done = scala.concurrent.Promise[js.Dynamic]()
+    def check(left: Int): Unit =
+      if reg.active != null && !js.isUndefined(reg.active) then done.trySuccess(reg)
+      else if left <= 0 then done.tryFailure(new Exception("push service worker not active"))
+      else dom.window.setTimeout(() => check(left - 1), 100)
+    check(100)
+    done.future
+
   /** Vorhandene Push-Anmeldung des Browsers, falls es eine gibt. */
   private def currentSubscription(): Future[Option[js.Dynamic]] =
     nav.serviceWorker.getRegistration(scope).asInstanceOf[js.Promise[js.UndefOr[js.Dynamic]]].toFuture.flatMap { reg =>
@@ -102,8 +120,7 @@ object Push:
     win.Notification.requestPermission().asInstanceOf[js.Promise[String]].toFuture.flatMap {
       case "granted" =>
         for
-          reg  <- registration()
-          _    <- nav.serviceWorker.ready.asInstanceOf[js.Promise[js.Any]].toFuture
+          reg  <- registration().flatMap(whenActive)
           key  <- dom.fetch(s"$home/wp-json/tourney/v1/push-key").toFuture.flatMap(_.json().toFuture)
           sub  <- reg.pushManager.getSubscription().asInstanceOf[js.Promise[js.Dynamic]].toFuture.flatMap { s =>
                     if s != null && !js.isUndefined(s) then Future.successful(s)

@@ -536,7 +536,7 @@ Echte Zustellung nur mit Firefox über den Mozilla-Push-Dienst (TC-PUSH-05, Inte
 - [x] **TC-PUSH-02 [🌐]:** Anmelden/Abmelden eines Geräts; abgelehnt werden unsichere (http), interne (127.0.0.1) und andere als die bekannten Push-Dienste (Google, Mozilla, Apple, Microsoft) sowie Nicht-Turniere; erneute Anmeldung aktualisiert.
 - [x] **TC-PUSH-03 [👤]:** Durchsage mit angemeldetem Gerät: gespeichert, Versand versucht; ein Zustellfehler (kein Push-Dienst) bricht nicht ab und löscht die Anmeldung nicht.
 - [x] **TC-PUSH-04 [🌐]:** Direktlink `<turnier>/#mein-turnier` öffnet „Mein Turnier“ mit Durchsagen; bei blockierten Benachrichtigungen Hinweis, sonst Knopf „Durchsagen als Benachrichtigung erhalten“.
-- [x] **TC-PUSH-05 [👤]:** Echte Zustellung: Firefox meldet sich beim Mozilla-Push-Dienst an, eine Durchsage wird angenommen (`push.sent` = 1), entschlüsselt und vom Service Worker als Benachrichtigung angezeigt (Verschlüsselung aes128gcm und VAPID aus `includes/webpush.php`).
+- [x] **TC-PUSH-05 [👤]:** Echte Zustellung: Firefox meldet sich über den Knopf in „Mein Turnier“ beim Mozilla-Push-Dienst an (Knopf wird „an“), danach wieder ab; eine Durchsage wird angenommen (`push.sent` = 1), entschlüsselt und vom Service Worker als Benachrichtigung angezeigt (Verschlüsselung aes128gcm und VAPID aus `includes/webpush.php`).
 
 ## 41. UseCase: Medaillenspiegel (`pages.ResultList`, `shared.utils.MedalTable`; `medal_table.spec.ts`, Unit-Test `MedalTableSuite`)
 Gewertet werden abgeschlossene Wettbewerbe bzw. solche mit beendetem Urkundenabschnitt; Platz 1/2/3 = Gold/Silber/Bronze, geteilte Plätze für alle, Doppel aus zwei Vereinen für beide.
