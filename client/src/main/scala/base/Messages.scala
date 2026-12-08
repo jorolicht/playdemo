@@ -46,10 +46,23 @@ object Messages extends JsWrapper with ComWrapper:
     */
   def getMsg(key: String, args: String*): String = 
     try
-      var m = messages(key)
+      var m = messages.getOrElse(sportKey(key), messages(key))
       args.zipWithIndex.foreach{ case(x,i) => m = m.replace(s"{${i}}",x) }
       withRatingName(m)
     catch { case _: Throwable => error(s"getMsg -> key:${key} args:${args.mkString(":")} not found"); key }
+
+  /**
+   * Schlüssel der Textvariante für die Sportart des geladenen Turniers (`<key>.<sportId>`, z. B. "StageInput.table.PB"
+   * = "Court" statt "Tisch"); bei der Standard-Sportart der Schlüssel selbst. Fehlt die Variante, gilt der Text ohne
+   * Zusatz.
+   *
+   * @param key Schlüssel
+   * @return Schlüssel der Variante
+   */
+  private def sportKey(key: String): String =
+    val t = try services.TourneyDB.tourney catch { case _: Throwable => null }
+    val sportId = if t == null then shared.sport.Sports.DefaultId else t.category.sportId
+    if sportId == shared.sport.Sports.DefaultId then key else s"${key}.${sportId}"
 
   /**
    * Ersetzt „TTR“ durch den Namen der Spielstärke der Sportart des geladenen Turniers (z. B. „DUPR“ bei Pickleball),

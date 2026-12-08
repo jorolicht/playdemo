@@ -1,0 +1,28 @@
+# Pickleball: differing texts. Key = <key>.PB; used when the loaded tournament is Pickleball (Messages.getMsg),
+# otherwise the text without suffix.
+results.statSets.PB = Games
+results.statHint.PB = All singles and doubles of all stages (without team competitions and byes). Longest match: most points played, otherwise most games.
+results.exSetsWon.PB = Games won
+results.exSetsLost.PB = Games lost
+myTourney.called.PB = Called – court {0}
+poster.lead.PB = Your matches, courts, results and announcements on your phone
+poster.step3.PB = See your next matches, court and results – announcements as notifications if you like
+wo.decided.PB = According to the entered games the match is already decided.
+DlgWalkover.hint.PB = If a player retires during a match, the result is completed until the opponent wins. If a player does not play, 0:11 is entered in every game. The player then withdraws; their open matches are awarded to the opponent as walkovers.
+DlgWalkover.points.PB = Points of the retiring player in the current game
+DlgWalkover.pointsHint.PB = Completed games are taken from the result input; 0 if the player retired between two games.
+StageAdmin.sets_label.PB = Games to win
+StageInput.result_label.PB = Result (Games)
+StageInput.table.PB = Court
+tpl.matchboard.courtPlh.PB = e.g. court 1
+hallPlan.desc.PB = Shows players on the tournament page where each court is. Upload a picture of the hall (photo or sketch) or create a grid and place the courts.
+hallPlan.imageNone.PB = No picture – the courts are placed on a blank area.
+hallPlan.imageDesc.PB = PNG, JPG or WebP, max. 5 MB; resized to 1600 px, location data and other metadata of phone photos are removed. The courts are kept when the picture is removed.
+hallPlan.gridCreate.PB = Courts in grid
+hallPlan.gridDesc.PB = Creates the courts row by row from the top left (1, 2, 3 …); numbers and positions can be changed afterwards.
+hallPlan.gridConfirm.PB = The existing courts will be replaced by the grid. Continue?
+hallPlan.editHint.PB = Tap: place court · Drag marker: move · Tap marker: change number or delete
+hallPlan.editPrompt.PB = Number of court {0} (empty = delete court):
+hallPlan.count.PB = {0} courts
+hallPlan.clear.PB = Delete all courts
+hallPlan.clearConfirm.PB = Delete all courts?

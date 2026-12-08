@@ -183,5 +183,15 @@
     "min": 2.0,
     "max": 8.0,
     "estimate": false
+  },
+  "place": {
+    "de": {
+      "one": "Court",
+      "other": "Courts"
+    },
+    "en": {
+      "one": "Court",
+      "other": "Courts"
+    }
   }
 }

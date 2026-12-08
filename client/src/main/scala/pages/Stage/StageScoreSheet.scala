@@ -382,7 +382,8 @@ object StageScoreSheet extends BasePage with JsWrapper:
           s"stageId=${stage.id.value}&" +
           s"gameNo=$gNo&" +
           s"ttrA=$ratingA&" +
-          s"ttrB=$ratingB"
+          s"ttrB=$ratingB&" +
+          s"setLabel=${js.URIUtils.encodeURIComponent(shared.sport.Sports.current.levelBelowMatch(1).map(l => shared.sport.localized(l.name)("de").one).getOrElse("Satz"))}"
 
         val qrCodeParam = new QRCodeParam { val width = 80; val height = 80 }
         try {

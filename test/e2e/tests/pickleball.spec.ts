@@ -9,6 +9,7 @@ import { TourneyInfoPage } from '../pages/TourneyInfoPage';
  * Schritt 2: Sportart beim Anlegen des Turniers wählen; neue Wettbewerbe übernehmen die Sportart des Turniers und
  * bekommen das Wertungssystem von Pickleball (pb_001). Tischtennis bleibt Standard.
  * Schritt 3: Spielstärke DUPR (3 Nachkommastellen, gespeichert in Tausendsteln) statt TTR.
+ * Schritt 4: Begriffe Game/Court statt Satz/Tisch, Standard 2 Gewinn-Games (Best of 3).
  */
 
 /** Datum als JJJJ-MM-TT. */
@@ -131,5 +132,41 @@ test.describe('UseCase 56: Pickleball als Sportart', () => {
       const c = await localCompetition(page, 'Herren Einzel');
       return (c?.pants1Stage || []).map((p: any) => p.rating);
     }, { timeout: 5000 }).toEqual([4235]);
+  });
+
+  test('TC-PB-04 [👤]: Abschnitt und Ergebniseingabe mit Games und Court, Standard Best of 3', async ({ page }) => {
+    const info = new TourneyInfoPage(page);
+    const start = await createPickleballTourney(page, `Pickleball Games ${Date.now() % 100000}`);
+    await info.openAddCompetition();
+    await info.fillCompetition('Damen Einzel', `${start}T10:00`, 'SINGLE');
+    await info.saveCompetition();
+    await expect(info.compTable).toContainText('Damen Einzel', { timeout: 5000 });
+
+    // Abschnitt mit 4 Platzhaltern: Gewinn-Games aus den Varianten, Standard 2 (Best of 3)
+    await page.locator('tr', { hasText: 'Damen Einzel' }).locator('.comp-link').click();
+    await page.locator('button[id*="BtnStartStage"]').click();
+    await page.locator('input[id*="DlgStageStart_InputNameId"]').fill('Gruppe');
+    await page.locator('button[id*="DlgStageStart_ApplyId"]').click();
+    await expect(page.locator('#DlgStageStart_ModalId')).not.toBeVisible({ timeout: 5000 });
+    const sets = page.locator('#rnd-sets');
+    await expect(sets).toHaveValue('2', { timeout: 5000 });
+    expect((await sets.locator('option').allTextContents()).map(o => o.trim()))
+      .toEqual(['1 Game', '2 Gewinn-Games (Best of 3)', '3 Gewinn-Games (Best of 5)']);
+    await expect(page.locator('label', { hasText: 'Gewinn-Games' })).toBeVisible();
+
+    for (let i = 0; i < 4; i++) await page.locator('#StageAdmin_BtnAddDummy').click();
+    await page.locator('#StageAdmin_SelectDrawMode').selectOption('RR');
+    await page.locator('#StageAdmin_BtnStartDrawing').click();
+    await page.locator('#StageDraw_BtnStartPlaying').click();
+
+    // Ergebniseingabe: Spalten "Game 1 … Game 3" und "Games", Court statt Tisch
+    const main = page.locator('#Main_AppWrapper');
+    await expect(main.locator('th', { hasText: 'Game 1' }).first()).toBeVisible({ timeout: 5000 });
+    await expect(main.locator('th', { hasText: 'Game 3' }).first()).toBeVisible();
+    await expect(main.locator('th', { hasText: 'Game 4' })).toHaveCount(0);
+    await expect(main).not.toContainText('Satz');
+    await expect(main).not.toContainText('Sätze');
+    await expect(main).not.toContainText('Tisch');
+    await expect(main).not.toContainText('TTR');
   });
 });

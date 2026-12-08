@@ -41,11 +41,20 @@ object SportText:
   /**
    * Name einer Stufe.
    *
+   * Die Kennungen des Tischtennis ("match", "set", "ball") gelten auch für andere Sportarten: Fehlt die Stufe, wird
+   * die Stufe 0, 1 bzw. 2 Ebenen unter dem Spiel genommen (Pickleball: "set" = Game, "ball" = Punkt).
+   *
    * @param id  Kennung (z. B. "ball", "set", "match")
    * @param cfg Wertungssystem
    * @return Singular, Plural und Kurzform; ohne Eintrag die Kennung
    */
-  def level(id: String, cfg: SportConfig = Sports.current): Name = cfg.levelName(id, lang).getOrElse(Name(id))
+  def level(id: String, cfg: SportConfig = Sports.current): Name =
+    cfg.levelName(id, lang)
+      .orElse(LevelDepth.get(id).flatMap(cfg.levelBelowMatch).map(_.name.localized(lang)).filter(_.one.nonEmpty))
+      .getOrElse(Name(id))
+
+  /** Abstand der Tischtennis-Stufen zur Spielstufe (für [[level]]). */
+  private val LevelDepth: Map[String, Int] = Map("match" -> 0, "set" -> 1, "ball" -> 2)
 
   /**
    * Oberste Stufe eines Formats: bei Mannschaften die Begegnung, sonst das Spiel.

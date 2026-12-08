@@ -52,6 +52,19 @@ class RefereeController @Inject()(
   implicit val matchboardEntryFormat: Format[MatchboardEntry] = Json.format[MatchboardEntry]
   implicit val matchboardFormat: Format[Matchboard] = Json.format[Matchboard]
 
+  /**
+   * Eingabeseite für Schiedsrichter (QR-Code auf dem Schiri-Zettel).
+   *
+   * @param slug        Turnier-Slug
+   * @param tourneyName Name des Turniers
+   * @param competition Name des Wettbewerbs
+   * @param stage       Name des Abschnitts
+   * @param roundInfo   Runde bzw. Gruppe
+   * @param players     Paarung als Text
+   * @param winSets     Gewinneinheiten des Spiels (Anzahl Eingabezeilen 2n-1)
+   * @param setLabel    Name der Einheit unter dem Spiel ("Satz", bei Pickleball "Game")
+   * @return HTML-Seite
+   */
   def input(
     slug: String,
     tourneyName: String,
@@ -59,9 +72,10 @@ class RefereeController @Inject()(
     stage: String,
     roundInfo: String,
     players: String,
-    winSets: Int
+    winSets: Int,
+    setLabel: String
   ): Action[AnyContent] = Action { implicit request =>
-    Ok(views.html.RefereeInput(slug, tourneyName, competition, stage, roundInfo, players, winSets))
+    Ok(views.html.RefereeInput(slug, tourneyName, competition, stage, roundInfo, players, winSets, setLabel))
   }
 
   case class SubmitPayload(

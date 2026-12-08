@@ -133,3 +133,30 @@ class PickleballSuite extends munit.FunSuite:
     assert(r.isValid(3500) && !r.isValid(3501))
     assertEquals(Sports.rating("XX"), r)                // unbekannte Sportart: Standard
   }
+
+  // --- Schritt 4: Begriffe, Gewinn-Games, kampflos ---
+
+  test("Spielort: Pickleball Court, Tischtennis ohne Block place weiter Tisch/Table") {
+    assertEquals(pb.place("de"), Name("Court", "Courts"))
+    assertEquals(pb.place("en").one, "Court")
+    val tt = Sports.get(Sports.latestKey("TT"))
+    assertEquals(tt.place("de"), Name("Tisch", "Tische"))
+    assertEquals(tt.place("en").one, "Table")
+  }
+
+  test("Stufen unter dem Spiel: Game und Punkt (für die Begriffe der Ergebniseingabe)") {
+    assertEquals(pb.levelBelowMatch(1).map(_.id), Some("game"))
+    assertEquals(pb.levelBelowMatch(2).map(_.id), Some("point"))
+    assertEquals(pb.levelBelowMatch(1).map(_.name("de").plural), Some("Games"))
+  }
+
+  test("Kampflos und Aufgabe: 0:11 je Game bis zum Sieg (Best of 3)") {
+    import shared.format.Walkover
+    val game = pb.level("game").get
+    val wo = Walkover.walkoverBalls(loserA = true, winSets = pb.matchLevel.toWin)
+    assertEquals(wo.flatMap(game.parseShort), Seq((0, 11), (0, 11)))
+    // A gibt im zweiten Game bei 9:x auf, nachdem er das erste 11:7 gewonnen hat
+    val ret = Walkover.retireBalls(Seq((11, 7)), loserA = true, curPoints = 9, winSets = 2).toOption.get
+    assertEquals(ret.flatMap(game.parseShort), Seq((11, 7), (9, 11), (0, 11)))
+    assert(pb.matchLevel.isValid((1, 2)))
+  }

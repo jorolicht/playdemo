@@ -113,9 +113,9 @@
                 <div class="col-md-4">
                     <label class="form-label fw-bold">@gMP("sets_label")</label>
                     <select class="form-select" id="rnd-sets" @disabledIfAus>
-                        @* Gewinnsätze aus den Varianten des Wertungssystems; ohne gültige Angabe 3 *@
+                        @* Gewinnsätze aus den Varianten des Wertungssystems; ohne gültige Angabe der Standard des Wertungssystems (TT 3, Pickleball 2) *@
                         @defining(base.SportText.winOptions()) { opts =>
-                            @defining(if(opts.exists(_._1 == stage.noWinSets)) stage.noWinSets else 3) { sel =>
+                            @defining(if(opts.exists(_._1 == stage.noWinSets)) stage.noWinSets else shared.sport.Sports.current.matchLevel.toWin) { sel =>
                                 @for((n, label) <- opts) {
                                     <option value="@n" @{if(n == sel) "selected" else ""}>@label</option>
                                 }

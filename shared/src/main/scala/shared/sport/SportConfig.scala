@@ -438,6 +438,7 @@ object Sport:
  * @param features      abschaltbare Funktionen (Schlüssel wie `shared.model.Feature.key`); fehlt ein Eintrag, ist die
  *                      Funktion verfügbar und eingeschaltet
  * @param rating        Spielstärke; ohne Angabe TTR (ganzzahlig, 0–3500)
+ * @param place         Name des Spielorts je Sprache (Tisch, Court …); ohne Angabe Tisch/Table
  */
 case class SportConfig(
   schemaVersion:                 Int,
@@ -448,7 +449,8 @@ case class SportConfig(
   formats:                       Map[String, Format]  = Map(),
   standings:                     Standings            = Standings(),
   features:                      Map[String, FeatureCfg] = Map(),
-  rating:                        RatingCfg            = RatingCfg()
+  rating:                        RatingCfg            = RatingCfg(),
+  place:                         Names                = Map("de" -> Name("Tisch", "Tische"), "en" -> Name("Table", "Tables"))
 ):
 
   /** Stufe mit der Kennung `id`. */
