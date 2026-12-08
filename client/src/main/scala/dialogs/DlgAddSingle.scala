@@ -70,7 +70,7 @@ object DlgAddSingle extends BaseDialog with JsWrapper:
       val last  = getInput(gE(InputLastId)).trim
       val first = getInput(gE(InputFirstId)).trim
       val club  = getInput(gE(InputClubId)).trim
-      val ttr   = try Some(getInput(gE(InputTtrId)).toInt) catch { case _: Exception => None }
+      val ttr   = SportText.parseRating(getInput(gE(InputTtrId)))
       val yearVal = try getInput(gE(InputYearId)).toInt catch { case _: Exception => 0 }
       val year  = if (yearVal == 0) None else Some(yearVal)
       val emailVal = getInput(gE(InputEmailId)).trim

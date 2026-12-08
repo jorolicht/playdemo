@@ -58,7 +58,7 @@
                         </div>
                         <div class="col-md-4">
                             <label for="reg-ttr" class="form-label fw-bold small text-dark mb-1">@gM("table.ttr") *</label>
-                            <input type="number" id="reg-ttr" class="form-control border-secondary-subtle" min="0" max="3500" placeholder="@gM("reg.ttrPlh")" required>
+                            <input type="number" id="reg-ttr" class="form-control border-secondary-subtle" min="0" max="@base.SportText.ratingCfg.max" step="@base.SportText.ratingStep" placeholder="@base.SportText.ratingPlaceholder(gM("reg.ttrPlh"))" required>
                         </div>
                     </div>
 

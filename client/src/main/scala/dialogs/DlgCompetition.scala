@@ -132,8 +132,8 @@ object DlgCompetition extends BaseDialog with JsWrapper:
 
         setInput(gE(StartDateId), formattedDate)
         setInput(gE(CompNameId), comp.name)
-        setInput(gE(TtrFromId), comp.lowLevel.map(_.toString).getOrElse(""))
-        setInput(gE(TtrToId), comp.upperLevel.map(_.toString).getOrElse(""))
+        setInput(gE(TtrFromId), SportText.ratingInput(comp.lowLevel))
+        setInput(gE(TtrToId), SportText.ratingInput(comp.upperLevel))
         setInput(gE(RegFromId), comp.regFrom)
         setInput(gE(RegToId), comp.regTo)
         gE(RegClosedId).asInstanceOf[dom.html.Input].checked = comp.regClosed
@@ -205,8 +205,8 @@ object DlgCompetition extends BaseDialog with JsWrapper:
         
         val startFormatted = startRaw.replace("T", " ") + ":00"
         
-        val ttrFrom = try Some(getInput(gE(TtrFromId)).toInt) catch { case _:Exception => None }
-        val ttrTo   = try Some(getInput(gE(TtrToId)).toInt)   catch { case _:Exception => None }
+        val ttrFrom = SportText.parseRating(getInput(gE(TtrFromId)))
+        val ttrTo   = SportText.parseRating(getInput(gE(TtrToId)))
         val regClosed = gE(RegClosedId).asInstanceOf[dom.html.Input].checked
         val maxPants  = getInput(gE(MaxPantsId)).trim.toIntOption.filter(_ > 0).map(math.min(_, 512)).getOrElse(0)
         

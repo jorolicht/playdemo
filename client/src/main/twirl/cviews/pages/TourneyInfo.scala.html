@@ -183,7 +183,7 @@
                                     <button type="button" class="btn btn-outline-mv-tourney btn-sm fw-bold comp-link" onclick="appLoadPage('CompetitionInfo', '@c.id.value')">@c.name</button>
                                 </td>
                                 <td><span class="badge bg-light text-dark border">@base.SportText.compTyp(c)</span></td>
-                                <td>@{c.lowLevel.getOrElse(0)} - @{c.upperLevel.getOrElse("∞")}</td>
+                                <td>@base.SportText.ratingRange(c.lowLevel, c.upperLevel)</td>
                                 <td>
                                     <span class="badge @{if(c.status == CompStatus.RUN) "bg-warning" else if(c.status == CompStatus.FIN) "bg-success" else "bg-secondary"}">
                                         @gM(c.status.msgCode)

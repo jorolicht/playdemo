@@ -169,5 +169,19 @@
       "available": false,
       "default": false
     }
+  },
+  "rating": {
+    "name": {
+      "de": {
+        "one": "DUPR"
+      },
+      "en": {
+        "one": "DUPR"
+      }
+    },
+    "decimals": 3,
+    "min": 2.0,
+    "max": 8.0,
+    "estimate": false
   }
 }

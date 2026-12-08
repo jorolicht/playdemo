@@ -148,7 +148,8 @@ function tourney_public_register(WP_REST_Request $request)
     $club_name  = trim(sanitize_text_field($body['clubName'] ?? ''));
     $norm_name  = trim(sanitize_text_field($body['normalizedName'] ?? ''));
     $email      = sanitize_email($body['email'] ?? '');
-    $ttr        = max(0, min(4000, intval($body['ttr'] ?? 0)));
+    // Spielstärke als ganze Zahl (TTR bis 3500, DUPR in Tausendsteln bis 8000)
+    $ttr        = max(0, min(10000, intval($body['ttr'] ?? 0)));
     $comp_id    = intval($body['compId'] ?? 0);
     // freiwillige Angaben: Jahrgang, E-Mail (oben), WhatsApp-Nummer
     $birth_year = intval($body['birthYear'] ?? 0);

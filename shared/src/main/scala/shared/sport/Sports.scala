@@ -155,6 +155,15 @@ object Sports:
   def sportName(sportId: String, lang: String): Option[String] =
     if keys(sportId).isEmpty then None else Some(get(latestKey(sportId)).sportName(lang)).filter(_.nonEmpty)
 
+  /**
+   * Spielstärke einer Sportart aus ihrer neuesten Version.
+   *
+   * @param sportId Kennung der Sportart (z. B. "PB")
+   * @return Spielstärke; unbekannte Sportart wie die Standard-Sportart (TTR)
+   */
+  def rating(sportId: String): RatingCfg =
+    get(latestKey(if keys(sportId).nonEmpty then sportId else DefaultId)).rating
+
   // --- Kontext ---------------------------------------------------------------------------------------------------
 
   /** Stapel der mit [[using]] gesetzten Schlüssel (innerster zuerst). */

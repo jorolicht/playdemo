@@ -77,8 +77,8 @@ object CompetitionNew extends BasePage with JsWrapper with services.ComWrapper:
       val startRaw = getInput(gE(StartDateId))
       val startFormatted = if (startRaw.contains("T")) startRaw.replace("T", " ") + ":00" else startRaw
       
-      val ttrFrom = try Some(getInput(gE(TtrFromId)).toInt) catch { case _:Exception => None }
-      val ttrTo   = try Some(getInput(gE(TtrToId)).toInt)   catch { case _:Exception => None }
+      val ttrFrom = SportText.parseRating(getInput(gE(TtrFromId)))
+      val ttrTo   = SportText.parseRating(getInput(gE(TtrToId)))
       
       // LOGIC: Create SIMPLE dummy tournament
       val dateInt = startFormatted.take(10).replace("-", "").toIntOption.getOrElse(20260101)

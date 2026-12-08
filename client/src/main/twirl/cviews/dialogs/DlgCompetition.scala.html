@@ -49,11 +49,11 @@
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label @forAttr(TtrFromId) class="form-label">@gM("dlg.comp.ttrFrom")</label>
-                            <input type="number" class="form-control" @id(TtrFromId) placeholder="0">
+                            <input type="number" class="form-control" @id(TtrFromId) step="@base.SportText.ratingStep" placeholder="@base.SportText.ratingPlaceholder("0", Some(false))">
                         </div>
                         <div class="col-md-6">
                             <label @forAttr(TtrToId) class="form-label">@gM("dlg.comp.ttrTo")</label>
-                            <input type="number" class="form-control" @id(TtrToId) placeholder="3000">
+                            <input type="number" class="form-control" @id(TtrToId) step="@base.SportText.ratingStep" placeholder="@base.SportText.ratingPlaceholder("3000", Some(true))">
                         </div>
                     </div>
 

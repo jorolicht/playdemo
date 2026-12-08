@@ -49,7 +49,7 @@
                                 <td class="ps-3">@row.player.id.value</td>
                                 <td class="fw-bold">@row.player.displayName</td>
                                 <td>@row.clubName</td>
-                                <td class="text-center">@row.player.meta.ttr.map(_.toString).getOrElse("-")</td>
+                                <td class="text-center">@base.SportText.rating(row.player.meta.ttr)</td>
                                 <td>
                                     @if(row.competitions.isEmpty) {
                                         <span class="text-muted small">-</span>

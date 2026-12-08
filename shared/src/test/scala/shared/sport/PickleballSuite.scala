@@ -100,3 +100,36 @@ class PickleballSuite extends munit.FunSuite:
     val unk = t.addCompetition("Sonstiges", CompTyp.SINGLE, CompCategory.UNKNOWN, "", doSync = false).toOption.get
     assertEquals(unk.scoring, Sports.latestKey("TT"))
   }
+
+  // --- Schritt 3: Spielstärke DUPR ---
+
+  test("Spielstärke: Pickleball DUPR mit 3 Nachkommastellen, gespeichert in Tausendsteln") {
+    val r = pb.rating
+    assertEquals(r.name("de").one, "DUPR")
+    assertEquals(r.decimals, 3)
+    assert(!r.estimate)
+    assertEquals(r.parse("4,235"), Some(4235))
+    assertEquals(r.parse("4.235"), Some(4235))
+    assertEquals(r.parse(" 3.5 "), Some(3500))
+    assertEquals(r.parse("4,2356"), Some(4236))         // gerundet
+    assertEquals(r.parse(""), None)
+    assertEquals(r.parse("abc"), None)
+    assertEquals(r.format(4235, ","), "4,235")
+    assertEquals(r.format(3050), "3.050")
+    assertEquals(r.format(0), "0.000")
+    assert(r.isValid(0))                                // keine Wertung
+    assert(r.isValid(2000) && r.isValid(8000) && r.isValid(4235))
+    assert(!r.isValid(1999) && !r.isValid(8001))
+    assertEquals(Sports.rating("PB"), r)
+  }
+
+  test("Spielstärke: Tischtennis ohne Block rating bleibt TTR, ganzzahlig, 0–3500") {
+    val r = Sports.rating("TT")
+    assertEquals(r.name("de").one, "TTR")
+    assertEquals(r.decimals, 0)
+    assert(r.estimate)
+    assertEquals(r.parse("1450"), Some(1450))
+    assertEquals(r.format(1450, ","), "1450")
+    assert(r.isValid(3500) && !r.isValid(3501))
+    assertEquals(Sports.rating("XX"), r)                // unbekannte Sportart: Standard
+  }

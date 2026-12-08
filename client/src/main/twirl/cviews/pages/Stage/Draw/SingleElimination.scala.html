@@ -114,7 +114,7 @@
       </td>
       <td rowspan="2" class="border-top border-bottom border-right p-1"><small data-name="${pos}">${pant.getName(gM("bye"))}</small></td>
       <td rowspan="2" class="border-top border-bottom border-right p-1"><small data-club="${pos}">${pant.club}</small></td>
-      <td rowspan="2" class="border-top border-bottom border-right p-1"><small data-rating="${pos}">${pant.getRatingInfo}</small></td>
+      <td rowspan="2" class="border-top border-bottom border-right p-1"><small data-rating="${pos}">${if (pant.id.isBye) "" else base.SportText.rating(pant.rating)}</small></td>
       ${qInfoCell}
       ${up}
     </tr>

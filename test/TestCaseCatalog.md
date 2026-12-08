@@ -676,3 +676,4 @@ Nur mit eingebundener Konsole (`APP_ADDON=true`, Standard bei `APP_ENV=dev`); lo
 
 - [x] **TC-PB-01 [👤]:** Beim Anlegen eines Turniers sind die Sportarten aus den Sport-Konfigurationen wählbar (Tischtennis, Pickleball, Andere); Tischtennis ist vorausgewählt.
 - [x] **TC-PB-02 [👤]:** Pickleball-Turnier: Turnier-Info zeigt „Pickleball“; ein neuer Wettbewerb übernimmt die Sportart des Turniers (Auswahl „Pickleball“) und wird mit Kategorie `PB` und Wertungssystem `pb_001` gespeichert.
+- [x] **TC-PB-03 [👤]:** Spielstärke DUPR: Wettbewerb mit Grenzen „DUPR von/bis“ 3,0–4,5 (gespeichert 3000/4500, angezeigt „3,000 - 4,500“); Spieler mit DUPR 4,235 anmelden (gespeichert 4235, angezeigt „4,235“); auf der Seite erscheint „DUPR“, nicht „TTR“.

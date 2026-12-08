@@ -141,7 +141,7 @@
                                                 <td class="text-center">@w : @l</td>
                                                 <td class="text-center">@sw : @sl</td>
                                                 <td class="text-center fw-bold text-primary">@bh</td>
-                                                <td class="text-center text-muted">@{if(sp.rating > 0) sp.rating.toString else "-"}</td>
+                                                <td class="text-center text-muted">@{if(sp.rating > 0) base.SportText.rating(sp.rating) else "-"}</td>
                                             </tr>
                                         }
                                     }

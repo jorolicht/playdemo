@@ -237,7 +237,7 @@
                                 @if(stage.prefId.isDefined) {
                                     <td class="small text-muted">@pages.Stage.StageAdmin.getPredecessorResultDesc(stage, p.id)</td>
                                 }
-                                <td class="text-center"><span class="badge bg-light text-dark border">@p.rating</span></td>
+                                <td class="text-center"><span class="badge bg-light text-dark border">@base.SportText.rating(p.rating)</span></td>
                             </tr>
                         }
                     </tbody>

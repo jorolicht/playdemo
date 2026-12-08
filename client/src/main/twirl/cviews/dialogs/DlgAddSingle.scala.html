@@ -37,7 +37,7 @@
                     <div class="row g-2 mb-3">
                         <div class="col-md-6">
                             <label @forAttr(InputTtrId) class="form-label small fw-bold">@gM("DlgAddSingle.ttr")</label>
-                            <input type="number" class="form-control" @id(InputTtrId) placeholder="@gM("DlgAddSingle.ttr_placeholder")">
+                            <input type="number" class="form-control" @id(InputTtrId) step="@base.SportText.ratingStep" placeholder="@base.SportText.ratingPlaceholder(gM("DlgAddSingle.ttr_placeholder"))">
                         </div>
                         <div class="col-md-6">
                             <label @forAttr(InputYearId) class="form-label small fw-bold">@gM("DlgAddSingle.year")</label>

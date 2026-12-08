@@ -144,7 +144,7 @@
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td>@{c.lowLevel.getOrElse(0)} - @{c.upperLevel.getOrElse("∞")}</td>
+                                                    <td>@base.SportText.ratingRange(c.lowLevel, c.upperLevel)</td>
                                                     <td>
                                                         <span class="badge @{if(c.status == CompStatus.RUN) "bg-warning" else if(c.status == CompStatus.FIN) "bg-success" else "bg-secondary"}">
                                                             @gM(c.status.msgCode)

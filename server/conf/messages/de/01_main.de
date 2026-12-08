@@ -693,7 +693,7 @@ reg.waitlistHintMail                                = Wird ein Platz frei, rück
 reg.waitlistInfo                                    = Dieser Wettbewerb ist ausgebucht ({0} Plätze). Sie können sich auf die Warteliste setzen.
 reg.defaultHint                                     = Bitte spätestens 30 Min vor Beginn des Wettbewerbs bei der Turnierleitung melden um Teilnahme zu gewährleisten.
 reg.errRequired                                     = Bitte füllen Sie alle Pflichtfelder (*) aus.
-reg.errTtr                                          = Bitte geben Sie einen TTR-Wert zwischen 0 und 3500 ein (0 = kein TTR).
+reg.errTtr                                          = Bitte geben Sie einen TTR-Wert zwischen {0} und {1} ein (0 = kein TTR).
 reg.errBirthYear                                    = Bitte geben Sie einen gültigen Jahrgang ein (z. B. 1985).
 reg.errEmail                                        = Bitte geben Sie eine gültige E-Mail-Adresse ein.
 reg.errWhatsApp                                     = Bitte geben Sie eine gültige Telefonnummer ein (Ziffern, optional mit +).
@@ -737,6 +737,7 @@ myTourney.koThird                                   = Platz 3
 myTourney.koWinner                                  = Sieger
 myTourney.stats                                     = Meine Statistik
 myTourney.statsHint                                 = Alle Einzel und Doppel dieses Turniers. TTR ± ist ein Anhaltspunkt (nur Einzel, vereinfacht); maßgeblich ist die Berechnung des Verbands.
+myTourney.statsHintNoRating                         = Alle Einzel und Doppel dieses Turniers.
 
 # Turnier kopieren (Turniervorlage)
 tourneyInfo.copy                                    = Kopieren

@@ -156,7 +156,7 @@
                                             }
                                         </td>
                                         <td>@p.club</td>
-                                        <td class="text-center">@p.rating</td>
+                                        <td class="text-center">@base.SportText.rating(p.rating)</td>
                                         @if(!isDoubleComp) {
                                             <td class="text-center small">@p.birthYear</td>
                                         }
@@ -194,7 +194,7 @@
                                                             @if(i >= teamSize) { <span class="badge bg-secondary ms-1">@gMP("reserve_short")</span> }
                                                         </td>
                                                         <td>@plOpt.flatMap(pl => services.TourneyDB.tourney.clubs.find(_.id.toInt == pl.clubId)).map(_.name).getOrElse("")</td>
-                                                        <td class="text-center">@plOpt.flatMap(_.meta.ttr).map(_.toString).getOrElse("-")</td>
+                                                        <td class="text-center">@base.SportText.rating(plOpt.flatMap(_.meta.ttr))</td>
                                                         <td class="text-center">@plOpt.flatMap(_.birthYear).map(_.toString).getOrElse("")</td>
                                                         <td></td>
                                                         <td></td>

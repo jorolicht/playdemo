@@ -48,8 +48,21 @@ object Messages extends JsWrapper with ComWrapper:
     try
       var m = messages(key)
       args.zipWithIndex.foreach{ case(x,i) => m = m.replace(s"{${i}}",x) }
-      m
+      withRatingName(m)
     catch { case _: Throwable => error(s"getMsg -> key:${key} args:${args.mkString(":")} not found"); key }
+
+  /**
+   * Ersetzt „TTR“ durch den Namen der Spielstärke der Sportart des geladenen Turniers (z. B. „DUPR“ bei Pickleball),
+   * damit die Meldungstexte für alle Sportarten gelten.
+   *
+   * @param m Meldungstext
+   * @return Text mit dem Namen der Spielstärke
+   */
+  private def withRatingName(m: String): String =
+    if !m.contains("TTR") then m
+    else
+      val name = try SportText.ratingName catch { case _: Throwable => "TTR" }
+      if name.isEmpty || name == "TTR" then m else m.replaceAll("\\bTTR\\b", name)
 
   /**
    * Allgemeiner Meldungstext. Seitenbezogene Texte über `gMP` der Seite bzw. Komponente (comps.BaseComp); ein

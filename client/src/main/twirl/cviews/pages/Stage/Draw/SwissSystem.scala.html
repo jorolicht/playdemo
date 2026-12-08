@@ -60,7 +60,7 @@
                       </div>
                     </div>
                     @if(!m.stNoA.isBye) {
-                      <span class="badge bg-white text-dark border fw-normal" style="font-size: 0.75rem;">@p1.rating</span>
+                      <span class="badge bg-white text-dark border fw-normal" style="font-size: 0.75rem;">@base.SportText.rating(p1.rating)</span>
                     }
                   </div>
                 </div>
@@ -85,7 +85,7 @@
                       </div>
                     </div>
                     @if(!m.stNoB.isBye) {
-                      <span class="badge bg-white text-dark border fw-normal" style="font-size: 0.75rem;">@p2.rating</span>
+                      <span class="badge bg-white text-dark border fw-normal" style="font-size: 0.75rem;">@base.SportText.rating(p2.rating)</span>
                     }
                   </div>
                 </div>
@@ -115,7 +115,7 @@
           </div>
         </div>
         @if(!isBye) {
-          <span class="badge bg-white text-dark border fw-normal" style="font-size: 0.75rem;">@p.rating</span>
+          <span class="badge bg-white text-dark border fw-normal" style="font-size: 0.75rem;">@base.SportText.rating(p.rating)</span>
         }
       </div>
     </div>
