@@ -177,7 +177,8 @@ test.describe('UseCase 56: Pickleball als Sportart', () => {
     await main.btnDemo.first().click();
     const dlg = page.locator('div[id*="DlgDemoSport_ModalId"]');
     await expect(dlg).toBeVisible({ timeout: 5000 });
-    await expect(dlg.locator('button[id^="DlgDemoSport_Sport-"]')).toHaveText(['Tischtennis', 'Pickleball']);
+    await expect(dlg.locator('#DlgDemoSport_Sport-TT')).toHaveText('Tischtennis');
+    await expect(dlg.locator('#DlgDemoSport_Sport-PB')).toHaveText('Pickleball');
     await page.locator('#DlgDemoSport_Sport-PB').click();
 
     const app = page.locator('#Main_AppWrapper');

@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "sport": {
+    "id": "BD",
+    "version": 1,
+    "name": {
+      "de": {
+        "one": "Badminton"
+      },
+      "en": {
+        "one": "Badminton"
+      }
+    }
+  },
+  "levels": [
+    {
+      "id": "point",
+      "kind": "atomic",
+      "name": {
+        "de": {
+          "one": "Punkt",
+          "other": "Punkte",
+          "short": "P"
+        },
+        "en": {
+          "one": "Point",
+          "other": "Points",
+          "short": "P"
+        }
+      }
+    },
+    {
+      "id": "game",
+      "kind": "race",
+      "unit": "point",
+      "target": 21,
+      "winBy": 2,
+      "cap": 30,
+      "name": {
+        "de": {
+          "one": "Satz",
+          "other": "Sätze",
+          "short": "S"
+        },
+        "en": {
+          "one": "Game",
+          "other": "Games",
+          "short": "G"
+        }
+      }
+    },
+    {
+      "id": "match",
+      "kind": "bestOf",
+      "unit": "game",
+      "toWin": 2,
+      "name": {
+        "de": {
+          "one": "Spiel",
+          "other": "Spiele",
+          "short": "Sp"
+        },
+        "en": {
+          "one": "Match",
+          "other": "Matches",
+          "short": "M"
+        }
+      }
+    }
+  ],
+  "match": "match",
+  "variants": {
+    "bo3": {
+      "name": {
+        "de": {
+          "one": "2 Gewinnsätze (Best of 3)"
+        },
+        "en": {
+          "one": "Best of 3"
+        }
+      },
+      "override": {
+        "match": {
+          "toWin": 2
+        }
+      }
+    }
+  },
+  "formats": {
+    "single": {
+      "type": "single",
+      "name": {
+        "de": {
+          "one": "Einzel"
+        },
+        "en": {
+          "one": "Singles"
+        }
+      }
+    },
+    "double": {
+      "type": "double",
+      "name": {
+        "de": {
+          "one": "Doppel"
+        },
+        "en": {
+          "one": "Doubles"
+        }
+      }
+    },
+    "mixed": {
+      "type": "double",
+      "name": {
+        "de": {
+          "one": "Mixed"
+        },
+        "en": {
+          "one": "Mixed Doubles"
+        }
+      }
+    }
+  },
+  "standings": {
+    "points": {
+      "win": 2,
+      "draw": 1,
+      "loss": 0
+    },
+    "tieBreakers": [
+      "diff:match",
+      "headToHead",
+      "diff:game",
+      "diff:point"
+    ]
+  },
+  "features": {
+    "clicktt": {
+      "available": false,
+      "default": false
+    }
+  },
+  "rating": {
+    "available": false
+  },
+  "place": {
+    "de": {
+      "one": "Feld",
+      "other": "Felder"
+    },
+    "en": {
+      "one": "Court",
+      "other": "Courts"
+    }
+  }
+}

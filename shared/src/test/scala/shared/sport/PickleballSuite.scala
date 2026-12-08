@@ -76,7 +76,8 @@ class PickleballSuite extends munit.FunSuite:
     assertEquals(CompCategory.UNKNOWN.sportId, "TT")            // unbekannt: Tischtennis wie bisher
     assertEquals(CompCategory.fromString("PB"), CompCategory.PB)
     assertEquals(CompCategory.fromString(" xyz "), CompCategory.UNKNOWN)
-    assertEquals(Sports.sportIds, Seq("TT", "PB"))              // Standard-Sportart zuerst
+    assertEquals(Sports.sportIds.head, "TT")                     // Standard-Sportart zuerst
+    assert(Sports.sportIds.contains("PB"))
     assertEquals(Sports.sportIdOf("pb_001"), "PB")
     assertEquals(Sports.sportIdOf(""), "TT")
   }

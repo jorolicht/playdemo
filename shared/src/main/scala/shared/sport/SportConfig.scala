@@ -110,15 +110,16 @@ case class Level(
 
   /**
    * Liest die Schnelleingabe einer `race`-Einheit. Angegeben wird nur der Wert des Verlierers, negativ, wenn Seite B
-   * gewinnt (TT: "7" = 11:7, "-8" = 8:11, "10" = 12:10, "0"/"+0" = 11:0, "-0" = 0:11).
+   * gewinnt (TT: "7" = 11:7, "-8" = 8:11, "10" = 12:10, "0"/"+0" = 11:0, "-0" = 0:11). Mit Obergrenze `cap` (Badminton
+   * 30) endet der Satz dort: "29" = 30:29, "28" = 30:28; ab dem Wert der Obergrenze ist die Eingabe ungültig.
    *
    * @param s Eingabe
    * @return Stand (a, b) oder None, wenn die Eingabe nicht lesbar ist
    */
   def parseShort(s: String): Option[(Int, Int)] =
     def win(lo: Int): Option[(Int, Int)] =
-      if lo < 0 || lo > Level.MaxShort then None
-      else if lo > target - winBy then Some((lo + winBy, lo))
+      if lo < 0 || lo > Level.MaxShort || cap.exists(lo >= _) then None
+      else if lo > target - winBy then Some((cap.fold(lo + winBy)(c => math.min(lo + winBy, c)), lo))   // Obergrenze: 29 -> 30:29
       else Some((target, lo))
 
     s.trim match
@@ -366,14 +367,16 @@ object FeatureCfg:
  * @param decimals Nachkommastellen der Anzeige
  * @param min      kleinster gültiger Wert (Anzeigeeinheit)
  * @param max      größter gültiger Wert (Anzeigeeinheit)
- * @param estimate voraussichtliche Veränderung nach der TTR-Formel anzeigen (Ergebnisliste, Schiri-Eingabe)
+ * @param estimate  voraussichtliche Veränderung nach der TTR-Formel anzeigen (Ergebnisliste, Schiri-Eingabe)
+ * @param available Spielstärke gibt es bei dieser Sportart (false: Eingabe und Anzeige ausgeblendet, z. B. Badminton)
  */
 case class RatingCfg(
   name:     Names   = Map("de" -> Name("TTR"), "en" -> Name("TTR")),
   decimals: Int     = 0,
   min:      Double  = 0,
   max:      Double  = 3500,
-  estimate: Boolean = true
+  estimate: Boolean = true,
+  available: Boolean = true
 ):
   /** Faktor zwischen Anzeige und gespeicherter Zahl (10^decimals). */
   def factor: Int = (1 to decimals).foldLeft(1)((f, _) => f * 10)
