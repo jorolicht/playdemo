@@ -1,0 +1,29 @@
+# Badminton: abweichende Texte. Schlüssel = <Schlüssel>.BD; gilt, wenn das geladene Turnier Badminton ist
+# (Messages.getMsg), sonst der Text ohne Zusatz. "Satz"/"Gewinnsätze" wie im Tischtennis; keine Spielstärke.
+results.statBalls.BD = {0} Punkte
+results.statHint.BD = Alle Einzel und Doppel aller Abschnitte (ohne Mannschaftswettbewerbe und Freilose). Längstes Spiel: die meisten Punkte, sonst die meisten Sätze.
+results.exBalls.BD = Punkte
+results.exBallsWon.BD = Punkte gewonnen
+results.exBallsLost.BD = Punkte verloren
+myTourney.called.BD = Aufgerufen – Feld {0}
+poster.lead.BD = Ihre Spiele, Felder, Ergebnisse und Durchsagen auf dem Handy
+poster.step3.BD = Nächste Spiele, Feld und Ergebnisse sehen – Durchsagen auf Wunsch als Benachrichtigung
+wo.flagRetiredTitle.BD = Aufgabe von Spieler {0}
+wo.flagNoShowTitle.BD = Spieler {0} nicht angetreten bzw. ausgeschieden (kampflos)
+DlgWalkover.hint.BD = Bei Aufgabe während des Spiels wird bis zum Sieg des Gegners aufgefüllt. Ist ein Spieler nicht angetreten, wird 0:21 je Satz eingetragen. Danach scheidet der Spieler aus; seine offenen Spiele werden kampflos für den Gegner gewertet.
+dlg.comp.locked.BD = Kategorie und Wettbewerbstyp können nachträglich nicht geändert werden. Änderbar sind Name, Beginn und die Online-Anmeldung.
+DlgCsvInfo.cols_hint.BD = Groß-/Kleinschreibung der Spaltennamen ist egal, die Reihenfolge beliebig. Werden die Spaltennamen nicht erkannt, gilt die Reihenfolge Vorname, Nachname, Verein. Jahrgang, E-Mail und WhatsApp werden nur über den Spaltennamen erkannt. Ungültige Werte (Jahrgang keine Jahreszahl, E-Mail ohne @) bleiben leer. Weitere Spalten werden ignoriert.
+DlgCsvInfo.proc_2.BD = Gibt es im Turnier schon einen Spieler mit gleichem Vor- und Nachnamen, wird er nicht neu angelegt; angegebene Werte für Jahrgang, E-Mail und WhatsApp werden übernommen.
+StageInput.table.BD = Feld
+tpl.matchboard.courtPlh.BD = z. B. Feld 1
+hallPlan.desc.BD = Zeigt den Spielern auf der Turnierseite, wo welches Feld liegt. Bild der Halle hochladen (Foto oder Skizze) oder ein Raster erzeugen und die Felder setzen.
+hallPlan.imageNone.BD = Kein Bild – die Felder liegen auf einer leeren Fläche.
+hallPlan.imageDesc.BD = PNG, JPG oder WebP, höchstens 5 MB; wird auf 1600 px verkleinert, Ortsangaben und andere Metadaten von Handyfotos werden entfernt. Die Felder bleiben beim Entfernen des Bilds erhalten.
+hallPlan.gridCreate.BD = Felder im Raster
+hallPlan.gridDesc.BD = Erzeugt die Felder zeilenweise von links oben (1, 2, 3 …); danach lassen sich Nummern und Positionen ändern.
+hallPlan.gridConfirm.BD = Die vorhandenen Felder werden durch das Raster ersetzt. Fortfahren?
+hallPlan.editHint.BD = Tippen: Feld setzen · Marke ziehen: verschieben · Marke antippen: Nummer ändern oder löschen
+hallPlan.editPrompt.BD = Nummer von Feld {0} (leer = Feld löschen):
+hallPlan.count.BD = {0} Felder
+hallPlan.clear.BD = Alle Felder löschen
+hallPlan.clearConfirm.BD = Alle Felder löschen?

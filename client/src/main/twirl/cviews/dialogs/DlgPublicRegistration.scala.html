@@ -56,9 +56,9 @@
                             <label for="reg-club" class="form-label fw-bold small text-dark mb-1">@gM("table.club") *</label>
                             <input type="text" id="reg-club" class="form-control border-secondary-subtle" maxlength="100" placeholder="@gM("reg.clubPlh")" required>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-4@if(!base.SportText.ratingShown){ d-none}">
                             <label for="reg-ttr" class="form-label fw-bold small text-dark mb-1">@gM("table.ttr") *</label>
-                            <input type="number" id="reg-ttr" class="form-control border-secondary-subtle" min="0" max="@base.SportText.ratingCfg.max" step="@base.SportText.ratingStep" placeholder="@base.SportText.ratingPlaceholder(gM("reg.ttrPlh"))" required>
+                            <input type="number" id="reg-ttr" class="form-control border-secondary-subtle" min="0" max="@base.SportText.ratingCfg.max" step="@base.SportText.ratingStep" placeholder="@base.SportText.ratingPlaceholder(gM("reg.ttrPlh"))" @if(base.SportText.ratingShown){required}>
                         </div>
                     </div>
 

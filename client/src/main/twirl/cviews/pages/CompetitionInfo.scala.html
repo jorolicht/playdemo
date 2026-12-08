@@ -40,9 +40,9 @@
                 <div class="col-md border-end">
                     <span class="text-muted fw-bold">@gMP("start")</span> @base.Global.formatDateTime(comp.startDate)
                 </div>
-                <div class="col-md border-end">
+                @if(base.SportText.ratingShown){<div class="col-md border-end">
                     <span class="text-muted fw-bold">@gMP("ttr")</span> @base.SportText.ratingRange(comp.lowLevel, comp.upperLevel)
-                </div>
+                </div>}
                 <div class="col-md">
                     <span class="text-muted fw-bold">@gMP("status")</span> 
                     <span class="badge @{if(comp.status == CompStatus.RUN) "bg-warning" else "bg-secondary"}">@gM(comp.status.msgCode)</span>
@@ -170,11 +170,11 @@
                                                 @if(isDoubleComp){ @gMP("double_club_header") }else{ @gMP("club_header") } @sortIcon("club", sortCol, sortAsc)
                                             </button>
                                         </th>
-                                        <th class="text-center" style="width: 100px;">
+                                        @if(base.SportText.ratingShown){<th class="text-center" style="width: 100px;">
                                             <button class="btn btn-link btn-sm text-muted fw-bold text-decoration-none p-0 w-100 text-center" @id(IdHeaderTtr, "onclick")>
                                                 @if(shared.format.TeamEncounter.isTeam(comp.typ)){ @gMP("team_ttr_header") }else if(isDoubleComp){ @gMP("double_ttr_header") }else{ @gMP("ttr_header") } @sortIcon("ttr", sortCol, sortAsc)
                                             </button>
-                                        </th>
+                                        </th>}
                                         @if(!isDoubleComp) {
                                             <th class="text-center" style="width: 80px;">
                                                 <button class="btn btn-link btn-sm text-muted fw-bold text-decoration-none p-0 w-100 text-center" @id(IdHeaderYear, "onclick")>
@@ -193,7 +193,7 @@
                                             <td class="ps-3">@p.id.startId</td>
                                             <td class="fw-bold">@p.name</td>
                                             <td>@p.club</td>
-                                            <td class="text-center">@base.SportText.rating(p.rating)</td>
+                                            @if(base.SportText.ratingShown){<td class="text-center">@base.SportText.rating(p.rating)</td>}
                                             @if(!isDoubleComp) {
                                                 <td class="text-center">@p.birthYear</td>
                                             }

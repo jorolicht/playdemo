@@ -94,6 +94,12 @@ object SportText:
     val t = services.TourneyDB.tourney
     Sports.rating(if t == null then Sports.DefaultId else t.category.sportId)
 
+  /** Gibt es bei der Sportart des geladenen Turniers eine Spielstärke? (Badminton: nein, Eingabe und Anzeige ausgeblendet) */
+  def ratingShown: Boolean = ratingCfg.available
+
+  /** Voraussichtliche Veränderung der Spielstärke anzeigen (TTR ±), nur bei vorhandener Spielstärke. */
+  def ratingEstimate: Boolean = ratingCfg.available && ratingCfg.estimate
+
   /** Name der Spielstärke (z. B. "TTR", "DUPR"). */
   def ratingName: String = ratingCfg.name.localized(lang).one
 

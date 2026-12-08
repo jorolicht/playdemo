@@ -362,7 +362,7 @@ object ResultList extends BasePage with JsWrapper:
           lastMedals.toSeq.flatMap(_.rows).map(r => Seq(r.rank.toString, r.club, r.gold.toString, r.silver.toString, r.bronze.toString, r.total.toString)))
       case _ =>
         // Spalte der voraussichtlichen Veränderung nur bei Sportarten mit Schätzung (TTR)
-        val est = SportText.ratingCfg.estimate
+        val est = SportText.ratingEstimate
         Csv.document(h(Seq("results.thName", "results.thClub", "results.statGames", "results.exWins", "results.exLosses",
                        "results.exSetsWon", "results.exSetsLost", "results.exBallsWon", "results.exBallsLost", "results.statLongest") ++
                        (if est then Seq("results.statTtr") else Seq())*),

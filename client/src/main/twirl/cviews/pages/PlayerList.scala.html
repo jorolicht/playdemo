@@ -31,11 +31,11 @@
                                     @gMP("club_header") @sortIcon("club", sortCol, sortAsc)
                                 </button>
                             </th>
-                            <th class="text-center" style="width: 80px;">
+                            @if(base.SportText.ratingShown){<th class="text-center" style="width: 80px;">
                                 <button class="btn btn-link btn-sm text-muted fw-bold text-decoration-none p-0 w-100 text-center" @id(IdHeaderTtr, "onclick")>
                                     @gMP("ttr_header") @sortIcon("ttr", sortCol, sortAsc)
                                 </button>
-                            </th>
+                            </th>}
                             <th>@gMP("comp_header")</th>
                             <th class="text-end pe-3" style="width: 80px;">@gMP("action_header")</th>
                         </tr>
@@ -49,7 +49,7 @@
                                 <td class="ps-3">@row.player.id.value</td>
                                 <td class="fw-bold">@row.player.displayName</td>
                                 <td>@row.clubName</td>
-                                <td class="text-center">@base.SportText.rating(row.player.meta.ttr)</td>
+                                @if(base.SportText.ratingShown){<td class="text-center">@base.SportText.rating(row.player.meta.ttr)</td>}
                                 <td>
                                     @if(row.competitions.isEmpty) {
                                         <span class="text-muted small">-</span>

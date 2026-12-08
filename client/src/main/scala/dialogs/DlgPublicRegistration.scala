@@ -59,7 +59,7 @@ object DlgPublicRegistration extends BaseDialog with JsWrapper:
    */
   private def validate(f: Form): Option[String] =
     val year = new js.Date().getFullYear().toInt
-    if (f.lastname.isEmpty || f.firstname.isEmpty || f.club.isEmpty || f.ttr.isEmpty) Some(gM("reg.errRequired"))
+    if (f.lastname.isEmpty || f.firstname.isEmpty || f.club.isEmpty || (f.ttr.isEmpty && base.SportText.ratingShown)) Some(gM("reg.errRequired"))
     else if (f.ttr.exists(t => !base.SportText.ratingCfg.isValid(t)))
       Some(gM("reg.errTtr", base.SportText.ratingPlaceholder("0", Some(false)), base.SportText.ratingPlaceholder("3500", Some(true))))
     else if (f.birthYear.exists(y => y < 1900 || y > year)) Some(gM("reg.errBirthYear"))

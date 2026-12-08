@@ -47,7 +47,7 @@
                     </div>
                 </div>
 
-                <div class="row g-3 mb-4">
+                <div class="row g-3 mb-4@if(!base.SportText.ratingShown){ d-none}">
                     <div class="col-md-6">
                         <label @forAttr(TtrFromId) class="form-label fw-bold">@gM("compNew.ttrFrom")</label>
                         <input type="number" class="form-control" @id(TtrFromId) step="@base.SportText.ratingStep" placeholder="@base.SportText.ratingPlaceholder("0", Some(false))">

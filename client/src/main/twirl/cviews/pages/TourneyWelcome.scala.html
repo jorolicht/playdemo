@@ -73,7 +73,7 @@
                             <th>@gM("table.name")</th>
                             <th>@gM("tourneyInfo.type")</th>
                             <th>@gM("tourneyHomepage.startTime")</th>
-                            <th>@gM("table.ttr")</th>
+                            @if(base.SportText.ratingShown){<th>@gM("table.ttr")</th>}
                             <th>@gM("tourneyInfo.status")</th>
                             <th class="text-end pe-4">@gM("tourneyInfo.actions")</th>
                         </tr>
@@ -144,7 +144,7 @@
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td>@base.SportText.ratingRange(c.lowLevel, c.upperLevel)</td>
+                                                    @if(base.SportText.ratingShown){<td>@base.SportText.ratingRange(c.lowLevel, c.upperLevel)</td>}
                                                     <td>
                                                         <span class="badge @{if(c.status == CompStatus.RUN) "bg-warning" else if(c.status == CompStatus.FIN) "bg-success" else "bg-secondary"}">
                                                             @gM(c.status.msgCode)

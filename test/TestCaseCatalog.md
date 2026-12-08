@@ -684,3 +684,4 @@ Nur mit eingebundener Konsole (`APP_ADDON=true`, Standard bei `APP_ENV=dev`); lo
 
 - [x] **TC-BD-01 [👤]:** Beim Anlegen eines Turniers ist „Badminton“ wählbar; Tischtennis bleibt vorausgewählt.
 - [x] **TC-BD-02 [👤]:** Badminton-Turnier: Turnier-Info zeigt „Badminton“; ein neuer Wettbewerb übernimmt die Sportart (Auswahl „Badminton“) und wird mit Kategorie `BD` und Wertungssystem `bd_001` gespeichert.
+- [x] **TC-BD-03 [👤]:** Badminton ohne Spielstärke: keine Grenzen im Wettbewerb-Dialog, kein Feld beim Anmelden, keine Spalte, nirgends „TTR“; Abschnitt nur „2 Gewinnsätze (Best of 3)“; Ergebniseingabe „Satz 1–3“, kein „Tisch“; Schnelleingabe „29“, „-19“, „28“ ergibt 30:29, 19:21, 30:28 = 2:1 und bleibt nach dem Speichern erhalten.

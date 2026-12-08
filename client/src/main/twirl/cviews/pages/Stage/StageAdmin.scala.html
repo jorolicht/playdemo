@@ -216,7 +216,7 @@
                             @if(stage.prefId.isDefined) {
                                 <th>@gMP("prev_stage")</th>
                             }
-                            <th class="text-center" style="width: 80px;">@tM("ttr_header")</th>
+                            @if(base.SportText.ratingShown){<th class="text-center" style="width: 80px;">@tM("ttr_header")</th>}
                         </tr>
                     </thead>
                     <tbody>
@@ -237,7 +237,7 @@
                                 @if(stage.prefId.isDefined) {
                                     <td class="small text-muted">@pages.Stage.StageAdmin.getPredecessorResultDesc(stage, p.id)</td>
                                 }
-                                <td class="text-center"><span class="badge bg-light text-dark border">@base.SportText.rating(p.rating)</span></td>
+                                @if(base.SportText.ratingShown){<td class="text-center"><span class="badge bg-light text-dark border">@base.SportText.rating(p.rating)</span></td>}
                             </tr>
                         }
                     </tbody>

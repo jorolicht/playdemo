@@ -461,7 +461,8 @@ object PlayerRegistration extends BasePage with JsWrapper:
                   val fn = parts(vIdx)
                   val ln = parts(nIdx)
                   val cn = parts(cIdx)
-                  val ttrVal = if (parts.length > tIdx) {
+                  // ohne Spielstärke der Sportart (Badminton) keine Spalte dafür
+                  val ttrVal = if (SportText.ratingShown && parts.length > tIdx) {
                     SportText.parseRating(parts(tIdx))
                   } else None
                   

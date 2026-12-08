@@ -19,7 +19,7 @@
                             <tr>
                                 <th class="ps-3">@gM("table.name")</th>
                                 <th>@gM("table.club")</th>
-                                <th class="text-center" style="width: 80px;">@base.SportText.ratingName</th>
+                                @if(base.SportText.ratingShown){<th class="text-center" style="width: 80px;">@base.SportText.ratingName</th>}
                             </tr>
                         </thead>
                         <tbody>
@@ -30,7 +30,7 @@
                                 <tr class="cursor-pointer player-select-row" data-id="@p.id.value">
                                     <td class="ps-3 fw-bold">@p.displayName</td>
                                     <td>@clubs.getOrElse(p.clubId, "")</td>
-                                    <td class="text-center"><span class="badge bg-light text-dark border">@base.SportText.rating(p.meta.ttr)</span></td>
+                                    @if(base.SportText.ratingShown){<td class="text-center"><span class="badge bg-light text-dark border">@base.SportText.rating(p.meta.ttr)</span></td>}
                                 </tr>
                             }
                         </tbody>
