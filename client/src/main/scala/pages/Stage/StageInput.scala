@@ -668,30 +668,19 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
     ))
 
   /**
-   * Generiert ein zufälliges Satzergebnis im Tischtennis-Format für die Schnelleingabe.
+   * Generiert ein zufälliges Satzergebnis für die Schnelleingabe nach dem Zielwert des Satzes im Wertungssystem
+   * (Tischtennis und Pickleball 11, Badminton 21). Der Verlierer hat meist 0 bis Ziel - 2 Punkte, in 15 % der Fälle
+   * geht der Satz in die Verlängerung (Ziel - 2 bis Ziel + 1).
    *
    * @param aWinsSet True wenn Spieler A den Satz gewinnt, False wenn Spieler B gewinnt.
    * @return String im Schnelleingabe-Format (z.B. "7" für 11:7 oder "-8" für 8:11).
    */
   def randomSetInput(aWinsSet: Boolean): String =
-    val isOvertime = scala.util.Random.nextDouble() < 0.15
-    if (aWinsSet) {
-      if (isOvertime) {
-        val bScore = 9 + scala.util.Random.nextInt(4)
-        s"$bScore"
-      } else {
-        val bScore = scala.util.Random.nextInt(10)
-        s"$bScore"
-      }
-    } else {
-      if (isOvertime) {
-        val aScore = 9 + scala.util.Random.nextInt(4)
-        s"-$aScore"
-      } else {
-        val aScore = scala.util.Random.nextInt(10)
-        s"-$aScore"
-      }
-    }
+    val target = shared.sport.Sports.current.levelBelowMatch(1).map(_.target).filter(_ > 2).getOrElse(11)
+    val loser =
+      if (scala.util.Random.nextDouble() < 0.15) target - 2 + scala.util.Random.nextInt(4)
+      else scala.util.Random.nextInt(target - 1)
+    if (aWinsSet) s"$loser" else s"-$loser"
 
   /**
    * Erzeugt ein vollständiges zufälliges Match-Ergebnis basierend auf den Gewinnsätzen.

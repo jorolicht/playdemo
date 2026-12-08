@@ -139,4 +139,33 @@ test.describe('UseCase 57: Badminton als Sportart', () => {
     await expect(page.locator(`#input_${no}_2`)).toHaveValue('-19');
     await expect(page.locator(`#input_${no}_3`)).toHaveValue('28');
   });
+
+  test('TC-BD-05 [👤]: Demo starten: Auswahl aus drei Sportarten, Badminton-Demo mit 21er-Sätzen', async ({ page }) => {
+    const main = new MainViewPage(page);
+    await main.goto();
+    await main.btnDemo.first().click();
+    const dlg = page.locator('div[id*="DlgDemoSport_ModalId"]');
+    await expect(dlg).toBeVisible({ timeout: 5000 });
+    await expect(dlg.locator('#DlgDemoSport_Sport-TT')).toHaveText('Tischtennis');
+    await expect(dlg.locator('#DlgDemoSport_Sport-PB')).toHaveText('Pickleball');
+    await expect(dlg.locator('#DlgDemoSport_Sport-BD')).toHaveText('Badminton');
+    await page.locator('#DlgDemoSport_Sport-BD').click();
+
+    const app = page.locator('#Main_AppWrapper');
+    await expect(app).toContainText('Badminton Open', { timeout: 15000 });
+    for (const c of ['Herreneinzel', 'Dameneinzel', 'Herrendoppel', 'Damendoppel', 'Mixed']) await expect(app).toContainText(c);
+    await expect(app).not.toContainText('TTR');
+
+    // Vorrunde Herreneinzel: Ergebnisse mit Sätzen bis 21 (Gewinner mindestens 21 Punkte), Feld statt Tisch
+    await page.locator('tr', { hasText: 'Herreneinzel' }).locator('.comp-link').click();
+    await page.locator('.stage-link', { hasText: 'Vorrunde' }).first().click();
+    await page.evaluate(() => (window as any).appLoadPage('StageInput', ''));
+    await expect(app.locator('th', { hasText: 'Satz 1' }).first()).toBeVisible({ timeout: 5000 });
+    await expect(app).not.toContainText('Tisch');
+    await expect(app).not.toContainText('TTR');
+    const no = (await app.locator('tr[id^="row-"]').first().getAttribute('id'))!.substring(4);
+    await expect(page.locator(`#sets_${no}`)).toHaveText(/^[0-2]:[0-2]$/);
+    const v = await page.locator(`#input_${no}_1`).inputValue();
+    expect(Math.abs(parseInt(v, 10))).toBeLessThanOrEqual(29);
+  });
 });
