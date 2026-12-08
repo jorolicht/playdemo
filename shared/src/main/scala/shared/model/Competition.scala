@@ -10,11 +10,29 @@ import ujson.*
 enum CompCategory:
   case UNKNOWN
   case TT  // Table Tennis
+  case PB  // Pickleball
 
   def msgCode: String = s"CompCategory.${this.toString}"
 
+  /**
+   * Sportart (Kennung der Sport-Konfiguration) für das Wertungssystem neuer Wettbewerbe.
+   *
+   * @return z. B. "PB"; bei unbekannter Kategorie die Standard-Sportart (Tischtennis, wie bisher)
+   */
+  def sportId: String = this match
+    case CompCategory.UNKNOWN => shared.sport.Sports.DefaultId
+    case c                    => c.toString
+
 object CompCategory:
   import shared.basic.Pickle.*
+
+  /**
+   * Kategorie aus ihrer Kennung (z. B. aus einem Auswahlfeld).
+   *
+   * @param s z. B. "PB"
+   * @return Kategorie, UNKNOWN bei unbekannter Kennung
+   */
+  def fromString(s: String): CompCategory = try CompCategory.valueOf(s.trim) catch { case _: Exception => CompCategory.UNKNOWN }
 
   given rw: ReadWriter[CompCategory] =
     readwriter[String].bimap[CompCategory](

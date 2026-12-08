@@ -671,3 +671,8 @@ Nur mit eingebundener Konsole (`APP_ADDON=true`, Standard bei `APP_ENV=dev`); lo
 - [x] **TC-I18N-01 [🌐]:** Demo von `/en/`: Ergebniseingabe mit „Player B“, „Actions“, „Back to overview“, Titel „Referee sheet“; Ergebnistabelle mit „Place“.
 - [x] **TC-I18N-02 [👑]:** Verwaltungsseite (`Management`, Meldungsdatei `23_Management`) auf Englisch: „User management“, Vereinsliste mit Buttons „Rename“ (in Scala erzeugt); kein „Benutzer Suchen“.
 
+
+## 56. UseCase: Pickleball als Sportart (`pickleball.spec.ts`, `PickleballSuite`, `shared/sports/pb_001.json`, `doc/sports/pickleball.md`)
+
+- [x] **TC-PB-01 [👤]:** Beim Anlegen eines Turniers sind die Sportarten aus den Sport-Konfigurationen wählbar (Tischtennis, Pickleball, Andere); Tischtennis ist vorausgewählt.
+- [x] **TC-PB-02 [👤]:** Pickleball-Turnier: Turnier-Info zeigt „Pickleball“; ein neuer Wettbewerb übernimmt die Sportart des Turniers (Auswahl „Pickleball“) und wird mit Kategorie `PB` und Wertungssystem `pb_001` gespeichert.

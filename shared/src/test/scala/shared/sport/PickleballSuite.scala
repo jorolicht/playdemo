@@ -66,3 +66,37 @@ class PickleballSuite extends munit.FunSuite:
     assertEquals(pb.features.get("clicktt").map(_.available), Some(false))
     assert(!pb.features.contains("hallPlan"))   // übrige Funktionen wie Standard
   }
+
+  // --- Schritt 2: Sportart des Turniers und neuer Wettbewerbe ---
+
+  test("Kategorie PB: Sportart, Name, Umwandlung aus der Kennung") {
+    import shared.model.CompCategory
+    assertEquals(CompCategory.PB.sportId, "PB")
+    assertEquals(CompCategory.TT.sportId, "TT")
+    assertEquals(CompCategory.UNKNOWN.sportId, "TT")            // unbekannt: Tischtennis wie bisher
+    assertEquals(CompCategory.fromString("PB"), CompCategory.PB)
+    assertEquals(CompCategory.fromString(" xyz "), CompCategory.UNKNOWN)
+    assertEquals(Sports.sportIds, Seq("TT", "PB"))              // Standard-Sportart zuerst
+    assertEquals(Sports.sportIdOf("pb_001"), "PB")
+    assertEquals(Sports.sportIdOf(""), "TT")
+  }
+
+  test("Funktionen: click-TT bei Pickleball nicht verfügbar, sonst wie Standard") {
+    import shared.model.{ CompCategory, Feature }
+    assertEquals(Feature.sportId(CompCategory.PB), Some("PB"))
+    assert(!Feature.sportAllows(Feature.ClickTT, CompCategory.PB))
+    assert(Feature.sportAllows(Feature.HallPlan, CompCategory.PB))
+    assert(Feature.sportAllows(Feature.ClickTT, CompCategory.TT))
+    assertEquals(Feature.sportId(CompCategory.UNKNOWN), None)
+  }
+
+  test("Neuer Wettbewerb bekommt das neueste Wertungssystem seiner Sportart") {
+    import shared.model.{ CompCategory, CompTyp, Tourney }
+    val t = Tourney.default
+    val pbComp = t.addCompetition("Mixed offen", CompTyp.MIXED, CompCategory.PB, "", doSync = false).toOption.get
+    assertEquals(pbComp.scoring, "pb_001")
+    val ttComp = t.addCompetition("Herren A", CompTyp.SINGLE, CompCategory.TT, "", doSync = false).toOption.get
+    assertEquals(ttComp.scoring, Sports.latestKey("TT"))
+    val unk = t.addCompetition("Sonstiges", CompTyp.SINGLE, CompCategory.UNKNOWN, "", doSync = false).toOption.get
+    assertEquals(unk.scoring, Sports.latestKey("TT"))
+  }
