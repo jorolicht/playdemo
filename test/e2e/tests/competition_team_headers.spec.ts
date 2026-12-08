@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { chooseDemoSport } from '../pages/MainViewPage';
 
 /**
  * Mannschaftswettbewerb: Teilnehmer-Accordion in CompetitionInfo und Tabelle in PlayerRegistration
@@ -8,6 +9,7 @@ test.describe('Mannschaftswettbewerb: Überschriften der Teilnehmerlisten', () =
   test('TC-CI-13 [👤]: CompetitionInfo und Anmeldung zeigen Mannschafts-Überschriften', async ({ page }) => {
     await page.goto('/');
     await page.locator('#MainView_BtnDemo').click();
+    await chooseDemoSport(page);
     await expect(page.locator('td', { hasText: 'S-Klasse Herren Einzel' }).first()).toBeVisible({ timeout: 15000 });
 
     // Mannschaftswettbewerb anlegen
@@ -36,6 +38,7 @@ test.describe('Mannschaftswettbewerb: Überschriften der Teilnehmerlisten', () =
   test('TC-CI-14 [👤]: Einzelwettbewerb behält "Teilnehmerliste", "Name, Vorname" und "TTR"', async ({ page }) => {
     await page.goto('/');
     await page.locator('#MainView_BtnDemo').click();
+    await chooseDemoSport(page);
     await page.locator('tr', { hasText: 'S-Klasse Herren Einzel' }).first().locator('.comp-link').click();
     await expect(page.locator('#headingParticipants')).toContainText('Teilnehmerliste', { timeout: 15000 });
     await expect(page.locator('#collapseParticipants thead')).toContainText(/Name, Vorname/i);

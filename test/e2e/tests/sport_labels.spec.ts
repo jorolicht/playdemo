@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { chooseDemoSport } from '../pages/MainViewPage';
 
 /**
  * UseCase 35: Bezeichnungen aus dem Wertungssystem (shared/sports/tt_00n.json, base.SportText) statt aus den
@@ -11,6 +12,7 @@ test.describe('UseCase 35: Bezeichnungen aus dem Wertungssystem', () => {
   async function openStageTab(page: Page, home: string, tab: string) {
     await page.goto(home);
     await page.locator('#MainView_BtnDemo').click();
+    await chooseDemoSport(page);
     const comp = page.locator('tr', { hasText: 'S-Klasse Herren Einzel' }).first();
     await expect(comp).toBeVisible({ timeout: 15000 });
     await comp.locator('[id^="TourneyInfo_"][role="button"]').click();
@@ -28,6 +30,7 @@ test.describe('UseCase 35: Bezeichnungen aus dem Wertungssystem', () => {
     test(`TC-SPN-01 [👤] (${c.lang}): Format der Wettbewerbe in der Turnierübersicht`, async ({ page }) => {
       await page.goto(c.home);
       await page.locator('#MainView_BtnDemo').click();
+      await chooseDemoSport(page);
       await expect(page.locator('tr', { hasText: 'S-Klasse Herren Einzel' }).first().locator('.badge').first())
         .toHaveText(c.single, { timeout: 15000 });
       await expect(page.locator('tr', { hasText: 'S-Klasse Herren Doppel' }).first().locator('.badge').first()).toHaveText(c.double);

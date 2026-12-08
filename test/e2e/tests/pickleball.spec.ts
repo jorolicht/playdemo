@@ -10,6 +10,7 @@ import { TourneyInfoPage } from '../pages/TourneyInfoPage';
  * bekommen das Wertungssystem von Pickleball (pb_001). Tischtennis bleibt Standard.
  * Schritt 3: Spielstärke DUPR (3 Nachkommastellen, gespeichert in Tausendsteln) statt TTR.
  * Schritt 4: Begriffe Game/Court statt Satz/Tisch, Standard 2 Gewinn-Games (Best of 3).
+ * Schritt 5: Demo-Turnier je Sportart (Auswahl im Dialog DlgDemoSport, Daten site/data/demo_tourney_pb.json).
  */
 
 /** Datum als JJJJ-MM-TT. */
@@ -168,5 +169,29 @@ test.describe('UseCase 56: Pickleball als Sportart', () => {
     await expect(main).not.toContainText('Sätze');
     await expect(main).not.toContainText('Tisch');
     await expect(main).not.toContainText('TTR');
+  });
+
+  test('TC-PB-05 [👤]: Demo starten: Auswahl der Sportart, Pickleball-Demo mit Ergebnissen in Games', async ({ page }) => {
+    const main = new MainViewPage(page);
+    await main.goto();
+    await main.btnDemo.first().click();
+    const dlg = page.locator('div[id*="DlgDemoSport_ModalId"]');
+    await expect(dlg).toBeVisible({ timeout: 5000 });
+    await expect(dlg.locator('button[id^="DlgDemoSport_Sport-"]')).toHaveText(['Tischtennis', 'Pickleball']);
+    await page.locator('#DlgDemoSport_Sport-PB').click();
+
+    const app = page.locator('#Main_AppWrapper');
+    await expect(app).toContainText('Pickleball Open', { timeout: 15000 });
+    for (const c of ['Mixed offen', 'Herren Doppel 4.0+', 'Damen Doppel', 'Einzel offen']) await expect(app).toContainText(c);
+    await expect(app).toContainText('Pickleball');
+
+    // Vorrunde Mixed: Ergebnisse mit Games, keine Tischtennis-Begriffe
+    await page.locator('tr', { hasText: 'Mixed offen' }).locator('.comp-link').click();
+    await page.locator('.stage-link', { hasText: 'Vorrunde' }).first().click();
+    await page.evaluate(() => (window as any).appLoadPage('StageInput', ''));
+    await expect(app.locator('th', { hasText: 'Game 1' }).first()).toBeVisible({ timeout: 5000 });
+    await expect(app).not.toContainText('Satz');
+    await expect(app).not.toContainText('Tisch');
+    await expect(app).not.toContainText('TTR');
   });
 });

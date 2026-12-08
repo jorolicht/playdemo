@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { chooseDemoSport } from '../pages/MainViewPage';
 
 /**
  * StageScoreSheet: "Runde drucken (4 pro Seite)" muss alle Schiri-Zettel drucken, nicht nur die erste Seite.
@@ -9,6 +10,7 @@ test.describe('StageScoreSheet: Druck aller Zettel', () => {
     test.skip(browserName !== 'chromium', 'page.pdf() gibt es nur in Chromium');
     await page.goto('/');
     await page.locator('#MainView_BtnDemo').click();
+    await chooseDemoSport(page);
     const compRow = page.locator('tr', { hasText: 'S-Klasse Herren Einzel' }).first();
     await expect(compRow).toBeVisible({ timeout: 15000 });
     await compRow.locator('[id^="TourneyInfo_"][role="button"]').click();

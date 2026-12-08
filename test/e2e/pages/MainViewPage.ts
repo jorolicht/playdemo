@@ -1,6 +1,22 @@
 import { Page, Locator, expect } from '@playwright/test';
 
 /**
+ * Wählt nach Klick auf "Demo" die Sportart im Dialog DlgDemoSport (erscheint nur bei mehr als einer Sportart).
+ *
+ * @param page  Seite
+ * @param sport Kennung der Sportart (Standard Tischtennis "TT")
+ */
+export async function chooseDemoSport(page: Page, sport: string = 'TT') {
+  const btn = page.locator(`#DlgDemoSport_Sport-${sport}`);
+  // isVisible wartet nicht; der Dialog blendet ein
+  const shown = await btn.waitFor({ state: 'visible', timeout: 3000 }).then(() => true).catch(() => false);
+  if (shown) {
+    await btn.click();
+    await expect(page.locator('div[id*="DlgDemoSport_ModalId"].show')).toHaveCount(0, { timeout: 5000 });
+  }
+}
+
+/**
  * Page Object Model representing the MainView (Homepage / Landing Page).
  * Kapselt alle Buttons, Header, Footer und Navigations-Elemente der Startseite
  * unter Verwendung der ScalaJS HTML-IDs (#MainView_BtnOption1, #MainView_BtnSearch etc.).
@@ -172,8 +188,9 @@ export class MainViewPage {
   /**
    * Clicks the Demo button in the MainView container.
    */
-  async clickDemoBox() {
+  async clickDemoBox(sport: string = 'TT') {
     await this.btnDemoBox.click();
+    await chooseDemoSport(this.page, sport);
   }
 
   /**
@@ -205,8 +222,9 @@ export class MainViewPage {
     await this.recentCloud.first().click();
   }
 
-  async startDemo() {
+  async startDemo(sport: string = 'TT') {
     await this.btnDemo.first().click();
+    await chooseDemoSport(this.page, sport);
     if (await this.dlgStartDemoModal.isVisible({ timeout: 1500 }).catch(() => false)) {
       await this.btnStartDemoApply.click();
       await expect(this.dlgStartDemoModal).not.toBeVisible({ timeout: 7000 });

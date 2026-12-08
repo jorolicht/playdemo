@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { chooseDemoSport } from '../pages/MainViewPage';
 
 /**
  * CompetitionInfo: Dialog "Wettbewerb bearbeiten".
@@ -8,6 +9,7 @@ import { test, expect, Page } from '@playwright/test';
 async function openEdit(page: Page) {
   await page.goto('/');
   await page.locator('#MainView_BtnDemo').click();
+  await chooseDemoSport(page);
   await page.locator('tr', { hasText: 'B-Klasse Damen Einzel' }).locator('.comp-link').click();
   await page.locator('[id^="CompetitionInfo_BtnEditComp"]').click();
   await expect(page.locator('#DlgCompetition_ModalId')).toBeVisible({ timeout: 10000 });

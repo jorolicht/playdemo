@@ -229,7 +229,7 @@ tourneyAdmin.mbActionCol                            = Aktion
 ###
 # MainView Landing
 ###
-mainView.heroTitle                                  = Tischtennis-Turniere einfach im Browser organisieren
+mainView.heroTitle                                  = Tischtennis- und Pickleball-Turniere einfach im Browser organisieren
 mainView.heroSubtitle                               = Professionelle Organisation für Ihre sportlichen Events – schnell, einfach und übersichtlich.
 mainView.heroDesc                                   = Verwalten Sie Ihre Turniere und Wettbewerbe effizient an einem zentralen Ort. Vom ersten Teilnehmer bis zur Siegerehrung unterstützen wir Sie bei jedem Schritt.
 mainView.demoTitle                                  = Demo
@@ -572,6 +572,8 @@ dlg.startDemo.title                                 = Demo lokal starten?
 dlg.startDemo.text                                  = Achtung: das aktuelle lokale Turnier wird gelöscht!
 dlg.startDemo.btnCancel                             = ABBRECHEN
 dlg.startDemo.btnStart                              = DEMO STARTEN
+dlg.demoSport.title                                 = Demo-Turnier
+dlg.demoSport.text                                  = Welche Sportart soll das Demo-Turnier zeigen?
 
 ###
 # DlgStartTourney

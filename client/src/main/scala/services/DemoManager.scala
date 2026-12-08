@@ -14,6 +14,15 @@ object DemoManager extends ComWrapper {
 
   case class DemoPayload(tourney: TourneyDB.TourneySyncRequest) derives ReadWriter
 
+  /**
+   * Datei des Demo-Turniers einer Sportart im Plugin-Verzeichnis `data/` (Quelle `site/data`).
+   *
+   * @param sportId Kennung der Sportart
+   * @return "demo_tourney.json" für die Standard-Sportart, sonst z. B. "demo_tourney_pb.json"
+   */
+  def demoFile(sportId: String): String =
+    if sportId == shared.sport.Sports.DefaultId then "demo_tourney.json" else s"demo_tourney_${sportId.toLowerCase}.json"
+
   def promptDemoMode(templateQuery: String, proceedAction: () => Unit, fallbackAction: () => Unit): Unit = {
     dialogs.DlgMsgbox.show(
       gM("demo.promptMessage"),
@@ -73,11 +82,12 @@ object DemoManager extends ComWrapper {
    * Loads the demo template, sets isLocalMode to true and isDemoMode to false,
    * syncs data to local storage, and invokes proceedAction.
    *
+   * @param sportId       Sportart des Demo-Turniers (siehe [[demoFile]]).
    * @param proceedAction Callback invoked after the demo tournament is loaded.
    * @return A Future containing true if the template was loaded, false otherwise.
    */
-  def startDemoInLocalMode(proceedAction: () => Unit = () => ()): Future[Boolean] = {
-    loadDemoTemplate("template-full").map { success =>
+  def startDemoInLocalMode(sportId: String = shared.sport.Sports.DefaultId)(proceedAction: () => Unit = () => ()): Future[Boolean] = {
+    loadDemoTemplate("template-full", sportId).map { success =>
       Global.isLocalMode = true
       Global.isDemoMode = false
       if (success) {
@@ -99,10 +109,11 @@ object DemoManager extends ComWrapper {
    * (basic, clubs, players, competitions, stages) to the server.
    *
    * @param overwrite True to overwrite an existing cloud demo tournament with the same slug.
+   * @param sportId   Sportart des Demo-Turniers (siehe [[demoFile]]).
    * @return A Future with Right(()) when saved, or Left(AppError), e.g. 'tourney_already_exists'.
    */
-  def startDemoOnServer(overwrite: Boolean = false): Future[Either[AppError, Unit]] = {
-    val filename = "demo_tourney.json"
+  def startDemoOnServer(overwrite: Boolean = false, sportId: String = shared.sport.Sports.DefaultId): Future[Either[AppError, Unit]] = {
+    val filename = demoFile(sportId)
     val url = s"${Global.dataUrl}$filename"
     val timestamp = new scala.scalajs.js.Date().getTime().toLong
     val cacheBustedUrl = if (url.contains("?")) s"$url&t=$timestamp" else s"$url?t=$timestamp"
@@ -194,11 +205,18 @@ object DemoManager extends ComWrapper {
       if !t.stages.exists(s => s != null && s.coId == c.id && s.status == shared.model.StageStatus.FIN)
     do c.scoring = shared.sport.Sports.latestKey(id)
 
-  def loadDemoTemplate(query: String): Future[Boolean] = {
+  /**
+   * Lädt ein Demo-Turnier als lokales Turnier in den Browser.
+   *
+   * @param query   "template-single"/"…competition…" = einzelner Wettbewerb, sonst das Demo-Turnier
+   * @param sportId Sportart des Demo-Turniers (siehe [[demoFile]])
+   * @return Future mit true, wenn geladen
+   */
+  def loadDemoTemplate(query: String, sportId: String = shared.sport.Sports.DefaultId): Future[Boolean] = {
     val filename = if (query.contains("single") || query.contains("competition")) {
       "demo_competition.json"
     } else {
-      "demo_tourney.json"
+      demoFile(sportId)
     }
 
     val url = s"${Global.dataUrl}$filename"
