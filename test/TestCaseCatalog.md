@@ -679,3 +679,8 @@ Nur mit eingebundener Konsole (`APP_ADDON=true`, Standard bei `APP_ENV=dev`); lo
 - [x] **TC-PB-03 [👤]:** Spielstärke DUPR: Wettbewerb mit Grenzen „DUPR von/bis“ 3,0–4,5 (gespeichert 3000/4500, angezeigt „3,000 - 4,500“); Spieler mit DUPR 4,235 anmelden (gespeichert 4235, angezeigt „4,235“); auf der Seite erscheint „DUPR“, nicht „TTR“.
 - [x] **TC-PB-04 [👤]:** Abschnitt im Pickleball-Wettbewerb: Auswahl „1 Game / 2 Gewinn-Games (Best of 3) / 3 Gewinn-Games (Best of 5)“, Standard 2, Beschriftung „Gewinn-Games“; Ergebniseingabe mit Spalten „Game 1–3“; auf der Seite erscheinen weder „Satz“/„Sätze“ noch „Tisch“ noch „TTR“.
 - [x] **TC-PB-05 [👤]:** „Demo starten“ fragt nach der Sportart (Dialog mit „Tischtennis“ und „Pickleball“); das Pickleball-Demo „1. Pickleball Open“ hat vier Wettbewerbe (Mixed offen, Herren Doppel 4.0+, Damen Doppel, Einzel offen); die Ergebniseingabe der Vorrunde Mixed zeigt „Game“-Spalten und keine Tischtennis-Begriffe.
+
+## 57. UseCase: Badminton als Sportart (`badminton.spec.ts`, `BadmintonSuite`, `shared/sports/bd_001.json`, `doc/sports/badminton.md`)
+
+- [x] **TC-BD-01 [👤]:** Beim Anlegen eines Turniers ist „Badminton“ wählbar; Tischtennis bleibt vorausgewählt.
+- [x] **TC-BD-02 [👤]:** Badminton-Turnier: Turnier-Info zeigt „Badminton“; ein neuer Wettbewerb übernimmt die Sportart (Auswahl „Badminton“) und wird mit Kategorie `BD` und Wertungssystem `bd_001` gespeichert.
