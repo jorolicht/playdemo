@@ -125,7 +125,7 @@ add_action('rest_api_init', function () {
             }
 
             if (!$post_id) {
-                return Tourney_Api_Helper::error("not_found", __( 'Post not found (invalid ID or slug)', 'turnierservice' ), "", "", Tourney_Http_Status::NOT_FOUND);
+                return Tourney_Api_Helper::error("not_found", __( 'Post not found (invalid ID or slug)', 'joroli-tournament-organizer' ), "", "", Tourney_Http_Status::NOT_FOUND);
             }
 
             if (!tourney_user_can_edit_post($post_id)) {
@@ -135,7 +135,7 @@ add_action('rest_api_init', function () {
             $post = get_post($post_id);
 
             if (!$post) {
-                return Tourney_Api_Helper::error("not_found", __( 'Post not found', 'turnierservice' ), "", "", Tourney_Http_Status::NOT_FOUND);
+                return Tourney_Api_Helper::error("not_found", __( 'Post not found', 'joroli-tournament-organizer' ), "", "", Tourney_Http_Status::NOT_FOUND);
             }
 
             // Update
@@ -170,7 +170,7 @@ add_action('rest_api_init', function () {
             return null;
         },
         'schema' => [
-            'description' => __('Polylang translations IDs mapping.', 'turnierservice'),
+            'description' => __('Polylang translations IDs mapping.', 'joroli-tournament-organizer'),
             'type'        => 'object',
         ],
     ]);
@@ -204,8 +204,8 @@ function tourney_check_author_creation_limit( $data, $postarr ) {
         // Kontingent bzw. Lizenz des Inhabers (Verein bei Mitgliedern, sonst der Benutzer)
         if ( ! tourney_user_can_create_tourney( $user ) ) {
             wp_die(
-                esc_html__( 'You have no tournaments left (available = 0). Please buy more tournaments on the pricing page.', 'turnierservice' ),
-                esc_html__( 'Tournament cannot be created', 'turnierservice' ),
+                esc_html__( 'You have no tournaments left (available = 0). Please buy more tournaments on the pricing page.', 'joroli-tournament-organizer' ),
+                esc_html__( 'Tournament cannot be created', 'joroli-tournament-organizer' ),
                 array( 'response' => 403, 'back_link' => true )
             );
         }

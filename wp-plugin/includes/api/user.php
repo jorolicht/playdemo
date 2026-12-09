@@ -104,7 +104,7 @@ function tourney_api_login_handler($request) {
     if (get_transient($ip_lockout_key)) {
         return new WP_Error(
             'account_locked',
-            __( 'Too many failed login attempts. Your access has been temporarily blocked for 5 minutes.', 'turnierservice' ),
+            __( 'Too many failed login attempts. Your access has been temporarily blocked for 5 minutes.', 'joroli-tournament-organizer' ),
             array('status' => 429)
         );
     }
@@ -131,7 +131,7 @@ function tourney_api_login_handler($request) {
         if (empty($token) || empty($secret_key)) {
             return new WP_Error(
                 'captcha_required',
-                __( 'Because of several failed login attempts, a security check (captcha) is required.', 'turnierservice' ),
+                __( 'Because of several failed login attempts, a security check (captcha) is required.', 'joroli-tournament-organizer' ),
                 array('status' => 403, 'require_captcha' => true)
             );
         }
@@ -149,19 +149,19 @@ function tourney_api_login_handler($request) {
         if (empty($body['success']) || $body['success'] !== true) {
             return new WP_Error(
                 'bot_detected',
-                __( 'Security check failed. Please confirm that you are human.', 'turnierservice' ),
+                __( 'Security check failed. Please confirm that you are human.', 'joroli-tournament-organizer' ),
                 array('status' => 403, 'require_captcha' => true)
             );
         }
     }
 
     if ( empty($email) || empty($password) ) {
-        return new WP_Error('missing_params', __( 'Email and password are required.', 'turnierservice' ), array('status' => 400));
+        return new WP_Error('missing_params', __( 'Email and password are required.', 'joroli-tournament-organizer' ), array('status' => 400));
     }
 
     // Beim Login nur E-Mail-Adresse zulassen
     if (strpos($email, '@') === false) {
-        return new WP_Error('login_failed', __( 'Please log in with your email address.', 'turnierservice' ), array('status' => 403));
+        return new WP_Error('login_failed', __( 'Please log in with your email address.', 'joroli-tournament-organizer' ), array('status' => 403));
     }
 
     // 1. Benutzer suchen nur per E-Mail
@@ -174,12 +174,12 @@ function tourney_api_login_handler($request) {
         set_transient($ip_fails_key, $new_ip_fails, 15 * MINUTE_IN_SECONDS);
         if ($new_ip_fails >= 5) {
             set_transient($ip_lockout_key, true, 5 * MINUTE_IN_SECONDS);
-            return new WP_Error('account_locked', __( 'Too many failed login attempts. Access blocked for 5 minutes.', 'turnierservice' ), array('status' => 429));
+            return new WP_Error('account_locked', __( 'Too many failed login attempts. Access blocked for 5 minutes.', 'joroli-tournament-organizer' ), array('status' => 429));
         }
         $req_cap = ($new_ip_fails >= 3);
         return new WP_Error(
             $req_cap ? 'login_failed_captcha' : 'login_failed',
-            __( 'Invalid email address or password.', 'turnierservice' ),
+            __( 'Invalid email address or password.', 'joroli-tournament-organizer' ),
             array('status' => 403, 'require_captcha' => $req_cap)
         );
     }
@@ -187,10 +187,10 @@ function tourney_api_login_handler($request) {
     // 2. Status prüfen, bevor wir den eigentlichen Login versuchen
     $status = get_user_meta($user_obj->ID, 'tourney_status', true);
     if ($status === 'email_pending') {
-        return new WP_Error('pending_email', __( 'Please confirm your email address first (link in the welcome email).', 'turnierservice' ), array('status' => 403));
+        return new WP_Error('pending_email', __( 'Please confirm your email address first (link in the welcome email).', 'joroli-tournament-organizer' ), array('status' => 403));
     }
     if ($status === 'organizer_pending') {
-        return new WP_Error('pending_approval', __( 'Your account has not been approved by the administrator yet.', 'turnierservice' ), array('status' => 403));
+        return new WP_Error('pending_approval', __( 'Your account has not been approved by the administrator yet.', 'joroli-tournament-organizer' ), array('status' => 403));
     }
 
     // 3. Login Versuch
@@ -210,13 +210,13 @@ function tourney_api_login_handler($request) {
 
         if ($new_ip_fails >= 5 || $new_user_fails >= 5) {
             set_transient($ip_lockout_key, true, 5 * MINUTE_IN_SECONDS);
-            return new WP_Error('account_locked', __( 'Too many failed login attempts. Access blocked for 5 minutes.', 'turnierservice' ), array('status' => 429));
+            return new WP_Error('account_locked', __( 'Too many failed login attempts. Access blocked for 5 minutes.', 'joroli-tournament-organizer' ), array('status' => 429));
         }
 
         $req_cap = ($new_ip_fails >= 3 || $new_user_fails >= 3);
         return new WP_Error(
             $req_cap ? 'login_failed_captcha' : 'login_failed',
-            __( 'Invalid email address or password.', 'turnierservice' ),
+            __( 'Invalid email address or password.', 'joroli-tournament-organizer' ),
             array('status' => 403, 'require_captcha' => $req_cap)
         );
     }
@@ -264,7 +264,7 @@ function tourney_api_register_user($request) {
         $secret_key = tourney_turnstile('secret');
         
         if (empty($token) || empty($secret_key)) {
-            return new WP_Error('turnstile_failed', __( 'Security check failed (missing token).', 'turnierservice' ), array('status' => 403));
+            return new WP_Error('turnstile_failed', __( 'Security check failed (missing token).', 'joroli-tournament-organizer' ), array('status' => 403));
         }
 
         // phpcs:ignore PluginCheck.CodeAnalysis.Offloading.OffloadedContent -- serverseitiger API-Aufruf (Turnstile siteverify), lädt kein Asset; dokumentiert in readme.txt "External services"
@@ -278,14 +278,14 @@ function tourney_api_register_user($request) {
         
         $body = json_decode(wp_remote_retrieve_body($response), true);
         if (empty($body['success']) || $body['success'] !== true) {
-            return new WP_Error('bot_detected', __( 'Please confirm that you are human.', 'turnierservice' ), array('status' => 403));
+            return new WP_Error('bot_detected', __( 'Please confirm that you are human.', 'joroli-tournament-organizer' ), array('status' => 403));
         }
     }
 
     // E-Mail-Adresse ist Pflicht (Benutzername, Bestätigungsmail)
     $email = sanitize_email($params['email'] ?? '');
     if (!is_email($email)) {
-        return new WP_Error('invalid_email', __( 'Please enter a valid email address.', 'turnierservice' ), array('status' => 400));
+        return new WP_Error('invalid_email', __( 'Please enter a valid email address.', 'joroli-tournament-organizer' ), array('status' => 400));
     }
     $username = tourney_normalize_username($email);
     $base_username = $username;
@@ -363,10 +363,10 @@ function tourney_api_verify_handler($request) {
         return array(
             'status' => 'success',
             'logged_in' => 'true',
-            'message' => __( 'Email address confirmed. You are now logged in.', 'turnierservice' )
+            'message' => __( 'Email address confirmed. You are now logged in.', 'joroli-tournament-organizer' )
         );
     }
-    return new WP_Error('verify_failed', __( 'Invalid or expired link.', 'turnierservice' ), array('status' => 403));
+    return new WP_Error('verify_failed', __( 'Invalid or expired link.', 'joroli-tournament-organizer' ), array('status' => 403));
 }
 
 
@@ -486,10 +486,10 @@ function tourney_reg_mail($username, $link, $lang) {
 function tourney_api_admin_permissions_check( WP_REST_Request $request ) {
     $current_user = wp_get_current_user();
     if ( ! $current_user || ! $current_user->exists() ) {
-        return new WP_Error( 'rest_not_logged_in', __( 'You are not logged in.', 'turnierservice' ), array( 'status' => 401 ) );
+        return new WP_Error( 'rest_not_logged_in', __( 'You are not logged in.', 'joroli-tournament-organizer' ), array( 'status' => 401 ) );
     }
     if ( ! tourney_is_admin_or_editor( $current_user ) ) {
-        return new WP_Error( 'rest_forbidden', __( 'You do not have administrator permissions.', 'turnierservice' ), array( 'status' => 403 ) );
+        return new WP_Error( 'rest_forbidden', __( 'You do not have administrator permissions.', 'joroli-tournament-organizer' ), array( 'status' => 403 ) );
     }
     return true;
 }
@@ -564,12 +564,12 @@ function tourney_api_admin_update_user_profile( WP_REST_Request $request ) {
     $params  = $request->get_json_params();
     $target_user_id = intval( $params['user_id'] ?? 0 );
     if ( $target_user_id <= 0 ) {
-        return new WP_Error( 'invalid_user', __( 'Invalid user ID.', 'turnierservice' ), array( 'status' => 400 ) );
+        return new WP_Error( 'invalid_user', __( 'Invalid user ID.', 'joroli-tournament-organizer' ), array( 'status' => 400 ) );
     }
 
     $user = get_userdata( $target_user_id );
     if ( ! $user ) {
-        return new WP_Error( 'user_not_found', __( 'User not found.', 'turnierservice' ), array( 'status' => 404 ) );
+        return new WP_Error( 'user_not_found', __( 'User not found.', 'joroli-tournament-organizer' ), array( 'status' => 404 ) );
     }
 
     // Verein, Vereins-Admin und Kurzname (vor dem Kontingent: Beitritt überträgt das eigene Kontingent)
@@ -578,7 +578,7 @@ function tourney_api_admin_update_user_profile( WP_REST_Request $request ) {
         $club = sanitize_text_field( (string) $params['club'] );
         if ( $club !== (string) get_user_meta( $target_user_id, 'tourney_organizer', true ) ) {
             if ( ! tourney_user_set_club( $target_user_id, $club ) ) {
-                return Tourney_Api_Helper::error( 'club_name_invalid', __( 'The club name is already used as a short name or user name.', 'turnierservice' ), '', 'tourney_api_admin_update_user_profile', Tourney_Http_Status::BAD_REQUEST );
+                return Tourney_Api_Helper::error( 'club_name_invalid', __( 'The club name is already used as a short name or user name.', 'joroli-tournament-organizer' ), '', 'tourney_api_admin_update_user_profile', Tourney_Http_Status::BAD_REQUEST );
             }
             $club_changed = true;
         }
@@ -593,7 +593,7 @@ function tourney_api_admin_update_user_profile( WP_REST_Request $request ) {
         if ( $short !== (string) get_user_meta( $target_user_id, 'tourney_shortname', true ) ) {
             $err = $short === '' ? '' : tourney_shortname_error( $short, $target_user_id );
             if ( $err !== '' ) {
-                return Tourney_Api_Helper::error( $err, __( 'Short name too short or already taken.', 'turnierservice' ), '', 'tourney_api_admin_update_user_profile', Tourney_Http_Status::BAD_REQUEST );
+                return Tourney_Api_Helper::error( $err, __( 'Short name too short or already taken.', 'joroli-tournament-organizer' ), '', 'tourney_api_admin_update_user_profile', Tourney_Http_Status::BAD_REQUEST );
             }
             if ( $short === '' ) {
                 delete_user_meta( $target_user_id, 'tourney_shortname' );
@@ -609,7 +609,7 @@ function tourney_api_admin_update_user_profile( WP_REST_Request $request ) {
     if ( $club_changed ) {
         return rest_ensure_response( tourney_admin_user_info( get_userdata( $target_user_id ) ) + array(
             'success' => true,
-            'message' => __( 'Club changed.', 'turnierservice' ),
+            'message' => __( 'Club changed.', 'joroli-tournament-organizer' ),
         ) );
     }
     tourney_owner_apply_edit( tourney_credit_owner( $target_user_id ), (array) $params );
@@ -644,17 +644,17 @@ function tourney_api_admin_assign_unmatched_purchase( WP_REST_Request $request )
     $index = isset( $params['index'] ) ? intval( $params['index'] ) : -1;
 
     if ( $target_user_id <= 0 ) {
-        return new WP_Error( 'invalid_user', __( 'Invalid target user ID.', 'turnierservice' ), array( 'status' => 400 ) );
+        return new WP_Error( 'invalid_user', __( 'Invalid target user ID.', 'joroli-tournament-organizer' ), array( 'status' => 400 ) );
     }
 
     $user = get_userdata( $target_user_id );
     if ( ! $user ) {
-        return new WP_Error( 'user_not_found', __( 'Target user not found.', 'turnierservice' ), array( 'status' => 404 ) );
+        return new WP_Error( 'user_not_found', __( 'Target user not found.', 'joroli-tournament-organizer' ), array( 'status' => 404 ) );
     }
 
     $entries = tourney_get_unmatched_purchases();
     if ( empty( $entries ) ) {
-        return new WP_Error( 'no_entries', __( 'There are no unassigned purchases.', 'turnierservice' ), array( 'status' => 404 ) );
+        return new WP_Error( 'no_entries', __( 'There are no unassigned purchases.', 'joroli-tournament-organizer' ), array( 'status' => 404 ) );
     }
 
     $remaining_entries = array();
@@ -670,7 +670,7 @@ function tourney_api_admin_assign_unmatched_purchase( WP_REST_Request $request )
     }
 
     if ( empty( $assigned_entries ) ) {
-        return new WP_Error( 'entry_not_found', __( 'Matching unassigned purchase not found.', 'turnierservice' ), array( 'status' => 404 ) );
+        return new WP_Error( 'entry_not_found', __( 'Matching unassigned purchase not found.', 'joroli-tournament-organizer' ), array( 'status' => 404 ) );
     }
 
     tourney_save_unmatched_purchases( $remaining_entries );
@@ -687,6 +687,6 @@ function tourney_api_admin_assign_unmatched_purchase( WP_REST_Request $request )
         'target_user_id'   => $target_user_id,
         'user_profile'     => $updated_profile,
         'remaining_count'  => count( $remaining_entries ),
-        'message'          => __( 'Purchase assigned to the user.', 'turnierservice' ),
+        'message'          => __( 'Purchase assigned to the user.', 'joroli-tournament-organizer' ),
     ) );
 }

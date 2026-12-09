@@ -344,9 +344,9 @@ lazy val server = project
       val clientCssSource = rootDir / "server" / "public" / "css"
 
       // 2. Temporäres Staging-Verzeichnis vorbereiten (unter target/wordpress/stage/<ordner>): Website "tourney",
-      //    Embed-Plugin "turnierservice" (= Slug und Text-Domain auf WordPress.org)
+      //    Embed-Plugin "joroli-tournament-organizer" (= Slug und Text-Domain auf WordPress.org)
       val stageBase = baseDirectory.value / "target" / "wordpress" / "stage"
-      val stageTourneyDir = stageBase / (if (fws) "tourney" else "turnierservice")
+      val stageTourneyDir = stageBase / (if (fws) "tourney" else "joroli-tournament-organizer")
 
       IO.delete(stageBase)
       IO.createDirectory(stageTourneyDir)

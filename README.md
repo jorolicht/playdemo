@@ -474,7 +474,7 @@ Entwicklungsumgebung.
 Der **Download-Bereich** (`/downloads/`) wird von einem eigenen nginx-Container ausgeliefert und enthält nur die
 Plugin-Variante zum Einbetten (`tourney-embed-*.zip`). `tourney-embed-latest.zip` ist die feste Adresse für externe Links.
 
-**WordPress.org** (Plugin-Verzeichnis, Name „TurnierService Tournament Manager“, Slug und Text-Domain `turnierservice`): Das Embed-Plugin wird zusätzlich per SVN veröffentlicht
+**WordPress.org** (Plugin-Verzeichnis, Name „Joroli Tournament Organizer“, Slug und Text-Domain `joroli-tournament-organizer`): Das Embed-Plugin wird zusätzlich per SVN veröffentlicht
 (Subversion nötig, z. B. `brew install subversion`). Grafiken (Icon, Banner, Screenshots) liegen in `site/wporg/assets`;
 die Bildunterschriften der Screenshots stehen in `wp-plugin/readme.txt` unter „Screenshots“.
 

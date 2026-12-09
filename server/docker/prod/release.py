@@ -254,11 +254,11 @@ def check_zip(root: Path, version: str) -> None:
     with zipfile.ZipFile(embed) as zf:
         enames = zf.namelist()
     checks = {
-        "Push (includes/webpush.php)": "tourney/includes/webpush.php" in names and "turnierservice/includes/webpush.php" in enames,
+        "Push (includes/webpush.php)": "tourney/includes/webpush.php" in names and "joroli-tournament-organizer/includes/webpush.php" in enames,
         "Passkeys (vendor/lbuchs, Website)": any("vendor/lbuchs/" in n for n in names),
-        "Embed im Ordner turnierservice/ (Slug)": all(n.startswith("turnierservice/") for n in enames),
-        "Embed ohne vendor/ und languages/": not any(n.startswith(("turnierservice/vendor/", "turnierservice/languages/")) for n in enames),
-        "Embed mit css/*.scoped.css": "turnierservice/css/bootstrap.scoped.css" in enames and "turnierservice/css/main.scoped.css" in enames,
+        "Embed im Ordner joroli-tournament-organizer/ (Slug)": all(n.startswith("joroli-tournament-organizer/") for n in enames),
+        "Embed ohne vendor/ und languages/": not any(n.startswith(("joroli-tournament-organizer/vendor/", "joroli-tournament-organizer/languages/")) for n in enames),
+        "Embed mit css/*.scoped.css": "joroli-tournament-organizer/css/bootstrap.scoped.css" in enames and "joroli-tournament-organizer/css/main.scoped.css" in enames,
         f"tourney.php Version {version}": f"define('TOURNEY_VERSION', '{version}')" in php and f"* Version: {version}" in php,
         f"Historie {version}": f'data-version="{version}"' in hist,
         "Demo-Daten": "tourney/data/demo_tourney.json" in names and "tourney/data/demo_competition.json" in names,

@@ -104,7 +104,7 @@ function tourney_api_convert_to_page(WP_REST_Request $request) {
 
     $post = get_post($post_id);
     if (!$post || $post->post_type !== 'tourney') {
-        return Tourney_Api_Helper::error("invalid_type", __( 'Post does not exist or is not a tournament', 'turnierservice' ), "", "", Tourney_Http_Status::BAD_REQUEST);
+        return Tourney_Api_Helper::error("invalid_type", __( 'Post does not exist or is not a tournament', 'joroli-tournament-organizer' ), "", "", Tourney_Http_Status::BAD_REQUEST);
     }
 
     // Post in eine Seite umwandeln und aus der Turnier-Hierarchie lösen
@@ -171,7 +171,7 @@ function tourney_api_delete(WP_REST_Request $request) {
     $result = wp_delete_post($post_id, true);
 
     if (!$result) {
-        return Tourney_Api_Helper::error("delete_failed", __( 'Could not delete the tournament', 'turnierservice' ), "", "", Tourney_Http_Status::INTERNAL_SERVER_ERROR);
+        return Tourney_Api_Helper::error("delete_failed", __( 'Could not delete the tournament', 'joroli-tournament-organizer' ), "", "", Tourney_Http_Status::INTERNAL_SERVER_ERROR);
     }
 
     return ['success' => true];
@@ -342,7 +342,7 @@ function tourney_sync_tourney(WP_REST_Request $request)
     }
 
     if (!tourney_user_can_edit_post($post_id)) {
-        return Tourney_Api_Helper::error("auth_required", __( 'You must be logged in to perform this action.', 'turnierservice' ), "", "tourney_sync_tourney", Tourney_Http_Status::UNAUTHORIZED);
+        return Tourney_Api_Helper::error("auth_required", __( 'You must be logged in to perform this action.', 'joroli-tournament-organizer' ), "", "tourney_sync_tourney", Tourney_Http_Status::UNAUTHORIZED);
     }
 
     $body = json_decode((string) $request->get_body(), true);
@@ -435,13 +435,13 @@ function tourney_sync_tourney(WP_REST_Request $request)
  */
 function tourney_api_create(WP_REST_Request $request) {
     if (!current_user_can('edit_posts')) {
-        return Tourney_Api_Helper::error("auth_required", __( 'You must be logged in to perform this action.', 'turnierservice' ), "", "tourney_api_create", Tourney_Http_Status::UNAUTHORIZED);
+        return Tourney_Api_Helper::error("auth_required", __( 'You must be logged in to perform this action.', 'joroli-tournament-organizer' ), "", "tourney_api_create", Tourney_Http_Status::UNAUTHORIZED);
     }
 
     $body = json_decode($request->get_body(), true);
 
     if (empty($body)) {
-        return Tourney_Api_Helper::error("missing_payload", __( 'A JSON payload is required.', 'turnierservice' ), "", "tourney_api_create", Tourney_Http_Status::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_payload", __( 'A JSON payload is required.', 'joroli-tournament-organizer' ), "", "tourney_api_create", Tourney_Http_Status::BAD_REQUEST);
     }
 
     $tourney_name = $body['name'] ?? '';
@@ -449,7 +449,7 @@ function tourney_api_create(WP_REST_Request $request) {
     $ident        = $body['ident'] ?? '';
 
     if (empty($tourney_name) || empty($start_date)) {
-        return Tourney_Api_Helper::error("missing_params", __( 'Name and start date are required.', 'turnierservice' ), "", "tourney_api_create", Tourney_Http_Status::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_params", __( 'Name and start date are required.', 'joroli-tournament-organizer' ), "", "tourney_api_create", Tourney_Http_Status::BAD_REQUEST);
     }
 
     $current_user = wp_get_current_user();
@@ -460,15 +460,15 @@ function tourney_api_create(WP_REST_Request $request) {
     $target_page_id = intval($request->get_param('pageId'));
     // Embed-Plugin: Turniere nur in der Seite mit dem Shortcode (kein Kontingent, keine Vereinsordner)
     if (!TOURNEY_FWS && $target_page_id <= 0) {
-        return Tourney_Api_Helper::error("missing_params", __( 'The target page is missing.', 'turnierservice' ), "", "tourney_api_create", Tourney_Http_Status::BAD_REQUEST);
+        return Tourney_Api_Helper::error("missing_params", __( 'The target page is missing.', 'joroli-tournament-organizer' ), "", "tourney_api_create", Tourney_Http_Status::BAD_REQUEST);
     }
     if ($target_page_id > 0) {
         $existing_page = get_post($target_page_id);
         if (!$existing_page) {
-            return Tourney_Api_Helper::error("post_not_found", __( 'Target page not found.', 'turnierservice' ), "", "tourney_api_create", Tourney_Http_Status::NOT_FOUND);
+            return Tourney_Api_Helper::error("post_not_found", __( 'Target page not found.', 'joroli-tournament-organizer' ), "", "tourney_api_create", Tourney_Http_Status::NOT_FOUND);
         }
         if (!tourney_user_can_edit_post($target_page_id)) {
-            return Tourney_Api_Helper::error("forbidden", __( 'No write permission for the target page.', 'turnierservice' ), "", "tourney_api_create", Tourney_Http_Status::FORBIDDEN);
+            return Tourney_Api_Helper::error("forbidden", __( 'No write permission for the target page.', 'joroli-tournament-organizer' ), "", "tourney_api_create", Tourney_Http_Status::FORBIDDEN);
         }
 
         // Die Seite behält ihren Typ (und damit Adresse, Startseite, Menüeinträge); das Turnier steht in ihren
@@ -510,7 +510,7 @@ function tourney_api_create(WP_REST_Request $request) {
         $limit_reached = !$is_demo && !tourney_user_can_create_tourney($current_user);
         $limit_error = Tourney_Api_Helper::error(
             "tourney_limit_reached",
-            __( 'No tournament quota available: buy quota or have it unlocked by your club.', 'turnierservice' ),
+            __( 'No tournament quota available: buy quota or have it unlocked by your club.', 'joroli-tournament-organizer' ),
             "",
             "tourney_api_create",
             Tourney_Http_Status::FORBIDDEN
@@ -558,13 +558,13 @@ function tourney_api_create(WP_REST_Request $request) {
         ]);
 
         if (!empty($existing_posts) && !$overwrite) {
-            return Tourney_Api_Helper::error("tourney_already_exists", __( 'A tournament with this name already exists.', 'turnierservice' ), "", "tourney_api_create", Tourney_Http_Status::CONFLICT);
+            return Tourney_Api_Helper::error("tourney_already_exists", __( 'A tournament with this name already exists.', 'joroli-tournament-organizer' ), "", "tourney_api_create", Tourney_Http_Status::CONFLICT);
         }
 
         if (!empty($existing_posts)) {
             $result_id = $existing_posts[0]->ID;
             if (!tourney_user_can_edit_post($result_id)) {
-                return Tourney_Api_Helper::error("forbidden", __( 'No write permission for the existing tournament.', 'turnierservice' ), "", "tourney_api_create", Tourney_Http_Status::FORBIDDEN);
+                return Tourney_Api_Helper::error("forbidden", __( 'No write permission for the existing tournament.', 'joroli-tournament-organizer' ), "", "tourney_api_create", Tourney_Http_Status::FORBIDDEN);
             }
             // Bestehende Turnier-Metadaten bereinigen und Titel aktualisieren
             tourney_clear_post_meta($result_id);

@@ -615,7 +615,7 @@ function tourney_api_org_member( WP_REST_Request $request ) {
     $email  = sanitize_email( (string) ( $params['email'] ?? '' ) );
     $me     = get_current_user_id();
     $org    = (string) get_user_meta( $me, 'tourney_organizer', true );
-    $denied = Tourney_Api_Helper::error( 'member_not_possible', __( 'Not possible for this address.', 'turnierservice' ), '', 'tourney_api_org_member', Tourney_Http_Status::BAD_REQUEST );
+    $denied = Tourney_Api_Helper::error( 'member_not_possible', __( 'Not possible for this address.', 'joroli-tournament-organizer' ), '', 'tourney_api_org_member', Tourney_Http_Status::BAD_REQUEST );
 
     $user = $email ? get_user_by( 'email', $email ) : false;
     if ( ! $user || (int) $user->ID === $me || tourney_is_admin_or_editor( $user )
@@ -698,7 +698,7 @@ function tourney_api_admin_club_update( WP_REST_Request $request ) {
     $id = intval( $p['club_id'] ?? 0 );
     $post = $id > 0 ? get_post( $id ) : null;
     if ( ! $post || $post->post_type !== 'tourney' || (int) $post->post_parent !== 0 ) {
-        return Tourney_Api_Helper::error( 'club_not_found', __( 'Club not found.', 'turnierservice' ), '', 'tourney_api_admin_club_update', Tourney_Http_Status::NOT_FOUND );
+        return Tourney_Api_Helper::error( 'club_not_found', __( 'Club not found.', 'joroli-tournament-organizer' ), '', 'tourney_api_admin_club_update', Tourney_Http_Status::NOT_FOUND );
     }
     tourney_owner_apply_edit( array( 'type' => 'club', 'id' => $id ), $p );
     return array( 'success' => true, 'user_profile' => tourney_club_get_profile( $id ), 'license_until' => tourney_club_license_until( $id ) );
@@ -766,7 +766,7 @@ function tourney_api_admin_rename_club( WP_REST_Request $request ) {
     $p   = (array) $request->get_json_params();
     $res = tourney_rename_club( intval( $p['club_id'] ?? 0 ), (string) ( $p['name'] ?? '' ) );
     if ( $res !== true ) {
-        return Tourney_Api_Helper::error( $res, __( 'Renaming is not possible.', 'turnierservice' ), '', 'tourney_api_admin_rename_club', Tourney_Http_Status::BAD_REQUEST );
+        return Tourney_Api_Helper::error( $res, __( 'Renaming is not possible.', 'joroli-tournament-organizer' ), '', 'tourney_api_admin_rename_club', Tourney_Http_Status::BAD_REQUEST );
     }
     return array( 'success' => true, 'clubs' => tourney_api_admin_clubs() );
 }

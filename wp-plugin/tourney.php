@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: TurnierService Tournament Manager
+ * Plugin Name: Joroli Tournament Organizer
  * Plugin URI: https://turnier-service.info/en/plugin/
  * Description: Tournament management for table tennis and other sports: tournaments, competitions, players and clubs.
  * Version: 1.5.47
@@ -10,7 +10,7 @@
  * Author URI: https://turnier-service.info
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: turnierservice
+ * Text Domain: joroli-tournament-organizer
  */
 
 if (!defined('ABSPATH')) {
@@ -35,7 +35,7 @@ if (!defined('TOURNEY_FWS')) {
 }
 
 /**
- * Lädt die mitgelieferten Übersetzungen (languages/turnierservice-<locale>.mo), nur auf der Website (TOURNEY_FWS).
+ * Lädt die mitgelieferten Übersetzungen (languages/joroli-tournament-organizer-<locale>.mo), nur auf der Website (TOURNEY_FWS).
  *
  * Quelltexte sind englisch; das Embed-Plugin bekommt Sprachpakete von translate.wordpress.org (WP_LANG_DIR).
  *
@@ -43,7 +43,7 @@ if (!defined('TOURNEY_FWS')) {
  */
 function tourney_load_textdomain() {
     // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- nur Website: mitgelieferte Übersetzungen (das Embed-Plugin bekommt sie von translate.wordpress.org)
-    load_plugin_textdomain('turnierservice', false, dirname(plugin_basename(__FILE__)) . '/languages');
+    load_plugin_textdomain('joroli-tournament-organizer', false, dirname(plugin_basename(__FILE__)) . '/languages');
 }
 if ( TOURNEY_FWS ) {
     add_action('init', 'tourney_load_textdomain');
@@ -349,7 +349,7 @@ function tourney_render($atts) {
     } else {
         $homeHtml = (TOURNEY_FWS && $isHome && $tourney === '' && empty($atts['page'])) ? tourney_home_static_html() : '';
     }
-    $output .= $homeHtml !== '' ? $homeHtml : '      <div class="d-flex mt-5 justify-content-center"><span>' . esc_html__( 'Loading…', 'turnierservice' ) . '</span></div>';
+    $output .= $homeHtml !== '' ? $homeHtml : '      <div class="d-flex mt-5 justify-content-center"><span>' . esc_html__( 'Loading…', 'joroli-tournament-organizer' ) . '</span></div>';
     $output .= '   </div>';
     $output .= '   <span id="Main_FooterId"></span>';
     $output .= '</div>';
@@ -501,7 +501,7 @@ function tourney_disable_xmlrpc() {
     if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
         status_header( 403 );
         header( 'Content-Type: text/plain; charset=utf-8' );
-        esc_html_e( 'XML-RPC is disabled.', 'turnierservice' );
+        esc_html_e( 'XML-RPC is disabled.', 'joroli-tournament-organizer' );
         exit;
     }
 }

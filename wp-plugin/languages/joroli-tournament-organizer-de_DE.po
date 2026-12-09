@@ -1,392 +1,389 @@
-# SOME DESCRIPTIVE TITLE.
-# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the TurnierService Tournament Manager package.
-# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
-#
-#, fuzzy
+# German translation of the Tourney plugin.
+# This file is distributed under the same license as the Tourney plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: TurnierService Tournament Manager 1.5.44\n"
+"Project-Id-Version: Joroli Tournament Organizer\n"
 "Report-Msgid-Bugs-To: https://github.com/jorolicht/playdemo/issues\n"
 "POT-Creation-Date: 2026-12-07 10:14+0100\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"Language: \n"
+"PO-Revision-Date: 2026-12-06 12:00+0100\n"
+"Last-Translator: Tourney\n"
+"Language-Team: German\n"
+"Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: includes/admin.php:37
 msgid "Cloudflare Turnstile"
-msgstr ""
+msgstr "Cloudflare Turnstile"
 
 #: includes/admin.php:43
 msgid "Site key"
-msgstr ""
+msgstr "Site-Key"
 
 #: includes/admin.php:51
 msgid "Secret key"
-msgstr ""
+msgstr "Geheimer Schlüssel"
 
 #: includes/admin.php:76
 msgid "Turnstile protects the public player registration against bots. Without keys, a simple arithmetic question is asked instead."
-msgstr ""
+msgstr "Turnstile schützt die öffentliche Spieler-Anmeldung vor Bots. Ohne Schlüssel wird stattdessen eine einfache Rechenaufgabe gestellt."
 
 #: includes/admin.php:77
 msgid "Create a widget and its keys in your Cloudflare account under \"Turnstile\"."
-msgstr ""
+msgstr "Widget und Schlüssel im Cloudflare-Konto unter „Turnstile“ anlegen."
 
 #: includes/admin.php:96
 msgid "Currently taken from the plugin \"Simple Cloudflare Turnstile\" or an environment variable."
-msgstr ""
+msgstr "Derzeit aus dem Plugin „Simple Cloudflare Turnstile“ bzw. einer Umgebungsvariablen übernommen."
 
 #: includes/admin.php:107
-msgid "TurnierService settings"
-msgstr ""
+msgid "Joroli Tournament Organizer settings"
+msgstr "Joroli Tournament Organizer – Einstellungen"
 
 #: includes/admin.php:108
-msgid "TurnierService"
-msgstr ""
+msgid "Tournament Organizer"
+msgstr "Tournament Organizer"
 
 #: includes/admin.php:146
 msgid "Settings"
-msgstr ""
+msgstr "Einstellungen"
 
 #: includes/api/tourney.php:107
 msgid "Post does not exist or is not a tournament"
-msgstr ""
+msgstr "Post existiert nicht oder ist kein Turnier"
 
 #: includes/api/tourney.php:174
 msgid "Could not delete the tournament"
-msgstr ""
+msgstr "Konnte Turnier nicht löschen"
 
 #: includes/api/tourney.php:345 includes/api/tourney.php:438
 msgid "You must be logged in to perform this action."
-msgstr ""
+msgstr "Sie müssen angemeldet sein, um diese Aktion auszuführen."
 
 #: includes/api/tourney.php:444
 msgid "A JSON payload is required."
-msgstr ""
+msgstr "JSON-Payload ist erforderlich."
 
 #: includes/api/tourney.php:452
 msgid "Name and start date are required."
-msgstr ""
+msgstr "Name und Startdatum sind erforderlich."
 
 #: includes/api/tourney.php:463
 msgid "The target page is missing."
-msgstr ""
+msgstr "Die Zielseite fehlt."
 
 #: includes/api/tourney.php:468
 msgid "Target page not found."
-msgstr ""
+msgstr "Zielseite nicht gefunden."
 
 #: includes/api/tourney.php:471
 msgid "No write permission for the target page."
-msgstr ""
+msgstr "Keine Schreibrechte auf die Zielseite."
 
 #: includes/api/tourney.php:513
 msgid "No tournament quota available: buy quota or have it unlocked by your club."
-msgstr ""
+msgstr "Kein Turnier-Kontingent verfügbar: Kontingent kaufen oder vom Verein freischalten lassen."
 
 #: includes/api/tourney.php:561
 msgid "A tournament with this name already exists."
-msgstr ""
+msgstr "Ein Turnier mit diesem Namen existiert bereits."
 
 #: includes/api/tourney.php:567
 msgid "No write permission for the existing tournament."
-msgstr ""
+msgstr "Keine Schreibrechte auf das bestehende Turnier."
 
 #: includes/api/user.php:107
 msgid "Too many failed login attempts. Your access has been temporarily blocked for 5 minutes."
-msgstr ""
+msgstr "Zu viele fehlgeschlagene Anmeldeversuche. Dein Zugriff wurde für 5 Minuten temporär gesperrt."
 
 #: includes/api/user.php:134
 msgid "Because of several failed login attempts, a security check (captcha) is required."
-msgstr ""
+msgstr "Aufgrund mehrerer fehlgeschlagener Anmeldeversuche ist eine Sicherheitsüberprüfung (Captcha) erforderlich."
 
 #: includes/api/user.php:152
 msgid "Security check failed. Please confirm that you are human."
-msgstr ""
+msgstr "Sicherheitsüberprüfung fehlgeschlagen. Bitte bestätige, dass du ein Mensch bist."
 
 #: includes/api/user.php:159
 msgid "Email and password are required."
-msgstr ""
+msgstr "E-Mail und Passwort sind erforderlich."
 
 #: includes/api/user.php:164
 msgid "Please log in with your email address."
-msgstr ""
+msgstr "Bitte melde dich mit deiner E-Mail-Adresse an."
 
 #: includes/api/user.php:177 includes/api/user.php:213
 msgid "Too many failed login attempts. Access blocked for 5 minutes."
-msgstr ""
+msgstr "Zu viele fehlgeschlagene Anmeldeversuche. Zugriff für 5 Minuten gesperrt."
 
 #: includes/api/user.php:182 includes/api/user.php:219
 msgid "Invalid email address or password."
-msgstr ""
+msgstr "E-Mail-Adresse oder Passwort ungültig."
 
 #: includes/api/user.php:190
 msgid "Please confirm your email address first (link in the welcome email)."
-msgstr ""
+msgstr "Bitte bestätige zuerst deine E-Mail-Adresse (Link in der Willkommens-Mail)."
 
 #: includes/api/user.php:193
 msgid "Your account has not been approved by the administrator yet."
-msgstr ""
+msgstr "Dein Account wurde noch nicht vom Administrator freigeschaltet."
 
 #: includes/api/user.php:267
 msgid "Security check failed (missing token)."
-msgstr ""
+msgstr "Sicherheitsprüfung fehlgeschlagen (Fehlendes Token)."
 
 #: includes/api/user.php:281
 msgid "Please confirm that you are human."
-msgstr ""
+msgstr "Bitte bestätigen Sie, dass Sie ein Mensch sind."
 
 #: includes/api/user.php:288
 msgid "Please enter a valid email address."
-msgstr ""
+msgstr "Bitte geben Sie eine gültige E-Mail-Adresse an."
 
 #: includes/api/user.php:366
 msgid "Email address confirmed. You are now logged in."
-msgstr ""
+msgstr "E-Mail erfolgreich bestätigt. Du bist jetzt eingeloggt."
 
 #: includes/api/user.php:369
 msgid "Invalid or expired link."
-msgstr ""
+msgstr "Ungültiger oder abgelaufener Link."
 
 #: includes/api/user.php:489
 msgid "You are not logged in."
-msgstr ""
+msgstr "Sie sind nicht angemeldet."
 
 #: includes/api/user.php:492
 msgid "You do not have administrator permissions."
-msgstr ""
+msgstr "Sie haben keine Administrationsrechte."
 
 #: includes/api/user.php:567
 msgid "Invalid user ID."
-msgstr ""
+msgstr "Ungültige Benutzer-ID."
 
 #: includes/api/user.php:572
 msgid "User not found."
-msgstr ""
+msgstr "Benutzer nicht gefunden."
 
 #: includes/api/user.php:581
 msgid "The club name is already used as a short name or user name."
-msgstr ""
+msgstr "Vereinsname ist als Kurzname oder Benutzername vergeben."
 
 #: includes/api/user.php:596
 msgid "Short name too short or already taken."
-msgstr ""
+msgstr "Kurzname zu kurz oder bereits vergeben."
 
 #: includes/api/user.php:612
 msgid "Club changed."
-msgstr ""
+msgstr "Verein geändert."
 
 #: includes/api/user.php:647
 msgid "Invalid target user ID."
-msgstr ""
+msgstr "Ungültige Ziel-Benutzer-ID."
 
 #: includes/api/user.php:652
 msgid "Target user not found."
-msgstr ""
+msgstr "Ziel-Benutzer nicht gefunden."
 
 #: includes/api/user.php:657
 msgid "There are no unassigned purchases."
-msgstr ""
+msgstr "Keine nicht zugewiesenen Käufe vorhanden."
 
 #: includes/api/user.php:673
 msgid "Matching unassigned purchase not found."
-msgstr ""
+msgstr "Passender nicht zugewiesener Kauf nicht gefunden."
 
 #: includes/api/user.php:690
 msgid "Purchase assigned to the user."
-msgstr ""
+msgstr "Kauf erfolgreich dem Benutzer zugewiesen."
 
 #: includes/cpt.php:128
 msgid "Post not found (invalid ID or slug)"
-msgstr ""
+msgstr "Post nicht gefunden (ID oder Slug ungültig)"
 
 #: includes/cpt.php:138
 msgid "Post not found"
-msgstr ""
+msgstr "Post nicht gefunden"
 
 #: includes/cpt.php:173
 msgid "Polylang translations IDs mapping."
-msgstr ""
+msgstr "Zuordnung der Polylang-Übersetzungs-IDs."
 
 #: includes/cpt.php:207
 msgid "You have no tournaments left (available = 0). Please buy more tournaments on the pricing page."
-msgstr ""
+msgstr "Sie haben keine verfügbaren Turniere mehr (available = 0). Bitte kaufen Sie weitere Turniere über die Preisseite."
 
 #: includes/cpt.php:208
 msgid "Tournament cannot be created"
-msgstr ""
+msgstr "Turnier-Erstellung nicht möglich"
 
 #: includes/fws/webauthn.php:122
 msgid "Passkey added."
-msgstr ""
+msgstr "Passkey erfolgreich hinzugefügt."
 
 #: includes/fws/webauthn.php:132 includes/fws/webauthn.php:197
 msgid "The user could not be identified."
-msgstr ""
+msgstr "Benutzer konnte nicht identifiziert werden."
 
 #: includes/fws/webauthn.php:213
 msgid "Passkey not found in your account."
-msgstr ""
+msgstr "Passkey nicht in deinem Account gefunden."
 
 #: includes/fws/webauthn.php:239
 msgid "Passkey(s) deleted."
-msgstr ""
+msgstr "Passkey(s) erfolgreich gelöscht."
 
 #: includes/organizer.php:618
 msgid "Not possible for this address."
-msgstr ""
+msgstr "Für diese Adresse nicht möglich."
 
 #: includes/organizer.php:701
 msgid "Club not found."
-msgstr ""
+msgstr "Verein nicht gefunden."
 
 #: includes/organizer.php:769
 msgid "Renaming is not possible."
-msgstr ""
+msgstr "Umbenennen nicht möglich."
 
 #: includes/user.php:78
 msgid "The tournament is archived and can no longer be edited."
-msgstr ""
+msgstr "Das Turnier ist archiviert und kann nicht mehr bearbeitet werden."
 
 #: includes/user.php:152
 msgid "TourneyAdmin"
-msgstr ""
+msgstr "TourneyAdmin"
 
 #: includes/user.php:170
 msgid "TourneyMaster"
-msgstr ""
+msgstr "TourneyMaster"
 
 #: includes/user.php:518
 msgid "Additional profile information (UserProfile)"
-msgstr ""
+msgstr "Zusätzliche Profil-Informationen (UserProfile)"
 
 #: includes/user.php:522
 msgid "Organizer/club"
-msgstr ""
+msgstr "Organizer/Verein"
 
 #: includes/user.php:531
 msgid "Choose a club from the list (fixed spelling); a new name creates a new club. Empty = no club. Clubs can only be renamed in the app (management)."
-msgstr ""
+msgstr "Verein aus der Liste wählen (feste Schreibweise); ein neuer Name legt einen neuen Verein an. Leer = kein Verein. Umbenennen eines Vereins nur in der App (Management)."
 
 #: includes/user.php:534
 msgid "Set by the administrator or club admin (determines which tournaments you may edit)."
-msgstr ""
+msgstr "Wird vom Administrator bzw. Vereins-Admin gesetzt (bestimmt, welche Turniere Sie bearbeiten dürfen)."
 
 #: includes/user.php:539
 msgid "Organizer/club master"
-msgstr ""
+msgstr "Organizer/Verein Master"
 
 #: includes/user.php:542
 msgid "Club admin: may add tournament admins to or remove them from their own club (only with organizer/club)."
-msgstr ""
+msgstr "Vereins-Admin: darf Turnier-Admins in den eigenen Verein aufnehmen bzw. entfernen (nur mit Organizer/Verein)."
 
 #: includes/user.php:546
 msgid "Short name"
-msgstr ""
+msgstr "Kurzname"
 
 #: includes/user.php:549
 msgid "Address of tournaments without a club (at least 8 characters, unique). Only the administrator can change it; existing tournaments keep their previous address."
-msgstr ""
+msgstr "Adresse der Turniere ohne Verein (mind. 8 Zeichen, eindeutig). Ändern nur durch den Administrator; bestehende Turniere bleiben unter der bisherigen Adresse."
 
 #: includes/user.php:554
 msgid "Quota"
-msgstr ""
+msgstr "Kontingent"
 
 #. translators: %s: club name
 #: includes/user.php:555
 #, php-format
 msgid "The following details apply to the club “%s” (shared quota and license)."
-msgstr ""
+msgstr "Die folgenden Angaben gelten für den Verein „%s“ (gemeinsames Kontingent und Lizenz)."
 
 #: includes/user.php:559
 msgid "Available tournaments (available)"
-msgstr ""
+msgstr "Verfügbare Turniere (available)"
 
 #: includes/user.php:564
 msgid "Number of tournaments this user can still create."
-msgstr ""
+msgstr "Anzahl der Turniere, die dieser Benutzer noch erstellen kann."
 
 #: includes/user.php:567
 msgid "Number of new tournaments you can still create."
-msgstr ""
+msgstr "Anzahl der Turniere, die Sie noch neu erstellen dürfen."
 
 #: includes/user.php:572
 msgid "Tournaments held (executed)"
-msgstr ""
+msgstr "Durchgeführte Turniere (executed)"
 
 #: includes/user.php:577
 msgid "Number of tournaments the user has already held."
-msgstr ""
+msgstr "Anzahl der vom Benutzer bereits durchgeführten Turniere."
 
 #: includes/user.php:584
 msgid "Credit (valid until)"
-msgstr ""
+msgstr "Guthaben (gültig bis)"
 
 #: includes/user.php:588
 msgid "Tournaments"
-msgstr ""
+msgstr "Turniere"
 
 #: includes/user.php:588
 msgid "valid until"
-msgstr ""
+msgstr "gültig bis"
 
 #: includes/user.php:593
 msgid "expired"
-msgstr ""
+msgstr "abgelaufen"
 
 #: includes/user.php:593
 msgid "unlimited"
-msgstr ""
+msgstr "unbefristet"
 
 #: includes/user.php:599
 msgid "No credit."
-msgstr ""
+msgstr "Kein Guthaben."
 
 #: includes/user.php:601
 msgid "Purchased tournaments are valid for 2 years from purchase; manually credited ones without time limit."
-msgstr ""
+msgstr "Gekaufte Turniere gelten 2 Jahre ab Kauf; manuell gutgeschriebene unbefristet."
 
 #: includes/user.php:605
 msgid "Club/association license valid until"
-msgstr ""
+msgstr "Vereins-/Verbandslizenz gültig bis"
 
 #: includes/user.php:611
 msgid "While the license is valid: create tournaments without credit, no archive deadline. Empty = no license."
-msgstr ""
+msgstr "Solange die Lizenz gilt: Turniere ohne Guthaben anlegen, keine Archivfrist. Leer = keine Lizenz."
 
 #: includes/user.php:618
 msgid "Purchase history (history)"
-msgstr ""
+msgstr "Kaufhistorie (history)"
 
 #: includes/user.php:624
 msgid "Date (yyyymmddhhmm)"
-msgstr ""
+msgstr "Datum (yyyymmddhhmm)"
 
 #: includes/user.php:625
 msgid "Count"
-msgstr ""
+msgstr "Anzahl"
 
 #: includes/user.php:626
 msgid "Price (€)"
-msgstr ""
+msgstr "Preis (€)"
 
 #: includes/user.php:640
 msgid "No purchases."
-msgstr ""
+msgstr "Keine Käufe vorhanden."
 
 #: tourney.php:352
 msgid "Loading…"
-msgstr ""
+msgstr "Wird geladen …"
 
 #: tourney.php:504
 msgid "XML-RPC is disabled."
-msgstr ""
+msgstr "XML-RPC ist deaktiviert."
 
 #. Description of the plugin
 msgid "Tournament management for table tennis and other sports: tournaments, competitions, players and clubs."
-msgstr ""
+msgstr "Turnierverwaltung für Tischtennis und andere Sportarten: Turniere, Wettbewerbe, Spieler und Vereine."

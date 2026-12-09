@@ -1,4 +1,4 @@
-=== TurnierService Tournament Manager ===
+=== Joroli Tournament Organizer ===
 Contributors: joroli
 Donate link: https://turnier-service.info
 Tags: tournament, table tennis, sports, swiss system, round robin
@@ -13,7 +13,7 @@ Organize and run table tennis and other sports tournaments in WordPress: registr
 
 == Description ==
 
-TurnierService Tournament Manager turns a WordPress page into a complete tournament management application. Organizers create tournaments with several competitions, manage players and clubs, run the draw and enter results; players and spectators follow the tournament live on the same page.
+Joroli Tournament Organizer turns a WordPress page into a complete tournament management application. Organizers create tournaments with several competitions, manage players and clubs, run the draw and enter results; players and spectators follow the tournament live on the same page.
 
 The application runs in the browser as a single-page application and stores all data in your WordPress database (custom post type `tourney` and the REST namespace `tourney/v1`). It is embedded into your theme with the shortcode `[tourney]`.
 
