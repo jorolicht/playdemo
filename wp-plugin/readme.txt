@@ -3,7 +3,7 @@ Contributors: joroli
 Donate link: https://turnier-service.info
 Tags: tournament, table tennis, sports, swiss system, round robin
 Requires at least: 6.5
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.2
 Stable tag: 1.5.48
 License: GPLv2 or later
