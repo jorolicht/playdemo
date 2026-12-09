@@ -4,9 +4,15 @@
 # Voraussetzung: Pakete gebaut (sbt buildMsg packageWp && APP_FWS=false sbt publishWp), SSH-Zugang ohne Passwort.
 # Ablauf: Sicherung (backup.sh) → Upload mit Prüfsumme → Plugin installieren, Embed-ZIP veröffentlichen → .env (MINOR/PATCH/APP_DATE)
 #         → Prüfung auf dem Server (Version, Historie, Embed-ZIP, REST, PHP-Fehler); Exit-Code 2, wenn eine Prüfung fehlschlägt
+# Eine einzige SSH-Verbindung (ControlMaster): alle ssh- und rsync-Aufrufe laufen als Kanäle darüber. Server, die neue
+# Verbindungen begrenzen (z. B. ufw limit: höchstens 6 in 30 s, rolicht.de), brechen sonst mitten im Ablauf ab.
 set -u
 HOST="$1"; VER="$2"
-SSH="ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3"
+# ControlPath unter /tmp (kurz; Unix-Sockets erlauben nur etwa 100 Zeichen), %C = Hash aus Host, Port und Benutzer
+SSH="ssh -o BatchMode=yes -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 \
+ -o ControlMaster=auto -o ControlPath=/tmp/deploy-plugin-%C -o ControlPersist=300"
+# gemeinsame Verbindung am Ende schließen (auch bei Abbruch)
+trap '$SSH -O exit "$HOST" 2>/dev/null' EXIT
 EMBED="server/docker/prod/downloads/tourney-embed-$VER.zip"
 FWS="target/wordpress/tourney-$VER.zip"
 echo "== $HOST: Sicherung"
