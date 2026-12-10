@@ -254,7 +254,7 @@ function tourney_push_announcement($post_id, array $entry) {
             $subs,
             $payload,
             ['subject' => home_url('/'), 'publicKey' => $keys['publicKey'], 'privateKey' => $keys['privateKey']],
-            ['ttl' => 3600, 'urgency' => 'high', 'topic' => substr(preg_replace('/[^A-Za-z0-9_-]/', '', 'ann' . $entry['id']), 0, 32), 'timeout' => 10]
+            ['ttl' => 3600, 'urgency' => 'high', 'topic' => substr(preg_replace('/[^A-Za-z0-9_-]/', '', 'ann' . $entry['id']), 0, 32), 'timeout' => 5]
         );
         foreach ($status as $i => $code) {
             if ($code >= 200 && $code < 300) {

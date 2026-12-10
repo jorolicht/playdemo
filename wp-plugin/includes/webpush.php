@@ -2,7 +2,7 @@
 /**
  * Web Push ohne Fremdbibliothek: VAPID (RFC 8292), Verschlüsselung der Nachricht aes128gcm (RFC 8188/8291), Versand.
  *
- * Nutzt nur die OpenSSL-Erweiterung von PHP und die Requests-Bibliothek von WordPress. Schlüsselformat wie zuvor bei
+ * Nutzt nur die OpenSSL-Erweiterung von PHP und die HTTP-API von WordPress. Schlüsselformat wie zuvor bei
  * minishlink/web-push (Option `tourney_vapid`): öffentlicher Schlüssel als unkomprimierter P-256-Punkt (65 Byte),
  * privater Schlüssel als Skalar (32 Byte), beide base64url ohne Auffüllung. Bestehende Anmeldungen bleiben gültig.
  *
@@ -179,12 +179,13 @@ function tourney_webpush_encrypt( $payload, $p256dh, $auth ) {
 }
 
 /**
- * Verschickt eine Nachricht an mehrere Geräte (parallel in Gruppen von 20).
+ * Verschickt eine Nachricht an mehrere Geräte, nacheinander über die HTTP-API von WordPress (`wp_safe_remote_post`:
+ * Filter und Proxy-Einstellungen von WordPress gelten, Adressen im lokalen Netz werden abgewiesen).
  *
  * @param array  $subscriptions Geräte: je ['endpoint' => …, 'p256dh' => …, 'auth' => …].
  * @param string $payload       Klartext der Nachricht (JSON für den Service Worker).
  * @param array  $vapid         ['subject' => …, 'publicKey' => …, 'privateKey' => …] (base64url).
- * @param array  $options       'ttl' (Sekunden), 'urgency', 'topic' (optional), 'timeout' (Sekunden).
+ * @param array  $options       'ttl' (Sekunden), 'urgency', 'topic' (optional), 'timeout' (Sekunden je Gerät, Standard 5).
  * @return array Je Gerät (gleiche Schlüssel wie $subscriptions): HTTP-Status des Push-Dienstes, 0 bei Netzwerk- bzw. Schlüsselfehler.
  */
 function tourney_webpush_send( array $subscriptions, $payload, array $vapid, array $options = array() ) {
@@ -192,7 +193,6 @@ function tourney_webpush_send( array $subscriptions, $payload, array $vapid, arr
     $key    = tourney_webpush_private_key( tourney_webpush_b64url_decode( $vapid['privateKey'] ), $public );
     $tokens = array(); // ein Token je Push-Dienst
     $result = array();
-    $requests = array();
     foreach ( $subscriptions as $i => $s ) {
         $result[ $i ] = 0;
         try {
@@ -214,15 +214,13 @@ function tourney_webpush_send( array $subscriptions, $payload, array $vapid, arr
         if ( ! empty( $options['topic'] ) ) {
             $headers['Topic'] = $options['topic'];
         }
-        $requests[ $i ] = array( 'url' => $s['endpoint'], 'type' => 'POST', 'headers' => $headers, 'data' => $body );
-    }
-    // Requests ist Teil von WordPress (ab 6.2 unter dem Namensraum WpOrg\Requests)
-    $requests_class = class_exists( '\WpOrg\Requests\Requests' ) ? '\WpOrg\Requests\Requests' : '\Requests';
-    foreach ( array_chunk( $requests, 20, true ) as $chunk ) {
-        $responses = $requests_class::request_multiple( $chunk, array( 'timeout' => $options['timeout'] ?? 10 ) );
-        foreach ( $responses as $i => $response ) {
-            $result[ $i ] = is_object( $response ) && isset( $response->status_code ) ? (int) $response->status_code : 0;
-        }
+        $response = wp_safe_remote_post( $s['endpoint'], array(
+            'headers'     => $headers,
+            'body'        => $body,
+            'timeout'     => $options['timeout'] ?? 5,
+            'redirection' => 0,
+        ) );
+        $result[ $i ] = is_wp_error( $response ) ? 0 : (int) wp_remote_retrieve_response_code( $response );
     }
     return $result;
 }
