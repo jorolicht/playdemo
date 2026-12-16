@@ -27,6 +27,21 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock   # Zugriff auf Docker API
       - ./acme.json:/acme.json
+    labels:
+      # Zusatz-Domains per 301 auf https://${MY_DOMAIN} (Pfad bleibt erhalten, eigenes Zertifikat je Domain).
+      # MY_ALIAS_RULE in der .env in einfachen Anführungszeichen, z. B.
+      #   MY_ALIAS_RULE='Host(`www.joroli.de`) || Host(`joroli.com`) || Host(`www.joroli.com`)'
+      # Ohne Variable greift eine Regel ohne Domain (kein Zertifikatsabruf), die von außen nie zutrifft.
+      - "traefik.enable=true"
+      - "traefik.http.routers.alias.rule=${MY_ALIAS_RULE:-ClientIP(`127.0.0.1/32`)}"
+      - "traefik.http.routers.alias.entrypoints=websecure"
+      - "traefik.http.routers.alias.tls=true"
+      - "traefik.http.routers.alias.tls.certresolver=myresolver"
+      - "traefik.http.routers.alias.service=noop@internal"
+      - "traefik.http.routers.alias.middlewares=to-main"
+      - "traefik.http.middlewares.to-main.redirectregex.regex=^https?://[^/]+/(.*)"
+      - "traefik.http.middlewares.to-main.redirectregex.replacement=https://${MY_DOMAIN}/$${1}"
+      - "traefik.http.middlewares.to-main.redirectregex.permanent=true"
     networks:
       - proxy
 
