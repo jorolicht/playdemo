@@ -106,6 +106,10 @@
     s"""<span class="font-weight-bold text-info">${pos}</span>"""
   }
 
+  // Spalte Spielstärke nur bei Sportarten mit Spielstärke
+  val ratingCell = if (!base.SportText.ratingShown) "" else
+    s"""<td rowspan="2" class="border-top border-bottom border-right p-1"><small data-rating="${pos}">${if (pant.id.isBye) "" else base.SportText.rating(pant.rating)}</small></td>"""
+
   Html(s""" 
     <tr class="player-draw-item ${clashClass}" data-pantPos="${pos}" data-sno="${pant.id.toString}">
       <td id="${PlayerItem.id}-1-${pant.id.toString}" onclick="window.appEvent(this, event); false" style="cursor: ${if (pages.Stage.StageDraw.canEditDraw(stage)) "pointer" else "default"};" rowspan="2" class="border p-1 text-center"><small class="font-weight-bold">${pos}</small></td>
@@ -114,7 +118,7 @@
       </td>
       <td rowspan="2" class="border-top border-bottom border-right p-1"><small data-name="${pos}">${pant.getName(gM("bye"))}</small></td>
       <td rowspan="2" class="border-top border-bottom border-right p-1"><small data-club="${pos}">${pant.club}</small></td>
-      <td rowspan="2" class="border-top border-bottom border-right p-1"><small data-rating="${pos}">${pant.getRatingInfo}</small></td>
+      ${ratingCell}
       ${qInfoCell}
       ${up}
     </tr>
@@ -157,7 +161,7 @@
               case _               =>  { <th><small class="font-weight-bold ml-1 mr-1">@gM("table.name")</small></th> }
             }
             <th><small class="font-weight-bold ml-1 mr-1">@gM("table.club")</small></th>
-            <th><small class="font-weight-bold ml-1 mr-1">@gM("table.ttr")</small></th>
+            @if(base.SportText.ratingShown){<th><small class="font-weight-bold ml-1 mr-1">@gM("table.ttr")</small></th>}
             @if(showQuali) {
               <th><small class="font-weight-bold ml-1 mr-1">@gM("tpl.ko.qualiInfo")</small></th>
             }

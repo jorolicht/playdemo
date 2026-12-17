@@ -229,7 +229,7 @@ tourneyAdmin.mbActionCol                            = Action
 ###
 # MainView Landing
 ###
-mainView.heroTitle                                  = Organize table tennis tournaments easily in your browser
+mainView.heroTitle                                  = Organize table tennis, badminton and pickleball tournaments easily in your browser
 mainView.heroSubtitle                               = Professional organization for your sports events – fast, simple, and clear.
 mainView.heroDesc                                   = Efficiently manage your tournaments and competitions in one central place. From the first participant to the award ceremony, we support you every step of the way.
 mainView.demoTitle                                  = Demo
@@ -572,6 +572,8 @@ dlg.startDemo.title                                 = Start demo locally?
 dlg.startDemo.text                                  = Warning: the current local tournament will be deleted!
 dlg.startDemo.btnCancel                             = CANCEL
 dlg.startDemo.btnStart                              = START DEMO
+dlg.demoSport.title                                 = Demo tournament
+dlg.demoSport.text                                  = Which sport should the demo tournament show?
 
 ###
 # DlgStartTourney
@@ -693,7 +695,7 @@ reg.waitlistHintMail                                = If a place becomes availab
 reg.waitlistInfo                                    = This competition is fully booked ({0} places). You can join the waiting list.
 reg.defaultHint                                     = Please report to the tournament desk at least 30 minutes before the competition starts to secure your participation.
 reg.errRequired                                     = Please fill in all required fields (*).
-reg.errTtr                                          = Please enter a TTR value between 0 and 3500 (0 = no TTR).
+reg.errTtr                                          = Please enter a TTR value between {0} and {1} (0 = no TTR).
 reg.errBirthYear                                    = Please enter a valid year of birth (e.g. 1985).
 reg.errEmail                                        = Please enter a valid email address.
 reg.errWhatsApp                                     = Please enter a valid phone number (digits, optionally with +).
@@ -737,6 +739,7 @@ myTourney.koThird                                   = 3rd place
 myTourney.koWinner                                  = Winner
 myTourney.stats                                     = My statistics
 myTourney.statsHint                                 = All singles and doubles of this tournament. TTR ± is an estimate (singles only, simplified); the calculation of the association is authoritative.
+myTourney.statsHintNoRating                         = All singles and doubles of this tournament.
 
 # Copy tournament (template)
 tourneyInfo.copy                                    = Copy

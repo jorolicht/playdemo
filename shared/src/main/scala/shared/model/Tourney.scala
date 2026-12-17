@@ -121,7 +121,7 @@ case class Tourney(
         pants1Stage = ArrayBuffer(),
         deleted = false,
         version = 1,
-        scoring = shared.sport.Sports.latestKey()  // neue Wettbewerbe: neueste Version des Wertungssystems
+        scoring = shared.sport.Sports.latestKey(category.sportId)  // neueste Version des Wertungssystems der Sportart
       )
       competitions(index) = c
       addDirtyCompetition(c)

@@ -36,8 +36,8 @@ object Feature:
    * @return z. B. Some("TT"), None bei unbekannter Sportart
    */
   def sportId(cat: CompCategory): Option[String] = cat match
-    case CompCategory.TT      => Some("TT")
     case CompCategory.UNKNOWN => None
+    case c                    => Some(c.sportId)
 
   /**
    * Angaben der Sportart zu einer Funktion (neueste Version der Sport-Konfiguration).

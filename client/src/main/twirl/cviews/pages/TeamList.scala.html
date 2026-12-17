@@ -38,7 +38,7 @@
                                 <th>@gMP("name_header")</th>
                                 <th>@gMP("club_header")</th>
                                 <th>@gMP("players_header")</th>
-                                <th class="text-center" style="width: 80px;">@gMP("ttr_header")</th>
+                                @if(base.SportText.ratingShown){<th class="text-center" style="width: 80px;">@gMP("ttr_header")</th>}
                                 <th class="text-end pe-3" style="width: 90px;">@gMP("action_header")</th>
                             </tr>
                         </thead>
@@ -63,7 +63,7 @@
                                             <span class="badge bg-warning text-dark">@gMP("incomplete")</span>
                                         }
                                     </td>
-                                    <td class="text-center">@if(row.rating > 0){@row.rating}else{-}</td>
+                                    @if(base.SportText.ratingShown){<td class="text-center">@if(row.rating > 0){@base.SportText.rating(row.rating)}else{-}</td>}
                                     <td class="text-end pe-3 text-nowrap">
                                         <button class="btn btn-link btn-sm p-0 me-2" title="@gMP("edit_team")"
                                                 @id(BtnEditTeam, "onclick", s"${sec.comp.id.value}_${row.team.id}")

@@ -11,6 +11,7 @@ import shared.model.*
 import shared.format.*
 import dialogs.DlgMsgbox
 import scala.collection.mutable.ArrayBuffer
+import shared.sport.localized
 
 /**
  * Usecase/Page for entering results of group matches in a stage.
@@ -108,6 +109,26 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
         val Array(gameNo, no) = elem.id.substring(TeamDelBtn.id.length + 1).split('_').map(_.toInt)
         deleteSubGame(gameNo, no)
       case _ =>
+
+  // --- Begriffe der (deutschsprachigen) Infoboxen aus dem Wertungssystem des Wettbewerbs ---
+
+  /** Spielort, z. B. "Tisch" bzw. "Court". */
+  private def placeDe: shared.sport.Name = shared.sport.Sports.current.place.localized("de")
+
+  /** Stufe unter dem Spiel, z. B. "Satz/Sätze" bzw. "Game/Games". */
+  private def setDe: shared.sport.Name =
+    shared.sport.Sports.current.levelBelowMatch(1).map(_.name.localized("de")).getOrElse(shared.sport.Name("Satz", "Sätze"))
+
+  /** Bezeichnung der Einzelergebnisse, z. B. "Satzstände" bzw. "Game-Stände". */
+  private def setScoresDe: String = if setDe.one == "Satz" then "Satzstände" else s"${setDe.one}-Stände"
+
+  /**
+   * Bezeichnung einer Zeile der Infobox, auf 16 Zeichen aufgefüllt.
+   *
+   * @param label Bezeichnung
+   * @return z. B. "Tisch:          "
+   */
+  private def infoLabel(label: String): String = s"${label}:".padTo(16, ' ')
 
   /**
    * Name eines Teilnehmers in der Ergebniseingabe.
@@ -300,9 +321,9 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
              |Begegnung:      ${formatSnoName(m.stNoA, pants)}  vs  ${formatSnoName(m.stNoB, pants)}
              |Spiel:          ${SportText.game(g.double)}$pos
              |Paarung:        ${formatPlayerSno(g.snoA)}  vs  ${formatPlayerSno(g.snoB)}
-             |Tisch:          ${orDash(g.playfield)}
+             |${infoLabel(placeDe.one)}${orDash(g.playfield)}
              |Status:         $status
-             |Sätze:          ${g.sets._1}:${g.sets._2} (Satzstände: ${orDash(g.result.replace("·", ", "))})""".stripMargin
+             |${infoLabel(setDe.plural)}${g.sets._1}:${g.sets._2} (${setScoresDe}: ${orDash(g.result.replace("·", ", "))})""".stripMargin
         DlgMsgbox.show(body, gMP("sub_info_title", s"$gameNo.$no"), List(shared.BoxButton.Ok))
       }
     }
@@ -444,7 +465,7 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
       stage.encounters.find(_.gameNo == m.gameNo).foreach { e =>
         e.games.filter(_.status == MEntry.MS_READY).map(_.no).foreach { no =>
           if (e.games.find(_.no == no).exists(_.status == MEntry.MS_READY)) {
-            val (sets, result) = generateRandomMatchResult(if (stage.noWinSets > 0) stage.noWinSets else 3)
+            val (sets, result) = generateRandomMatchResult(if (stage.noWinSets > 0) stage.noWinSets else shared.sport.Sports.current.matchLevel.toWin)
             TeamEncounter.inputGame(stage, comp.typ, m.gameNo, no, sets, result)
             changed = true
           }
@@ -647,30 +668,19 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
     ))
 
   /**
-   * Generiert ein zufälliges Satzergebnis im Tischtennis-Format für die Schnelleingabe.
+   * Generiert ein zufälliges Satzergebnis für die Schnelleingabe nach dem Zielwert des Satzes im Wertungssystem
+   * (Tischtennis und Pickleball 11, Badminton 21). Der Verlierer hat meist 0 bis Ziel - 2 Punkte, in 15 % der Fälle
+   * geht der Satz in die Verlängerung (Ziel - 2 bis Ziel + 1).
    *
    * @param aWinsSet True wenn Spieler A den Satz gewinnt, False wenn Spieler B gewinnt.
    * @return String im Schnelleingabe-Format (z.B. "7" für 11:7 oder "-8" für 8:11).
    */
   def randomSetInput(aWinsSet: Boolean): String =
-    val isOvertime = scala.util.Random.nextDouble() < 0.15
-    if (aWinsSet) {
-      if (isOvertime) {
-        val bScore = 9 + scala.util.Random.nextInt(4)
-        s"$bScore"
-      } else {
-        val bScore = scala.util.Random.nextInt(10)
-        s"$bScore"
-      }
-    } else {
-      if (isOvertime) {
-        val aScore = 9 + scala.util.Random.nextInt(4)
-        s"-$aScore"
-      } else {
-        val aScore = scala.util.Random.nextInt(10)
-        s"-$aScore"
-      }
-    }
+    val target = shared.sport.Sports.current.levelBelowMatch(1).map(_.target).filter(_ > 2).getOrElse(11)
+    val loser =
+      if (scala.util.Random.nextDouble() < 0.15) target - 2 + scala.util.Random.nextInt(4)
+      else scala.util.Random.nextInt(target - 1)
+    if (aWinsSet) s"$loser" else s"-$loser"
 
   /**
    * Erzeugt ein vollständiges zufälliges Match-Ergebnis basierend auf den Gewinnsätzen.
@@ -705,7 +715,7 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
       if (isFin) {
         debug("StageInput: Cannot generate demo scores because stage is not in EIN status, competition is finalized, or user has no write access.")
       } else {
-        val winSets = if (stage.noWinSets > 0) stage.noWinSets else 3
+        val winSets = if (stage.noWinSets > 0) stage.noWinSets else shared.sport.Sports.current.matchLevel.toWin
         val teamCfg = compOpt.flatMap(c => TeamEncounter.configFor(c, stage.encSystem).map(cfg => (c, cfg)))
         var changed = true
         var loopCount = 0
@@ -1257,11 +1267,11 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
             s"""Spiel-Nr:       ${m.gameNo}
                |Wettbewerb:     ${comp.name}
                |Begegnung:     $nameA  vs  $nameB
-               |Tisch:          $playfieldDisplay
+               |${infoLabel(placeDe.one)}$playfieldDisplay
                |Status:         $statusStr
                |Startzeit:      $startTimeDisplay
                |Endzeit:        $endTimeDisplay
-               |Sätze:          ${m.sets._1}:${m.sets._2} (Satzstände: $resultDisplay)""".stripMargin +
+               |${infoLabel(setDe.plural)}${m.sets._1}:${m.sets._2} (${setScoresDe}: $resultDisplay)""".stripMargin +
             (if (infoText.nonEmpty) s"\nMeldung:        $infoText" else "")
 
           val hasResult = infoText.startsWith("Result")

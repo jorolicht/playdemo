@@ -62,7 +62,7 @@ object TourneyNew extends BasePage with JsWrapper:
       if (nameInput != null) nameInput.value = currentT.name
       if (identInput != null) identInput.value = currentT.ident
       if (orgInput != null) orgInput.value = currentT.organizer
-      if (typSelect != null) typSelect.value = if (currentT.category == CompCategory.TT) "TT" else "UNKNOWN"
+      if (typSelect != null) typSelect.value = currentT.category.toString
       if (startInput != null) startInput.value = intDateToStr(currentT.startDate)
       if (endInput != null) endInput.value = intDateToStr(currentT.endDate)
 
@@ -138,7 +138,7 @@ object TourneyNew extends BasePage with JsWrapper:
         existing.startDate = tStart
         existing.endDate = tEnd
         existing.ident = tIdent
-        existing.category = if (tTyp == "TT") CompCategory.TT else CompCategory.UNKNOWN
+        existing.category = CompCategory.fromString(tTyp)
         existing.contact = Some(contact)
         existing.address = Some(address)
 
@@ -168,7 +168,7 @@ object TourneyNew extends BasePage with JsWrapper:
           startDate = tStart,
           endDate = tEnd,
           ident = tIdent,
-          category = if (tTyp == "TT") CompCategory.TT else CompCategory.UNKNOWN,
+          category = CompCategory.fromString(tTyp),
           contact = Some(contact),
           address = Some(address),
           version = 0

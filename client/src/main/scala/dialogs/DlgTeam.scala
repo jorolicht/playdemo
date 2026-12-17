@@ -97,7 +97,7 @@ object DlgTeam extends BaseDialog with JsWrapper:
         newPlayerFromDialog(modal, gE(ModalId), curClubs, createPlayer) { (pl, cl) =>
           curClubs = cl
           val club  = cl.find(_.id.toInt == pl.clubId).map(_.name).getOrElse("")
-          val ttr   = pl.meta.ttr.map(t => s", $t").getOrElse("")
+          val ttr   = pl.meta.ttr.filter(_ => SportText.ratingShown).map(t => s", ${SportText.rating(t)}").getOrElse("")
           // neuen Spieler in allen Auswahlfeldern anbieten und im gewählten Feld setzen
           (1 to maxPlayers).foreach { j =>
             val opt = dom.document.createElement("option").asInstanceOf[dom.html.Option]

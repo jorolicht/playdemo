@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { chooseDemoSport } from '../pages/MainViewPage';
 
 /**
  * Mannschaftsaufstellung (DlgLineup), 6er-Paarkreuz: In den Doppeln darf jeder Spieler nur einmal eingesetzt werden.
@@ -8,6 +9,7 @@ import { test, expect, Page } from '@playwright/test';
 async function openLineup6(page: Page) {
   await page.goto('/');
   await page.locator('#MainView_BtnDemo').click();
+  await chooseDemoSport(page);
   await expect(page.locator('td', { hasText: 'S-Klasse Herren Einzel' }).first()).toBeVisible({ timeout: 15000 });
   await page.locator('[id^="TourneyInfo_BtnAddComp"]').click();
   await page.locator('#DlgCompetition_CompNameId').fill('Sechser Test');

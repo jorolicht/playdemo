@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { chooseDemoSport } from '../pages/MainViewPage';
 
 /**
  * StageDraw: Änderungen an der Auslosung (Spieler tauschen, Setzen, Start) nur im Status Auslosung.
@@ -7,6 +8,7 @@ import { test, expect, Page } from '@playwright/test';
 async function openDraw(page: Page, stageIndex: number) {
   await page.goto('/');
   await page.locator('#MainView_BtnDemo').click();
+  await chooseDemoSport(page);
   const compRow = page.locator('tr', { hasText: 'S-Klasse Herren Einzel' }).first();
   await expect(compRow).toBeVisible({ timeout: 15000 });
   await compRow.locator('[role="button"]').click();
@@ -41,6 +43,7 @@ test.describe('StageDraw: Sperre nach der Auslosung', () => {
   test('TC-SD-12 [👤]: Status Auslosung – Tauschen weiterhin möglich, kein Sperrhinweis', async ({ page }) => {
     await page.goto('/');
     await page.locator('#MainView_BtnDemo').click();
+    await chooseDemoSport(page);
     await page.locator('tr', { hasText: 'B-Klasse Damen Einzel' }).locator('.comp-link').click();
     await page.locator('button[id*="BtnStartStage"]').click();
     await page.locator('input[id*="DlgStageStart_InputNameId"]').fill('Vorrunde');

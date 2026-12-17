@@ -67,7 +67,7 @@ object DlgEditPlayer extends BaseDialog with JsWrapper:
     setInputValue(InputEmailId, player.email.getOrElse(""))
     setSelectedValue(InputSexId, player.sex.id.toString)
 
-    setInputValue(InputTtrId, player.meta.ttr.map(_.toString).getOrElse(""))
+    setInputValue(InputTtrId, SportText.ratingInput(player.meta.ttr))
     setInputValue(InputInternalNrId, player.meta.internalNr.getOrElse(""))
     setInputValue(InputLicenceNrId, player.meta.licenceNr.getOrElse(""))
     setInputValue(InputClubNrId, player.meta.clubNr.getOrElse(""))
@@ -107,12 +107,12 @@ object DlgEditPlayer extends BaseDialog with JsWrapper:
         dom.window.alert(gM("notice.nameRequired"))
       } else {
         val updatedMeta = if (isCttDeleted) {
-          val ttrVal = try Some(getInput(gE(InputTtrId)).toInt) catch { case _: Exception => None }
+          val ttrVal = SportText.parseRating(getInput(gE(InputTtrId)))
           PlayerMeta(ttr = ttrVal)
         } else if (hasCtt) {
           player.meta
         } else {
-          val ttrVal = try Some(getInput(gE(InputTtrId)).toInt) catch { case _: Exception => None }
+          val ttrVal = SportText.parseRating(getInput(gE(InputTtrId)))
           val internalNr = Option(getInput(gE(InputInternalNrId)).trim).filter(_.nonEmpty)
           val licenceNr = Option(getInput(gE(InputLicenceNrId)).trim).filter(_.nonEmpty)
           val clubNr = Option(getInput(gE(InputClubNrId)).trim).filter(_.nonEmpty)

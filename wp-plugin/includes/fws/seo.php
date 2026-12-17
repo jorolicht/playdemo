@@ -17,14 +17,14 @@ const TOURNEY_SEO_NOINDEX_SLUGS = ['login', 'registration', 'registrierung', 've
 
 /** Beschreibung der Startseite je Sprache (Meta-Description, Open Graph, JSON-LD). */
 const TOURNEY_SEO_HOME_DESCRIPTION = [
-    'de' => 'Tischtennis-Turniere einfach im Browser organisieren: K.o.-System, Gruppen und Schweizer System frei kombinierbar, lokal dauerhaft kostenlos, in der Cloud mit Spieler-Self-Service und Live-Anzeige.',
-    'en' => 'Organize table tennis tournaments easily in your browser: knockout, groups and Swiss system freely combinable, free forever locally, in the cloud with player self-service and live display.',
+    'de' => 'Tischtennis-, Badminton- und Pickleball-Turniere einfach im Browser organisieren: K.o.-System, Gruppen und Schweizer System frei kombinierbar, lokal dauerhaft kostenlos, in der Cloud mit Spieler-Self-Service und Live-Anzeige.',
+    'en' => 'Organize table tennis, badminton and pickleball tournaments easily in your browser: knockout, groups and Swiss system freely combinable, free forever locally, in the cloud with player self-service and live display.',
 ];
 
 /** Titel der Startseite je Sprache (wie mainView.heroTitle). */
 const TOURNEY_SEO_HOME_TITLE = [
-    'de' => 'Tischtennis-Turniere einfach im Browser organisieren',
-    'en' => 'Organize table tennis tournaments easily in your browser',
+    'de' => 'Tischtennis-, Badminton- und Pickleball-Turniere einfach im Browser organisieren',
+    'en' => 'Organize table tennis, badminton and pickleball tournaments easily in your browser',
 ];
 
 /**

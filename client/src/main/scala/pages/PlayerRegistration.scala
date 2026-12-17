@@ -437,7 +437,7 @@ object PlayerRegistration extends BasePage with JsWrapper:
               val idxVorname = if (cols.indexOf("vorname") >= 0) cols.indexOf("vorname") else cols.indexOf("first name")
               val idxNachname = if (cols.indexOf("nachname") >= 0) cols.indexOf("nachname") else cols.indexOf("last name")
               val idxVerein = if (cols.indexOf("verein") >= 0) cols.indexOf("verein") else cols.indexOf("club")
-              val idxTtr = cols.indexOf("ttr")
+              val idxTtr = cols.indexWhere(Set("ttr", "dupr", "rating", SportText.ratingName.toLowerCase).contains)
               
               val vIdx = if (idxVorname >= 0) idxVorname else 0
               val nIdx = if (idxNachname >= 0) idxNachname else 1
@@ -461,8 +461,9 @@ object PlayerRegistration extends BasePage with JsWrapper:
                   val fn = parts(vIdx)
                   val ln = parts(nIdx)
                   val cn = parts(cIdx)
-                  val ttrVal = if (parts.length > tIdx) {
-                    try Some(parts(tIdx).toInt) catch { case _: Exception => None }
+                  // ohne Spielstärke der Sportart (Badminton) keine Spalte dafür
+                  val ttrVal = if (SportText.ratingShown && parts.length > tIdx) {
+                    SportText.parseRating(parts(tIdx))
                   } else None
                   
                   def opt(i: Int): Option[String] = if (i >= 0 && parts.length > i && parts(i).nonEmpty) Some(parts(i)) else None

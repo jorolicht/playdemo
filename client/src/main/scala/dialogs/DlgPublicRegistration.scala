@@ -49,7 +49,7 @@ object DlgPublicRegistration extends BaseDialog with JsWrapper:
   /** Liest das Formular. */
   private def readForm(): Form =
     def v(id: String) = getInput(gE(HtmlId(id))).trim
-    Form(v("reg-lastname"), v("reg-firstname"), v("reg-club"), v("reg-ttr").toIntOption,
+    Form(v("reg-lastname"), v("reg-firstname"), v("reg-club"), base.SportText.parseRating(v("reg-ttr")),
          v("reg-birthyear").toIntOption, v("reg-email"), v("reg-whatsapp"))
 
   /**
@@ -59,8 +59,9 @@ object DlgPublicRegistration extends BaseDialog with JsWrapper:
    */
   private def validate(f: Form): Option[String] =
     val year = new js.Date().getFullYear().toInt
-    if (f.lastname.isEmpty || f.firstname.isEmpty || f.club.isEmpty || f.ttr.isEmpty) Some(gM("reg.errRequired"))
-    else if (f.ttr.exists(t => t < 0 || t > 3500)) Some(gM("reg.errTtr"))
+    if (f.lastname.isEmpty || f.firstname.isEmpty || f.club.isEmpty || (f.ttr.isEmpty && base.SportText.ratingShown)) Some(gM("reg.errRequired"))
+    else if (f.ttr.exists(t => !base.SportText.ratingCfg.isValid(t)))
+      Some(gM("reg.errTtr", base.SportText.ratingPlaceholder("0", Some(false)), base.SportText.ratingPlaceholder("3500", Some(true))))
     else if (f.birthYear.exists(y => y < 1900 || y > year)) Some(gM("reg.errBirthYear"))
     else if (getInput(gE(HtmlId("reg-birthyear"))).trim.nonEmpty && f.birthYear.isEmpty) Some(gM("reg.errBirthYear"))
     else if (f.email.nonEmpty && !f.email.matches("""[^@\s]+@[^@\s]+\.[^@\s]+""")) Some(gM("reg.errEmail"))

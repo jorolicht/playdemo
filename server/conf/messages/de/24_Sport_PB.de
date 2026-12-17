@@ -1,0 +1,32 @@
+# Pickleball: abweichende Texte. Schlüssel = <Schlüssel>.PB; gilt, wenn das geladene Turnier Pickleball ist
+# (Messages.getMsg), sonst der Text ohne Zusatz.
+results.statSets.PB = Games
+results.statBalls.PB = {0} Punkte
+results.statHint.PB = Alle Einzel und Doppel aller Abschnitte (ohne Mannschaftswettbewerbe und Freilose). Längstes Spiel: die meisten Punkte, sonst die meisten Games.
+results.exBalls.PB = Punkte
+results.exSetsWon.PB = Games gewonnen
+results.exSetsLost.PB = Games verloren
+results.exBallsWon.PB = Punkte gewonnen
+results.exBallsLost.PB = Punkte verloren
+myTourney.called.PB = Aufgerufen – Court {0}
+poster.lead.PB = Ihre Spiele, Courts, Ergebnisse und Durchsagen auf dem Handy
+poster.step3.PB = Nächste Spiele, Court und Ergebnisse sehen – Durchsagen auf Wunsch als Benachrichtigung
+wo.decided.PB = Nach den eingetragenen Games ist das Spiel bereits entschieden.
+DlgWalkover.hint.PB = Bei Aufgabe während des Spiels wird bis zum Sieg des Gegners aufgefüllt. Ist ein Spieler nicht angetreten, wird 0:11 je Game eingetragen. Danach scheidet der Spieler aus; seine offenen Spiele werden kampflos für den Gegner gewertet.
+DlgWalkover.points.PB = Punkte des Aufgebenden im laufenden Game
+DlgWalkover.pointsHint.PB = Bereits vollständige Games werden aus der Ergebniseingabe übernommen; 0, wenn zwischen zwei Games aufgegeben wurde.
+StageAdmin.sets_label.PB = Gewinn-Games
+StageInput.result_label.PB = Ergebnis (Games)
+StageInput.table.PB = Court
+tpl.matchboard.courtPlh.PB = z. B. Court 1
+hallPlan.desc.PB = Zeigt den Spielern auf der Turnierseite, wo welcher Court liegt. Bild der Halle hochladen (Foto oder Skizze) oder ein Raster erzeugen und die Courts setzen.
+hallPlan.imageNone.PB = Kein Bild – die Courts liegen auf einer leeren Fläche.
+hallPlan.imageDesc.PB = PNG, JPG oder WebP, höchstens 5 MB; wird auf 1600 px verkleinert, Ortsangaben und andere Metadaten von Handyfotos werden entfernt. Die Courts bleiben beim Entfernen des Bilds erhalten.
+hallPlan.gridCreate.PB = Courts im Raster
+hallPlan.gridDesc.PB = Erzeugt die Courts zeilenweise von links oben (1, 2, 3 …); danach lassen sich Nummern und Positionen ändern.
+hallPlan.gridConfirm.PB = Die vorhandenen Courts werden durch das Raster ersetzt. Fortfahren?
+hallPlan.editHint.PB = Tippen: Court setzen · Marke ziehen: verschieben · Marke antippen: Nummer ändern oder löschen
+hallPlan.editPrompt.PB = Nummer von Court {0} (leer = Court löschen):
+hallPlan.count.PB = {0} Courts
+hallPlan.clear.PB = Alle Courts löschen
+hallPlan.clearConfirm.PB = Alle Courts löschen?

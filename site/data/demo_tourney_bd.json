@@ -1,0 +1,3291 @@
+{
+ "tourney": {
+  "version": 1,
+  "tourney": {
+   "wpId": 999999,
+   "name": "1. Badminton Open",
+   "organizer": "Badminton Club Demo",
+   "startDate": 20300914,
+   "endDate": 20300915,
+   "ident": "BD-DEMO",
+   "category": "BD",
+   "clubs": [
+    {
+     "id": 1,
+     "name": "BC Federball Freiburg",
+     "normalizedName": "bc federball freiburg"
+    },
+    {
+     "id": 2,
+     "name": "SV Netzroller Neuss",
+     "normalizedName": "netzroller neuss sv"
+    },
+    {
+     "id": 3,
+     "name": "TuS Smash Solingen",
+     "normalizedName": "smash solingen tus"
+    },
+    {
+     "id": 4,
+     "name": "BV Drop Dortmund",
+     "normalizedName": "bv dortmund drop"
+    },
+    {
+     "id": 5,
+     "name": "Shuttle Club Stuttgart",
+     "normalizedName": "club shuttle stuttgart"
+    },
+    {
+     "id": 6,
+     "name": "1. BC Clear Kiel",
+     "normalizedName": "1. bc clear kiel"
+    }
+   ],
+   "players": [
+    {
+     "id": 1,
+     "firstName": "Rainer",
+     "lastName": "Wahnsinn",
+     "clubId": 1,
+     "birthYear": 1983,
+     "sex": 1
+    },
+    {
+     "id": 2,
+     "firstName": "Claus",
+     "lastName": "Thaler",
+     "clubId": 5,
+     "birthYear": 1998,
+     "sex": 1
+    },
+    {
+     "id": 3,
+     "firstName": "Anton",
+     "lastName": "Tastisch",
+     "clubId": 1,
+     "birthYear": 1974,
+     "sex": 1
+    },
+    {
+     "id": 4,
+     "firstName": "Hein",
+     "lastName": "Blöd",
+     "clubId": 5,
+     "birthYear": 1980,
+     "sex": 1
+    },
+    {
+     "id": 5,
+     "firstName": "Kurt",
+     "lastName": "Schluss",
+     "clubId": 4,
+     "birthYear": 1978,
+     "sex": 1
+    },
+    {
+     "id": 6,
+     "firstName": "Max",
+     "lastName": "Imal",
+     "clubId": 4,
+     "birthYear": 2000,
+     "sex": 1
+    },
+    {
+     "id": 7,
+     "firstName": "Rolf",
+     "lastName": "Treppe",
+     "clubId": 4,
+     "birthYear": 1961,
+     "sex": 1
+    },
+    {
+     "id": 8,
+     "firstName": "Ingo",
+     "lastName": "Gnito",
+     "clubId": 6,
+     "birthYear": 1970,
+     "sex": 1
+    },
+    {
+     "id": 9,
+     "firstName": "Erich",
+     "lastName": "Tung",
+     "clubId": 5,
+     "birthYear": 1998,
+     "sex": 1
+    },
+    {
+     "id": 10,
+     "firstName": "Bodo",
+     "lastName": "Nebel",
+     "clubId": 3,
+     "birthYear": 1984,
+     "sex": 1
+    },
+    {
+     "id": 11,
+     "firstName": "Jens",
+     "lastName": "Seits",
+     "clubId": 4,
+     "birthYear": 1966,
+     "sex": 1
+    },
+    {
+     "id": 12,
+     "firstName": "Volker",
+     "lastName": "Wanderung",
+     "clubId": 6,
+     "birthYear": 2006,
+     "sex": 1
+    },
+    {
+     "id": 13,
+     "firstName": "Hugo",
+     "lastName": "Zwerg",
+     "clubId": 5,
+     "birthYear": 2003,
+     "sex": 1
+    },
+    {
+     "id": 14,
+     "firstName": "Moritz",
+     "lastName": "Feder",
+     "clubId": 4,
+     "birthYear": 1994,
+     "sex": 1
+    },
+    {
+     "id": 15,
+     "firstName": "Tim",
+     "lastName": "Bus",
+     "clubId": 3,
+     "birthYear": 2001,
+     "sex": 1
+    },
+    {
+     "id": 16,
+     "firstName": "Fritz",
+     "lastName": "Netz",
+     "clubId": 5,
+     "birthYear": 1968,
+     "sex": 1
+    },
+    {
+     "id": 17,
+     "firstName": "Ella",
+     "lastName": "Gant",
+     "clubId": 5,
+     "birthYear": 1969,
+     "sex": 2
+    },
+    {
+     "id": 18,
+     "firstName": "Clara",
+     "lastName": "Vier",
+     "clubId": 2,
+     "birthYear": 1984,
+     "sex": 2
+    },
+    {
+     "id": 19,
+     "firstName": "Erika",
+     "lastName": "Ner",
+     "clubId": 5,
+     "birthYear": 1969,
+     "sex": 2
+    },
+    {
+     "id": 20,
+     "firstName": "Mia",
+     "lastName": "Netz",
+     "clubId": 5,
+     "birthYear": 1987,
+     "sex": 2
+    },
+    {
+     "id": 21,
+     "firstName": "Lina",
+     "lastName": "Mente",
+     "clubId": 5,
+     "birthYear": 1971,
+     "sex": 2
+    },
+    {
+     "id": 22,
+     "firstName": "Vera",
+     "lastName": "Bändet",
+     "clubId": 5,
+     "birthYear": 1987,
+     "sex": 2
+    },
+    {
+     "id": 23,
+     "firstName": "Hella",
+     "lastName": "Wahn",
+     "clubId": 3,
+     "birthYear": 1996,
+     "sex": 2
+    },
+    {
+     "id": 24,
+     "firstName": "Rita",
+     "lastName": "Rallye",
+     "clubId": 5,
+     "birthYear": 1992,
+     "sex": 2
+    },
+    {
+     "id": 25,
+     "firstName": "Petra",
+     "lastName": "Feder",
+     "clubId": 2,
+     "birthYear": 1975,
+     "sex": 2
+    },
+    {
+     "id": 26,
+     "firstName": "Ute",
+     "lastName": "Ensilie",
+     "clubId": 3,
+     "birthYear": 1985,
+     "sex": 2
+    },
+    {
+     "id": 27,
+     "firstName": "Ida",
+     "lastName": "Lal",
+     "clubId": 6,
+     "birthYear": 1973,
+     "sex": 2
+    },
+    {
+     "id": 28,
+     "firstName": "Nora",
+     "lastName": "Mal",
+     "clubId": 4,
+     "birthYear": 1988,
+     "sex": 2
+    },
+    {
+     "id": 29,
+     "firstName": "Doris",
+     "lastName": "Teln",
+     "clubId": 1,
+     "birthYear": 2000,
+     "sex": 2
+    },
+    {
+     "id": 30,
+     "firstName": "Edda",
+     "lastName": "Fleck",
+     "clubId": 4,
+     "birthYear": 1988,
+     "sex": 2
+    },
+    {
+     "id": 31,
+     "firstName": "Gitta",
+     "lastName": "Saite",
+     "clubId": 1,
+     "birthYear": 1984,
+     "sex": 2
+    },
+    {
+     "id": 32,
+     "firstName": "Jutta",
+     "lastName": "Bein",
+     "clubId": 1,
+     "birthYear": 1999,
+     "sex": 2
+    }
+   ],
+   "competitions": [
+    {
+     "id": 1,
+     "name": "Herreneinzel",
+     "typ": "SINGLE",
+     "category": "BD",
+     "startDate": "2030-09-14 10:00",
+     "status": "RUN",
+     "startStage": 1,
+     "pants1Stage": [
+      {
+       "id": "[1]",
+       "name": "Wahnsinn, Rainer",
+       "club": "BC Federball Freiburg",
+       "birthYear": "1983",
+       "place": [
+        7,
+        0
+       ],
+       "status": "PLAY",
+       "active": true,
+       "clubId": 1
+      },
+      {
+       "id": "[2]",
+       "name": "Thaler, Claus",
+       "club": "Shuttle Club Stuttgart",
+       "birthYear": "1998",
+       "place": [
+        1,
+        0
+       ],
+       "status": "PLAY",
+       "active": true,
+       "clubId": 5
+      },
+      {
+       "id": "[3]",
+       "name": "Tastisch, Anton",
+       "club": "BC Federball Freiburg",
+       "birthYear": "1974",
+       "place": [
+        4,
+        0
+       ],
+       "status": "PLAY",
+       "active": true,
+       "clubId": 1
+      },
+      {
+       "id": "[4]",
+       "name": "Blöd, Hein",
+       "club": "Shuttle Club Stuttgart",
+       "birthYear": "1980",
+       "place": [
+        3,
+        0
+       ],
+       "status": "PLAY",
+       "active": true,
+       "clubId": 5
+      },
+      {
+       "id": "[5]",
+       "name": "Schluss, Kurt",
+       "club": "BV Drop Dortmund",
+       "birthYear": "1978",
+       "place": [
+        6,
+        0
+       ],
+       "status": "PLAY",
+       "active": true,
+       "clubId": 4
+      },
+      {
+       "id": "[6]",
+       "name": "Imal, Max",
+       "club": "BV Drop Dortmund",
+       "birthYear": "2000",
+       "place": [
+        5,
+        0
+       ],
+       "status": "PLAY",
+       "active": true,
+       "clubId": 4
+      },
+      {
+       "id": "[7]",
+       "name": "Treppe, Rolf",
+       "club": "BV Drop Dortmund",
+       "birthYear": "1961",
+       "place": [
+        8,
+        0
+       ],
+       "status": "PLAY",
+       "active": true,
+       "clubId": 4
+      },
+      {
+       "id": "[8]",
+       "name": "Gnito, Ingo",
+       "club": "1. BC Clear Kiel",
+       "birthYear": "1970",
+       "place": [
+        2,
+        0
+       ],
+       "status": "PLAY",
+       "active": true,
+       "clubId": 6
+      }
+     ],
+     "version": 3,
+     "scoring": "bd_001"
+    },
+    {
+     "id": 2,
+     "name": "Dameneinzel",
+     "typ": "SINGLE",
+     "category": "BD",
+     "startDate": "2030-09-14 10:00",
+     "status": "CFG",
+     "pants1Stage": [
+      {
+       "id": "[17]",
+       "name": "Gant, Ella",
+       "club": "Shuttle Club Stuttgart",
+       "birthYear": "1969",
+       "status": "PLAY",
+       "active": true,
+       "clubId": 5
+      },
+      {
+       "id": "[18]",
+       "name": "Vier, Clara",
+       "club": "SV Netzroller Neuss",
+       "birthYear": "1984",
+       "status": "PLAY",
+       "active": true,
+       "clubId": 2
+      },
+      {
+       "id": "[19]",
+       "name": "Ner, Erika",
+       "club": "Shuttle Club Stuttgart",
+       "birthYear": "1969",
+       "status": "PLAY",
+       "active": true,
+       "clubId": 5
+      },
+      {
+       "id": "[20]",
+       "name": "Netz, Mia",
+       "club": "Shuttle Club Stuttgart",
+       "birthYear": "1987",
+       "status": "PLAY",
+       "active": true,
+       "clubId": 5
+      },
+      {
+       "id": "[21]",
+       "name": "Mente, Lina",
+       "club": "Shuttle Club Stuttgart",
+       "birthYear": "1971",
+       "status": "PLAY",
+       "active": true,
+       "clubId": 5
+      },
+      {
+       "id": "[22]",
+       "name": "Bändet, Vera",
+       "club": "Shuttle Club Stuttgart",
+       "birthYear": "1987",
+       "status": "PLAY",
+       "active": true,
+       "clubId": 5
+      }
+     ],
+     "version": 1,
+     "scoring": "bd_001"
+    },
+    {
+     "id": 3,
+     "name": "Herrendoppel",
+     "typ": "DOUBLE",
+     "category": "BD",
+     "startDate": "2030-09-14 14:00",
+     "status": "RUN",
+     "startStage": 2,
+     "pants1Stage": [
+      {
+       "id": "[9,10]",
+       "name": "Tung / Nebel",
+       "club": "Shuttle Club Stuttgart, TuS Smash Solingen",
+       "status": "PLAY",
+       "active": true
+      },
+      {
+       "id": "[11,12]",
+       "name": "Seits / Wanderung",
+       "club": "BV Drop Dortmund, 1. BC Clear Kiel",
+       "status": "PLAY",
+       "active": true
+      },
+      {
+       "id": "[13,14]",
+       "name": "Zwerg / Feder",
+       "club": "Shuttle Club Stuttgart, BV Drop Dortmund",
+       "status": "PLAY",
+       "active": true
+      },
+      {
+       "id": "[15,16]",
+       "name": "Bus / Netz",
+       "club": "TuS Smash Solingen, Shuttle Club Stuttgart",
+       "status": "PLAY",
+       "active": true
+      },
+      {
+       "id": "[1,2]",
+       "name": "Wahnsinn / Thaler",
+       "club": "BC Federball Freiburg, Shuttle Club Stuttgart",
+       "status": "PLAY",
+       "active": true
+      },
+      {
+       "id": "[3,4]",
+       "name": "Tastisch / Blöd",
+       "club": "BC Federball Freiburg, Shuttle Club Stuttgart",
+       "status": "PLAY",
+       "active": true
+      }
+     ],
+     "version": 3,
+     "scoring": "bd_001"
+    },
+    {
+     "id": 4,
+     "name": "Damendoppel",
+     "typ": "DOUBLE",
+     "category": "BD",
+     "startDate": "2030-09-14 14:00",
+     "status": "CFG",
+     "pants1Stage": [
+      {
+       "id": "[23,24]",
+       "name": "Wahn / Rallye",
+       "club": "TuS Smash Solingen, Shuttle Club Stuttgart",
+       "status": "PLAY",
+       "active": true
+      },
+      {
+       "id": "[25,26]",
+       "name": "Feder / Ensilie",
+       "club": "SV Netzroller Neuss, TuS Smash Solingen",
+       "status": "PLAY",
+       "active": true
+      },
+      {
+       "id": "[27,28]",
+       "name": "Lal / Mal",
+       "club": "1. BC Clear Kiel, BV Drop Dortmund",
+       "status": "PLAY",
+       "active": true
+      },
+      {
+       "id": "[29,30]",
+       "name": "Teln / Fleck",
+       "club": "BC Federball Freiburg, BV Drop Dortmund",
+       "status": "PLAY",
+       "active": true
+      },
+      {
+       "id": "[31,32]",
+       "name": "Saite / Bein",
+       "club": "BC Federball Freiburg",
+       "status": "PLAY",
+       "active": true
+      }
+     ],
+     "version": 1,
+     "scoring": "bd_001"
+    },
+    {
+     "id": 5,
+     "name": "Mixed",
+     "typ": "MIXED",
+     "category": "BD",
+     "startDate": "2030-09-15 10:00",
+     "status": "CFG",
+     "pants1Stage": [
+      {
+       "id": "[1,17]",
+       "name": "Wahnsinn / Gant",
+       "club": "BC Federball Freiburg, Shuttle Club Stuttgart",
+       "status": "PLAY",
+       "active": true
+      },
+      {
+       "id": "[2,18]",
+       "name": "Thaler / Vier",
+       "club": "Shuttle Club Stuttgart, SV Netzroller Neuss",
+       "status": "PLAY",
+       "active": true
+      },
+      {
+       "id": "[3,19]",
+       "name": "Tastisch / Ner",
+       "club": "BC Federball Freiburg, Shuttle Club Stuttgart",
+       "status": "PLAY",
+       "active": true
+      },
+      {
+       "id": "[4,20]",
+       "name": "Blöd / Netz",
+       "club": "Shuttle Club Stuttgart",
+       "status": "PLAY",
+       "active": true
+      },
+      {
+       "id": "[5,21]",
+       "name": "Schluss / Mente",
+       "club": "BV Drop Dortmund, Shuttle Club Stuttgart",
+       "status": "PLAY",
+       "active": true
+      },
+      {
+       "id": "[6,22]",
+       "name": "Imal / Bändet",
+       "club": "BV Drop Dortmund, Shuttle Club Stuttgart",
+       "status": "PLAY",
+       "active": true
+      },
+      {
+       "id": "[7,23]",
+       "name": "Treppe / Wahn",
+       "club": "BV Drop Dortmund, TuS Smash Solingen",
+       "status": "PLAY",
+       "active": true
+      },
+      {
+       "id": "[8,24]",
+       "name": "Gnito / Rallye",
+       "club": "1. BC Clear Kiel, Shuttle Club Stuttgart",
+       "status": "PLAY",
+       "active": true
+      }
+     ],
+     "version": 1,
+     "scoring": "bd_001"
+    }
+   ],
+   "stages": [
+    {
+     "id": 1,
+     "coId": 1,
+     "name": "Vorrunde",
+     "stageConfig": "RR",
+     "status": "FIN",
+     "demo": false,
+     "size": 8,
+     "noPlayers": 8,
+     "data": {
+      "$type": "RoundRobinStage",
+      "rrGroup": {
+       "grId": 1,
+       "size": 8,
+       "quali": 1,
+       "name": "Gruppe Jeder-gegen-Jeden",
+       "noWinSets": 2,
+       "pants": [
+        {
+         "id": "[1]",
+         "name": "Wahnsinn, Rainer",
+         "club": "BC Federball Freiburg",
+         "birthYear": "1983",
+         "place": [
+          7,
+          0
+         ],
+         "status": "PLAY",
+         "active": true,
+         "clubId": 1
+        },
+        {
+         "id": "[2]",
+         "name": "Thaler, Claus",
+         "club": "Shuttle Club Stuttgart",
+         "birthYear": "1998",
+         "place": [
+          1,
+          0
+         ],
+         "status": "PLAY",
+         "active": true,
+         "clubId": 5
+        },
+        {
+         "id": "[3]",
+         "name": "Tastisch, Anton",
+         "club": "BC Federball Freiburg",
+         "birthYear": "1974",
+         "place": [
+          4,
+          0
+         ],
+         "status": "PLAY",
+         "active": true,
+         "clubId": 1
+        },
+        {
+         "id": "[4]",
+         "name": "Blöd, Hein",
+         "club": "Shuttle Club Stuttgart",
+         "birthYear": "1980",
+         "place": [
+          3,
+          0
+         ],
+         "status": "PLAY",
+         "active": true,
+         "clubId": 5
+        },
+        {
+         "id": "[5]",
+         "name": "Schluss, Kurt",
+         "club": "BV Drop Dortmund",
+         "birthYear": "1978",
+         "place": [
+          6,
+          0
+         ],
+         "status": "PLAY",
+         "active": true,
+         "clubId": 4
+        },
+        {
+         "id": "[6]",
+         "name": "Imal, Max",
+         "club": "BV Drop Dortmund",
+         "birthYear": "2000",
+         "place": [
+          5,
+          0
+         ],
+         "status": "PLAY",
+         "active": true,
+         "clubId": 4
+        },
+        {
+         "id": "[7]",
+         "name": "Treppe, Rolf",
+         "club": "BV Drop Dortmund",
+         "birthYear": "1961",
+         "place": [
+          8,
+          0
+         ],
+         "status": "PLAY",
+         "active": true,
+         "clubId": 4
+        },
+        {
+         "id": "[8]",
+         "name": "Gnito, Ingo",
+         "club": "1. BC Clear Kiel",
+         "birthYear": "1970",
+         "place": [
+          2,
+          0
+         ],
+         "status": "PLAY",
+         "active": true,
+         "clubId": 6
+        }
+       ],
+       "results": [
+        [
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           1,
+           2
+          ],
+          "ballDiff": [
+           62,
+           55
+          ],
+          "balls": [
+           "-19",
+           "10",
+           "-22"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           42,
+           7
+          ],
+          "balls": [
+           "1",
+           "6"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           1,
+           2
+          ],
+          "ballDiff": [
+           32,
+           56
+          ],
+          "balls": [
+           "-3",
+           "14",
+           "-8"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           1,
+           2
+          ],
+          "ballDiff": [
+           60,
+           63
+          ],
+          "balls": [
+           "18",
+           "-17",
+           "-22"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           29,
+           42
+          ],
+          "balls": [
+           "-12",
+           "-17"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           42,
+           26
+          ],
+          "balls": [
+           "19",
+           "7"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           21,
+           42
+          ],
+          "balls": [
+           "-6",
+           "-15"
+          ]
+         }
+        ],
+        [
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           1
+          ],
+          "ballDiff": [
+           55,
+           62
+          ],
+          "balls": [
+           "19",
+           "-10",
+           "22"
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           42,
+           35
+          ],
+          "balls": [
+           "16",
+           "19"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           1
+          ],
+          "ballDiff": [
+           56,
+           41
+          ],
+          "balls": [
+           "-14",
+           "8",
+           "12"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           42,
+           25
+          ],
+          "balls": [
+           "11",
+           "14"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           10,
+           42
+          ],
+          "balls": [
+           "-4",
+           "-6"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           9,
+           42
+          ],
+          "balls": [
+           "-4",
+           "-5"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           42,
+           14
+          ],
+          "balls": [
+           "4",
+           "10"
+          ]
+         }
+        ],
+        [
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           7,
+           42
+          ],
+          "balls": [
+           "-1",
+           "-6"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           35,
+           42
+          ],
+          "balls": [
+           "-16",
+           "-19"
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           28,
+           42
+          ],
+          "balls": [
+           "-19",
+           "-9"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           1
+          ],
+          "ballDiff": [
+           48,
+           40
+          ],
+          "balls": [
+           "13",
+           "-6",
+           "6"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           42,
+           21
+          ],
+          "balls": [
+           "12",
+           "9"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           1
+          ],
+          "ballDiff": [
+           51,
+           47
+          ],
+          "balls": [
+           "-6",
+           "4",
+           "22"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           1
+          ],
+          "ballDiff": [
+           60,
+           45
+          ],
+          "balls": [
+           "16",
+           "-18",
+           "8"
+          ]
+         }
+        ],
+        [
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           1
+          ],
+          "ballDiff": [
+           56,
+           32
+          ],
+          "balls": [
+           "3",
+           "-14",
+           "8"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           1,
+           2
+          ],
+          "ballDiff": [
+           41,
+           56
+          ],
+          "balls": [
+           "14",
+           "-8",
+           "-12"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           42,
+           28
+          ],
+          "balls": [
+           "19",
+           "9"
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           1,
+           2
+          ],
+          "ballDiff": [
+           45,
+           56
+          ],
+          "balls": [
+           "-8",
+           "14",
+           "-16"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           42,
+           14
+          ],
+          "balls": [
+           "1",
+           "13"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           42,
+           25
+          ],
+          "balls": [
+           "6",
+           "19"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           14,
+           42
+          ],
+          "balls": [
+           "-8",
+           "-6"
+          ]
+         }
+        ],
+        [
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           1
+          ],
+          "ballDiff": [
+           63,
+           60
+          ],
+          "balls": [
+           "-18",
+           "17",
+           "22"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           25,
+           42
+          ],
+          "balls": [
+           "-11",
+           "-14"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           1,
+           2
+          ],
+          "ballDiff": [
+           40,
+           48
+          ],
+          "balls": [
+           "-13",
+           "6",
+           "-6"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           1
+          ],
+          "ballDiff": [
+           56,
+           45
+          ],
+          "balls": [
+           "8",
+           "-14",
+           "16"
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           1,
+           2
+          ],
+          "ballDiff": [
+           46,
+           58
+          ],
+          "balls": [
+           "-7",
+           "16",
+           "-18"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           43,
+           21
+          ],
+          "balls": [
+           "1",
+           "20"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           1,
+           2
+          ],
+          "ballDiff": [
+           53,
+           62
+          ],
+          "balls": [
+           "19",
+           "-20",
+           "-12"
+          ]
+         }
+        ],
+        [
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           42,
+           29
+          ],
+          "balls": [
+           "12",
+           "17"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           42,
+           10
+          ],
+          "balls": [
+           "4",
+           "6"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           21,
+           42
+          ],
+          "balls": [
+           "-12",
+           "-9"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           14,
+           42
+          ],
+          "balls": [
+           "-1",
+           "-13"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           1
+          ],
+          "ballDiff": [
+           58,
+           46
+          ],
+          "balls": [
+           "7",
+           "-16",
+           "18"
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           1
+          ],
+          "ballDiff": [
+           46,
+           59
+          ],
+          "balls": [
+           "19",
+           "-4",
+           "19"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           1,
+           2
+          ],
+          "ballDiff": [
+           45,
+           59
+          ],
+          "balls": [
+           "17",
+           "-19",
+           "-5"
+          ]
+         }
+        ],
+        [
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           26,
+           42
+          ],
+          "balls": [
+           "-19",
+           "-7"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           42,
+           9
+          ],
+          "balls": [
+           "4",
+           "5"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           1,
+           2
+          ],
+          "ballDiff": [
+           47,
+           51
+          ],
+          "balls": [
+           "6",
+           "-4",
+           "-22"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           25,
+           42
+          ],
+          "balls": [
+           "-6",
+           "-19"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           21,
+           43
+          ],
+          "balls": [
+           "-1",
+           "-20"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           1,
+           2
+          ],
+          "ballDiff": [
+           59,
+           46
+          ],
+          "balls": [
+           "-19",
+           "4",
+           "-19"
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           1,
+           2
+          ],
+          "ballDiff": [
+           25,
+           51
+          ],
+          "balls": [
+           "-2",
+           "9",
+           "-2"
+          ]
+         }
+        ],
+        [
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           42,
+           21
+          ],
+          "balls": [
+           "6",
+           "15"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           14,
+           42
+          ],
+          "balls": [
+           "-4",
+           "-10"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           1,
+           2
+          ],
+          "ballDiff": [
+           45,
+           60
+          ],
+          "balls": [
+           "-16",
+           "18",
+           "-8"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           42,
+           14
+          ],
+          "balls": [
+           "8",
+           "6"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           1
+          ],
+          "ballDiff": [
+           62,
+           53
+          ],
+          "balls": [
+           "-19",
+           "20",
+           "12"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           1
+          ],
+          "ballDiff": [
+           59,
+           45
+          ],
+          "balls": [
+           "-17",
+           "19",
+           "5"
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           1
+          ],
+          "ballDiff": [
+           51,
+           25
+          ],
+          "balls": [
+           "2",
+           "-9",
+           "2"
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         }
+        ]
+       ],
+       "points": [
+        [
+         2,
+         5
+        ],
+        [
+         5,
+         2
+        ],
+        [
+         4,
+         3
+        ],
+        [
+         4,
+         3
+        ],
+        [
+         3,
+         4
+        ],
+        [
+         4,
+         3
+        ],
+        [
+         1,
+         6
+        ],
+        [
+         5,
+         2
+        ]
+       ],
+       "sets": [
+        [
+         7,
+         10
+        ],
+        [
+         10,
+         6
+        ],
+        [
+         8,
+         9
+        ],
+        [
+         10,
+         7
+        ],
+        [
+         9,
+         10
+        ],
+        [
+         9,
+         8
+        ],
+        [
+         5,
+         12
+        ],
+        [
+         11,
+         7
+        ]
+       ],
+       "balls": [
+        [
+         288,
+         291
+        ],
+        [
+         256,
+         261
+        ],
+        [
+         271,
+         279
+        ],
+        [
+         282,
+         253
+        ],
+        [
+         326,
+         336
+        ],
+        [
+         268,
+         287
+        ],
+        [
+         245,
+         284
+        ],
+        [
+         315,
+         260
+        ]
+       ],
+       "format": "single",
+       "level3": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ]
+       ]
+      }
+     },
+     "noWinSets": 2,
+     "version": 4,
+     "matches": [
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "1^[1]^[8]^1^1^1^8^^6·7^1^^20261208212413^20261208212413^2^0^2^2^-6·-15^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "2^[2]^[7]^1^1^2^7^^5·6^2^^20261208212413^20261208212413^2^0^2^2^-4·-5^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "3^[3]^[6]^1^1^3^6^^5·8^3^^20261208212413^20261208212413^2^2^0^2^12·9^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "4^[4]^[5]^1^1^4^5^^7·8^4^^20261208212413^20261208212413^2^1^2^2^-8·14·-16^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "5^[6]^[2]^2^1^6^2^2·3^10·11^5^^20261208212413^20261208212413^2^2^0^2^4·6^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "6^[7]^[1]^2^1^7^1^1·2^9·10^6^^20261208212413^20261208212413^2^0^2^2^-19·-7^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "7^[4]^[8]^2^1^4^8^1·4^9·12^7^^20261208212413^20261208212413^2^0^2^2^-8·-6^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "8^[5]^[3]^2^1^5^3^3·4^11·12^8^^20261208212413^20261208212413^2^1^2^2^-13·6·-6^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "9^[8]^[7]^3^1^8^7^6·7^14·15^9^^20261208212413^20261208212413^2^2^1^2^2·-9·2^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "10^[1]^[6]^3^1^1^6^5·6^13·14^10^^20261208212413^20261208212413^2^0^2^2^-12·-17^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "11^[2]^[5]^3^1^2^5^5·8^16·13^11^^20261208212413^20261208212413^2^2^0^2^11·14^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "12^[3]^[4]^3^1^3^4^7·8^16·15^12^^20261208212413^20261208212413^2^0^2^2^-19·-9^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "13^[5]^[1]^4^1^5^1^10·11^18·19^1^^20261208212413^20261208212413^2^2^1^2^-18·17·22^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "14^[6]^[7]^4^1^6^7^9·10^17·18^2^^20261208212413^20261208212413^2^2^1^2^19·-4·19^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "15^[3]^[8]^4^1^3^8^9·12^17·20^3^^20261208212413^20261208212413^2^2^1^2^16·-18·8^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "16^[4]^[2]^4^1^4^2^11·12^19·20^4^^20261208212413^20261208212413^2^1^2^2^14·-8·-12^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "17^[8]^[6]^5^1^8^6^14·15^22·23^5^^20261208212413^20261208212413^2^2^1^2^-17·19·5^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "18^[7]^[5]^5^1^7^5^13·14^21·22^6^^20261208212413^20261208212413^2^0^2^2^-1·-20^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "19^[1]^[4]^5^1^1^4^16·13^21·24^7^^20261208212413^20261208212413^2^1^2^2^-3·14·-8^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "20^[2]^[3]^5^1^2^3^16·15^23·24^8^^20261208212413^20261208212413^2^2^0^2^16·19^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "21^[4]^[7]^6^1^4^7^18·19^26·27^9^^20261208212413^20261208212413^2^2^0^2^6·19^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "22^[5]^[6]^6^1^5^6^17·18^25·26^10^^20261208212413^20261208212413^2^1^2^2^-7·16·-18^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "23^[2]^[8]^6^1^2^8^17·20^25·28^11^^20261208212413^20261208212413^2^2^0^2^4·10^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "24^[3]^[1]^6^1^3^1^19·20^27·28^12^^20261208212413^20261208212413^2^0^2^2^-1·-6^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "25^[8]^[5]^7^1^8^5^22·23^^1^^20261208212413^20261208212413^2^2^1^2^-19·20·12^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "26^[6]^[4]^7^1^6^4^21·22^^2^^20261208212413^20261208212413^2^0^2^2^-1·-13^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "27^[7]^[3]^7^1^7^3^21·24^^3^^20261208212413^20261208212413^2^1^2^2^6·-4·-22^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "RR",
+       "content": "28^[1]^[2]^7^1^1^2^23·24^^4^^20261208212413^20261208212413^2^1^2^2^-19·10·-22^_"
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "coId": 3,
+     "name": "Vorrunde",
+     "stageConfig": "RR",
+     "status": "EIN",
+     "demo": false,
+     "size": 6,
+     "noPlayers": 6,
+     "data": {
+      "$type": "RoundRobinStage",
+      "rrGroup": {
+       "grId": 1,
+       "size": 6,
+       "quali": 1,
+       "name": "Gruppe Jeder-gegen-Jeden",
+       "noWinSets": 2,
+       "pants": [
+        {
+         "id": "[9,10]",
+         "name": "Tung / Nebel",
+         "club": "Shuttle Club Stuttgart, TuS Smash Solingen",
+         "status": "PLAY",
+         "active": true
+        },
+        {
+         "id": "[11,12]",
+         "name": "Seits / Wanderung",
+         "club": "BV Drop Dortmund, 1. BC Clear Kiel",
+         "status": "PLAY",
+         "active": true
+        },
+        {
+         "id": "[13,14]",
+         "name": "Zwerg / Feder",
+         "club": "Shuttle Club Stuttgart, BV Drop Dortmund",
+         "status": "PLAY",
+         "active": true
+        },
+        {
+         "id": "[15,16]",
+         "name": "Bus / Netz",
+         "club": "TuS Smash Solingen, Shuttle Club Stuttgart",
+         "status": "PLAY",
+         "active": true
+        },
+        {
+         "id": "[1,2]",
+         "name": "Wahnsinn / Thaler",
+         "club": "BC Federball Freiburg, Shuttle Club Stuttgart",
+         "status": "PLAY",
+         "active": true
+        },
+        {
+         "id": "[3,4]",
+         "name": "Tastisch / Blöd",
+         "club": "BC Federball Freiburg, Shuttle Club Stuttgart",
+         "status": "PLAY",
+         "active": true
+        }
+       ],
+       "results": [
+        [
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         }
+        ],
+        [
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         }
+        ],
+        [
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         }
+        ],
+        [
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         }
+        ],
+        [
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         }
+        ],
+        [
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         }
+        ]
+       ],
+       "points": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ]
+       ],
+       "sets": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ]
+       ],
+       "balls": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ]
+       ],
+       "format": "double",
+       "level3": []
+      }
+     },
+     "noWinSets": 2,
+     "version": 3,
+     "matches": [
+      {
+       "coId": 3,
+       "coTyp": "DOUBLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "1^[9,10]^[3,4]^1^1^1^6^^4·5^^^^^0^0^0^2^^_"
+      },
+      {
+       "coId": 3,
+       "coTyp": "DOUBLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "2^[11,12]^[1,2]^1^1^2^5^^4·6^^^^^0^0^0^2^^_"
+      },
+      {
+       "coId": 3,
+       "coTyp": "DOUBLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "3^[13,14]^[15,16]^1^1^3^4^^5·6^^^^^0^0^0^2^^_"
+      },
+      {
+       "coId": 3,
+       "coTyp": "DOUBLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "4^[1,2]^[9,10]^2^1^5^1^1·2^7·8^^^^^-1^0^0^2^^_"
+      },
+      {
+       "coId": 3,
+       "coTyp": "DOUBLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "5^[13,14]^[3,4]^2^1^3^6^1·3^7·9^^^^^-1^0^0^2^^_"
+      },
+      {
+       "coId": 3,
+       "coTyp": "DOUBLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "6^[15,16]^[11,12]^2^1^4^2^2·3^8·9^^^^^-1^0^0^2^^_"
+      },
+      {
+       "coId": 3,
+       "coTyp": "DOUBLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "7^[3,4]^[1,2]^3^1^6^5^4·5^10·11^^^^^-1^0^0^2^^_"
+      },
+      {
+       "coId": 3,
+       "coTyp": "DOUBLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "8^[9,10]^[15,16]^3^1^1^4^4·6^10·12^^^^^-1^0^0^2^^_"
+      },
+      {
+       "coId": 3,
+       "coTyp": "DOUBLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "9^[11,12]^[13,14]^3^1^2^3^5·6^11·12^^^^^-1^0^0^2^^_"
+      },
+      {
+       "coId": 3,
+       "coTyp": "DOUBLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "10^[15,16]^[1,2]^4^1^4^5^7·8^13·14^^^^^-1^0^0^2^^_"
+      },
+      {
+       "coId": 3,
+       "coTyp": "DOUBLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "11^[11,12]^[3,4]^4^1^2^6^7·9^13·15^^^^^-1^0^0^2^^_"
+      },
+      {
+       "coId": 3,
+       "coTyp": "DOUBLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "12^[13,14]^[9,10]^4^1^3^1^8·9^14·15^^^^^-1^0^0^2^^_"
+      },
+      {
+       "coId": 3,
+       "coTyp": "DOUBLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "13^[3,4]^[15,16]^5^1^6^4^10·11^^^^^^-1^0^0^2^^_"
+      },
+      {
+       "coId": 3,
+       "coTyp": "DOUBLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "14^[1,2]^[13,14]^5^1^5^3^10·12^^^^^^-1^0^0^2^^_"
+      },
+      {
+       "coId": 3,
+       "coTyp": "DOUBLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "15^[9,10]^[11,12]^5^1^1^2^11·12^^^^^^-1^0^0^2^^_"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -671,3 +671,18 @@ Nur mit eingebundener Konsole (`APP_ADDON=true`, Standard bei `APP_ENV=dev`); lo
 - [x] **TC-I18N-01 [🌐]:** Demo von `/en/`: Ergebniseingabe mit „Player B“, „Actions“, „Back to overview“, Titel „Referee sheet“; Ergebnistabelle mit „Place“.
 - [x] **TC-I18N-02 [👑]:** Verwaltungsseite (`Management`, Meldungsdatei `23_Management`) auf Englisch: „User management“, Vereinsliste mit Buttons „Rename“ (in Scala erzeugt); kein „Benutzer Suchen“.
 
+
+## 56. UseCase: Pickleball als Sportart (`pickleball.spec.ts`, `PickleballSuite`, `shared/sports/pb_001.json`, `doc/sports/pickleball.md`)
+
+- [x] **TC-PB-01 [👤]:** Beim Anlegen eines Turniers sind die Sportarten aus den Sport-Konfigurationen wählbar (Tischtennis, Pickleball, Andere); Tischtennis ist vorausgewählt.
+- [x] **TC-PB-02 [👤]:** Pickleball-Turnier: Turnier-Info zeigt „Pickleball“; ein neuer Wettbewerb übernimmt die Sportart des Turniers (Auswahl „Pickleball“) und wird mit Kategorie `PB` und Wertungssystem `pb_001` gespeichert.
+- [x] **TC-PB-03 [👤]:** Spielstärke DUPR: Wettbewerb mit Grenzen „DUPR von/bis“ 3,0–4,5 (gespeichert 3000/4500, angezeigt „3,000 - 4,500“); Spieler mit DUPR 4,235 anmelden (gespeichert 4235, angezeigt „4,235“); auf der Seite erscheint „DUPR“, nicht „TTR“.
+- [x] **TC-PB-04 [👤]:** Abschnitt im Pickleball-Wettbewerb: Auswahl „1 Game / 2 Gewinn-Games (Best of 3) / 3 Gewinn-Games (Best of 5)“, Standard 2, Beschriftung „Gewinn-Games“; Ergebniseingabe mit Spalten „Game 1–3“; auf der Seite erscheinen weder „Satz“/„Sätze“ noch „Tisch“ noch „TTR“.
+- [x] **TC-PB-05 [👤]:** „Demo starten“ fragt nach der Sportart (Dialog mit „Tischtennis“ und „Pickleball“); das Pickleball-Demo „1. Pickleball Open“ hat vier Wettbewerbe (Mixed offen, Herren Doppel 4.0+, Damen Doppel, Einzel offen); die Ergebniseingabe der Vorrunde Mixed zeigt „Game“-Spalten und keine Tischtennis-Begriffe.
+
+## 57. UseCase: Badminton als Sportart (`badminton.spec.ts`, `BadmintonSuite`, `shared/sports/bd_001.json`, `doc/sports/badminton.md`)
+
+- [x] **TC-BD-01 [👤]:** Beim Anlegen eines Turniers ist „Badminton“ wählbar; Tischtennis bleibt vorausgewählt.
+- [x] **TC-BD-02 [👤]:** Badminton-Turnier: Turnier-Info zeigt „Badminton“; ein neuer Wettbewerb übernimmt die Sportart (Auswahl „Badminton“) und wird mit Kategorie `BD` und Wertungssystem `bd_001` gespeichert.
+- [x] **TC-BD-03 [👤]:** Badminton ohne Spielstärke: keine Grenzen im Wettbewerb-Dialog, kein Feld beim Anmelden, keine Spalte, nirgends „TTR“; Abschnitt nur „2 Gewinnsätze (Best of 3)“; Ergebniseingabe „Satz 1–3“, kein „Tisch“; Schnelleingabe „29“, „-19“, „28“ ergibt 30:29, 19:21, 30:28 = 2:1 und bleibt nach dem Speichern erhalten.
+- [x] **TC-BD-05 [👤]:** Demo starten: der Dialog bietet Tischtennis, Pickleball und Badminton; das Badminton-Demo „1. Badminton Open“ zeigt Herreneinzel, Dameneinzel, Herrendoppel, Damendoppel und Mixed, nirgends „TTR“; die Vorrunde Herreneinzel hat Ergebnisse mit „Satz 1 …“, kein „Tisch“.

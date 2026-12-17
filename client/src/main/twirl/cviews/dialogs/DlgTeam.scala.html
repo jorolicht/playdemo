@@ -6,7 +6,7 @@
 
 @playerLabel(p: Player) = @{
     val club = clubs.find(_.id.toInt == p.clubId).map(_.name).getOrElse("")
-    val ttr  = p.meta.ttr.map(t => s", $t").getOrElse("")
+    val ttr  = p.meta.ttr.filter(_ => base.SportText.ratingShown).map(t => s", ${base.SportText.rating(t)}").getOrElse("")
     s"${p.displayName} ($club$ttr)"
 }
 

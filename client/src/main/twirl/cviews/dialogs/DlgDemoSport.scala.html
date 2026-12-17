@@ -1,0 +1,33 @@
+@import shared.DomTypes.HtmlId
+@import cviews.helper.html.*
+@import dialogs.DlgDemoSport.*
+@import base.Messages.gM
+
+@(sportIds: Seq[String])
+
+@* Auswahl der Sportart des Demo-Turniers, siehe dialogs.DlgDemoSport *@
+<div class="modal fade" @id(ModalId) tabindex="-1" @ariaLabelledBy(TitleId) aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow border-0 rounded-3">
+            <div class="modal-header bg-primary text-white py-3">
+                <h5 class="modal-title fw-bold" @id(TitleId)>
+                    <i class="bi bi-play-circle me-2"></i>@gM("dlg.demoSport.title")
+                </h5>
+                <button type="button" class="btn-close btn-close-white" @id(CloseId) data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="text-secondary fw-medium">@gM("dlg.demoSport.text")</p>
+                <div class="d-grid gap-2">
+                    @for(sid <- sportIds) {
+                        <button type="button" class="btn btn-outline-primary fw-bold" id="@{SportBtnPrefix}-@sid">
+                            @base.SportText.category(shared.model.CompCategory.fromString(sid))
+                        </button>
+                    }
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-outline-secondary" @id(CancelId) data-bs-dismiss="modal">@gM("dlg.startDemo.btnCancel")</button>
+            </div>
+        </div>
+    </div>
+</div>

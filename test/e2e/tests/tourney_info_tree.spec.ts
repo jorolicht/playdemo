@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { chooseDemoSport } from '../pages/MainViewPage';
 
 /**
  * TourneyInfo: Wettbewerbsliste als Baum (Tree Node Glyphs).
@@ -10,6 +11,7 @@ test.describe('TourneyInfo: Baum Wettbewerb > Stage > Reiter', () => {
     const btnDemo = page.locator('#MainView_BtnDemo');
     await expect(btnDemo).toBeVisible({ timeout: 15000 });
     await btnDemo.click();
+    await chooseDemoSport(page);
     await expect(page.locator('td', { hasText: 'S-Klasse Herren Einzel' }).first()).toBeVisible({ timeout: 15000 });
   });
 

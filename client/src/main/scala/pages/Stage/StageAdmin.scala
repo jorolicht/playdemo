@@ -248,7 +248,7 @@ object StageAdmin extends BasePage with JsWrapper:
               stage.status = StageStatus.CFG
               stage.size = 0
               stage.noPlayers = 0
-              stage.noWinSets = 3
+              stage.noWinSets = shared.sport.Sports.current.matchLevel.toWin
               stage.encVariant = ""
               stage.encSystem = ""
               stage.data = StageData.GroupsStage(ArrayBuffer.empty)

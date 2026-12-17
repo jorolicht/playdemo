@@ -129,7 +129,7 @@
                                         <th class="text-center" style="width: 120px;">@base.SportText.level("match").plural (S:N)</th>
                                         <th class="text-center" style="width: 120px;">@base.SportText.level("set").plural</th>
                                         <th class="text-center" style="width: 120px;">Buchholz</th>
-                                        <th class="text-center" style="width: 120px;">@gM("tpl.swiss.ttr")</th>
+                                        @if(base.SportText.ratingShown){<th class="text-center" style="width: 120px;">@gM("tpl.swiss.ttr")</th>}
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -141,7 +141,7 @@
                                                 <td class="text-center">@w : @l</td>
                                                 <td class="text-center">@sw : @sl</td>
                                                 <td class="text-center fw-bold text-primary">@bh</td>
-                                                <td class="text-center text-muted">@{if(sp.rating > 0) sp.rating.toString else "-"}</td>
+                                                @if(base.SportText.ratingShown){<td class="text-center text-muted">@{if(sp.rating > 0) base.SportText.rating(sp.rating) else "-"}</td>}
                                             </tr>
                                         }
                                     }

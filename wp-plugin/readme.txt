@@ -1,7 +1,7 @@
 === Joroli Tournament Organizer ===
 Contributors: joroli
 Donate link: https://turnier-service.info
-Tags: tournament, table tennis, sports, swiss system, round robin
+Tags: tournament, table tennis, badminton, pickleball, swiss system
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.2
@@ -9,7 +9,7 @@ Stable tag: 1.5.49
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Organize and run table tennis and other sports tournaments in WordPress: registration, draws, groups, knockout and Swiss system, live results.
+Organize table tennis, badminton, pickleball and other sports tournaments in WordPress: registration, draws, groups, knockout and Swiss system, live results.
 
 == Description ==
 
@@ -20,6 +20,7 @@ The application runs in the browser as a single-page application and stores all 
 = Features =
 
 * Tournaments with several competitions (singles and doubles), players and clubs.
+* Sports: table tennis (TTR, sets to 11) pickleball (DUPR ratings, games to 11, best of 3, courts) and badminton (games to 21, best of 3, courts, no rating); the sport is chosen per tournament.
 * Tournament formats: groups, knockout (single elimination), Swiss system and round robin, also combined in several stages.
 * Draw and seeding based on rankings or rating values.
 * Result entry with automatic standings and brackets.

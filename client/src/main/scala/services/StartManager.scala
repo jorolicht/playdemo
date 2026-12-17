@@ -39,6 +39,21 @@ object StartManager extends ComWrapper:
       case StartKind.Demo        => "demo"
       case StartKind.Tourney     => "tourney"
       case StartKind.Competition => "comp")
+    if (kind == StartKind.Demo && shared.sport.Sports.sportIds.size > 1)
+      dialogs.DlgDemoSport.show(shared.sport.Sports.sportIds).foreach(_.foreach { sid => demoSport = sid; dispatch(kind) })
+    else
+      demoSport = shared.sport.Sports.DefaultId
+      dispatch(kind)
+
+  /** Sportart des Demo-Turniers (Auswahl in dialogs.DlgDemoSport). */
+  private var demoSport: String = shared.sport.Sports.DefaultId
+
+  /**
+   * Wählt das Ziel der Neuanlage nach Plugin-Variante und Benutzer.
+   *
+   * @param kind Demo-Turnier, Turnier oder Wettbewerb (Schnellstart).
+   */
+  private def dispatch(kind: StartKind): Unit =
     if (!Global.fws) startInPage(kind)
     else if (Global.user.isDefined && !Global.isApp) startInCloud(kind)
     else startLocal(kind)
@@ -70,7 +85,7 @@ object StartManager extends ComWrapper:
       dialogs.DlgMsgbox.showLimitReached()
     } else kind match {
       case StartKind.Demo =>
-        DemoManager.startDemoOnServer().foreach {
+        DemoManager.startDemoOnServer(sportId = demoSport).foreach {
           case Left(err) if err.is("tourney_already_exists") =>
             confirm(gM("startNew.overwriteCloud")).foreach { ok => if (ok) startDemoOnServer(overwrite = true) }
           case res => afterDemo(res)
@@ -90,7 +105,7 @@ object StartManager extends ComWrapper:
     confirmed.foreach { ok =>
       if (ok) kind match {
         case StartKind.Demo =>
-          DemoManager.startDemoInLocalMode { () =>
+          DemoManager.startDemoInLocalMode(demoSport) { () =>
             Global.currentSelection = shared.model.Selection(Some(TourneyDB.tourney))
             comps.ContextHeader.render()
             comps.Navbar.render()
@@ -103,7 +118,7 @@ object StartManager extends ComWrapper:
 
   /** Legt das Demo-Turnier in Cloud bzw. Seite an und öffnet es. */
   private def startDemoOnServer(overwrite: Boolean): Unit =
-    DemoManager.startDemoOnServer(overwrite).foreach(afterDemo)
+    DemoManager.startDemoOnServer(overwrite, demoSport).foreach(afterDemo)
 
   /** Öffnet das angelegte Demo-Turnier oder zeigt den Fehler an. */
   private def afterDemo(res: Either[shared.basic.AppError, Unit]): Unit =

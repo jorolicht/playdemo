@@ -1,4 +1,4 @@
-import { MainViewPage } from '../pages/MainViewPage';
+import { MainViewPage, chooseDemoSport } from '../pages/MainViewPage';
 import { test, expect, request as pwRequest, APIRequestContext, Page } from '@playwright/test';
 import { execSync } from 'child_process';
 import zlib from 'zlib';
@@ -418,6 +418,7 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
 
     await page.goto('/');
     await page.locator('#MainView_BtnDemo').click();
+    await chooseDemoSport(page);
     await expect(page.locator('body')).toContainText('Demo', { timeout: 20000 });
     await expect.poll(() => php(`echo count(get_posts(["post_type"=>"tourney","author"=>${u.id},"meta_key"=>"_tourney_demo","meta_value"=>"1","post_status"=>"any","fields"=>"ids"]));`), { timeout: 20000 }).toBe('1');
     const demoId = php(`echo get_posts(["post_type"=>"tourney","author"=>${u.id},"meta_key"=>"_tourney_demo","meta_value"=>"1","post_status"=>"any","fields"=>"ids"])[0];`);

@@ -33,7 +33,9 @@
                     <div class="col-md-6">
                         <label for="tn-typ" class="form-label">@gM("tourneyNew.category")</label>
                         <select class="form-select" id="tn-typ">
-                            <option value="TT" selected>@base.SportText.category(shared.model.CompCategory.TT)</option>
+                            @shared.sport.Sports.sportIds.map { id =>
+                                <option value="@id" @if(id == shared.sport.Sports.DefaultId){selected}>@base.SportText.category(shared.model.CompCategory.fromString(id))</option>
+                            }
                             <option value="UNKNOWN">@gM("tourneyNew.categoryOther")</option>
                         </select>
                     </div>

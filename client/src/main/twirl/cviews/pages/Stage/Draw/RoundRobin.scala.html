@@ -53,7 +53,7 @@
                                                     </span>
                                                 }
                                             </span>
-                                            <span class="badge bg-white text-dark border fw-normal" style="font-size: 0.7rem;">@p.rating</span>
+                                            @if(base.SportText.ratingShown){<span class="badge bg-white text-dark border fw-normal" style="font-size: 0.7rem;">@base.SportText.rating(p.rating)</span>}
                                         </li>
                                     }
                                 }

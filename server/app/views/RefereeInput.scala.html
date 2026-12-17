@@ -1,4 +1,4 @@
-@(slug: String, tourneyName: String, competition: String, stage: String, roundInfo: String, players: String, winSets: Int)
+@(slug: String, tourneyName: String, competition: String, stage: String, roundInfo: String, players: String, winSets: Int, setLabel: String)
 
 <!DOCTYPE html>
 <html lang="de">
@@ -249,7 +249,7 @@
             <div class="sets-container">
                 @for(i <- 1 to (if (winSets > 0) 2 * winSets - 1 else 7)) {
                     <div class="set-row">
-                        <span class="set-label">Satz @i</span>
+                        <span class="set-label">@setLabel @i</span>
                         <input type="number" min="0" id="set_@{i}_a" class="score-input" placeholder="A">
                         <span class="score-divider">:</span>
                         <input type="number" min="0" id="set_@{i}_b" class="score-input" placeholder="B">
@@ -266,6 +266,7 @@
         const form = document.getElementById('result-form');
         const submitBtn = document.getElementById('submit-btn');
         const maxSets = @(if (winSets > 0) 2 * winSets - 1 else 7);
+        const setLabel = '@setLabel.replace("\\", "").replace("'", "")';
 
         function showAlert(msg, type) {
             alertBox.textContent = msg;
@@ -288,7 +289,7 @@
 
                 if (valA !== '' || valB !== '') {
                     if (valA === '' || valB === '') {
-                        showAlert('Bitte beide Punktwerte für Satz ' + i + ' eintragen.', 'danger');
+                        showAlert('Bitte beide Punktwerte für ' + setLabel + ' ' + i + ' eintragen.', 'danger');
                         isValid = false;
                         break;
                     }

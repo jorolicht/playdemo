@@ -58,6 +58,23 @@ object Sports:
   /** Zur Laufzeit ergänzte Versionen. */
   private var loaded: Map[String, SportConfig] = Map.empty
 
+  /**
+   * Kennungen aller bekannten Sportarten, die Standard-Sportart zuerst.
+   *
+   * @return z. B. Seq("TT", "PB")
+   */
+  def sportIds: Seq[String] =
+    val ids = all.values.map(_.sport.id).toSeq.distinct.sorted
+    ids.filter(_ == DefaultId) ++ ids.filterNot(_ == DefaultId)
+
+  /**
+   * Sportart eines Wertungssystems.
+   *
+   * @param key Schlüssel (z. B. "pb_001"), leer = [[LegacyKey]]
+   * @return z. B. "PB"; unbekannt = Standard-Sportart
+   */
+  def sportIdOf(key: String): String = all.get(resolveKey(key)).map(_.sport.id).getOrElse(DefaultId)
+
   /** Alle bekannten Versionen, Schlüssel z. B. "tt_001". */
   def all: Map[String, SportConfig] = loaded ++ embedded
 
@@ -137,6 +154,15 @@ object Sports:
    */
   def sportName(sportId: String, lang: String): Option[String] =
     if keys(sportId).isEmpty then None else Some(get(latestKey(sportId)).sportName(lang)).filter(_.nonEmpty)
+
+  /**
+   * Spielstärke einer Sportart aus ihrer neuesten Version.
+   *
+   * @param sportId Kennung der Sportart (z. B. "PB")
+   * @return Spielstärke; unbekannte Sportart wie die Standard-Sportart (TTR)
+   */
+  def rating(sportId: String): RatingCfg =
+    get(latestKey(if keys(sportId).nonEmpty then sportId else DefaultId)).rating
 
   // --- Kontext ---------------------------------------------------------------------------------------------------
 

@@ -1,0 +1,33 @@
+# Badminton: differing texts. Key = <key>.BD; used when the loaded tournament is Badminton (Messages.getMsg),
+# otherwise the text without suffix. No rating.
+results.statSets.BD = Games
+results.statHint.BD = All singles and doubles of all stages (without team competitions and byes). Longest match: most points played, otherwise most games.
+results.exSetsWon.BD = Games won
+results.exSetsLost.BD = Games lost
+myTourney.called.BD = Called – court {0}
+poster.lead.BD = Your matches, courts, results and announcements on your phone
+poster.step3.BD = See your next matches, court and results – announcements as notifications if you like
+wo.decided.BD = According to the entered games the match is already decided.
+wo.flagRetiredTitle.BD = Player {0} retired
+wo.flagNoShowTitle.BD = Player {0} did not play or withdrew (walkover)
+DlgWalkover.hint.BD = If a player retires during a match, the result is completed until the opponent wins. If a player does not play, 0:21 is entered in every game. The player then withdraws; their open matches are awarded to the opponent as walkovers.
+DlgWalkover.points.BD = Points of the retiring player in the current game
+DlgWalkover.pointsHint.BD = Completed games are taken from the result input; 0 if the player retired between two games.
+dlg.comp.locked.BD = Category and competition type cannot be changed afterwards. Name, start and online registration can be changed.
+DlgCsvInfo.cols_hint.BD = Column names are case-insensitive and may be in any order. If the column names are not recognized, the order first name, last name, club applies. Year of birth, email and WhatsApp are only recognized by their column name. Invalid values (year of birth not a year, email without @) are left empty. Additional columns are ignored.
+DlgCsvInfo.proc_2.BD = If the tournament already has a player with the same first and last name, no new player is created; given values for year of birth, email and WhatsApp are applied.
+StageAdmin.sets_label.BD = Games to win
+StageInput.result_label.BD = Result (Games)
+StageInput.table.BD = Court
+tpl.matchboard.courtPlh.BD = e.g. court 1
+hallPlan.desc.BD = Shows players on the tournament page where each court is. Upload a picture of the hall (photo or sketch) or create a grid and place the courts.
+hallPlan.imageNone.BD = No picture – the courts are placed on a blank area.
+hallPlan.imageDesc.BD = PNG, JPG or WebP, max. 5 MB; resized to 1600 px, location data and other metadata of phone photos are removed. The courts are kept when the picture is removed.
+hallPlan.gridCreate.BD = Courts in grid
+hallPlan.gridDesc.BD = Creates the courts row by row from the top left (1, 2, 3 …); numbers and positions can be changed afterwards.
+hallPlan.gridConfirm.BD = The existing courts will be replaced by the grid. Continue?
+hallPlan.editHint.BD = Tap: place court · Drag marker: move · Tap marker: change number or delete
+hallPlan.editPrompt.BD = Number of court {0} (empty = delete court):
+hallPlan.count.BD = {0} courts
+hallPlan.clear.BD = Delete all courts
+hallPlan.clearConfirm.BD = Delete all courts?

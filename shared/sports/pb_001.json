@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "sport": {
+    "id": "PB",
+    "version": 1,
+    "name": {
+      "de": {
+        "one": "Pickleball"
+      },
+      "en": {
+        "one": "Pickleball"
+      }
+    }
+  },
+  "levels": [
+    {
+      "id": "point",
+      "kind": "atomic",
+      "name": {
+        "de": {
+          "one": "Punkt",
+          "other": "Punkte",
+          "short": "P"
+        },
+        "en": {
+          "one": "Point",
+          "other": "Points",
+          "short": "P"
+        }
+      }
+    },
+    {
+      "id": "game",
+      "kind": "race",
+      "unit": "point",
+      "target": 11,
+      "winBy": 2,
+      "cap": null,
+      "name": {
+        "de": {
+          "one": "Game",
+          "other": "Games",
+          "short": "G"
+        },
+        "en": {
+          "one": "Game",
+          "other": "Games",
+          "short": "G"
+        }
+      }
+    },
+    {
+      "id": "match",
+      "kind": "bestOf",
+      "unit": "game",
+      "toWin": 2,
+      "name": {
+        "de": {
+          "one": "Match",
+          "other": "Matches",
+          "short": "M"
+        },
+        "en": {
+          "one": "Match",
+          "other": "Matches",
+          "short": "M"
+        }
+      }
+    }
+  ],
+  "match": "match",
+  "variants": {
+    "bo1": {
+      "name": {
+        "de": {
+          "one": "1 Game"
+        },
+        "en": {
+          "one": "Single game"
+        }
+      },
+      "override": {
+        "match": {
+          "toWin": 1
+        }
+      }
+    },
+    "bo3": {
+      "name": {
+        "de": {
+          "one": "2 Gewinn-Games (Best of 3)"
+        },
+        "en": {
+          "one": "Best of 3"
+        }
+      },
+      "override": {
+        "match": {
+          "toWin": 2
+        }
+      }
+    },
+    "bo5": {
+      "name": {
+        "de": {
+          "one": "3 Gewinn-Games (Best of 5)"
+        },
+        "en": {
+          "one": "Best of 5"
+        }
+      },
+      "override": {
+        "match": {
+          "toWin": 3
+        }
+      }
+    }
+  },
+  "formats": {
+    "single": {
+      "type": "single",
+      "name": {
+        "de": {
+          "one": "Einzel"
+        },
+        "en": {
+          "one": "Singles"
+        }
+      }
+    },
+    "double": {
+      "type": "double",
+      "name": {
+        "de": {
+          "one": "Doppel"
+        },
+        "en": {
+          "one": "Doubles"
+        }
+      }
+    },
+    "mixed": {
+      "type": "double",
+      "name": {
+        "de": {
+          "one": "Mixed"
+        },
+        "en": {
+          "one": "Mixed Doubles"
+        }
+      }
+    }
+  },
+  "standings": {
+    "points": {
+      "win": 2,
+      "draw": 1,
+      "loss": 0
+    },
+    "tieBreakers": [
+      "diff:match",
+      "headToHead",
+      "diff:game",
+      "diff:point"
+    ]
+  },
+  "features": {
+    "clicktt": {
+      "available": false,
+      "default": false
+    }
+  },
+  "rating": {
+    "name": {
+      "de": {
+        "one": "DUPR"
+      },
+      "en": {
+        "one": "DUPR"
+      }
+    },
+    "decimals": 3,
+    "min": 2.0,
+    "max": 8.0,
+    "estimate": false
+  },
+  "place": {
+    "de": {
+      "one": "Court",
+      "other": "Courts"
+    },
+    "en": {
+      "one": "Court",
+      "other": "Courts"
+    }
+  }
+}

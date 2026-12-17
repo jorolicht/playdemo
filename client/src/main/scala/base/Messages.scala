@@ -46,10 +46,36 @@ object Messages extends JsWrapper with ComWrapper:
     */
   def getMsg(key: String, args: String*): String = 
     try
-      var m = messages(key)
+      var m = messages.getOrElse(sportKey(key), messages(key))
       args.zipWithIndex.foreach{ case(x,i) => m = m.replace(s"{${i}}",x) }
-      m
+      withRatingName(m)
     catch { case _: Throwable => error(s"getMsg -> key:${key} args:${args.mkString(":")} not found"); key }
+
+  /**
+   * Schlüssel der Textvariante für die Sportart des geladenen Turniers (`<key>.<sportId>`, z. B. "StageInput.table.PB"
+   * = "Court" statt "Tisch"); bei der Standard-Sportart der Schlüssel selbst. Fehlt die Variante, gilt der Text ohne
+   * Zusatz.
+   *
+   * @param key Schlüssel
+   * @return Schlüssel der Variante
+   */
+  private def sportKey(key: String): String =
+    val t = try services.TourneyDB.tourney catch { case _: Throwable => null }
+    val sportId = if t == null then shared.sport.Sports.DefaultId else t.category.sportId
+    if sportId == shared.sport.Sports.DefaultId then key else s"${key}.${sportId}"
+
+  /**
+   * Ersetzt „TTR“ durch den Namen der Spielstärke der Sportart des geladenen Turniers (z. B. „DUPR“ bei Pickleball),
+   * damit die Meldungstexte für alle Sportarten gelten.
+   *
+   * @param m Meldungstext
+   * @return Text mit dem Namen der Spielstärke
+   */
+  private def withRatingName(m: String): String =
+    if !m.contains("TTR") then m
+    else
+      val name = try SportText.ratingName catch { case _: Throwable => "TTR" }
+      if name.isEmpty || name == "TTR" then m else m.replaceAll("\\bTTR\\b", name)
 
   /**
    * Allgemeiner Meldungstext. Seitenbezogene Texte über `gMP` der Seite bzw. Komponente (comps.BaseComp); ein

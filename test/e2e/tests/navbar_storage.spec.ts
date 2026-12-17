@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
-import { MainViewPage } from '../pages/MainViewPage';
+import { MainViewPage, chooseDemoSport } from '../pages/MainViewPage';
 import { TourneyInfoPage } from '../pages/TourneyInfoPage';
 
 test.describe('UseCase 1.4: Main Navbar - Demo-Button & Meine Turniere', () => {
@@ -73,6 +73,7 @@ test.describe('UseCase 1.4: Main Navbar - Demo-Button & Meine Turniere', () => {
     const demoBtn = mainPage.btnDemoBox;
     await expect(demoBtn).toBeVisible();
     await demoBtn.click();
+    await chooseDemoSport(page);
 
     // 1. Verify DlgStartDemo modal appears:
     // - Title: "Demo lokal starten?"
@@ -94,6 +95,7 @@ test.describe('UseCase 1.4: Main Navbar - Demo-Button & Meine Turniere', () => {
 
     // 3. Open dialog again and click DEMO STARTEN
     await demoBtn.click();
+    await chooseDemoSport(page);
     await expect(mainPage.dlgStartDemoModal).toBeVisible();
     await mainPage.btnStartDemoApply.click();
     await expect(mainPage.dlgStartDemoModal).not.toBeVisible({ timeout: 3000 });

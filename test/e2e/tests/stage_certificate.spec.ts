@@ -1,4 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
+import { chooseDemoSport } from '../pages/MainViewPage';
 
 /**
  * Stage-Reiter "Urkunden": gleiche Ansicht wie "Ergebnisse" (je Format) mit Urkunden-Button pro Spieler.
@@ -9,6 +10,7 @@ import { test, expect, Page } from '@playwright/test';
 async function openCertificateTab(page: Page, stageIndex: number) {
   await page.goto('/');
   await page.locator('#MainView_BtnDemo').click();
+  await chooseDemoSport(page);
   await page.locator('td', { hasText: 'S-Klasse Herren Einzel' }).first().locator('.comp-link').click();
   const radio = page.locator('input[name="stage-certificate-radio"]').nth(stageIndex);
   await expect(radio).toBeVisible({ timeout: 15000 });

@@ -245,7 +245,7 @@
                                     <th class="text-center" title="@gM("results.statWinLossTitle")">@gM("results.statWinLoss")</th>
                                     <th class="text-center">@gM("results.statSets")</th>
                                     <th class="d-none d-lg-table-cell">@gM("results.statLongest")</th>
-                                    <th class="text-center pe-4" title="@gM("results.statTtrTitle")">@gM("results.statTtr")</th>
+                                    @if(base.SportText.ratingEstimate){<th class="text-center pe-4" title="@gM("results.statTtrTitle")">@gM("results.statTtr")</th>}
                                 </tr>
                             </thead>
                             <tbody>
@@ -257,7 +257,7 @@
                                         <td class="text-center" data-testid="stats-winloss">@{l.row.wins}:@{l.row.losses}</td>
                                         <td class="text-center" data-testid="stats-sets">@{l.row.setsWon}:@{l.row.setsLost}</td>
                                         <td class="d-none d-lg-table-cell text-muted" data-testid="stats-longest-player">@l.longest</td>
-                                        <td class="text-center pe-4 fw-bold @l.ttrClass" data-testid="stats-ttr">@l.ttrText</td>
+                                        @if(base.SportText.ratingEstimate){<td class="text-center pe-4 fw-bold @l.ttrClass" data-testid="stats-ttr">@l.ttrText</td>}
                                     </tr>
                                 }
                             </tbody>
@@ -266,7 +266,7 @@
                 }
                 <div class="card-footer bg-white small text-muted px-4 py-2">
                     <div>@gM("results.statHint")</div>
-                    <div>@gM("results.statTtrHint")</div>
+                    @if(base.SportText.ratingEstimate){<div>@gM("results.statTtrHint")</div>}
                 </div>
             </div>
         </div>

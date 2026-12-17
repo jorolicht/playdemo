@@ -361,11 +361,14 @@ object ResultList extends BasePage with JsWrapper:
         Csv.document(h("results.medalRank", "results.thClub", "results.medalGold", "results.medalSilver", "results.medalBronze", "results.medalTotal"),
           lastMedals.toSeq.flatMap(_.rows).map(r => Seq(r.rank.toString, r.club, r.gold.toString, r.silver.toString, r.bronze.toString, r.total.toString)))
       case _ =>
-        Csv.document(h("results.thName", "results.thClub", "results.statGames", "results.exWins", "results.exLosses",
-                       "results.exSetsWon", "results.exSetsLost", "results.exBallsWon", "results.exBallsLost", "results.statLongest", "results.statTtr"),
+        // Spalte der voraussichtlichen Veränderung nur bei Sportarten mit Schätzung (TTR)
+        val est = SportText.ratingEstimate
+        Csv.document(h(Seq("results.thName", "results.thClub", "results.statGames", "results.exWins", "results.exLosses",
+                       "results.exSetsWon", "results.exSetsLost", "results.exBallsWon", "results.exBallsLost", "results.statLongest") ++
+                       (if est then Seq("results.statTtr") else Seq())*),
           lastStats.toSeq.flatMap(_.lines).map(l => Seq(l.name, l.club, l.row.games.toString, l.row.wins.toString, l.row.losses.toString,
-            l.row.setsWon.toString, l.row.setsLost.toString, l.row.ballsWon.toString, l.row.ballsLost.toString, l.longest,
-            l.row.ttrDelta.map(_.toString).getOrElse(""))))
+            l.row.setsWon.toString, l.row.setsLost.toString, l.row.ballsWon.toString, l.row.ballsLost.toString, l.longest) ++
+            (if est then Seq(l.row.ttrDelta.map(_.toString).getOrElse("")) else Seq())))
     val base = services.TourneyDB.tourney.name.trim.replaceAll("[^A-Za-z0-9ÄÖÜäöüß]+", "-").stripPrefix("-").stripSuffix("-")
     val name = s"${if base.isEmpty then "turnier" else base}_${gM(s"results.exFile.$kind")}.csv"
     val blob = new dom.Blob(js.Array(content), dom.BlobPropertyBag("text/csv;charset=utf-8"))

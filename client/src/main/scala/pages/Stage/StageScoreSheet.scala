@@ -285,7 +285,7 @@ object StageScoreSheet extends BasePage with JsWrapper:
             val parts = p.name.split(",")
             if (parts.length > 0) parts(0).trim else p.name
           }
-          (name, p.club, if (p.rating > 0) p.rating.toString else "")
+          (name, p.club, if (p.rating > 0 && SportText.ratingShown) SportText.rating(p.rating) else "")
         case None =>
           (sno.toString, "", "")
 
@@ -366,8 +366,10 @@ object StageScoreSheet extends BasePage with JsWrapper:
 
         val gNo = scala.util.Try(gameNo.toInt).getOrElse(0)
         val matchEntryOpt = stage.matches.find(_.gameNo == gNo)
-        val ratingA = matchEntryOpt.flatMap(m => comp.pants1Stage.find(_.id == m.stNoA)).map(_.rating).getOrElse(0)
-        val ratingB = matchEntryOpt.flatMap(m => comp.pants1Stage.find(_.id == m.stNoB)).map(_.rating).getOrElse(0)
+        // Spielstärke nur übergeben, wenn die Sportart eine voraussichtliche Veränderung kennt (TTR)
+        val estimate = SportText.ratingEstimate
+        val ratingA = if !estimate then 0 else matchEntryOpt.flatMap(m => comp.pants1Stage.find(_.id == m.stNoA)).map(_.rating).getOrElse(0)
+        val ratingB = if !estimate then 0 else matchEntryOpt.flatMap(m => comp.pants1Stage.find(_.id == m.stNoB)).map(_.rating).getOrElse(0)
 
         val refereeAddr = s"$playBase/referee?" +
           s"slug=${js.URIUtils.encodeURIComponent(slugParam)}&" +
@@ -380,7 +382,8 @@ object StageScoreSheet extends BasePage with JsWrapper:
           s"stageId=${stage.id.value}&" +
           s"gameNo=$gNo&" +
           s"ttrA=$ratingA&" +
-          s"ttrB=$ratingB"
+          s"ttrB=$ratingB&" +
+          s"setLabel=${js.URIUtils.encodeURIComponent(shared.sport.Sports.current.levelBelowMatch(1).map(l => shared.sport.localized(l.name)("de").one).getOrElse("Satz"))}"
 
         val qrCodeParam = new QRCodeParam { val width = 80; val height = 80 }
         try {

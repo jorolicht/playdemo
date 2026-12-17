@@ -1,7 +1,7 @@
 package base
 
 import shared.model.{ CompCategory, CompTyp, Competition }
-import shared.sport.{ Name, SportConfig, Sports, localized }
+import shared.sport.{ Name, RatingCfg, SportConfig, Sports, localized }
 
 /**
  * Bezeichnungen aus dem Wertungssystem (Sportart, Formate, Stufen, Gewinnsätze) in der Sprache der Oberfläche.
@@ -41,11 +41,20 @@ object SportText:
   /**
    * Name einer Stufe.
    *
+   * Die Kennungen des Tischtennis ("match", "set", "ball") gelten auch für andere Sportarten: Fehlt die Stufe, wird
+   * die Stufe 0, 1 bzw. 2 Ebenen unter dem Spiel genommen (Pickleball: "set" = Game, "ball" = Punkt).
+   *
    * @param id  Kennung (z. B. "ball", "set", "match")
    * @param cfg Wertungssystem
    * @return Singular, Plural und Kurzform; ohne Eintrag die Kennung
    */
-  def level(id: String, cfg: SportConfig = Sports.current): Name = cfg.levelName(id, lang).getOrElse(Name(id))
+  def level(id: String, cfg: SportConfig = Sports.current): Name =
+    cfg.levelName(id, lang)
+      .orElse(LevelDepth.get(id).flatMap(cfg.levelBelowMatch).map(_.name.localized(lang)).filter(_.one.nonEmpty))
+      .getOrElse(Name(id))
+
+  /** Abstand der Tischtennis-Stufen zur Spielstufe (für [[level]]). */
+  private val LevelDepth: Map[String, Int] = Map("match" -> 0, "set" -> 1, "ball" -> 2)
 
   /**
    * Oberste Stufe eines Formats: bei Mannschaften die Begegnung, sonst das Spiel.
@@ -77,3 +86,80 @@ object SportText:
   def winOptions(cfg: SportConfig = Sports.current): Seq[(Int, String)] =
     val vs = cfg.winVariants.map((n, names) => (n, names.localized(lang).one)).filter(_._2.nonEmpty)
     if vs.nonEmpty then vs else (2 to 4).map(n => (n, n.toString))
+
+  // --- Spielstärke (TTR, DUPR …) des geladenen Turniers --------------------------------------------------------
+
+  /** Spielstärke der Sportart des geladenen Turniers (ohne Turnier: Standard-Sportart). */
+  def ratingCfg: RatingCfg =
+    val t = services.TourneyDB.tourney
+    Sports.rating(if t == null then Sports.DefaultId else t.category.sportId)
+
+  /** Gibt es bei der Sportart des geladenen Turniers eine Spielstärke? (Badminton: nein, Eingabe und Anzeige ausgeblendet) */
+  def ratingShown: Boolean = ratingCfg.available
+
+  /** Voraussichtliche Veränderung der Spielstärke anzeigen (TTR ±), nur bei vorhandener Spielstärke. */
+  def ratingEstimate: Boolean = ratingCfg.available && ratingCfg.estimate
+
+  /** Name der Spielstärke (z. B. "TTR", "DUPR"). */
+  def ratingName: String = ratingCfg.name.localized(lang).one
+
+  /**
+   * Gespeicherte Spielstärke zur Anzeige, Dezimaltrennzeichen der Sprache.
+   *
+   * @param v gespeicherte Zahl
+   * @return z. B. "1450" bzw. "4,235"
+   */
+  def rating(v: Int): String = ratingCfg.format(v, if lang == "de" then "," else ".")
+
+  /**
+   * Optionale Spielstärke zur Anzeige.
+   *
+   * @param v gespeicherte Zahl
+   * @return Text, "-" ohne Wert
+   */
+  def rating(v: Option[Int]): String = v.map(rating).getOrElse("-")
+
+  /**
+   * Grenzen der Spielstärke eines Wettbewerbs zur Anzeige.
+   *
+   * @param from Untergrenze (ohne Angabe 0)
+   * @param to   Obergrenze (ohne Angabe "∞")
+   * @return z. B. "0 - 1500" bzw. "3,000 - 3,500"
+   */
+  def ratingRange(from: Option[Int], to: Option[Int]): String =
+    s"${rating(from.getOrElse(0))} - ${to.map(rating).getOrElse("∞")}"
+
+  /**
+   * Gespeicherte Spielstärke als Wert eines Eingabefelds (Punkt als Dezimaltrennzeichen).
+   *
+   * @param v gespeicherte Zahl
+   * @return Text, leer ohne Wert
+   */
+  def ratingInput(v: Option[Int]): String = v.map(ratingCfg.format(_)).getOrElse("")
+
+  /**
+   * Liest eine eingegebene Spielstärke.
+   *
+   * @param s Eingabe (Komma oder Punkt)
+   * @return gespeicherte Zahl, None bei leerer oder unlesbarer Eingabe
+   */
+  def parseRating(s: String): Option[Int] = ratingCfg.parse(s)
+
+  /**
+   * Platzhalter eines Eingabefelds: bei ganzzahliger Spielstärke (TTR) der bisherige Text, sonst der gültige Bereich
+   * bzw. die Grenze (z. B. "2,000 – 8,000").
+   *
+   * @param ttrText Platzhalter für ganzzahlige Spielstärke
+   * @param upper   nur für Grenzen: true = Obergrenze, false = Untergrenze; ohne Angabe der Bereich
+   * @return Platzhalter
+   */
+  def ratingPlaceholder(ttrText: String, upper: Option[Boolean] = None): String =
+    val c = ratingCfg
+    if c.decimals == 0 then ttrText
+    else
+      val lo = rating(math.round(c.min * c.factor).toInt)
+      val hi = rating(math.round(c.max * c.factor).toInt)
+      upper match { case None => s"$lo – $hi"; case Some(true) => hi; case Some(false) => lo }
+
+  /** Schrittweite für Eingabefelder (`step`), z. B. "1" bzw. "0.001". */
+  def ratingStep: String = if ratingCfg.decimals == 0 then "1" else "0." + "0" * (ratingCfg.decimals - 1) + "1"

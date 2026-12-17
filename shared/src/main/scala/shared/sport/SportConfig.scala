@@ -110,15 +110,16 @@ case class Level(
 
   /**
    * Liest die Schnelleingabe einer `race`-Einheit. Angegeben wird nur der Wert des Verlierers, negativ, wenn Seite B
-   * gewinnt (TT: "7" = 11:7, "-8" = 8:11, "10" = 12:10, "0"/"+0" = 11:0, "-0" = 0:11).
+   * gewinnt (TT: "7" = 11:7, "-8" = 8:11, "10" = 12:10, "0"/"+0" = 11:0, "-0" = 0:11). Mit Obergrenze `cap` (Badminton
+   * 30) endet der Satz dort: "29" = 30:29, "28" = 30:28; ab dem Wert der Obergrenze ist die Eingabe ungültig.
    *
    * @param s Eingabe
    * @return Stand (a, b) oder None, wenn die Eingabe nicht lesbar ist
    */
   def parseShort(s: String): Option[(Int, Int)] =
     def win(lo: Int): Option[(Int, Int)] =
-      if lo < 0 || lo > Level.MaxShort then None
-      else if lo > target - winBy then Some((lo + winBy, lo))
+      if lo < 0 || lo > Level.MaxShort || cap.exists(lo >= _) then None
+      else if lo > target - winBy then Some((cap.fold(lo + winBy)(c => math.min(lo + winBy, c)), lo))   // Obergrenze: 29 -> 30:29
       else Some((target, lo))
 
     s.trim match
@@ -356,6 +357,65 @@ object FeatureCfg:
   given rw: RW[FeatureCfg] = macroRW
 
 /**
+ * Spielstärke einer Sportart (Block `rating` der Konfiguration, z. B. TTR im Tischtennis, DUPR im Pickleball).
+ *
+ * Gespeichert wird immer eine ganze Zahl (Feld `PlayerMeta.ttr`, Wettbewerbsgrenzen, `Pant.rating`): der angezeigte
+ * Wert mal 10^`decimals` (DUPR 4,235 → 4235). 0 bedeutet „keine Wertung“. So bleiben Datenformat, Sortierung und
+ * Setzliste für alle Sportarten gleich.
+ *
+ * @param name     Namen je Sprache (z. B. "TTR", "DUPR")
+ * @param decimals Nachkommastellen der Anzeige
+ * @param min      kleinster gültiger Wert (Anzeigeeinheit)
+ * @param max      größter gültiger Wert (Anzeigeeinheit)
+ * @param estimate  voraussichtliche Veränderung nach der TTR-Formel anzeigen (Ergebnisliste, Schiri-Eingabe)
+ * @param available Spielstärke gibt es bei dieser Sportart (false: Eingabe und Anzeige ausgeblendet, z. B. Badminton)
+ */
+case class RatingCfg(
+  name:     Names   = Map("de" -> Name("TTR"), "en" -> Name("TTR")),
+  decimals: Int     = 0,
+  min:      Double  = 0,
+  max:      Double  = 3500,
+  estimate: Boolean = true,
+  available: Boolean = true
+):
+  /** Faktor zwischen Anzeige und gespeicherter Zahl (10^decimals). */
+  def factor: Int = (1 to decimals).foldLeft(1)((f, _) => f * 10)
+
+  /**
+   * Gespeicherte Zahl als Text.
+   *
+   * @param v   gespeicherte Zahl
+   * @param sep Dezimaltrennzeichen
+   * @return z. B. "1450" bzw. "4,235"
+   */
+  def format(v: Int, sep: String = "."): String =
+    if decimals == 0 then v.toString
+    else
+      val a    = math.abs(v)
+      val frac = (a % factor).toString.reverse.padTo(decimals, '0').reverse
+      s"${if v < 0 then "-" else ""}${a / factor}${sep}${frac}"
+
+  /**
+   * Liest eine Eingabe (Komma oder Punkt als Dezimaltrennzeichen), gerundet auf `decimals` Stellen.
+   *
+   * @param s Eingabe
+   * @return gespeicherte Zahl, None bei leerer oder unlesbarer Eingabe
+   */
+  def parse(s: String): Option[Int] =
+    s.trim.replace(',', '.').toDoubleOption.filterNot(_.isNaN).map(d => math.round(d * factor).toInt)
+
+  /**
+   * Liegt eine gespeicherte Zahl im gültigen Bereich? 0 (keine Wertung) ist immer gültig.
+   *
+   * @param v gespeicherte Zahl
+   * @return true, wenn gültig
+   */
+  def isValid(v: Int): Boolean = v == 0 || (v >= math.round(min * factor) && v <= math.round(max * factor))
+
+object RatingCfg:
+  given rw: RW[RatingCfg] = macroRW
+
+/**
  * Sportart.
  *
  * @param id      Kennung (z. B. "TT")
@@ -380,6 +440,8 @@ object Sport:
  * @param standings     Tabelle und Entscheidungskriterien
  * @param features      abschaltbare Funktionen (Schlüssel wie `shared.model.Feature.key`); fehlt ein Eintrag, ist die
  *                      Funktion verfügbar und eingeschaltet
+ * @param rating        Spielstärke; ohne Angabe TTR (ganzzahlig, 0–3500)
+ * @param place         Name des Spielorts je Sprache (Tisch, Court …); ohne Angabe Tisch/Table
  */
 case class SportConfig(
   schemaVersion:                 Int,
@@ -389,7 +451,9 @@ case class SportConfig(
   variants:                      Map[String, Variant] = Map(),
   formats:                       Map[String, Format]  = Map(),
   standings:                     Standings            = Standings(),
-  features:                      Map[String, FeatureCfg] = Map()
+  features:                      Map[String, FeatureCfg] = Map(),
+  rating:                        RatingCfg            = RatingCfg(),
+  place:                         Names                = Map("de" -> Name("Tisch", "Tische"), "en" -> Name("Table", "Tables"))
 ):
 
   /** Stufe mit der Kennung `id`. */

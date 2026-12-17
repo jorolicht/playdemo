@@ -14,7 +14,7 @@
 @msg(key: String) = @{
   val isDe = base.Global.lang == "de"
   key match {
-    case "tableInfo1" => if (isDe) "Tisch" else "Table"
+    case "tableInfo1" => base.Messages.gM("StageInput.table")
     case "tableInfo2" => if (isDe) "" else ""
     case "gameNo" => if (isDe) "Spiel-Nr." else "Game No."
     case s if s.startsWith("set") && s.drop(3).toIntOption.nonEmpty =>
