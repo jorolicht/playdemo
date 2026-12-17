@@ -20,6 +20,8 @@ import { MailcatcherHelper } from '../helpers/MailcatcherHelper';
  */
 const WP = 'docker exec wp-cli-instance wp --path=/var/www/html --allow-root';
 const stamp = `${Date.now()}${Math.floor(Math.random() * 100)}`;
+/** Turnierdatum in 30 Tagen (YYYY-MM-DD); die App lehnt ein Startdatum in der Vergangenheit ab. */
+const futureDay = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
 const PW = `Am-${stamp}-Pw`;
 const CLUB = `AM Verein ${stamp}`;
 const CLUB2 = `AM Andere ${stamp}`;
@@ -130,8 +132,8 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     await page.evaluate(() => (window as any).appLoadPage('TourneyNew', ''));
     await page.locator('#tn-name').fill(`AM Zero UI ${stamp}`);
     await expect(page.locator('#tn-organizer')).toHaveValue(`amzero${stamp}`);   // Kurzname als Veranstalter vorgeschlagen
-    await page.locator('#tn-start').fill('2026-12-12');
-    await page.locator('#tn-end').fill('2026-12-12');
+    await page.locator('#tn-start').fill(futureDay);
+    await page.locator('#tn-end').fill(futureDay);
     await page.locator('button[id*="TourneyNew_BtnSave"]').first().click();
     const dlg = page.locator('#DlgMsgbox_ModalId');
     await expect(dlg).toBeVisible({ timeout: 10000 });
@@ -496,8 +498,8 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     await page.evaluate(() => (window as any).appLoadPage('TourneyNew', ''));
     const name = `AM Recent ${stamp}`;
     await page.locator('#tn-name').fill(name);
-    await page.locator('#tn-start').fill('2026-12-12');
-    await page.locator('#tn-end').fill('2026-12-12');
+    await page.locator('#tn-start').fill(futureDay);
+    await page.locator('#tn-end').fill(futureDay);
     await page.locator('button[id*="TourneyNew_BtnSave"]').first().click();
     await expect(page.locator('[data-testid="tourney-actions"]')).toBeVisible({ timeout: 15000 });   // Turnierübersicht
 
@@ -585,8 +587,8 @@ test.describe('UseCase 48: Kontoverwaltung mit Vereinen', () => {
     await expect(page.locator('#tn-name')).toBeVisible({ timeout: 10000 });
     await page.locator('#tn-name').fill(`AM Verschieben ${stamp}`);
     await page.locator('#tn-organizer').fill('Irgendein Verein');
-    await page.locator('#tn-start').fill('2026-12-12');
-    await page.locator('#tn-end').fill('2026-12-12');
+    await page.locator('#tn-start').fill(futureDay);
+    await page.locator('#tn-end').fill(futureDay);
     await page.locator('button[id*="TourneyNew_BtnSave"]').first().click();
     await expect(page.locator('[data-testid="tourney-actions"]')).toBeVisible({ timeout: 15000 });
     await moveToCloudAndCheck(page, u);
