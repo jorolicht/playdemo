@@ -45,7 +45,7 @@ Twirl-Templates und gemeinsam genutzter Domänencode.
 - **Matchboard** (Live-Anzeige) über WebSockets/SSE
 - **Import** von Click-TT-Daten
 - Speicherung in der **Cloud** (WordPress) oder **lokal** im Browser
-- Anmeldung mit Passwort, **Passkeys** (WebAuthn) oder JWT
+- Anmeldung mit Passwort, **Passkeys** (WebAuthn) oder Google (Website)
 
 ---
 
@@ -291,8 +291,8 @@ neuen Plugin-Version ersetzt. Voraussetzung ist HTTPS (bzw. localhost).
 <club>/jjjj-mm-dd/<id>-players
 ```
 
-Weitere WordPress-Plugins der Website: WP Mail SMTP, Simple Cloudflare Turnstile, JWT Authentication for WP REST API (werden
-in der Produktivumgebung automatisch per WP-CLI installiert).
+Weitere WordPress-Plugins der Website: WP Mail SMTP, Simple Cloudflare Turnstile (werden in der Produktivumgebung
+automatisch per WP-CLI installiert).
 
 ---
 
@@ -312,14 +312,14 @@ in der Produktivumgebung automatisch per WP-CLI installiert).
 
 ## REST-API und Play-Server
 
-**WordPress, Namespace `tourney/v1`** (`wp-plugin/includes/api/*.php`), Authentifizierung per `X-WP-Nonce` oder JWT:
+**WordPress, Namespace `tourney/v1`** (`wp-plugin/includes/api/*.php`), Authentifizierung per WordPress-Cookie und `X-WP-Nonce`:
 
 | Bereich | Endpunkte (Auswahl) |
 |---|---|
 | Turnier | `read`, `create`, `delete`, `tourney-sync`, `search`, `organizers`, `meta-data`, `read-aci`, `save-aci` |
 | Daten | `competitions`, `players`, `clubs`, `stages`, `rounds` jeweils mit `*-sync` |
 | Anmeldung | `public-register` (einzige anonyme Schreiboperation, serverseitig geprüft) |
-| Benutzer | `user`, `auth/login`, `auth/logout`, `auth/register`, `auth/verify`, `auth/webauthn/*`, `issue-jwt` |
+| Benutzer | `user`, `auth/login`, `auth/logout`, `auth/register`, `auth/verify`, `auth/webauthn/*`, `auth/google/*` |
 
 Schreibende Aufrufe verlangen Schreibrecht auf den jeweiligen Post (`tourney_api_can_edit_request_post`).
 
