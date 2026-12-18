@@ -5,7 +5,7 @@ Tags: tournament, table tennis, badminton, pickleball, swiss system
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.5.51
+Stable tag: 1.5.52
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,9 @@ The plugin stores personal data of players entered by organizers or through the 
 6. Settings page for Cloudflare Turnstile (protection of the public player registration).
 
 == Changelog ==
+
+= 1.5.52 =
+* Passkey login only after the email address is confirmed
 
 = 1.5.51 =
 * New name: Joroli Tournaments at joroli.de
