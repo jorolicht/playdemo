@@ -31,6 +31,8 @@ fi
 GDRIVE_REMOTE="${GDRIVE_REMOTE:-gooDrive}"
 GDRIVE_FOLDER="${GDRIVE_FOLDER:-backup_rolicht}"
 RETENTION_DAYS="${RETENTION_DAYS:-3}"
+# Aufbewahrung in Google Drive (Tage)
+GDRIVE_RETENTION_DAYS="${GDRIVE_RETENTION_DAYS:-30}"
 
 # Ensure backup directory exists
 mkdir -p "$BACKUP_PATH"
@@ -52,6 +54,11 @@ if command -v rclone &> /dev/null; then
         echo "Übertrage zu Google Drive..."
         rclone copy "$BACKUP_PATH/db_$DATE.sql" "$GDRIVE_REMOTE:$GDRIVE_FOLDER/$DATE/"
         rclone copy "$BACKUP_PATH/files_$DATE.tar.gz" "$GDRIVE_REMOTE:$GDRIVE_FOLDER/$DATE/"
+        # Alte Sicherungen in Google Drive endgültig löschen (nicht in den Papierkorb, der zählt zum Speicherplatz),
+        # danach leere Datums-Ordner entfernen. Nur innerhalb von GDRIVE_FOLDER.
+        echo "Lösche Sicherungen in Google Drive, die älter als $GDRIVE_RETENTION_DAYS Tage sind..."
+        rclone delete "$GDRIVE_REMOTE:$GDRIVE_FOLDER/" --min-age "${GDRIVE_RETENTION_DAYS}d" --drive-use-trash=false
+        rclone rmdirs "$GDRIVE_REMOTE:$GDRIVE_FOLDER/" --leave-root --drive-use-trash=false
     else
         echo "WARNUNG: rclone-Remote '$GDRIVE_REMOTE' wurde in rclone nicht gefunden. Überspringe Upload."
     fi
