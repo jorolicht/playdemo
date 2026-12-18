@@ -332,6 +332,7 @@ function tourney_render($atts) {
         data-lang="' . esc_attr($pageLang) . '"
         data-canedit="' . ($canEdit ? '1' : '0') . '"
         data-loginurl="' . esc_url($loginUrl) . '"
+        data-legacyurl="' . esc_url(TOURNEY_FWS ? (getenv('TOURNEY_LEGACY_URL') ?: '') : '') . '"
         data-loglevel="' . esc_attr($logLevel) . '"
         data-tourney="' . esc_attr($tourney) . '"
     ></span>';   

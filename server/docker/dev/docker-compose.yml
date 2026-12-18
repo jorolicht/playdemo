@@ -54,6 +54,8 @@ services:
       SOCIAL_FACEBOOK_URL: ${SOCIAL_FACEBOOK_URL:-}
       SOCIAL_X_URL: ${SOCIAL_X_URL:-}
       SOCIAL_INSTAGRAM_URL: ${SOCIAL_INSTAGRAM_URL:-}
+      # Frühere Adresse der Website für die Übernahme lokaler Turniere (leer = aus), siehe client services.Migration
+      TOURNEY_LEGACY_URL: ${TOURNEY_LEGACY_URL:-}
       WORDPRESS_CONFIG_EXTRA: |
         define( 'WP_HOME', "${WP_URL}" );
         define( 'WP_SITEURL', "${WP_URL}" );
@@ -200,12 +202,19 @@ services:
     volumes:
       - ./downloads:/usr/share/nginx/html/downloads:ro
       - ./downloads.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../prod/umzug:/usr/share/nginx/html/umzug:ro
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.downloads.entrypoints=websecure"
       # Reagiert auf alle Hosts; längere Regel hat Vorrang vor WordPress (PathPrefix `/`)
       - "traefik.http.routers.downloads.rule=PathPrefix(`/downloads`)"
       - "traefik.http.routers.downloads.tls=true"
+      - "traefik.http.routers.downloads.service=downloads"
+      # Übergabeseite nach dem Umzug (Test: https://127.0.0.1/umzug/ als frühere Adresse, test/e2e migration.spec.ts)
+      - "traefik.http.routers.umzug.rule=PathPrefix(`/umzug`)"
+      - "traefik.http.routers.umzug.entrypoints=websecure"
+      - "traefik.http.routers.umzug.tls=true"
+      - "traefik.http.routers.umzug.service=downloads"
       - "traefik.http.services.downloads.loadbalancer.server.port=80"
       - "traefik.docker.network=proxy"
     networks:

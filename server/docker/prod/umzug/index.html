@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--
+  Übergabe der lokalen Daten (localStorage) nach dem Umzug der Website (turnier-service.info → joroli.de).
+  Wird von der App auf der neuen Adresse als Popup geöffnet (client services.Migration) und unter der alten Adresse
+  ausgeliefert (Traefik-Router "umzug", nginx-Dienst "downloads"). Schickt den localStorage per postMessage nur an
+  einen Origin aus ALLOWED; kein Versand an einen Server.
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Umzug nach joroli.de</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; color: #222; line-height: 1.5; }
+    a { color: #0d6efd; }
+  </style>
+</head>
+<body>
+  <h1 style="font-size: 1.3rem;">Joroli Turniere</h1>
+  <p id="msg">Diese Website ist umgezogen nach <a href="https://joroli.de/">joroli.de</a>.</p>
+  <p id="msg-en" lang="en">This website has moved to <a href="https://joroli.de/en/">joroli.de</a>.</p>
+  <script>
+    (function () {
+      // Ziele, an die die Daten geschickt werden dürfen (neue Adresse; https://localhost für die Tests in der Dev-Umgebung)
+      var ALLOWED = ["https://joroli.de", "https://localhost"];
+      var to = new URLSearchParams(location.search).get("to");
+      if (!window.opener || ALLOWED.indexOf(to) < 0) {
+        return;
+      }
+      var data = {};
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        data[key] = localStorage.getItem(key);
+      }
+      window.opener.postMessage({ type: "tourney-migrate", data: data }, to);
+      document.getElementById("msg").textContent = "Daten übertragen, dieses Fenster schließt sich.";
+      document.getElementById("msg-en").textContent = "Data transferred, this window will close.";
+      setTimeout(function () { window.close(); }, 1500);
+    })();
+  </script>
+</body>
+</html>

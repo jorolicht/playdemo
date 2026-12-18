@@ -250,6 +250,11 @@ object Global:
   var loginUrl = ""
   /** Adresse der Seite mit dem Shortcode; nur im Embed-Plugin gesetzt (das Turnier liegt in dieser Seite). */
   var pageUrl = ""
+  /**
+   * Frühere Adresse der Website (z. B. https://turnier-service.info), von der lokale Turniere übernommen werden können
+   * (services.Migration); leer = keine Übernahme. Nur Website-Variante, aus der Umgebungsvariable TOURNEY_LEGACY_URL.
+   */
+  var legacyUrl = ""
 
   /**
    * Öffentliche Adresse eines Cloud-Turniers: im Embed-Plugin die Seite mit dem Shortcode, sonst Website + Slug.

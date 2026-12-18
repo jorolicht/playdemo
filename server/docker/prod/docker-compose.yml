@@ -42,6 +42,19 @@ services:
       - "traefik.http.middlewares.to-main.redirectregex.regex=^https?://[^/]+/(.*)"
       - "traefik.http.middlewares.to-main.redirectregex.replacement=https://${MY_DOMAIN}/$${1}"
       - "traefik.http.middlewares.to-main.redirectregex.permanent=true"
+      # Frühere Adresse (z. B. turnier-service.info) per 301 auf https://${MY_DOMAIN} mit Parameter from=ts, damit die
+      # App die Übernahme lokaler Turniere anbietet (client services.Migration). MY_LEGACY_RULE wie MY_ALIAS_RULE, z. B.
+      #   MY_LEGACY_RULE='Host(`turnier-service.info`) || Host(`www.turnier-service.info`)'
+      # Ausnahme /umzug/ (Übergabeseite) über den Router "umzug" am Dienst downloads mit höherer Priorität.
+      - "traefik.http.routers.legacy.rule=${MY_LEGACY_RULE:-ClientIP(`127.0.0.1/32`)}"
+      - "traefik.http.routers.legacy.entrypoints=websecure"
+      - "traefik.http.routers.legacy.tls=true"
+      - "traefik.http.routers.legacy.tls.certresolver=myresolver"
+      - "traefik.http.routers.legacy.service=noop@internal"
+      - "traefik.http.routers.legacy.middlewares=to-main-ts"
+      - "traefik.http.middlewares.to-main-ts.redirectregex.regex=^https?://[^/]+/([^?]*)[?]?(.*)$$"
+      - "traefik.http.middlewares.to-main-ts.redirectregex.replacement=https://${MY_DOMAIN}/$${1}?from=ts&$${2}"
+      - "traefik.http.middlewares.to-main-ts.redirectregex.permanent=true"
     networks:
       - proxy
 
@@ -68,6 +81,8 @@ services:
       SOCIAL_FACEBOOK_URL: ${SOCIAL_FACEBOOK_URL:-}
       SOCIAL_X_URL: ${SOCIAL_X_URL:-}
       SOCIAL_INSTAGRAM_URL: ${SOCIAL_INSTAGRAM_URL:-}
+      # Frühere Adresse der Website für die Übernahme lokaler Turniere (leer = aus), siehe client services.Migration
+      TOURNEY_LEGACY_URL: ${TOURNEY_LEGACY_URL:-}
       # Höchstzahl gleichzeitiger Apache-Prozesse (je ca. 60-70 MB), siehe wordpress/mpm_prefork.conf.
       # 12 für einen Server mit 1,8 GB RAM ohne Swap; größere Server setzen den Wert in .env.
       APACHE_MAX_WORKERS: ${APACHE_MAX_WORKERS:-12}
@@ -251,12 +266,21 @@ services:
     volumes:
       - ./downloads:/usr/share/nginx/html/downloads:ro
       - ./downloads.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./umzug:/usr/share/nginx/html/umzug:ro
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.downloads.entrypoints=websecure"
       - "traefik.http.routers.downloads.tls.certresolver=myresolver"
       - "traefik.http.routers.downloads.rule=Host(`${MY_DOMAIN}`) && PathPrefix(`/downloads`)"
       - "traefik.http.routers.downloads.tls=true"
+      - "traefik.http.routers.downloads.service=downloads"
+      # Übergabeseite /umzug/ unter der früheren Adresse (MY_LEGACY_RULE), Vorrang vor dem Router "legacy"
+      - "traefik.http.routers.umzug.rule=(${MY_LEGACY_RULE:-ClientIP(`127.0.0.1/32`)}) && PathPrefix(`/umzug`)"
+      - "traefik.http.routers.umzug.priority=2000"
+      - "traefik.http.routers.umzug.entrypoints=websecure"
+      - "traefik.http.routers.umzug.tls=true"
+      - "traefik.http.routers.umzug.tls.certresolver=myresolver"
+      - "traefik.http.routers.umzug.service=downloads"
       - "traefik.http.services.downloads.loadbalancer.server.port=80"
       - "traefik.docker.network=proxy"
     networks:

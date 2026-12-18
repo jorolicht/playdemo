@@ -70,7 +70,7 @@ table.ttr = TTR
 ###
 # Navbar
 ###
-navbar.brand                                        = TurnierService
+navbar.brand                                        = Joroli Turniere
 navbar.logoAlt                                      = Logo
 navbar.toggleNav                                    = Navigation umschalten
 navbar.functions                                    = Funktionen
@@ -811,3 +811,11 @@ ctt.guide2                                          = In click-TT das Turnier ö
 ctt.guide3                                          = Aufgegebene bzw. kampflose Spiele in der Ergebnisübersicht kennzeichnen (Liste oben).
 ctt.guide4                                          = Satzergebnisse kontrollieren. Nachgemeldete Spieler vorher in click-TT erfassen und über „ClickTT → Update“ zuordnen.
 ctt.guide5                                          = Turnier in click-TT abschließen (Frist des Verbands beachten, z. B. 48 Stunden); für die TTR-Berechnung genehmigt die Geschäftsstelle.
+
+# Übernahme lokaler Daten von der früheren Adresse (services.Migration)
+migration.title                                     = Umzug nach joroli.de
+migration.prompt                                    = Diese Website hieß früher {0}. Sollen Ihre lokal im Browser gespeicherten Turniere von dort übernommen werden? Dazu öffnet sich kurz ein kleines Fenster.
+migration.overwrite                                 = Hier ist schon ein lokales Turnier gespeichert. Soll es durch das Turnier von der früheren Adresse ersetzt werden?
+migration.done                                      = Ihre lokalen Daten wurden übernommen. Die Seite wird neu geladen.
+migration.empty                                     = Unter der früheren Adresse sind in diesem Browser keine lokalen Daten gespeichert.
+migration.failed                                    = Von {0} kam keine Antwort. Bitte erlauben Sie Popups für diese Seite und laden Sie die Seite über {0} erneut, oder exportieren Sie das Turnier dort in eine Datei.

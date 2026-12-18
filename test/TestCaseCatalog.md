@@ -686,3 +686,13 @@ Nur mit eingebundener Konsole (`APP_ADDON=true`, Standard bei `APP_ENV=dev`); lo
 - [x] **TC-BD-02 [👤]:** Badminton-Turnier: Turnier-Info zeigt „Badminton“; ein neuer Wettbewerb übernimmt die Sportart (Auswahl „Badminton“) und wird mit Kategorie `BD` und Wertungssystem `bd_001` gespeichert.
 - [x] **TC-BD-03 [👤]:** Badminton ohne Spielstärke: keine Grenzen im Wettbewerb-Dialog, kein Feld beim Anmelden, keine Spalte, nirgends „TTR“; Abschnitt nur „2 Gewinnsätze (Best of 3)“; Ergebniseingabe „Satz 1–3“, kein „Tisch“; Schnelleingabe „29“, „-19“, „28“ ergibt 30:29, 19:21, 30:28 = 2:1 und bleibt nach dem Speichern erhalten.
 - [x] **TC-BD-05 [👤]:** Demo starten: der Dialog bietet Tischtennis, Pickleball und Badminton; das Badminton-Demo „1. Badminton Open“ zeigt Herreneinzel, Dameneinzel, Herrendoppel, Damendoppel und Mixed, nirgends „TTR“; die Vorrunde Herreneinzel hat Ergebnisse mit „Satz 1 …“, kein „Tisch“.
+
+## 58. UseCase: Übernahme lokaler Daten nach dem Umzug (`migration.spec.ts`, `services/Migration.scala`, `server/docker/prod/umzug/index.html`, `doc/UmzugJoroli.md` Abschnitt 4)
+
+Dev-Umgebung: `TOURNEY_LEGACY_URL="https://127.0.0.1"` in `server/docker/dev/.env` (frühere Adresse), App unter `https://localhost`.
+
+- [x] **TC-MIG-01 [👤]:** Aufruf mit `?from=ts` fragt nach der Übernahme (nennt die frühere Adresse), der Parameter verschwindet aus der Adresse; „Ja“ öffnet `<frühere Adresse>/umzug/` als Popup, die Daten der früheren Adresse stehen danach im localStorage, `tourney_migration_done` = `done`.
+- [x] **TC-MIG-02 [👤]:** Nach „Nein“ (`declined`) werden keine Daten übernommen; ein erneuter Aufruf mit `?from=ts` fragt nicht noch einmal.
+- [x] **TC-MIG-03 [👤]:** Ohne `?from=ts` keine Nachfrage.
+- [x] **TC-MIG-04 [👤]:** Liegt schon ein anderes lokales Turnier vor, wird vor dem Überschreiben gefragt; „Nein“ lässt es unverändert (auch wenn die App den letzten Stand wiederherstellt).
+- [x] **TC-MIG-05 [🌐]:** Die Übergabeseite sendet nur an erlaubte Ziele (`https://joroli.de`, `https://localhost`); ohne Opener oder mit fremdem Ziel zeigt sie nur den Umzugshinweis.

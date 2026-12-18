@@ -41,6 +41,7 @@ object Main extends BaseComp with ComWrapper with JsWrapper with Mgmt:
     Global.turnstileSitekey = getData(gE(ParamId), "turnstilesitekey", "")
     Global.loginUrl         = getData(gE(ParamId), "loginurl", "")
     Global.pageUrl          = getData(gE(ParamId), "pageurl", "")
+    Global.legacyUrl        = getData(gE(ParamId), "legacyurl", "")
     Global.googleLogin      = getData(gE(ParamId), "googlelogin", 0) == 1
     Global.socialFacebook   = getData(gE(ParamId), "socialfacebook", "")
     Global.socialX          = getData(gE(ParamId), "socialx", "")
@@ -188,6 +189,9 @@ object Main extends BaseComp with ComWrapper with JsWrapper with Mgmt:
 
         debug(s"initApp -> state recovery check: canRestore=$canRestore, lastWpPageId=$lastWpPageId, Global.pageId=${Global.pageId}, lastPage=$lastPage, containsPage=${if (lastPage != null) pages.pagesMap.contains(PageNameTyp(lastPage)) else false}")
 
+        // Weiterleitung von der früheren Adresse (?from=ts): Übernahme der lokalen Turniere anbieten
+        services.Migration.checkOnStart()
+
         if (canRestore) {
           debug(s"initApp -> Restoring page state: page=$lastPage, param=$lastParam")
           var restoredSelection = Selection()
@@ -228,6 +232,7 @@ object Main extends BaseComp with ComWrapper with JsWrapper with Mgmt:
         debug(s"initApp -> Error loading user info: ${err}")
         Navbar.render()
         Footer.render()
+        services.Migration.checkOnStart()
         runDefaultRouting(startPage, tourneyParam, isTourneyPost)
     }
 
