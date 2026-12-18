@@ -20,7 +20,7 @@ The application runs in the browser as a single-page application and stores all 
 = Features =
 
 * Tournaments with several competitions (singles and doubles), players and clubs.
-* Sports: table tennis (TTR, sets to 11) pickleball (DUPR ratings, games to 11, best of 3, courts) and badminton (games to 21, best of 3, courts, no rating); the sport is chosen per tournament.
+* Sports: table tennis (TTR, sets to 11), pickleball (DUPR ratings, games to 11, best of 3, courts) and badminton (games to 21, best of 3, courts, no rating); the sport is chosen per tournament.
 * Tournament formats: groups, knockout (single elimination), Swiss system and round robin, also combined in several stages.
 * Draw and seeding based on rankings or rating values.
 * Result entry with automatic standings and brackets.
