@@ -223,6 +223,12 @@ function tourney_webauthn_login_process($request) {
             $challenge
         );
 
+        // Signatur gültig: wie bei der Anmeldung mit Passwort erst nach bestätigter E-Mail-Adresse bzw. Freigabe
+        $status_error = tourney_login_status_error($userId);
+        if ($status_error) {
+            return $status_error;
+        }
+
         // LOGIN SUCCESSFUL
         wp_set_current_user($userId);
         wp_set_auth_cookie($userId, true);

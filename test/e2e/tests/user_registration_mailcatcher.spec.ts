@@ -208,6 +208,49 @@ test.describe('UseCase 11: Automatische Benutzer-Registrierung via Mailcatcher (
     expect(keys.trim()).not.toBe('');
   });
 
+  test('TC-REG-07 [🌐]: Anmeldung mit Passkey erst nach bestätigter E-Mail-Adresse', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Virtueller WebAuthn-Authenticator nur in Chromium (CDP)');
+
+    // Virtueller Authenticator beantwortet navigator.credentials.create()/get() automatisch
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('WebAuthn.enable');
+    await cdp.send('WebAuthn.addVirtualAuthenticator', {
+      options: {
+        protocol: 'ctap2', transport: 'internal', hasResidentKey: true,
+        hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true,
+      },
+    });
+
+    // 1. Passwortlos registrieren (Passkey wird bei der Registrierung gespeichert)
+    const testEmail = `testpending_${Date.now()}@example.com`;
+    await regPage.goto();
+    await regPage.register({ email: testEmail });
+    await expect(regPage.successView).toBeVisible({ timeout: 15000 });
+    const mail = await MailcatcherHelper.waitForMessage(testEmail, 15000);
+    const verifyUrl = MailcatcherHelper.extractVerificationUrl(mail.plainBody)!;
+    createdUserIds.push(verifyUrl.match(/uid=(\d+)/)![1]);
+
+    // 2. Anmeldung mit Passkey vor der Bestätigung: 403 pending_email, nicht angemeldet
+    await page.context().clearCookies();
+    await loginPage.goto();
+    let resp = page.waitForResponse(r => r.url().includes('/auth/webauthn/login') && r.request().method() === 'POST');
+    await loginPage.passkeyBtn.click();
+    const denied = await resp;
+    expect(denied.status()).toBe(403);
+    expect((await denied.json()).code).toBe('pending_email');
+    expect((await page.context().cookies()).some(c => c.name.startsWith('wordpress_logged_in'))).toBe(false);
+
+    // 3. E-Mail-Adresse bestätigen, danach abmelden und erneut mit Passkey anmelden
+    await page.goto(verifyUrl);
+    await expect(page.locator('.verify-account-view')).toBeVisible({ timeout: 10000 });
+    await page.context().clearCookies();
+    await loginPage.goto();
+    resp = page.waitForResponse(r => r.url().includes('/auth/webauthn/login') && r.request().method() === 'POST');
+    await loginPage.passkeyBtn.click();
+    expect((await resp).status()).toBe(200);
+    expect((await page.context().cookies()).some(c => c.name.startsWith('wordpress_logged_in'))).toBe(true);
+  });
+
   test('TC-REG-06 [🌐]: Registrierung in der englischen Oberfläche: Bestätigungsmail auf Englisch', async ({ browser }) => {
     const ctx = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'en-US' });
     await ctx.addInitScript(() => localStorage.setItem('tourney_lang', 'en'));   // Seite ohne eigene Sprach-URL

@@ -90,6 +90,23 @@ add_action('rest_api_init', function () {
     }
 });
 
+/**
+ * Prüft, ob sich ein Konto anmelden darf (gilt für alle Anmeldewege: Passwort, Passkey).
+ *
+ * @param int $user_id WordPress-Benutzer-ID.
+ * @return WP_Error|null Fehler bei unbestätigter E-Mail-Adresse bzw. fehlender Freigabe, sonst null.
+ */
+function tourney_login_status_error($user_id) {
+    $status = get_user_meta($user_id, 'tourney_status', true);
+    if ($status === 'email_pending') {
+        return new WP_Error('pending_email', __( 'Please confirm your email address first (link in the welcome email).', 'joroli-tournament-organizer' ), array('status' => 403));
+    }
+    if ($status === 'organizer_pending') {
+        return new WP_Error('pending_approval', __( 'Your account has not been approved by the administrator yet.', 'joroli-tournament-organizer' ), array('status' => 403));
+    }
+    return null;
+}
+
 function tourney_api_login_handler($request) {
     $params = $request->get_json_params();
 
@@ -185,12 +202,9 @@ function tourney_api_login_handler($request) {
     }
 
     // 2. Status prüfen, bevor wir den eigentlichen Login versuchen
-    $status = get_user_meta($user_obj->ID, 'tourney_status', true);
-    if ($status === 'email_pending') {
-        return new WP_Error('pending_email', __( 'Please confirm your email address first (link in the welcome email).', 'joroli-tournament-organizer' ), array('status' => 403));
-    }
-    if ($status === 'organizer_pending') {
-        return new WP_Error('pending_approval', __( 'Your account has not been approved by the administrator yet.', 'joroli-tournament-organizer' ), array('status' => 403));
+    $status_error = tourney_login_status_error($user_obj->ID);
+    if ($status_error) {
+        return $status_error;
     }
 
     // 3. Login Versuch
