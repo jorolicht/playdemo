@@ -3,7 +3,7 @@
  * Plugin Name: Joroli Tournament Organizer
  * Plugin URI: https://joroli.de/en/plugin/
  * Description: Tournament management for table tennis and other sports: tournaments, competitions, players and clubs.
- * Version: 1.5.50
+ * Version: 1.5.51
  * Requires at least: 6.5
  * Requires PHP: 8.2
  * Author: Robert Lichtenegger
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 }
 
 // SemVer MAJOR.MINOR.PATCH Versionskonstanten
-define('TOURNEY_VERSION', '1.5.50');
+define('TOURNEY_VERSION', '1.5.51');
 define('TOURNEY_DB_VERSION', '1.3.0');
 
 // Define Plugin-Path
