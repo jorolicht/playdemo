@@ -184,7 +184,7 @@ services:
       fi
 
       echo "Installiere und aktiviere Plugins..."
-      wp plugin install wp-mail-smtp simple-cloudflare-turnstile jwt-authentication-for-wp-rest-api \
+      wp plugin install wp-mail-smtp simple-cloudflare-turnstile \
           --activate \
           --path=/var/www/html \
           --allow-root
