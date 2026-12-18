@@ -16,49 +16,49 @@
  */
 const TOURNEY_STATIC_PAGES = [
     'funktionen'  => ['file' => 'funktionen', 'page' => 'funktionen', 'title' => 'Funktionen & Features',
-                      'desc' => 'Alle Funktionen von TurnierService: K.o.-System, Gruppen, Jeder gegen Jeden und Schweizer System, Ergebniseingabe per QR-Code, Live-Anzeige und Urkunden.',
+                      'desc' => 'Alle Funktionen von Joroli Turniere: K.o.-System, Gruppen, Jeder gegen Jeden und Schweizer System, Ergebniseingabe per QR-Code, Live-Anzeige und Urkunden.',
                       'en' => ['slug' => 'features', 'title' => 'Features & Functions',
-                               'desc' => 'All features of TurnierService: knockout, groups, round robin and Swiss system, result entry via QR code, live display and certificates.']],
+                               'desc' => 'All features of Joroli Tournaments: knockout, groups, round robin and Swiss system, result entry via QR code, live display and certificates.']],
     'preise'      => ['file' => 'pricing', 'page' => 'pricing', 'title' => 'Support & Kosten',
-                      'desc' => 'Kosten und Support von TurnierService: lokal im Browser dauerhaft kostenlos, Cloud-Turniere mit Spieler-Self-Service und Live-Anzeige.',
+                      'desc' => 'Kosten und Support von Joroli Turniere: lokal im Browser dauerhaft kostenlos, Cloud-Turniere mit Spieler-Self-Service und Live-Anzeige.',
                       'en' => ['slug' => 'pricing', 'title' => 'Support & Pricing',
-                               'desc' => 'Pricing and support of TurnierService: free forever when used locally in the browser, cloud tournaments with player self-service and live display.']],
+                               'desc' => 'Pricing and support of Joroli Tournaments: free forever when used locally in the browser, cloud tournaments with player self-service and live display.']],
     'excel'       => ['file' => 'excel', 'page' => 'excel', 'title' => 'Excel-Downloads & Software',
                       'desc' => 'Excel-Vorlagen und Software-Downloads für die Turnierorganisation im Tischtennis.',
                       'en' => ['slug' => 'excel', 'title' => 'Excel Downloads & Software',
                                'desc' => 'Excel templates and software downloads for organizing table tennis tournaments.']],
     'plugin'      => ['file' => 'plugin', 'page' => 'plugin', 'title' => 'WordPress Plugin',
-                      'desc' => 'Das WordPress-Plugin von TurnierService: Turniere direkt in die eigene Vereinswebsite einbetten.',
+                      'desc' => 'Das WordPress-Plugin von Joroli Turniere: Turniere direkt in die eigene Vereinswebsite einbetten.',
                       'en' => ['slug' => 'plugin', 'title' => 'WordPress Plugin',
-                               'desc' => 'The TurnierService WordPress plugin: embed tournaments directly into your club website.']],
+                               'desc' => 'The Joroli Tournaments WordPress plugin: embed tournaments directly into your club website.']],
     'historie'    => ['file' => 'history', 'page' => 'history', 'title' => 'Versionshistorie',
-                      'desc' => 'Versionshistorie von TurnierService: neue Funktionen und Verbesserungen aller Versionen.',
+                      'desc' => 'Versionshistorie von Joroli Turniere: neue Funktionen und Verbesserungen aller Versionen.',
                       'en' => ['slug' => 'history', 'title' => 'Version History',
-                               'desc' => 'Version history of TurnierService: new features and improvements in every release.']],
+                               'desc' => 'Version history of Joroli Tournaments: new features and improvements in every release.']],
     'impressum'   => ['file' => 'impressum', 'page' => 'impressum', 'title' => 'Impressum',
-                      'desc' => 'Impressum und Anbieterkennzeichnung von TurnierService.',
+                      'desc' => 'Impressum und Anbieterkennzeichnung von Joroli Turniere.',
                       'en' => ['slug' => 'imprint', 'title' => 'Imprint',
-                               'desc' => 'Imprint and legal notice of TurnierService.']],
+                               'desc' => 'Imprint and legal notice of Joroli Tournaments.']],
     'datenschutz' => ['file' => 'privacy', 'page' => 'privacy', 'title' => 'Datenschutzerklärung',
-                      'desc' => 'Datenschutzerklärung von TurnierService: welche Daten verarbeitet werden und welche Rechte Sie haben.',
+                      'desc' => 'Datenschutzerklärung von Joroli Turniere: welche Daten verarbeitet werden und welche Rechte Sie haben.',
                       'en' => ['slug' => 'privacy', 'title' => 'Privacy Policy',
-                               'desc' => 'Privacy policy of TurnierService: which data is processed and what rights you have.']],
+                               'desc' => 'Privacy policy of Joroli Tournaments: which data is processed and what rights you have.']],
     'kontakt'     => ['file' => 'contact', 'page' => 'contact', 'title' => 'Kontakt',
-                      'desc' => 'Kontakt zu TurnierService: Fragen, Support und Feedback zur Turniersoftware.',
+                      'desc' => 'Kontakt zu Joroli Turniere: Fragen, Support und Feedback zur Turniersoftware.',
                       'en' => ['slug' => 'contact', 'title' => 'Contact',
-                               'desc' => 'Contact TurnierService: questions, support and feedback on the tournament software.']],
+                               'desc' => 'Contact Joroli Tournaments: questions, support and feedback on the tournament software.']],
     'hilfe'       => ['file' => 'hilfe', 'page' => 'hilfe', 'title' => 'Hilfe & Benutzerhandbuch',
-                      'desc' => 'Benutzerhandbuch von TurnierService: Turnier anlegen, Wettbewerbe, Auslosung, Ergebniseingabe, Urkunden, Online-Anmeldung und „Mein Turnier“ Schritt für Schritt.',
+                      'desc' => 'Benutzerhandbuch von Joroli Turniere: Turnier anlegen, Wettbewerbe, Auslosung, Ergebniseingabe, Urkunden, Online-Anmeldung und „Mein Turnier“ Schritt für Schritt.',
                       'en' => ['slug' => 'help', 'title' => 'Help & User Guide',
-                               'desc' => 'TurnierService user guide: creating tournaments, competitions, draws, result entry, certificates, online registration and “My Tournament” step by step.']],
+                               'desc' => 'Joroli Tournaments user guide: creating tournaments, competitions, draws, result entry, certificates, online registration and “My Tournament” step by step.']],
     'wertung'     => ['file' => 'wertung', 'page' => 'wertung', 'title' => 'Wertungssystem',
-                      'desc' => 'Wertungssystem von TurnierService: Satz- und Spielwertung im Tischtennis, Kurzschreibweise, Tabellen und Entscheidungskriterien, Schweizer System und Spielsysteme für Mannschaften.',
+                      'desc' => 'Wertungssystem von Joroli Turniere: Satz- und Spielwertung im Tischtennis, Kurzschreibweise, Tabellen und Entscheidungskriterien, Schweizer System und Spielsysteme für Mannschaften.',
                       'en' => ['slug' => 'scoring', 'title' => 'Scoring System',
-                               'desc' => 'TurnierService scoring system: set and match scoring in table tennis, short notation, tables and tie-breakers, Swiss system and team systems.']],
+                               'desc' => 'Joroli Tournaments scoring system: set and match scoring in table tennis, short notation, tables and tie-breakers, Swiss system and team systems.']],
     'agb'         => ['file' => 'gtc', 'page' => 'gtc', 'title' => 'Allgemeine Geschäftsbedingungen',
-                      'desc' => 'Allgemeine Geschäftsbedingungen (AGB) von TurnierService.',
+                      'desc' => 'Allgemeine Geschäftsbedingungen (AGB) von Joroli Turniere.',
                       'en' => ['slug' => 'terms', 'title' => 'Terms and Conditions',
-                               'desc' => 'Terms and conditions of TurnierService.']],
+                               'desc' => 'Terms and conditions of Joroli Tournaments.']],
 ];
 
 /**
@@ -164,7 +164,7 @@ function tourney_static_html($page) {
  */
 function tourney_static_title_parts($parts) {
     $page = tourney_static_current();
-    return $page ? ['title' => $page['title'], 'site' => get_bloginfo('name')] : $parts;
+    return $page ? ['title' => $page['title'], 'site' => tourney_site_name()] : $parts;
 }
 
 /**

@@ -654,7 +654,7 @@ function tourney_api_org_member( WP_REST_Request $request ) {
 function tourney_org_member_mail( $user, $club, $action, $moved ) {
     $by = wp_get_current_user()->user_email;
     if ( $action === 'add' ) {
-        $subject = "Turnier-Service: Aufnahme in den Verein „{$club}“ / added to club";
+        $subject = "Joroli Turniere: Aufnahme in den Verein „{$club}“ / added to club";
         $body    = "Hallo,\n\n{$by} hat Ihr Konto in den Verein „{$club}“ aufgenommen. Sie können jetzt alle Turniere des Vereins bearbeiten; neue Turniere nutzen das gemeinsame Kontingent des Vereins."
                  . ( $moved > 0 ? " Ihr bisheriges Kontingent ({$moved} Turniere) wurde auf den Verein übertragen." : '' )
                  . "\nFalls Sie das nicht wünschen, wenden Sie sich bitte an den Verein oder an uns.\n\n"
@@ -662,7 +662,7 @@ function tourney_org_member_mail( $user, $club, $action, $moved ) {
                  . ( $moved > 0 ? " Your previous quota ({$moved} tournaments) has been transferred to the club." : '' )
                  . "\nIf you did not want this, please contact the club or us.\n";
     } else {
-        $subject = "Turnier-Service: aus dem Verein „{$club}“ entfernt / removed from club";
+        $subject = "Joroli Turniere: aus dem Verein „{$club}“ entfernt / removed from club";
         $body    = "Hallo,\n\n{$by} hat Ihr Konto aus dem Verein „{$club}“ entfernt. Turniere des Vereins können Sie nicht mehr bearbeiten.\n\n"
                  . "Hello,\n\n{$by} has removed your account from the club \"{$club}\". You can no longer edit the club's tournaments.\n";
     }

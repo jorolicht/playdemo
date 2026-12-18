@@ -4,7 +4,7 @@
     <div class="container">
         <div class="row">
             <div class="col-md-4 mb-3 mb-md-0">
-                <h6 class="fw-bold">TurnierService</h6>
+                <h6 class="fw-bold">@gM("navbar.brand")</h6>
                 <p class="small text-muted">@gM("footer.tagline")</p>
             </div>
             <div class="col-md-8 text-md-end">
@@ -37,7 +37,7 @@
                 }
                 <div class="mt-2 text-muted" style="font-size: 0.75rem;">
                     @* Diagnose-Konsole nur, wenn das Addon im Build enthalten ist (APP_ADDON) *@
-                    @if(addon.Console.enabled) {<a href="javascript:startConsole()" class="text-decoration-none text-muted">&copy;</a>} else {&copy;} 2026 TurnierService. @gM("footer.realizedWith")
+                    @if(addon.Console.enabled) {<a href="javascript:startConsole()" class="text-decoration-none text-muted">&copy;</a>} else {&copy;} 2026 @gM("navbar.brand"). @gM("footer.realizedWith")
                 </div>
             </div>
         </div>

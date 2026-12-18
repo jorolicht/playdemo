@@ -89,7 +89,7 @@ function tourney_seo_tourney_data($post_id) {
  */
 function tourney_seo_title_parts($parts) {
     if (is_front_page() || tourney_is_en_home()) {
-        $parts = ['title' => TOURNEY_SEO_HOME_TITLE[tourney_lang()], 'site' => get_bloginfo('name')];
+        $parts = ['title' => TOURNEY_SEO_HOME_TITLE[tourney_lang()], 'site' => tourney_site_name()];
     }
     return $parts;
 }
@@ -122,7 +122,7 @@ function tourney_seo_head() {
     if (is_404() || tourney_seo_is_noindex()) {
         return;
     }
-    $site  = get_bloginfo('name');
+    $site  = tourney_site_name();
     $url   = is_singular() ? get_permalink() : home_url('/');
     $title = wp_get_document_title();
     $type  = 'website';
@@ -144,7 +144,7 @@ function tourney_seo_head() {
         if ($t['competitions']) {
             $desc .= ' Wettbewerbe: ' . implode(', ', $t['competitions']) . '.';
         }
-        $desc .= ' Auslosung und Ergebnisse live bei TurnierService.';
+        $desc .= ' Auslosung und Ergebnisse live bei Joroli Turniere.';
     } elseif (is_front_page() || tourney_is_en_home()) {
         if (tourney_is_en_home()) {
             // Englische Startseite (includes/fws/lang.php): kein WordPress-Beitrag, daher eigene Canonical-URL
@@ -155,7 +155,7 @@ function tourney_seo_head() {
         $jsonld[] = [
             '@context'            => 'https://schema.org',
             '@type'               => 'WebApplication',
-            'name'                => 'TurnierService',
+            'name'                => tourney_site_name(),
             'url'                 => $url,
             'description'         => $desc,
             'applicationCategory' => 'SportsApplication',

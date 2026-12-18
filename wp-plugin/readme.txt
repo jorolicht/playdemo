@@ -1,6 +1,6 @@
 === Joroli Tournament Organizer ===
 Contributors: joroli
-Donate link: https://turnier-service.info
+Donate link: https://joroli.de
 Tags: tournament, table tennis, badminton, pickleball, swiss system
 Requires at least: 6.5
 Tested up to: 7.2
@@ -44,7 +44,7 @@ This plugin connects to the following external services. No data is sent to any 
 
 = Cloudflare Turnstile (optional) =
 
-Used to protect the public player registration against bots (without Turnstile, a simple arithmetic question is asked). It is only active if a Turnstile site key and secret key are configured under "Settings > TurnierService". If these fields are empty, the keys of the plugin "Simple Cloudflare Turnstile" or the environment variables `TURNSTILE_SITEKEY`/`TURNSTILE_SECRET` are used.
+Used to protect the public player registration against bots (without Turnstile, a simple arithmetic question is asked). It is only active if a Turnstile site key and secret key are configured under "Settings > Tournament Organizer". If these fields are empty, the keys of the plugin "Simple Cloudflare Turnstile" or the environment variables `TURNSTILE_SITEKEY`/`TURNSTILE_SECRET` are used.
 
 * When a protected form is shown, the visitor's browser loads the Turnstile script from `challenges.cloudflare.com`.
 * When the form is submitted, the WordPress server sends the Turnstile token, the secret key and the visitor's IP address to `https://challenges.cloudflare.com/turnstile/v0/siteverify` to verify it.
@@ -68,7 +68,7 @@ The tournament page contains links to OpenStreetMap, Google Maps and Google Cale
 1. Upload the plugin ZIP via "Plugins > Add New > Upload Plugin" or extract it to `/wp-content/plugins/tourney`.
 2. Activate the plugin in the "Plugins" menu.
 3. Create a page and insert the shortcode `[tourney]`. Users with edit rights for this page log in with their WordPress account and create the tournament (or a single competition) directly in this page. Visitors see the tournament once it exists.
-4. Optional: enter the Cloudflare Turnstile keys under "Settings > TurnierService" (see "External services").
+4. Optional: enter the Cloudflare Turnstile keys under "Settings > Tournament Organizer" (see "External services").
 
 == Frequently Asked Questions ==
 

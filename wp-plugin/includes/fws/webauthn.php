@@ -14,7 +14,7 @@ require_once TOURNEY_PLUGIN_PATH . 'vendor/autoload.php'; // nur Website: Biblio
 
 // Function to get WebAuthn instance
 function tourney_get_webauthn() {
-    $rpName = 'TurnierService';
+    $rpName = 'Joroli Turniere';
     $rpId = wp_parse_url(home_url(), PHP_URL_HOST);
     // Use localhost if domain is not set (for development)
     if (empty($rpId)) $rpId = 'localhost';

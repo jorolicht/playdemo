@@ -18,6 +18,15 @@ function tourney_lang() {
 }
 
 /**
+ * Name der Website in der Sprache der Anfrage (Seitentitel, Suchmaschinen).
+ *
+ * @return string 'Joroli Tournaments' für /en/…, sonst 'Joroli Turniere'.
+ */
+function tourney_site_name() {
+    return tourney_lang() === 'en' ? 'Joroli Tournaments' : 'Joroli Turniere';
+}
+
+/**
  * Prüft, ob die englische Startseite (/en/) angefragt wurde.
  *
  * @return bool True für /en/.

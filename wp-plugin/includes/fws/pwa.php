@@ -96,7 +96,7 @@ function tourney_pwa_manifest() {
     $main  = TOURNEY_PLUGIN_PATH . 'tourney.php';
     $path  = tourney_app_path();
     $site  = html_entity_decode(get_bloginfo('name'), ENT_QUOTES, 'UTF-8');
-    $name  = $site !== '' ? $site : 'TurnierService';
+    $name  = $site !== '' ? $site : 'Joroli Turniere';
 
     return array(
         'id'               => $path,
@@ -123,7 +123,7 @@ function tourney_pwa_manifest() {
  * @return array Angepasste Titelbestandteile.
  */
 function tourney_app_title_parts($parts) {
-    return tourney_is_app() ? array('title' => 'Offline-App', 'site' => get_bloginfo('name')) : $parts;
+    return tourney_is_app() ? array('title' => 'Offline-App', 'site' => tourney_site_name()) : $parts;
 }
 
 /**

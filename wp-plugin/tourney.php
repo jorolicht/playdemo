@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name: Joroli Tournament Organizer
- * Plugin URI: https://turnier-service.info/en/plugin/
+ * Plugin URI: https://joroli.de/en/plugin/
  * Description: Tournament management for table tennis and other sports: tournaments, competitions, players and clubs.
  * Version: 1.5.50
  * Requires at least: 6.5
  * Requires PHP: 8.2
  * Author: Robert Lichtenegger
- * Author URI: https://turnier-service.info
+ * Author URI: https://joroli.de
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: joroli-tournament-organizer
