@@ -78,7 +78,7 @@ In your WordPress database: tournaments as posts of the custom post type `tourne
 
 = Which sports are supported? =
 
-The plugin was developed for table tennis, but groups, knockout, Swiss system and round robin can be used for other sports with matches between two players or teams as well.
+Table tennis, pickleball and badminton are built in, with their scoring rules and rating values (TTR for table tennis, DUPR for pickleball). The sport is chosen per tournament. Groups, knockout, Swiss system and round robin also work for other sports with matches between two players or teams.
 
 = Which languages are available? =
 
@@ -108,10 +108,10 @@ The plugin stores personal data of players entered by organizers or through the 
 == Changelog ==
 
 = 1.5.52 =
-* Passkey login only after the email address is confirmed
+* Security: the account status is checked for every login method
 
 = 1.5.51 =
-* New name: Joroli Tournaments at joroli.de
+* Plugin and author links point to joroli.de
 
 = 1.5.50 =
 * New sports: pickleball and badminton
@@ -120,10 +120,10 @@ The plugin stores personal data of players entered by organizers or through the 
 * Push notifications are sent through the WordPress HTTP API
 
 = 1.5.48 =
-* The WordPress plugin is now called "Joroli Tournament Organizer"
+* The plugin is now called "Joroli Tournament Organizer"
 
 = 1.5.47 =
-* Live features (connection to the tournament server) work again
+* Bug fixes
 
 = 1.5.46 =
 * Push notifications can be enabled again
@@ -132,211 +132,7 @@ The plugin stores personal data of players entered by organizers or through the 
 * WordPress.org preparation: new name, prefixed stored data, security improvements
 
 = 1.5.44 =
-* Embed plugin: theme stays unchanged on tournament pages, push notifications without third-party libraries (smaller plugin)
+* Theme stays unchanged on tournament pages, push notifications without third-party libraries (smaller plugin)
 
 = 1.5.43 =
-* Embed plugin for WordPress.org: tournament stored in its own page, login via WordPress, translations
-
-= 1.5.42 =
-* Missing texts added.
-
-= 1.5.41 =
-* Registration email also in English.
-
-= 1.5.40 =
-* Plugin page shows the latest changes.
-
-= 1.5.39 =
-* Cleanup: unused JWT authentication removed.
-
-= 1.5.38 =
-* Moved tournaments and demos editable again.
-
-= 1.5.37 =
-* Display errors are reported clearly.
-
-= 1.5.36 =
-* Contact page with photo.
-
-= 1.5.35 =
-* Management page in English.
-
-= 1.5.34 =
-* English interface complete, clearer error messages.
-
-= 1.5.33 =
-* Attendance on tournament day, better click-TT matching.
-
-= 1.5.32 =
-* New tournaments appear immediately under „My tournaments“.
-
-= 1.5.31 =
-* New: switch features on and off per tournament.
-
-= 1.5.30 =
-* New: hall plan with table numbers.
-
-= 1.5.29 =
-* Technical clean-up.
-
-= 1.5.28 =
-* Security: XML-RPC disabled.
-
-= 1.5.27 =
-* Administration: purchases are kept when saving.
-
-= 1.5.26 =
-* Purchased tournaments available right away.
-
-= 1.5.25 =
-* Tournament packs are credited in full.
-
-= 1.5.24 =
-* Hall poster with QR code for “My Tournament”.
-
-= 1.5.23 =
-* Help: tips for internet in the hall.
-
-= 1.5.22 =
-* Buttons fully visible in narrow windows.
-
-= 1.5.21 =
-* Consistent spacing to the end of the page on all pages.
-
-= 1.5.20 =
-* Announcements card can be collapsed.
-
-= 1.5.19 =
-* Try announcements in the demo tournament.
-
-= 1.5.18 =
-* New: retirements and walkovers according to the rules; improved click-TT export.
-
-= 1.5.17 =
-* Easier sign-up: the short name is assigned automatically.
-
-= 1.5.16 =
-* New: try the demo tournament in the cloud without a quota.
-
-= 1.5.15 =
-* New: clubs with a shared quota, club admins and short names.
-
-= 1.5.14 =
-* Security: tighter permissions for tournament admins.
-
-= 1.5.13 =
-* New: sign in with Google; no connections to third parties on page load.
-
-= 1.5.12 =
-* New: reset your password directly in the app.
-
-= 1.5.11 =
-* New: remarks on matches; match board with “Last name, First name”.
-
-= 1.5.10 =
-* Result entry: player names as “Last name, First name”.
-
-= 1.5.9 =
-* New: personal statistics in “My Tournament”.
-
-= 1.5.8 =
-* New: medal table, player statistics, export for Excel/PDF and push notifications for announcements.
-
-= 1.5.7 =
-* Fix: page layout with a single scrollbar.
-
-= 1.5.6 =
-* New: announcements from the tournament management in “My Tournament” and on the match board.
-
-= 1.5.5 =
-* New: head-to-head when tied on points in tables.
-
-= 1.5.4 =
-* Fix for the Braunschweig system in knockouts; names from the scoring system.
-
-= 1.5.3 =
-* New: “Scoring System” page – scoring and tables explained in detail.
-
-= 1.5.2 =
-* New: links to TTC Freising Lerchenfeld and the BTTV in the footer.
-
-= 1.5.1 =
-* New: online registration with waiting list and email confirmation.
-
-= 1.5.0 =
-* New: copy a tournament – template from last year.
-
-= 1.4.9 =
-* Demo tournament: running matches show a realistic playing time.
-
-= 1.4.8 =
-* Help & user guide now also in English.
-
-= 1.4.7 =
-* New: help & user guide with screenshots (German).
-
-= 1.4.6 =
-* Swiss system: optimal pairing of subsequent rounds.
-
-= 1.4.5 =
-* Feature overview updated: teams, online registration, “My Tournament” and more.
-
-= 1.4.4 =
-* Single tournament and 5-pack can now be bought online.
-
-= 1.4.3 =
-* New pricing: single tournament, 5-pack, club and association licence.
-
-= 1.4.2 =
-* Custom logo per tournament on the tournament page and certificates.
-
-= 1.4.1 =
-* “My Tournament”: personal view for players with next matches, results and standings.
-
-= 1.4.0 =
-* Online registration for competitions, multi-user editing with change log.
-
-= 1.3.1 =
-* Daily statistics mail to the website administrator.
-
-= 1.3.0 =
-* New modes: double round robin (first and second leg) and double elimination.
-
-= 1.2.2 =
-* ClickTT menu in the tournament overview, consistent start buttons and finalizing in the administration.
-
-= 1.2.1 =
-* Fixes: team lineup, draw start button and Offline App hint.
-
-= 1.2.0 =
-* Team competitions, scoring systems per sport and a reworked competition workflow.
-
-= 1.1.0 =
-* New offline app: organize tournaments in your browser without internet, installable as an app.
-
-= 1.0.8 =
-* New colors on the home page, a more compact layout, and a new contact email address.
-
-= 1.0.7 =
-* Fix: emails (registration, password) are sent through the configured mail server again.
-
-= 1.0.6 =
-* Login errors in the error dialog with details, plus search engine fixes.
-
-= 1.0.5 =
-* Competition list as a tree with stages, certificates tab, error dialog with details, plus page URLs and an English version of the website.
-
-= 1.0.4 =
-* Embeddable plugin with download area, permission checks based on write access, unified creation, and a warning for unsaved changes.
-
-= 1.0.3 =
-* Status bar for last tournament (Local/Cloud) with quick load & delete, streamlined demo start, and improved stage/result entry.
-
-= 1.0.2 =
-* Cloudflare Turnstile CAPTCHA protection for registration, extended backup configuration, and Docker improvements.
-
-= 1.0.1 =
-* Shortcode options for display modes and WebAuthn/Passkey support.
-
-= 1.0.0 =
-* Initial release of the Tourney WordPress Plugin with Scala.js client integration.
+* First version for WordPress.org: tournament stored in its own page, login via WordPress, translations
