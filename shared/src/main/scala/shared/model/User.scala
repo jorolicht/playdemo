@@ -18,7 +18,10 @@ case class User(id:               (String, Int),  // (UUID (e.g. from google), w
                 var hasPasskey:   Boolean = false,
                 var shortname:    String = "",       // Kurzname (Adresse der Turniere ohne Verein)
                 var orgMaster:    Boolean = false,   // Vereins-Admin (darf Mitglieder aufnehmen/entfernen)
-                var canCreate:    Boolean = false):  // Kontingent oder Lizenz für neue Cloud-Turniere
+                var canCreate:    Boolean = false,   // Kontingent oder Lizenz für neue Cloud-Turniere
+                var quota:        UserProfile = UserProfile(),  // Kontingent des Inhabers (Verein bzw. Benutzer)
+                var quotaOwner:   String = "user",   // "club": Kontingent und Lizenz des Vereins
+                var licenseUntil: String = ""):      // Lizenz bis (JJJJ-MM-TT), leer = keine
 
   def verifyInfo = write[((String, Int), String, Long)]((id, email, entryTime))
   def name = if firstname != "" || lastname != "" then s"$firstname $lastname" else if username != "" then username else email
@@ -43,11 +46,35 @@ case class Purchase(
 object Purchase:
   implicit val rw: RW[Purchase] = macroRW
 
+/**
+ * Guthabenposten eines Kaufs.
+ *
+ * @param remaining noch verfügbare Turniere
+ * @param expires   gültig bis (JJJJ-MM-TT), leer = unbefristet
+ */
+case class CreditLot(
+  remaining: Int = 0,
+  expires:   String = ""
+)
+
+object CreditLot:
+  implicit val rw: RW[CreditLot] = macroRW
+
 case class UserProfile(
   available: Int = 0,
   executed:  Int = 0,
-  history:   List[Purchase] = Nil
-)
+  history:   List[Purchase] = Nil,
+  lots:      List[CreditLot] = Nil
+):
+  /**
+   * Noch gültige Posten mit Restanzahl, nach Ablaufdatum sortiert (unbefristete zuletzt).
+   *
+   * @param today heutiges Datum (JJJJ-MM-TT)
+   * @return gültige Posten
+   */
+  def validLots(today: String): List[CreditLot] =
+    lots.filter(l => l.remaining > 0 && (l.expires.isEmpty || l.expires >= today))
+        .sortBy(l => if l.expires.isEmpty then "9999-99-99" else l.expires)
 
 object UserProfile:
   implicit val rw: RW[UserProfile] = macroRW

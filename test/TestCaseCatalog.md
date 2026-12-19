@@ -697,3 +697,11 @@ Dev-Umgebung: `TOURNEY_LEGACY_URL="https://127.0.0.1"` in `server/docker/dev/.en
 - [x] **TC-MIG-03 [👤]:** Ohne `?from=ts` keine Nachfrage.
 - [x] **TC-MIG-04 [👤]:** Liegt schon ein anderes lokales Turnier vor, wird vor dem Überschreiben gefragt; „Nein“ lässt es unverändert (auch wenn die App den letzten Stand wiederherstellt).
 - [x] **TC-MIG-05 [🌐]:** Die Übergabeseite sendet nur an erlaubte Ziele (`https://joroli.de`, `https://localhost`); ohne Opener oder mit fremdem Ziel zeigt sie nur den Umzugshinweis.
+
+## 59. UseCase: Anzeige des Kontingents (`quota_display.spec.ts`, `Global.quotaText`, Navbar-Benutzermenü, `pages/MyClub`)
+
+Turnier-Admins (nicht Administrator/Redakteur) sehen im Benutzermenü der Website ihr Kontingent bzw. das ihres Vereins; Vereins-Admins zusätzlich auf „Mein Verein“.
+
+- [x] **TC-QD-01 [👤]:** Ohne Guthaben zeigt das Benutzermenü „Keine Turniere verfügbar“ und den Link „Turniere kaufen“ (Preisseite).
+- [x] **TC-QD-02 [👤]:** Nach einem Kauf (3 Turniere) zeigt das Menü beim nächsten Öffnen ohne Neuladen „Verfügbare Turniere: 3, gültig bis <Kaufdatum + 2 Jahre>“; nach dem Neuladen kein Kauf-Link mehr.
+- [x] **TC-QD-03 [👤]:** Vereins-Admin mit Kauf beim Verein: Menü zeigt „Verfügbare Turniere: 5“ und „Kontingent des Vereins <Name>“; „Mein Verein“ zeigt das Kontingent, einen Posten (5, gültig bis …) und einen Kauf.

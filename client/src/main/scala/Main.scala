@@ -117,7 +117,8 @@ object Main extends BaseComp with ComWrapper with JsWrapper with Mgmt:
     shared.model.User(id = ("", ui.user_id), username = ui.username, email = ui.email, firstname = ui.firstname,
       lastname = ui.lastname, org = ui.club, picUrl = ui.avatar_url, description = ui.description, roles = ui.roles,
       hasPasskey = ui.has_passkey, shortname = ui.shortname, orgMaster = ui.org_master,
-      canCreate = ui.can_create
+      canCreate = ui.can_create, quota = ui.user_profile.getOrElse(shared.model.UserProfile()),
+      quotaOwner = ui.quota_owner, licenseUntil = ui.license_until
     )
 
   /** Zeitpunkt (ms) des letzten Ladens der Benutzerinformationen. */

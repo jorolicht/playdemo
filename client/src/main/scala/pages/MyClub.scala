@@ -14,7 +14,8 @@ import services.ComWrapper
  *
  * Der Vereins-Admin sieht die Mitglieder seines Vereins, nimmt Turnier-Admins ohne Verein über die genaue
  * E-Mail-Adresse auf und entfernt Mitglieder wieder (nicht andere Vereins-Admins). Mitglieder bearbeiten alle Turniere
- * des Vereins und nutzen dessen gemeinsames Kontingent.
+ * des Vereins und nutzen dessen gemeinsames Kontingent. Darüber steht das Kontingent des Vereins (Lizenz bzw.
+ * verfügbare Turniere mit Ablaufdatum, Käufe).
  */
 object MyClub extends BasePage with JsWrapper with ComWrapper:
   def name = PageNameTyp("MyClub")
@@ -33,6 +34,7 @@ object MyClub extends BasePage with JsWrapper with ComWrapper:
       false
     else
       show()
+      comps.Navbar.refreshQuota().foreach(_ => show())
       ajaxGet[List[OrgMember]]("/wp-json/tourney/v1/org/members", List(), Map("X-WP-NONCE" -> Global.wpNonce), Global.homeUrl).map {
         case Right(list) => members = list; show()
         case Left(err)   => dialogs.DlgMsgbox.showError(err)

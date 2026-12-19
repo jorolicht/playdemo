@@ -389,6 +389,42 @@ object Global:
     }
   }
 
+  /**
+   * Datum ohne Uhrzeit im Datumsformat des Turniers bzw. der Sprache.
+   *
+   * @param ymd Datum JJJJ-MM-TT
+   * @return z. B. 18.12.2028 (UK 18/12/2028, US 12/18/2028); unverändert, wenn das Format nicht passt
+   */
+  def formatDay(ymd: String): String =
+    ymd.split("-") match
+      case Array(y, m, d) if ymd.length == 10 => currentAci.dateFormat match
+        case "UK" => s"$d/$m/$y"
+        case "US" => s"$m/$d/$y"
+        case _    => s"$d.$m.$y"
+      case _ => ymd
+
+  /** Heutiges Datum (lokal) als JJJJ-MM-TT. */
+  def todayYmd: String =
+    val now = new scala.scalajs.js.Date()
+    f"${now.getFullYear().toInt}%04d-${now.getMonth().toInt + 1}%02d-${now.getDate().toInt}%02d"
+
+  /**
+   * Kurzinfo zum Kontingent des angemeldeten Benutzers (Navbar, Mein Verein).
+   *
+   * @return Lizenz bzw. verfügbare Turniere mit dem nächsten Ablaufdatum, leer ohne Benutzer
+   */
+  def quotaText: String = user match
+    case None => ""
+    case Some(u) =>
+      if u.licenseUntil.nonEmpty && u.licenseUntil >= todayYmd then Messages.gM("quota.license", formatDay(u.licenseUntil))
+      else u.quota.validLots(todayYmd).headOption.filter(_.expires.nonEmpty) match
+        case Some(lot) if u.quota.available > 0 && lot.remaining >= u.quota.available =>
+          Messages.gM("quota.availableUntil", u.quota.available.toString, formatDay(lot.expires))
+        case Some(lot) if u.quota.available > 0 =>
+          Messages.gM("quota.availablePart", u.quota.available.toString, lot.remaining.toString, formatDay(lot.expires))
+        case _ if u.quota.available > 0 => Messages.gM("quota.available", u.quota.available.toString)
+        case _                          => Messages.gM("quota.none")
+
   def formatPurchaseDate(rawDate: String): String = {
     if (rawDate == null || rawDate.isEmpty) return ""
     if (rawDate.length == 12 && rawDate.forall(_.isDigit)) {

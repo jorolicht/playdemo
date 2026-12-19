@@ -15,6 +15,40 @@
                 <div class="card-body p-4">
                     <p class="text-muted">@gM("myclub.hint")</p>
 
+                    @* Kontingent des Vereins (Global.user.quota, Inhaber "club"; sonst hat der Verein keines) *@
+                    @defining(base.Global.user.filter(_.quotaOwner == "club")) { clubQuota =>
+                    <div class="border rounded p-3 mb-4 bg-light" data-testid="myclub-quota">
+                        <h6 class="fw-bold text-secondary"><i class="bi bi-ticket-perforated me-1"></i>@gM("myclub.quotaTitle")</h6>
+                        <p class="mb-2 fw-bold" data-testid="myclub-quota-text">@{if clubQuota.isDefined then base.Global.quotaText else gM("quota.none")}</p>
+                        @for(u <- clubQuota) {
+                            @defining(u.quota.validLots(base.Global.todayYmd)) { lots =>
+                            @if(lots.nonEmpty) {
+                                <table class="table table-sm mb-3" data-testid="myclub-lots">
+                                    <thead><tr><th>@gM("myclub.lots")</th><th>@gM("myclub.lotExpires")</th></tr></thead>
+                                    <tbody>
+                                    @for(l <- lots) {
+                                        <tr><td>@l.remaining</td><td>@{if l.expires.isEmpty then gM("myclub.lotUnlimited") else base.Global.formatDay(l.expires)}</td></tr>
+                                    }
+                                    </tbody>
+                                </table>
+                            }
+                            }
+                            <div class="small fw-bold text-secondary">@gM("myclub.history")</div>
+                            @if(u.quota.history.isEmpty) {
+                                <div class="small text-muted">@gM("myclub.noPurchases")</div>
+                            } else {
+                                <table class="table table-sm small mb-0" data-testid="myclub-history">
+                                    <tbody>
+                                    @for(p <- u.quota.history.reverse) {
+                                        <tr><td>@base.Global.formatPurchaseDate(p.date)</td><td class="text-end">@p.count</td></tr>
+                                    }
+                                    </tbody>
+                                </table>
+                            }
+                        }
+                    </div>
+                    }
+
                     <form class="mb-4" novalidate>
                         <label class="form-label fw-bold" for="@EmailId.id">@gM("myclub.addLabel")</label>
                         <div class="input-group">

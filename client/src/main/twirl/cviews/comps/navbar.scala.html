@@ -208,6 +208,14 @@
                                 @Global.user.get.username
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="userDropdown">
+                                @if(Global.fws && !Global.user.exists(_.roles.exists(r => r == "administrator" || r == "editor"))) {
+                                    @* Kontingent des Inhabers (Verein bzw. Benutzer), siehe Global.quotaText; Administrator/Redakteur legen immer an *@
+                                    <li><span class="dropdown-item-text small text-muted" data-testid="navbar-quota"><i class="bi bi-ticket-perforated me-1"></i><span data-testid="navbar-quota-text">@Global.quotaText</span>@if(Global.user.exists(_.quotaOwner == "club")) {<br><span class="ms-4">@gM("quota.club", Global.user.get.org)</span>}</span></li>
+                                    @if(Global.user.exists(u => !u.canCreate)) {
+                                        <li><a class="dropdown-item small" href="@pages.MainView.staticUrl("pricing")" onclick="appLoadPage('MainView', 'pricing'); return false;" data-testid="navbar-quota-buy"><i class="bi bi-cart me-1"></i>@gM("quota.buy")</a></li>
+                                    }
+                                    <li><hr class="dropdown-divider"></li>
+                                }
                                 <li><a class="dropdown-item" href="javascript:appLoadPage('UserLogin', '')">@gM("navbar.profilePasskeys")</a></li>
                                 @if(Global.user.exists(_.orgMaster)) {
                                     <li><a class="dropdown-item" href="javascript:appLoadPage('MyClub', '')" id="navbarMyClub"><i class="bi bi-people me-1"></i>@gM("navbar.myClub")</a></li>

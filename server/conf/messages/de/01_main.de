@@ -644,6 +644,21 @@ myclub.confirmRemove                                = {0} aus dem Verein entfern
 myclub.added                                        = {0} wurde aufgenommen.
 myclub.removed                                      = {0} wurde entfernt.
 
+# Kontingent des angemeldeten Benutzers (Navbar, Mein Verein; Global.quotaText)
+quota.license                                       = Lizenz bis {0}
+quota.available                                     = Verfügbare Turniere: {0}
+quota.availableUntil                                = Verfügbare Turniere: {0}, gültig bis {1}
+quota.availablePart                                 = Verfügbare Turniere: {0}, davon {1} gültig bis {2}
+quota.none                                          = Keine Turniere verfügbar
+quota.club                                          = Kontingent des Vereins {0}
+quota.buy                                           = Turniere kaufen
+myclub.quotaTitle                                   = Kontingent des Vereins
+myclub.lots                                         = Verfügbare Turniere
+myclub.lotExpires                                   = gültig bis
+myclub.lotUnlimited                                 = unbefristet
+myclub.history                                      = Käufe
+myclub.noPurchases                                  = Noch keine Käufe.
+
 # Offline-App /app/ (pages.AppView)
 appView.heroTitle                                   = Offline-App
 appView.heroSubtitle                                = Turniere ohne Internet direkt im Browser organisieren

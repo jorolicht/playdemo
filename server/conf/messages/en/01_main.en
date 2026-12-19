@@ -644,6 +644,21 @@ myclub.confirmRemove                                = Remove {0} from the club?
 myclub.added                                        = {0} has been added.
 myclub.removed                                      = {0} has been removed.
 
+# Credits of the signed-in user (navbar, My club; Global.quotaText)
+quota.license                                       = License until {0}
+quota.available                                     = Available tournaments: {0}
+quota.availableUntil                                = Available tournaments: {0}, valid until {1}
+quota.availablePart                                 = Available tournaments: {0}, {1} of them valid until {2}
+quota.none                                          = No tournaments available
+quota.club                                          = Credits of the club {0}
+quota.buy                                           = Buy tournaments
+myclub.quotaTitle                                   = Club credits
+myclub.lots                                         = Available tournaments
+myclub.lotExpires                                   = valid until
+myclub.lotUnlimited                                 = unlimited
+myclub.history                                      = Purchases
+myclub.noPurchases                                  = No purchases yet.
+
 # Offline app /app/ (pages.AppView)
 appView.heroTitle                                   = Offline App
 appView.heroSubtitle                                = Organize tournaments right in your browser, no internet required

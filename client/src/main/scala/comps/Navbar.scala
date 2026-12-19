@@ -37,7 +37,27 @@ object Navbar extends BaseComp with base.JsWrapper with services.ComWrapper:
         services.StageDB.stages.toSeq.filter(s => s != null && s.coId == c.id && !s.deleted)
       }.getOrElse(Seq.empty)
       setHtml(gE(NavbarId), cviews.comps.html.navbar(base.Global.currentSelection, comps, stages)) 
+      Option(dom.document.getElementById("userDropdown")).foreach(_.addEventListener("show.bs.dropdown", (_: dom.Event) => refreshQuota()))
       true
+    }
+
+  /**
+   * Lädt beim Öffnen des Benutzermenüs das Kontingent neu (es ändert sich beim Anlegen und Löschen von Turnieren sowie
+   * durch Käufe im Hintergrund) und aktualisiert die Anzeige im geöffneten Menü (auch von „Mein Verein“ genutzt).
+   *
+   * @return erfüllt, sobald Global.user aktualisiert ist (bei Fehlern unverändert)
+   */
+  def refreshQuota(): Future[Unit] =
+    ajaxGet[shared.model.UserInfo]("/wp-json/tourney/v1/user", List(), Map("X-WP-NONCE" -> Global.wpNonce), Global.homeUrl).map {
+      case Right(ui) if ui.user_id > 0 =>
+        Global.user.foreach { u =>
+          u.quota        = ui.user_profile.getOrElse(shared.model.UserProfile())
+          u.quotaOwner   = ui.quota_owner
+          u.licenseUntil = ui.license_until
+          u.canCreate    = ui.can_create
+        }
+        Option(dom.document.querySelector("[data-testid=navbar-quota-text]")).foreach(_.textContent = Global.quotaText)
+      case _ => ()
     }
 
   override def handleEvent(elem: org.scalajs.dom.raw.HTMLElement, event: org.scalajs.dom.Event) =
