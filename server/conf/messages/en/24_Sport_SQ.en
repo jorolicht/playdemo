@@ -1,0 +1,33 @@
+# Squash: differing texts. Key = <key>.SQ; used when the loaded tournament is Squash (Messages.getMsg),
+# otherwise the text without suffix. No rating.
+results.statSets.SQ = Games
+results.statHint.SQ = All singles and doubles of all stages (without team competitions and byes). Longest match: most points played, otherwise most games.
+results.exSetsWon.SQ = Games won
+results.exSetsLost.SQ = Games lost
+myTourney.called.SQ = Called – court {0}
+poster.lead.SQ = Your matches, courts, results and announcements on your phone
+poster.step3.SQ = See your next matches, court and results – announcements as notifications if you like
+wo.decided.SQ = According to the entered games the match is already decided.
+wo.flagRetiredTitle.SQ = Player {0} retired
+wo.flagNoShowTitle.SQ = Player {0} did not play or withdrew (walkover)
+DlgWalkover.hint.SQ = If a player retires during a match, the result is completed until the opponent wins. If a player does not play, 0:11 is entered in every game. The player then withdraws; their open matches are awarded to the opponent as walkovers.
+DlgWalkover.points.SQ = Points of the retiring player in the current game
+DlgWalkover.pointsHint.SQ = Completed games are taken from the result input; 0 if the player retired between two games.
+dlg.comp.locked.SQ = Category and competition type cannot be changed afterwards. Name, start and online registration can be changed.
+DlgCsvInfo.cols_hint.SQ = Column names are case-insensitive and may be in any order. If the column names are not recognized, the order first name, last name, club applies. Year of birth, email and WhatsApp are only recognized by their column name. Invalid values (year of birth not a year, email without @) are left empty. Additional columns are ignored.
+DlgCsvInfo.proc_2.SQ = If the tournament already has a player with the same first and last name, no new player is created; given values for year of birth, email and WhatsApp are applied.
+StageAdmin.sets_label.SQ = Games to win
+StageInput.result_label.SQ = Result (Games)
+StageInput.table.SQ = Court
+tpl.matchboard.courtPlh.SQ = e.g. court 1
+hallPlan.desc.SQ = Shows players on the tournament page where each court is. Upload a picture of the hall (photo or sketch) or create a grid and place the courts.
+hallPlan.imageNone.SQ = No picture – the courts are placed on a blank area.
+hallPlan.imageDesc.SQ = PNG, JPG or WebP, max. 5 MB; resized to 1600 px, location data and other metadata of phone photos are removed. The courts are kept when the picture is removed.
+hallPlan.gridCreate.SQ = Courts in grid
+hallPlan.gridDesc.SQ = Creates the courts row by row from the top left (1, 2, 3 …); numbers and positions can be changed afterwards.
+hallPlan.gridConfirm.SQ = The existing courts will be replaced by the grid. Continue?
+hallPlan.editHint.SQ = Tap: place court · Drag marker: move · Tap marker: change number or delete
+hallPlan.editPrompt.SQ = Number of court {0} (empty = delete court):
+hallPlan.count.SQ = {0} courts
+hallPlan.clear.SQ = Delete all courts
+hallPlan.clearConfirm.SQ = Delete all courts?

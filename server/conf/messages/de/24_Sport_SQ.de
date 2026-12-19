@@ -1,0 +1,29 @@
+# Squash: abweichende Texte. Schlüssel = <Schlüssel>.SQ; gilt, wenn das geladene Turnier Squash ist
+# (Messages.getMsg), sonst der Text ohne Zusatz. "Satz"/"Gewinnsätze" wie im Tischtennis; Spielort "Court"; keine Spielstärke.
+results.statBalls.SQ = {0} Punkte
+results.statHint.SQ = Alle Einzel und Doppel aller Abschnitte (ohne Mannschaftswettbewerbe und Freilose). Längstes Spiel: die meisten Punkte, sonst die meisten Sätze.
+results.exBalls.SQ = Punkte
+results.exBallsWon.SQ = Punkte gewonnen
+results.exBallsLost.SQ = Punkte verloren
+myTourney.called.SQ = Aufgerufen – Court {0}
+poster.lead.SQ = Ihre Spiele, Courts, Ergebnisse und Durchsagen auf dem Handy
+poster.step3.SQ = Nächste Spiele, Court und Ergebnisse sehen – Durchsagen auf Wunsch als Benachrichtigung
+wo.flagRetiredTitle.SQ = Aufgabe von Spieler {0}
+wo.flagNoShowTitle.SQ = Spieler {0} nicht angetreten bzw. ausgeschieden (kampflos)
+DlgWalkover.hint.SQ = Bei Aufgabe während des Spiels wird bis zum Sieg des Gegners aufgefüllt. Ist ein Spieler nicht angetreten, wird 0:11 je Satz eingetragen. Danach scheidet der Spieler aus; seine offenen Spiele werden kampflos für den Gegner gewertet.
+dlg.comp.locked.SQ = Kategorie und Wettbewerbstyp können nachträglich nicht geändert werden. Änderbar sind Name, Beginn und die Online-Anmeldung.
+DlgCsvInfo.cols_hint.SQ = Groß-/Kleinschreibung der Spaltennamen ist egal, die Reihenfolge beliebig. Werden die Spaltennamen nicht erkannt, gilt die Reihenfolge Vorname, Nachname, Verein. Jahrgang, E-Mail und WhatsApp werden nur über den Spaltennamen erkannt. Ungültige Werte (Jahrgang keine Jahreszahl, E-Mail ohne @) bleiben leer. Weitere Spalten werden ignoriert.
+DlgCsvInfo.proc_2.SQ = Gibt es im Turnier schon einen Spieler mit gleichem Vor- und Nachnamen, wird er nicht neu angelegt; angegebene Werte für Jahrgang, E-Mail und WhatsApp werden übernommen.
+StageInput.table.SQ = Court
+tpl.matchboard.courtPlh.SQ = z. B. Court 1
+hallPlan.desc.SQ = Zeigt den Spielern auf der Turnierseite, wo welcher Court liegt. Bild der Halle hochladen (Foto oder Skizze) oder ein Raster erzeugen und die Courts setzen.
+hallPlan.imageNone.SQ = Kein Bild – die Courts liegen auf einer leeren Fläche.
+hallPlan.imageDesc.SQ = PNG, JPG oder WebP, höchstens 5 MB; wird auf 1600 px verkleinert, Ortsangaben und andere Metadaten von Handyfotos werden entfernt. Die Courts bleiben beim Entfernen des Bilds erhalten.
+hallPlan.gridCreate.SQ = Courts im Raster
+hallPlan.gridDesc.SQ = Erzeugt die Courts zeilenweise von links oben (1, 2, 3 …); danach lassen sich Nummern und Positionen ändern.
+hallPlan.gridConfirm.SQ = Die vorhandenen Courts werden durch das Raster ersetzt. Fortfahren?
+hallPlan.editHint.SQ = Tippen: Court setzen · Marke ziehen: verschieben · Marke antippen: Nummer ändern oder löschen
+hallPlan.editPrompt.SQ = Nummer von Court {0} (leer = Court löschen):
+hallPlan.count.SQ = {0} Courts
+hallPlan.clear.SQ = Alle Courts löschen
+hallPlan.clearConfirm.SQ = Alle Courts löschen?

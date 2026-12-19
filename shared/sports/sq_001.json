@@ -111,6 +111,17 @@
           "one": "Singles"
         }
       }
+    },
+    "double": {
+      "type": "double",
+      "name": {
+        "de": {
+          "one": "Doppel"
+        },
+        "en": {
+          "one": "Doubles"
+        }
+      }
     }
   },
   "standings": {

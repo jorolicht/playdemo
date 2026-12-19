@@ -705,3 +705,9 @@ Turnier-Admins (nicht Administrator/Redakteur) sehen im Benutzermenü der Websit
 - [x] **TC-QD-01 [👤]:** Ohne Guthaben zeigt das Benutzermenü „Keine Turniere verfügbar“ und den Link „Turniere kaufen“ (Preisseite).
 - [x] **TC-QD-02 [👤]:** Nach einem Kauf (3 Turniere) zeigt das Menü beim nächsten Öffnen ohne Neuladen „Verfügbare Turniere: 3, gültig bis <Kaufdatum + 2 Jahre>“; nach dem Neuladen kein Kauf-Link mehr.
 - [x] **TC-QD-03 [👤]:** Vereins-Admin mit Kauf beim Verein: Menü zeigt „Verfügbare Turniere: 5“ und „Kontingent des Vereins <Name>“; „Mein Verein“ zeigt das Kontingent, einen Posten (5, gültig bis …) und einen Kauf.
+
+## 60. UseCase: Squash als Sportart (`squash.spec.ts`, `SquashSuite`, `shared/sports/sq_001.json`, `doc/sports/squash.md`)
+
+- [x] **TC-SQ-01 [👤]:** Beim Anlegen eines Turniers ist „Squash“ wählbar, Tischtennis bleibt vorausgewählt.
+- [x] **TC-SQ-02 [👤]:** Squash-Turnier zeigt die Sportart; ein neuer Wettbewerb hat Kategorie `SQ` und Wertungssystem `sq_001`.
+- [x] **TC-SQ-03 [👤]:** Squash ohne Spielstärke (keine Grenzen, kein Feld beim Anmelden, nirgends „TTR“); Abschnitt mit „3 Gewinnsätze (Best of 5)“ vorausgewählt und „2 Gewinnsätze (Best of 3)“; Ergebniseingabe „Satz 1–5“, kein „Tisch“; Schnelleingabe „9“, „-7“, „10“, „5“ ergibt 11:9, 7:11, 12:10, 11:5 = 3:1 und bleibt nach dem Speichern erhalten.

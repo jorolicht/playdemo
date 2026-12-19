@@ -3,7 +3,7 @@ package shared.sport
 /**
  * Tests für das Wertungssystem Squash (`shared/sports/sq_001.json`): Laden, Bezeichnungen, Gültigkeit der Endstände
  * eines Satzes (bis 11, 2 Punkte Vorsprung, ohne Obergrenze), Schnelleingabe, Best of 5 mit Variante Best of 3,
- * nur Einzel, Spielstärke ausgeblendet, Spielort Court, Kategorie SQ.
+ * Einzel und Doppel, Spielstärke ausgeblendet, Spielort Court, Kategorie SQ.
  */
 class SquashSuite extends munit.FunSuite:
 
@@ -26,7 +26,8 @@ class SquashSuite extends munit.FunSuite:
     assertEquals(sq.matchLevel.id, "match")
     assertEquals(sq.levelBelowMatch(1).map(_.id), Some("game"))
     assertEquals(sq.formatName("single", "de"), Some("Einzel"))
-    assertEquals(sq.formatName("double", "de"), None)   // Doppel (bis 15) bewusst nicht
+    assertEquals(sq.formatName("double", "de"), Some("Doppel"))   // gleiche Zählweise wie Einzel (bis 11)
+    assertEquals(sq.formatName("mixed", "de"), None)
   }
 
   test("Satz bis 11 mit 2 Punkten Vorsprung, ohne Obergrenze") {
