@@ -131,4 +131,28 @@ test.describe('UseCase 60: Squash als Sportart', () => {
     await expect(page.locator(`#sets_${no}`)).toHaveText('3:1', { timeout: 5000 });
     await expect(page.locator(`#input_${no}_3`)).toHaveValue('10');
   });
+
+  test('TC-SQ-05 [👤]: Demo starten: Squash wählbar, Squash-Demo mit Sätzen bis 11', async ({ page }) => {
+    const main = new MainViewPage(page);
+    await main.goto();
+    await main.btnDemo.first().click();
+    const dlg = page.locator('div[id*="DlgDemoSport_ModalId"]');
+    await expect(dlg).toBeVisible({ timeout: 5000 });
+    await expect(dlg.locator('#DlgDemoSport_Sport-SQ')).toHaveText('Squash');
+    await page.locator('#DlgDemoSport_Sport-SQ').click();
+
+    const app = page.locator('#Main_AppWrapper');
+    await expect(app).toContainText('Squash Open', { timeout: 15000 });
+    for (const c of ['Herreneinzel', 'Dameneinzel', 'Doppel']) await expect(app).toContainText(c);
+    await expect(app).not.toContainText('TTR');
+
+    // Vorrunde Herreneinzel: Ergebnisse mit Sätzen bis 11, Court statt Tisch
+    await page.locator('tr', { hasText: 'Herreneinzel' }).locator('.comp-link').click();
+    await page.locator('.stage-link', { hasText: 'Vorrunde' }).first().click();
+    await page.evaluate(() => (window as any).appLoadPage('StageInput', ''));
+    await expect(app.locator('th', { hasText: 'Satz 5' }).first()).toBeVisible({ timeout: 5000 });
+    await expect(app).not.toContainText('Tisch');
+    const no = (await app.locator('tr[id^="row-"]').first().getAttribute('id'))!.substring(4);
+    await expect(page.locator(`#sets_${no}`)).toHaveText(/^[0-3]:[0-3]$/);
+  });
 });
