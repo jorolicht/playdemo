@@ -20,7 +20,7 @@ Geänderte Dateien (siehe doc/build.md bzw. Release-Rezept):
 build.sbt, wp-plugin/tourney.php, server/conf/messages/{de,en}/00_info.*, wp-plugin/readme.txt,
 site/content/history{,_en}.html, site/content/plugin{,_en}.html (Version, Datum, „Letzte Änderungen“ aus der Historie),
 client/src/main/twirl/cviews/pages/MainView/Base.scala.html und (nicht im Git) server/docker/dev/.env,
-server/docker/prod/.env_rolicht.de, server/docker/prod/.env_turnier-service.info, server/docker/prod/.env_joroli.de.
+server/docker/prod/.env_rolicht.de, server/docker/prod/.env_joroli.de.
 """
 
 import argparse
@@ -33,8 +33,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-ENV_FILES = ["server/docker/dev/.env", "server/docker/prod/.env_rolicht.de", "server/docker/prod/.env_turnier-service.info",
-             "server/docker/prod/.env_joroli.de"]
+ENV_FILES = ["server/docker/dev/.env", "server/docker/prod/.env_rolicht.de", "server/docker/prod/.env_joroli.de"]
 GIT_FILES = ["build.sbt", "wp-plugin/tourney.php", "server/conf/messages/de/00_info.de", "server/conf/messages/en/00_info.en",
              "wp-plugin/readme.txt", "site/content/history.html", "site/content/history_en.html",
              "site/content/plugin.html", "site/content/plugin_en.html",
@@ -235,8 +234,8 @@ def main() -> None:
     print("\nNächste Schritte:")
     print(f"  git add {' '.join(GIT_FILES)}")
     print(f'  git commit -m "chore(release): Version {new}"')
-    print(f"  server/docker/prod/deploy_plugin.sh robert@rolicht {new}")
-    print(f"  server/docker/prod/deploy_plugin.sh turnier {new}")
+    print(f"  server/docker/prod/deploy_plugin.sh joroli {new}")
+    print(f"  server/docker/prod/deploy_plugin.sh robert@rolicht.de {new}")
 
 
 def check_zip(root: Path, version: str) -> None:
