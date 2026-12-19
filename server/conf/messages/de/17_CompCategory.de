@@ -2,3 +2,4 @@ CompCategory.UNKNOWN = Unbekannt
 CompCategory.TT = Tischtennis
 CompCategory.PB = Pickleball
 CompCategory.BD = Badminton
+CompCategory.SQ = Squash
