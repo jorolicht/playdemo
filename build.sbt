@@ -733,7 +733,9 @@ lazy val shared = crossProject(JSPlatform, JVMPlatform)
        "org.typelevel" %%% "cats-core" % "2.13.0",
        // Unit-Tests des gemeinsamen Codes (sbt sharedJVM/test)
        "org.scalameta" %%% "munit" % "1.0.0" % Test
-     )
+     ),
+     // Suiten nacheinander: Sports.using setzt einen globalen Kontext, parallele Suiten würden ihn sich gegenseitig ändern
+     Test / parallelExecution := false
    )
   .jsConfigure(_.enablePlugins(ScalaJSWeb))
 
