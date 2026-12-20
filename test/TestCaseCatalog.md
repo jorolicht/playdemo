@@ -688,7 +688,7 @@ Nur mit eingebundener Konsole (`APP_ADDON=true`, Standard bei `APP_ENV=dev`); lo
 - [x] **TC-BD-03 [👤]:** Badminton ohne Spielstärke: keine Grenzen im Wettbewerb-Dialog, kein Feld beim Anmelden, keine Spalte, nirgends „TTR“; Abschnitt nur „2 Gewinnsätze (Best of 3)“; Ergebniseingabe „Satz 1–3“, kein „Tisch“; Schnelleingabe „29“, „-19“, „28“ ergibt 30:29, 19:21, 30:28 = 2:1 und bleibt nach dem Speichern erhalten.
 - [x] **TC-BD-05 [👤]:** Demo starten: der Dialog bietet Tischtennis, Pickleball und Badminton; das Badminton-Demo „1. Badminton Open“ zeigt Herreneinzel, Dameneinzel, Herrendoppel, Damendoppel und Mixed, nirgends „TTR“; die Vorrunde Herreneinzel hat Ergebnisse mit „Satz 1 …“, kein „Tisch“.
 
-## 58. UseCase: Übernahme lokaler Daten nach dem Umzug (`migration.spec.ts`, `services/Migration.scala`, `server/docker/prod/umzug/index.html`, `doc/UmzugJoroli.md` Abschnitt 4)
+## 58. UseCase: Übernahme lokaler Daten nach dem Umzug (`migration.spec.ts`, `services/Migration.scala`, `server/docker/prod/umzug/index.html`, `doc/server/ServerUmzug.md` Abschnitt 4)
 
 Dev-Umgebung: `TOURNEY_LEGACY_URL="https://127.0.0.1"` in `server/docker/dev/.env` (frühere Adresse), App unter `https://localhost`.
 

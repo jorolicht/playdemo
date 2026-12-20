@@ -3,7 +3,7 @@ import { MainViewPage } from '../pages/MainViewPage';
 
 /**
  * UseCase 58: Übernahme lokaler Daten nach dem Umzug der Website (client services.Migration, Übergabeseite
- * server/docker/prod/umzug/index.html, doc/UmzugJoroli.md Abschnitt 4).
+ * server/docker/prod/umzug/index.html, doc/server/ServerUmzug.md Abschnitt 4).
  *
  * Voraussetzung Dev-Umgebung: TOURNEY_LEGACY_URL="https://127.0.0.1" in server/docker/dev/.env (frühere Adresse),
  * Router "umzug" am Dienst downloads (https://127.0.0.1/umzug/). Die App läuft unter https://localhost.
