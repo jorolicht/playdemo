@@ -343,6 +343,15 @@ object ResultList extends BasePage with JsWrapper:
       Seq(comp.name, st.name, roundText(st, m), nameA, clubA, nameB, clubB, s"${m.sets._1}:${m.sets._2}", balls)
 
   /**
+   * Hat die Sportart des Turniers eine Ebene unter dem Satz (Bälle/Punkte)? Bei Darts nicht.
+   *
+   * @return true bei Tischtennis, Badminton, Pickleball, Squash
+   */
+  private def hasBalls: Boolean =
+    val sid = services.TourneyDB.tourney.category.sportId
+    shared.sport.Sports.get(shared.sport.Sports.latestKey(sid)).levelBelowMatch(2).isDefined
+
+  /**
    * Lädt eine Auswertung als CSV-Datei für Excel herunter.
    *
    * @param kind "places", "matches", "medals" oder "stats"
@@ -350,13 +359,16 @@ object ResultList extends BasePage with JsWrapper:
   def exportCsv(kind: String): Unit =
     import shared.utils.Csv
     def h(keys: String*): Seq[String] = keys.map(k => gM(k))
+    // Bälle/Punkte nur, wenn die Sportart eine Ebene unter dem Satz hat (bei Darts liegen die Legs direkt unter dem Spiel)
+    val balls = hasBalls
     val content = kind match
       case "places" =>
         Csv.document(h("results.thComp", "results.thPlace", "results.thName", "results.thClub"),
           lastCards.flatMap(c => c.pants.map(p => Seq(c.comp.name, p.place._1.toString, p.name, p.club))))
       case "matches" =>
-        Csv.document(h("results.thComp", "results.exStage", "results.exRound", "results.exPantA", "results.exClubA",
-                       "results.exPantB", "results.exClubB", "results.statSets", "results.exBalls"), lastMatches)
+        Csv.document(h(Seq("results.thComp", "results.exStage", "results.exRound", "results.exPantA", "results.exClubA",
+                       "results.exPantB", "results.exClubB", "results.statSets") ++ (if balls then Seq("results.exBalls") else Seq())*),
+          if balls then lastMatches else lastMatches.map(_.dropRight(1)))
       case "medals" =>
         Csv.document(h("results.medalRank", "results.thClub", "results.medalGold", "results.medalSilver", "results.medalBronze", "results.medalTotal"),
           lastMedals.toSeq.flatMap(_.rows).map(r => Seq(r.rank.toString, r.club, r.gold.toString, r.silver.toString, r.bronze.toString, r.total.toString)))
@@ -364,10 +376,12 @@ object ResultList extends BasePage with JsWrapper:
         // Spalte der voraussichtlichen Veränderung nur bei Sportarten mit Schätzung (TTR)
         val est = SportText.ratingEstimate
         Csv.document(h(Seq("results.thName", "results.thClub", "results.statGames", "results.exWins", "results.exLosses",
-                       "results.exSetsWon", "results.exSetsLost", "results.exBallsWon", "results.exBallsLost", "results.statLongest") ++
+                       "results.exSetsWon", "results.exSetsLost") ++
+                       (if balls then Seq("results.exBallsWon", "results.exBallsLost") else Seq()) ++ Seq("results.statLongest") ++
                        (if est then Seq("results.statTtr") else Seq())*),
           lastStats.toSeq.flatMap(_.lines).map(l => Seq(l.name, l.club, l.row.games.toString, l.row.wins.toString, l.row.losses.toString,
-            l.row.setsWon.toString, l.row.setsLost.toString, l.row.ballsWon.toString, l.row.ballsLost.toString, l.longest) ++
+            l.row.setsWon.toString, l.row.setsLost.toString) ++
+            (if balls then Seq(l.row.ballsWon.toString, l.row.ballsLost.toString) else Seq()) ++ Seq(l.longest) ++
             (if est then Seq(l.row.ttrDelta.map(_.toString).getOrElse("")) else Seq())))
     val base = services.TourneyDB.tourney.name.trim.replaceAll("[^A-Za-z0-9ÄÖÜäöüß]+", "-").stripPrefix("-").stripSuffix("-")
     val name = s"${if base.isEmpty then "turnier" else base}_${gM(s"results.exFile.$kind")}.csv"

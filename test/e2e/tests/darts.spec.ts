@@ -184,7 +184,45 @@ test.describe('UseCase 61: Darts als Sportart', () => {
     const no = (await app.locator('tr[id^="row-"]').first().getAttribute('id'))!.substring(4);
     await expect(page.locator(`#input_${no}_1`)).toHaveValue(/^(3:[0-2]|[0-2]:3)$/, { timeout: 5000 });
     await expect(app).not.toContainText('Tisch');
+
+    // Tabelle: Spiele, Legs und Leg-Differenz, keine leere dritte Ebene
+    await page.evaluate(() => (window as any).appLoadPage('StageResult', ''));
+    const table = app.locator('table', { has: page.locator('th', { hasText: 'Legs' }) }).first();
+    await expect(table).toBeVisible({ timeout: 5000 });
+    expect((await table.locator('thead th').allTextContents()).map(t => t.trim())).toEqual(['Platz', 'Name', 'Spiele', 'Legs', 'Diff.']);
+    for (const row of await table.locator('tbody tr').all()) {
+      const cells = (await row.locator('td').allTextContents()).map(t => t.trim());
+      const [won, lost] = cells[3].split(':').map(Number);
+      expect(Number(cells[4].replace('+', ''))).toBe(won - lost);
+    }
   });
+});
+
+test('TC-DT-08 [👤]: CSV-Export der Ergebnisse ohne Spalten für Bälle', async ({ page }) => {
+  const main = new MainViewPage(page);
+  await main.goto();
+  await main.startDemo('DT');
+  await expect(page.locator('#Main_AppWrapper')).toContainText('Darts Open', { timeout: 15000 });
+  await expect(async () => {
+    await page.evaluate(() => (window as any).appLoadPage('ResultList', ''));
+    await expect(page.locator('[data-testid="results-export"]')).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15000 });
+
+  /** Lädt eine Auswertung herunter und liefert die Zeilen (ohne BOM und letzte Leerzeile). */
+  async function csv(kind: string): Promise<string[]> {
+    await page.locator('[data-testid="results-export"]').click();
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.locator(`[data-testid="export-${kind}"]`).click()]);
+    return fs.readFileSync((await dl.path())!, 'utf8').replace(/^\uFEFF/, '').split('\r\n').filter(l => l !== '');
+  }
+
+  const m = await csv('matches');
+  expect(m[0]).toBe('Wettbewerb;Abschnitt;Runde;Teilnehmer A;Verein A;Teilnehmer B;Verein B;Legs');
+  expect(m.length).toBeGreaterThan(1);
+  expect(m.slice(1).every(l => /;(3:[0-2]|[0-2]:3)$/.test(l))).toBe(true);
+
+  const s = await csv('stats');
+  expect(s[0]).toBe('Name, Vorname;Verein;Spiele;Siege;Niederlagen;Legs gewonnen;Legs verloren;Längstes Spiel');
+  expect(s.slice(1).every(l => l.split(';').length === 8)).toBe(true);
 });
 
 test.describe('Darts im Cloud-Turnier: Schiri-Formular', () => {
