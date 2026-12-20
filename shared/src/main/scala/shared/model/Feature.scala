@@ -11,9 +11,10 @@ import shared.sport.{ FeatureCfg, Sports }
  *  - in der Umgebung möglich (Cloud/lokal, Website/Embed; prüft der Client, `base.Features`),
  *  - eingeschaltet ([[Feature.switchedOn]]): Schalter je Turnier im ACI, ohne Eintrag der Standard der Sportart.
  *
- * @param key Schlüssel in [[ACI.features]] und im Block `features` der Sport-Konfiguration
+ * @param key       Schlüssel in [[ACI.features]] und im Block `features` der Sport-Konfiguration
+ * @param defaultOn Standard, wenn die Sport-Konfiguration nichts angibt (bei neuen Turnieren eingeschaltet)
  */
-enum Feature(val key: String):
+enum Feature(val key: String, val defaultOn: Boolean = true):
   /** Reiter "Messages" der Turnier-Administration. */
   case Messages      extends Feature("messages")
   /** Hallenplan: Reiter "Hallenplan" und Plan auf der Turnierseite. */
@@ -26,6 +27,8 @@ enum Feature(val key: String):
   case ClickTT       extends Feature("clicktt")
   /** Hallenaushang mit QR-Code (Button "Aushang" in der Turnierübersicht). */
   case Poster        extends Feature("poster")
+  /** Spielansetzung: Spalte mit Datum und Uhrzeit in der Ergebniseingabe (Eingabe im Spielinfo-Dialog). */
+  case Schedule      extends Feature("schedule", defaultOn = false)
 
 object Feature:
 
@@ -44,11 +47,12 @@ object Feature:
    *
    * @param f   Funktion
    * @param cat Kategorie des Turniers
-   * @return Angaben; ohne Eintrag verfügbar und eingeschaltet, bei unbekannter Sportart click-TT nicht verfügbar
+   * @return Angaben; ohne Eintrag verfügbar und eingeschaltet wie [[Feature.defaultOn]], bei unbekannter Sportart
+   *         click-TT nicht verfügbar
    */
   def sportCfg(f: Feature, cat: CompCategory): FeatureCfg = sportId(cat) match
-    case Some(id) if Sports.keys(id).nonEmpty => Sports.get(Sports.latestKey(id)).features.getOrElse(f.key, FeatureCfg())
-    case _                                    => FeatureCfg(available = f != ClickTT)
+    case Some(id) if Sports.keys(id).nonEmpty => Sports.get(Sports.latestKey(id)).features.getOrElse(f.key, FeatureCfg(default = f.defaultOn))
+    case _                                    => FeatureCfg(available = f != ClickTT, default = f.defaultOn)
 
   /**
    * Gibt es die Funktion bei der Sportart des Turniers?

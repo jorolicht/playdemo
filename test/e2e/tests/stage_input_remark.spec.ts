@@ -210,4 +210,42 @@ test.describe('Bemerkung im Cloud-Turnier', () => {
     dlg = await openInfo(page, 6);
     await expect(dlg.locator('[data-testid="msgbox-scheduled"]')).toHaveValue('2027-03-14T10:30');
   });
+
+  /** Schaltet die Funktion Spielansetzung im Reiter „Einstellungen“ um und wartet auf das Speichern. */
+  async function toggleSchedule(on: boolean) {
+    await page.evaluate(() => (window as any).appLoadPage('TourneyAdmin', 'DATEFORMAT'));
+    const cb = page.locator('#feature-schedule-cb');
+    await expect(cb).toBeChecked({ checked: !on, timeout: 10000 });
+    const saved = page.waitForResponse(r => r.url().includes('/tourney/v1/save-aci'));
+    if (on) await cb.check(); else await cb.uncheck();
+    expect((await saved).status()).toBe(200);
+  }
+
+  test('TC-SI-18 [👤]: Spalte „Ansetzung“ über die Funktion Spielansetzung ein- und ausschalten (Standard aus)', async () => {
+    await openInput();
+    await expect(page.locator('[data-testid="sched-head"]')).toHaveCount(0);
+    const dlg = await openInfo(page, 7);
+    await dlg.locator('[data-testid="msgbox-scheduled"]').fill('2027-03-14T10:30');
+    await dlg.getByRole('button', { name: 'Speichern' }).click();
+    await expect(dlg).toBeHidden();
+    await expect(page.locator('[data-testid="sched-head"]')).toHaveCount(0);   // Funktion aus: keine Spalte
+
+    // einschalten: erste Spalte mit Datum und Uhrzeit, Uhrzeit umgebrochen; Spiele ohne Ansetzung leer
+    await toggleSchedule(true);
+    await openInput();
+    await expect(page.locator('thead tr').first().locator('th').first()).toHaveText('Ansetzung');
+    const cell = page.locator('#sched-7');
+    await expect(cell).toHaveText(/2027\s+10:30/);
+    await expect(page.locator('#row-7 td').first()).toHaveId('sched-7');
+    const lines = await cell.evaluate(e => { const r = document.createRange(); r.selectNodeContents(e); return r.getClientRects().length; });
+    expect(lines).toBeGreaterThanOrEqual(2);
+    await expect(page.locator('#sched-4')).toHaveText('');
+
+    // ausschalten: Spalte weg, Ansetzung bleibt gespeichert
+    await toggleSchedule(false);
+    await openInput();
+    await expect(page.locator('[data-testid="sched-head"]')).toHaveCount(0);
+    const dlg2 = await openInfo(page, 7);
+    await expect(dlg2.locator('[data-testid="msgbox-scheduled"]')).toHaveValue('2027-03-14T10:30');
+  });
 });

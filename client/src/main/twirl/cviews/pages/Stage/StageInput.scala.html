@@ -33,6 +33,7 @@
             <table class="table table-hover align-middle mb-0 text-nowrap">
                 <thead class="table-light small">
                     <tr>
+                        @if(showScheduled) { <th class="text-center" style="@ScheduledHeadStyle" data-testid="sched-head">@gM("StageInput.scheduledCol")</th> }
                         @if(!stage.isKoStage) {
                             @if(stage.stageConfig.format == StageFormat.GR) {
                                 <th style="width: 80px;" class="text-center">@gM("StageInput.group")</th>
@@ -58,6 +59,7 @@
                             @defining(if (disabledNoAccess == "disabled" || m.stNoA.isNN || m.stNoB.isNN || m.stNoA.isBye || m.stNoB.isBye || m.status == MEntry.MS_FIX) "disabled" else "") { disabledRow =>
                                 @defining(if (disabledTrashNoAccess == "disabled" || m.stNoA.isNN || m.stNoB.isNN || m.stNoA.isBye || m.stNoB.isBye || m.status == MEntry.MS_FIX) "disabled" else "") { disabledTrash =>
                                     <tr id="row-@m.gameNo">
+                                    @if(showScheduled) { <td class="text-center small text-muted" style="@ScheduledColStyle" id="sched-@m.gameNo" data-testid="sched-cell">@scheduledText(m)</td> }
                                     @if(!stage.isKoStage) {
                                         @if(stage.stageConfig.format == StageFormat.GR) {
                                             <td class="text-center fw-bold text-secondary">

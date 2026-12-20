@@ -58,6 +58,7 @@
         <table class="table align-middle mb-0 text-nowrap">
             <thead class="table-light small">
                 <tr>
+                    @if(showScheduled) { <th class="text-center" style="@ScheduledHeadStyle" data-testid="sched-head">@gM("StageInput.scheduledCol")</th> }
                     <th style="width: 40px;"></th>
                     @if(isGroup) { <th style="width: 70px;" class="text-center">@gMP("group")</th> }
                     <th class="text-end" style="width: 260px;">@gMP("team_a")</th>
@@ -79,6 +80,7 @@
                     @defining(expanded.contains((stage.id.value, m.gameNo))) { isOpen =>
                         @* Begegnung: Mannschaften, Start, Gesamtergebnis, Löschen *@
                         <tr id="row-@m.gameNo" class="table-group-divider">
+                            @if(showScheduled) { <td class="text-center small text-muted" style="@ScheduledColStyle" id="sched-@m.gameNo" data-testid="sched-cell">@scheduledText(m)</td> }
                             <td class="text-center">
                                 @if(enc.exists(_.games.nonEmpty)) {
                                     <button class="btn btn-link btn-sm p-0 text-secondary" @id(TngBtn, "onclick", m.gameNo.toString) title="@gMP("toggle_games")">
@@ -146,6 +148,7 @@
                                 @defining(noAccess || !(g.status == MEntry.MS_READY || g.status == MEntry.MS_FIN)) { disabledSub =>
                                 @defining(if (g.result.trim.isEmpty) Array.empty[String] else g.result.split("·")) { setInputs =>
                                     <tr class="enc-sub-@m.gameNo bg-light-subtle @if(!isOpen){d-none} @if(g.status == MEntry.MS_SKIP){text-muted}">
+                                        @if(showScheduled) { <td></td> }
                                         <td></td>
                                         @if(isGroup) { <td></td> }
                                         <td class="text-end">

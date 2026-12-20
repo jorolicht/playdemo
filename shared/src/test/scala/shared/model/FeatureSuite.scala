@@ -11,11 +11,21 @@ class FeatureSuite extends munit.FunSuite:
 
   private val TT = CompCategory.TT
 
-  test("Tischtennis: alle Funktionen verfügbar und standardmäßig an") {
+  test("Tischtennis: alle Funktionen verfügbar, standardmäßig an außer der Spielansetzung") {
     Feature.values.foreach { f =>
       assert(Feature.sportAllows(f, TT), f.key)
-      assert(Feature.switchedOn(f, ACI(), TT), f.key)
+      assertEquals(Feature.switchedOn(f, ACI(), TT), f != Feature.Schedule, f.key)
     }
+  }
+
+  test("Spielansetzung: bei allen Sportarten standardmäßig aus, einschaltbar, Eintrag nur bei Abweichung") {
+    for cat <- Seq(CompCategory.TT, CompCategory.BD, CompCategory.PB, CompCategory.SQ, CompCategory.UNKNOWN) do
+      assert(Feature.sportAllows(Feature.Schedule, cat), cat.toString)
+      assert(!Feature.switchedOn(Feature.Schedule, ACI(), cat), cat.toString)
+    val on = Feature.switch(Feature.Schedule, true, ACI(), TT)
+    assertEquals(on.features, Map("schedule" -> true))
+    assert(Feature.switchedOn(Feature.Schedule, on, TT))
+    assertEquals(Feature.switch(Feature.Schedule, false, on, TT).features, Map.empty[String, Boolean])
   }
 
   test("Unbekannte Sportart: click-TT nicht verfügbar, alles andere schon") {

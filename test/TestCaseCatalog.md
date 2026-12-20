@@ -204,6 +204,7 @@ Die Testfälle sind nach **UseCases / Seiten** strukturiert und berücksichtigen
 - [x] **TC-SI-15 [👤]:** Cloud-Turnier: Bemerkung wird in WordPress gespeichert (nach dem Abschluss `^_` des Spiels angehängt, „^“ bereinigt) und ist nach dem Neuladen noch da.
 - [x] **TC-SI-16 [👤]:** Spielansetzung (Datum, Uhrzeit) im Spielinfo-Dialog eingeben (Feld `datetime-local`), Abbrechen verwirft, Speichern zusammen mit der Bemerkung, nur die Ansetzung ändern (Bemerkung bleibt), leeren entfernt sie.
 - [x] **TC-SI-17 [👤]:** Cloud-Turnier: Spielansetzung wird in WordPress im eigenen Feld `props` des Spiels gespeichert (`{"sched":"JJJJ-MM-TTTHH:MM"}`, `content` unverändert) und ist nach dem Neuladen noch da.
+- [x] **TC-SI-18 [👤]:** Cloud-Turnier: Spalte „Ansetzung“ (erste Spalte der Eingabe, Datum und Uhrzeit klein, Uhrzeit umgebrochen) erscheint nur mit eingeschalteter Funktion „Spielansetzung“ (Einstellungen → Funktionen, Standard aus); ausschalten blendet sie aus, die Ansetzung bleibt gespeichert.
 
 ### 9.2 Anonymer Besucher (🌐)
 - [x] **TC-SI-06 [🌐]:** Aufrufen von `StageResult` im öffentlichen Modus. Ergebnisse und Tabellenstände sind sichtbar, die Ergebniseingabefelder sind jedoch deaktiviert.

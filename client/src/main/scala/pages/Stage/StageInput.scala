@@ -1101,6 +1101,27 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
       } else t
     }
 
+  /** Spalte „Ansetzung“ anzeigen? Funktion Spielansetzung des Turniers eingeschaltet (siehe [[Feature.Schedule]]). */
+  def showScheduled: Boolean = Features.enabled(Feature.Schedule, services.TourneyDB.tourney)
+
+  /**
+   * Spalte „Ansetzung“ so schmal wie möglich (Überschrift ohne Umbruch, Breite 1 % = kleinste Breite): Datum und
+   * Uhrzeit passen nicht nebeneinander, die Uhrzeit bricht unter das Datum um.
+   */
+  val ScheduledHeadStyle = "width: 1%; white-space: nowrap;"
+  val ScheduledColStyle  = "white-space: normal; word-break: keep-all; overflow-wrap: normal; line-height: 1.15;"
+
+  /**
+   * Text der Spalte „Ansetzung“: Datum im Datumsformat des Turniers und Uhrzeit, durch ein Leerzeichen getrennt
+   * (bricht in der schmalen Spalte um).
+   *
+   * @param m Spiel
+   * @return z. B. "14.03.2027 10:30", leer ohne Ansetzung
+   */
+  def scheduledText(m: MEntry): String = m.scheduled.split("T") match
+    case Array(d, t) => s"${Global.formatDay(d)} $t"
+    case _           => ""
+
   def getRunningTime(startTimeStr: String): String =
     if startTimeStr == null || startTimeStr.length != 14 then return "-"
     try
