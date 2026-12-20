@@ -53,6 +53,35 @@ sealed trait MEntry {
    */
   def wo: String
   def wo_=(value: String): Unit
+  /**
+   * Zusätzliche Name-Wert-Paare zum Spiel (z. B. geplante Ansetzung, siehe [[MEntry.PropScheduled]]), leer = keine.
+   * Gespeichert im eigenen JSON-Feld `props` von [[MEntryTx]] neben `content`; ohne Einträge wird das Feld nicht
+   * geschrieben, ältere Versionen ignorieren es. Schlüssel als Konstanten `MEntry.Prop…` anlegen.
+   */
+  def props: Map[String, String]
+  def props_=(value: Map[String, String]): Unit
+
+  /**
+   * Wert eines zusätzlichen Name-Wert-Paares.
+   *
+   * @param key Schlüssel, z. B. [[MEntry.PropScheduled]]
+   * @return Wert, leer wenn nicht gesetzt
+   */
+  def getProp(key: String): String = props.getOrElse(key, "")
+
+  /**
+   * Setzt bzw. entfernt ein zusätzliches Name-Wert-Paar.
+   *
+   * @param key   Schlüssel, z. B. [[MEntry.PropScheduled]]
+   * @param value Wert; leer (nach trim) entfernt den Eintrag
+   */
+  def setProp(key: String, value: String): Unit =
+    val v = Option(value).getOrElse("").trim
+    props = if v.isEmpty then props - key else props + (key -> v)
+
+  /** Geplante Ansetzung des Spiels, Format "JJJJ-MM-TTTHH:MM" (Ortszeit des Turniers), leer = nicht geplant. */
+  def scheduled: String = getProp(MEntry.PropScheduled)
+  def scheduled_=(value: String): Unit = setProp(MEntry.PropScheduled, value)
 
   def setPantA(sNoA: SNO):Unit
   def setPantB(sNoB: SNO):Unit
@@ -173,11 +202,12 @@ case class MEntryBase(coId: CompId,
                       var startTime: String = "",
                       var endTime: String = "",
                       var remark: String = "",
-                      var wo: String = ""
+                      var wo: String = "",
+                      var props: Map[String, String] = Map.empty
                        
 ) extends MEntry { 
     
-  def toTx = MEntryTx(coId, coTyp, stageId, stageFormat, "")
+  def toTx = MEntryTx(coId, coTyp, stageId, stageFormat, "", props)
   override def toString(): String = s"""  Base-Match"""
 
   def setPantA(sNoA: SNO) = stNoA = sNoA
@@ -219,10 +249,11 @@ case class MEntryKo(
   val winSets:    Int,                    //(14) number of sets to win the match or 0 for draw             
   var result:     String,                 //(15) result details, depending on kind of sport
   var remark:     String = "",            // Bemerkung (nach dem Abschluss "_" gespeichert, siehe MEntry.remarkSuffix)
-  var wo:         String = ""             // Aufgabe/kampflos (nach der Bemerkung gespeichert, siehe Walkover)
+  var wo:         String = "",            // Aufgabe/kampflos (nach der Bemerkung gespeichert, siehe Walkover)
+  var props:      Map[String, String] = Map.empty  // zusätzliche Name-Wert-Paare (JSON-Feld "props", siehe MEntry.props)
 
 ) extends MEntry {
-  def toTx = MEntryTx(coId, coTyp, stageId, stageFormat, s"${gameNo}^${stNoA}^${stNoB}^${round}^${maNo}^${winPos}^${looPos}^${playfield}^${info}^${startTime}^${endTime}^${status}^${sets._1}^${sets._2}^${winSets}^${result}^_${MEntry.extraSuffix(remark, wo)}")
+  def toTx = MEntryTx(coId, coTyp, stageId, stageFormat, s"${gameNo}^${stNoA}^${stNoB}^${round}^${maNo}^${winPos}^${looPos}^${playfield}^${info}^${startTime}^${endTime}^${status}^${sets._1}^${sets._2}^${winSets}^${result}^_${MEntry.extraSuffix(remark, wo)}", props)
   override def toString(): String = s"""
     |  Ko-Match: SnoA: ${stNoA} - SnoB: ${stNoB} Winner->${winPos} Looser->${looPos}
     |    gameNo: ${gameNo} round: ${round} maNo: ${maNo} info: ${info} winSets: ${winSets}
@@ -326,10 +357,11 @@ case class MEntryGr(
   val winSets:   Int,                    //(16) number of sets to win the match or 0 for draw                                         
   var result:    String,                 //(17) result details, depending on kind of sport
   var remark:     String = "",            // Bemerkung (nach dem Abschluss "_" gespeichert, siehe MEntry.remarkSuffix)
-  var wo:         String = ""             // Aufgabe/kampflos (nach der Bemerkung gespeichert, siehe Walkover)
+  var wo:         String = "",            // Aufgabe/kampflos (nach der Bemerkung gespeichert, siehe Walkover)
+  var props:      Map[String, String] = Map.empty  // zusätzliche Name-Wert-Paare (JSON-Feld "props", siehe MEntry.props)
 ) extends MEntry {
 
-  def toTx = MEntryTx(coId, coTyp, stageId, stageFormat, s"${gameNo}^${stNoA}^${stNoB}^${round}^${grId}^${wgw._1}^${wgw._2}^${depend}^${trigger}^${playfield}^${info}^${startTime}^${endTime}^${status}^${sets._1}^${sets._2}^${winSets}^${result}^_${MEntry.extraSuffix(remark, wo)}")
+  def toTx = MEntryTx(coId, coTyp, stageId, stageFormat, s"${gameNo}^${stNoA}^${stNoB}^${round}^${grId}^${wgw._1}^${wgw._2}^${depend}^${trigger}^${playfield}^${info}^${startTime}^${endTime}^${status}^${sets._1}^${sets._2}^${winSets}^${result}^_${MEntry.extraSuffix(remark, wo)}", props)
   override def toString(): String = s"""
       |  Group-Match: ${wgw._1}-${wgw._2} SnoA: ${stNoA} - SnoB: ${stNoB} 
       |    gameNo: ${gameNo} round: ${round} grId: ${grId} info: ${info} winSets: ${winSets}
@@ -384,9 +416,10 @@ case class MEntrySw(
   val winSets:    Int,                    //(12) number of sets to win the match or 0 for draw             
   var result:     String,                 //(13) result details, depending on kind of sport
   var remark:     String = "",            // Bemerkung (nach dem Abschluss "_" gespeichert, siehe MEntry.remarkSuffix)
-  var wo:         String = ""             // Aufgabe/kampflos (nach der Bemerkung gespeichert, siehe Walkover)
+  var wo:         String = "",            // Aufgabe/kampflos (nach der Bemerkung gespeichert, siehe Walkover)
+  var props:      Map[String, String] = Map.empty  // zusätzliche Name-Wert-Paare (JSON-Feld "props", siehe MEntry.props)
 ) extends MEntry {
-  def toTx = MEntryTx(coId, coTyp, stageId, stageFormat, s"${gameNo}^${stNoA}^${stNoB}^${round}^${maNo}^${playfield}^${info}^${startTime}^${endTime}^${status}^${sets._1}^${sets._2}^${winSets}^${result}^_${MEntry.extraSuffix(remark, wo)}")
+  def toTx = MEntryTx(coId, coTyp, stageId, stageFormat, s"${gameNo}^${stNoA}^${stNoB}^${round}^${maNo}^${playfield}^${info}^${startTime}^${endTime}^${status}^${sets._1}^${sets._2}^${winSets}^${result}^_${MEntry.extraSuffix(remark, wo)}", props)
   override def toString(): String = s"""
     |  Sw-Match: SnoA: ${stNoA} - SnoB: ${stNoB}
     |    gameNo: ${gameNo} round: ${round} maNo: ${maNo} info: ${info} winSets: ${winSets}
@@ -411,7 +444,14 @@ object MEntrySw:
            }
 
 
-case class MEntryTx(coId: CompId, coTyp: CompTyp, stageId: StageId, stageFormat: StageFormat, content: String)
+/**
+ * Speicherform eines Spiels.
+ *
+ * @param content Felder des Spiels, durch "^" getrennt (Reihenfolge je Format, siehe `toTx` der MEntry-Klassen)
+ * @param props   zusätzliche Name-Wert-Paare (siehe [[MEntry.props]]); leer wird das Feld nicht geschrieben
+ */
+case class MEntryTx(coId: CompId, coTyp: CompTyp, stageId: StageId, stageFormat: StageFormat, content: String,
+                    props: Map[String, String] = Map.empty)
 
 object MEntry {
   given rwBase: RW[MEntryBase] = macroRW
@@ -424,7 +464,7 @@ object MEntry {
     (json: ujson.Value) => {
       if (json.obj.contains("content")) {
         val tx = Pickle.read[MEntryTx](json)
-        tx.stageFormat match {
+        val entry: MEntry = tx.stageFormat match {
           case StageFormat.GR | StageFormat.RR  =>
             val m = tx.content.split("\\^", -1)
             val gameNo = m(0).toInt
@@ -488,6 +528,8 @@ object MEntry {
           case _ =>
             MEntryBase(tx.coId, tx.coTyp, tx.stageId, tx.stageFormat)
         }
+        entry.props = tx.props
+        entry
       } else {
         val typeTag = json.obj.get("$type").map(_.str).getOrElse("")
         typeTag match {
@@ -503,6 +545,9 @@ object MEntry {
 
   import scala.collection.mutable.HashSet
   import scala.collection.mutable.Map
+
+  /** Schlüssel in [[MEntry.props]]: geplante Ansetzung (siehe [[MEntry.scheduled]]). */
+  val PropScheduled = "sched"
 
   /** Höchstlänge einer Bemerkung zu einem Spiel. */
   val RemarkMaxLen = 200
