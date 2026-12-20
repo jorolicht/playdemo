@@ -549,6 +549,17 @@ object MEntry {
   /** Schlüssel in [[MEntry.props]]: geplante Ansetzung (siehe [[MEntry.scheduled]]). */
   val PropScheduled = "sched"
 
+  /**
+   * Bereinigt eine geplante Ansetzung für die Speicherung: "JJJJ-MM-TTTHH:MM" (Sekunden werden abgeschnitten),
+   * sonst leer.
+   *
+   * @param value Eingabe, z. B. aus einem Feld datetime-local
+   * @return gespeicherte Ansetzung oder leer
+   */
+  def cleanScheduled(value: String): String =
+    val v = Option(value).getOrElse("").trim.take(16)
+    if v.matches("""\d{4}-\d{2}-\d{2}T\d{2}:\d{2}""") then v else ""
+
   /** Höchstlänge einer Bemerkung zu einem Spiel. */
   val RemarkMaxLen = 200
 

@@ -1281,23 +1281,29 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
             val who = if loserA then nameA else nameB
             if kind == Walkover.Retired then gM("wo.infoRetired", who) else gM("wo.infoNoShow", who)
           }.getOrElse("")
-          // Bemerkung bearbeiten: Schreibrecht auf das Turnier, Wettbewerb nicht abgeschlossen
+          // Ansetzung und Bemerkung bearbeiten: Schreibrecht auf das Turnier, Wettbewerb nicht abgeschlossen
           val canEditRemark = base.Global.hasTourneyAccess(services.TourneyDB.tourney) && comp.status != CompStatus.FIN
           val title = s"Spiel-Information (Spiel ${m.gameNo})"
           val accept = if (hasResult) List(shared.BoxButton.AcceptResult) else Nil
 
-          if (canEditRemark || m.remark.nonEmpty) {
-            val input   = DlgMsgbox.InputField(gM("StageInput.remark"), m.remark, MEntry.RemarkMaxLen, readOnly = !canEditRemark)
+          if (canEditRemark || m.remark.nonEmpty || m.scheduled.nonEmpty) {
+            val inputs  = List(
+              DlgMsgbox.InputField(gM("StageInput.scheduled"), m.scheduled, 16, readOnly = !canEditRemark,
+                                   kind = "datetime-local", testId = "msgbox-scheduled"),
+              DlgMsgbox.InputField(gM("StageInput.remark"), m.remark, MEntry.RemarkMaxLen, readOnly = !canEditRemark)
+            )
             val buttons = (if (canEditRemark) List(shared.BoxButton.Cancel, shared.BoxButton.Ok) ++ accept else List(shared.BoxButton.Ok) ++ accept) ++ woBtn
             val labels  = (if (canEditRemark) Map(shared.BoxButton.Ok -> gM("StageInput.remarkSave")) else Map.empty[shared.BoxButton, String]) +
                           (shared.BoxButton.Walkover -> gM("wo.button"))
-            DlgMsgbox.showWithInput(body + woInfo(woStr), title, buttons, input, labels).map {
-              case (shared.BoxButton.Ok, text) if canEditRemark => saveRemark(stage, gameNo, text)
-              case (shared.BoxButton.Walkover, text) =>
-                if (canEditRemark) saveRemark(stage, gameNo, text)
+            def save(values: List[String]): Unit =
+              if (canEditRemark) saveMatchInfo(stage, gameNo, values.headOption.getOrElse(""), values.lift(1).getOrElse(""))
+            DlgMsgbox.showWithInputs(body + woInfo(woStr), title, buttons, inputs, labels).map {
+              case (shared.BoxButton.Ok, values) if canEditRemark => save(values)
+              case (shared.BoxButton.Walkover, values) =>
+                save(values)
                 org.scalajs.dom.window.setTimeout(() => editWalkover(gameNo), 400)   // nach dem Ausblenden des Dialogs
-              case (shared.BoxButton.AcceptResult, text) =>
-                if (canEditRemark) saveRemark(stage, gameNo, text)
+              case (shared.BoxButton.AcceptResult, values) =>
+                save(values)
                 acceptMatchResult(gameNo, infoText)
               case _ => ()
             }
@@ -1412,24 +1418,28 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
   private def woInfo(text: String): String = if (text.isEmpty) "" else s"\nWO:             $text"
 
   /**
-   * Speichert die Bemerkung zu einem Spiel (bereinigt, siehe [[MEntry.cleanRemark]]) und zeigt die Eingabe neu an
-   * (Markierung „!“ bei Spielen mit Bemerkung).
+   * Speichert geplante Ansetzung (siehe [[MEntry.scheduled]]) und Bemerkung (bereinigt, siehe [[MEntry.cleanRemark]])
+   * eines Spiels und zeigt die Eingabe neu an (Markierung „!“ bei Spielen mit Bemerkung). Gespeichert wird nur bei
+   * einer Änderung.
    *
-   * @param stage  Spielphase
-   * @param gameNo Spielnummer
-   * @param text   eingegebene Bemerkung (leer = entfernen)
+   * @param stage     Spielphase
+   * @param gameNo    Spielnummer
+   * @param scheduled Ansetzung aus dem Feld datetime-local, "JJJJ-MM-TTTHH:MM" (leer bzw. ungültig = entfernen)
+   * @param text      eingegebene Bemerkung (leer = entfernen)
    */
-  def saveRemark(stage: Stage, gameNo: Int, text: String): Unit =
+  def saveMatchInfo(stage: Stage, gameNo: Int, scheduled: String, text: String): Unit =
     stage.matches.find(_.gameNo == gameNo).foreach { m =>
       val remark = MEntry.cleanRemark(text)
-      if (remark != m.remark) {
+      val sched  = MEntry.cleanScheduled(scheduled)
+      if (remark != m.remark || sched != m.scheduled) {
         m.remark = remark
+        m.scheduled = sched
         services.TourneyDB.tourney.updateStage(stage) match
           case Right(updatedStage) =>
             Global.currentSelection = Global.currentSelection.copy(stage = Some(updatedStage))
             render()
           case Left(err) =>
-            error(s"StageInput: Failed to save remark: ${err.msgCode}")
+            error(s"StageInput: Failed to save match info: ${err.msgCode}")
       }
     }
 

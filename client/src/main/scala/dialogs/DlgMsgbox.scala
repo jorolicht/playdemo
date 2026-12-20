@@ -26,17 +26,28 @@ object DlgMsgbox extends BaseDialog with JsWrapper:
   val InputId:      HtmlId = genId(name)
 
   /**
-   * Optionales Textfeld im Dialog (z. B. Bemerkung zu einem Spiel).
+   * Optionales Eingabefeld im Dialog (z. B. Bemerkung oder geplante Ansetzung eines Spiels).
    *
    * @param label     Beschriftung
    * @param value     Vorbelegung
-   * @param maxLength Höchstlänge
+   * @param maxLength Höchstlänge (nur Textfeld)
    * @param readOnly  nur anzeigen, nicht bearbeiten
+   * @param kind      Art des Felds: "textarea" (mehrzeiliger Text) oder ein Typ von `<input>`, z. B. "datetime-local"
+   * @param testId    Wert von data-testid
    */
-  case class InputField(label: String, value: String, maxLength: Int, readOnly: Boolean = false)
+  case class InputField(label: String, value: String, maxLength: Int, readOnly: Boolean = false,
+                        kind: String = "textarea", testId: String = "msgbox-input")
 
-  /** Inhalt des Textfelds beim Schließen des Dialogs. */
-  private var inputValue: String = ""
+  /** Inhalt der Eingabefelder beim Schließen des Dialogs (Reihenfolge wie übergeben). */
+  private var inputValues: List[String] = Nil
+
+  /**
+   * HTML-Id des Eingabefelds an Position idx.
+   *
+   * @param idx Position (0 = erstes Feld)
+   * @return Id
+   */
+  def inputId(idx: Int): String = if idx == 0 then InputId.id else s"${InputId.id}_$idx"
 
   var modal: Modal = null
   def render(param: String = ""): Boolean = true
@@ -80,7 +91,7 @@ object DlgMsgbox extends BaseDialog with JsWrapper:
    */
   def show(body: String, title: String, btns: List[BoxButton], details: Option[(String, String)] = None,
            labels: Map[BoxButton, String] = Map()): Future[BoxButton] =
-    open(body, title, btns, details, labels, None)
+    open(body, title, btns, details, labels, Nil)
 
   /**
    * Zeigt eine Meldung mit einem Textfeld und Buttons.
@@ -94,19 +105,38 @@ object DlgMsgbox extends BaseDialog with JsWrapper:
    */
   def showWithInput(body: String, title: String, btns: List[BoxButton], input: InputField,
                     labels: Map[BoxButton, String] = Map()): Future[(BoxButton, String)] =
-    open(body, title, btns, None, labels, Some(input)).map(btn => (btn, inputValue))
+    showWithInputs(body, title, btns, List(input), labels).map((btn, values) => (btn, values.headOption.getOrElse("")))
+
+  /**
+   * Zeigt eine Meldung mit mehreren Eingabefeldern und Buttons.
+   *
+   * @param body   Text
+   * @param title  Titel
+   * @param btns   Buttons in Anzeigereihenfolge
+   * @param inputs Eingabefelder in Anzeigereihenfolge
+   * @param labels optionale Beschriftungen einzelner Buttons statt des Standardtexts
+   * @return Future mit dem gedrückten Button (Schließen = Cancel) und den Inhalten der Felder (Reihenfolge wie inputs)
+   */
+  def showWithInputs(body: String, title: String, btns: List[BoxButton], inputs: List[InputField],
+                     labels: Map[BoxButton, String] = Map()): Future[(BoxButton, List[String])] =
+    open(body, title, btns, None, labels, inputs).map(btn => (btn, inputValues))
 
   private def open(body: String, title: String, btns: List[BoxButton], details: Option[(String, String)],
-                   labels: Map[BoxButton, String], input: Option[InputField]): Future[BoxButton] =
+                   labels: Map[BoxButton, String], inputs: List[InputField]): Future[BoxButton] =
     val p = Promise[BoxButton]()
     val f = p.future
 
     // init modal dialog, always copy and replace literal \n with real newlines
     val formattedBody = body.replace("\\n", "\n")
-    setHtml(getOrCreateDiv(LoadId), cviews.dialogs.html.DlgMsgbox(title, formattedBody, btns, details, labels, input))
-    inputValue = input.map(_.value).getOrElse("")
+    setHtml(getOrCreateDiv(LoadId), cviews.dialogs.html.DlgMsgbox(title, formattedBody, btns, details, labels, inputs))
+    inputValues = inputs.map(_.value)
     def readInput(): Unit =
-      if input.isDefined then inputValue = gE(InputId).asInstanceOf[org.scalajs.dom.html.TextArea].value
+      inputValues = inputs.indices.toList.map { i =>
+        org.scalajs.dom.document.getElementById(inputId(i)) match
+          case t: org.scalajs.dom.html.TextArea => t.value
+          case in: org.scalajs.dom.html.Input   => in.value
+          case _                                => inputs(i).value
+      }
     modal = Modal(gE(ModalId))
     modal.show()
 

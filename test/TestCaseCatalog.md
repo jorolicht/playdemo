@@ -202,6 +202,8 @@ Die Testfälle sind nach **UseCases / Seiten** strukturiert und berücksichtigen
 - [x] **TC-SI-13 [🌐]:** Reiter „Eingabe“: Einzel als „Nachname, Vorname“ (z. B. „Brandenburg, Mark“); länger als 20 Zeichen mit gekürztem Vornamen („Müller-Lüdenscheidt, L.“); im Spielinfo-Dialog voll ausgeschrieben („Müller-Lüdenscheidt, Luzie“). Das Matchboard zeigt die Namen wie die Eingabe (TC-MB-02).
 - [x] **TC-SI-14 [👤]:** Spielinfo-Dialog mit Textfeld „Bemerkung zum Spiel“: ABBRUCH verwirft, „Speichern“ übernimmt; Spiele mit Bemerkung zeigen „!“ zwischen den Spielern (Bemerkung als Tooltip); erneut geöffnet ist sie vorbelegt; leer gespeichert verschwindet die Kennzeichnung (`stage_input_remark.spec.ts`).
 - [x] **TC-SI-15 [👤]:** Cloud-Turnier: Bemerkung wird in WordPress gespeichert (nach dem Abschluss `^_` des Spiels angehängt, „^“ bereinigt) und ist nach dem Neuladen noch da.
+- [x] **TC-SI-16 [👤]:** Spielansetzung (Datum, Uhrzeit) im Spielinfo-Dialog eingeben (Feld `datetime-local`), Abbrechen verwirft, Speichern zusammen mit der Bemerkung, nur die Ansetzung ändern (Bemerkung bleibt), leeren entfernt sie.
+- [x] **TC-SI-17 [👤]:** Cloud-Turnier: Spielansetzung wird in WordPress im eigenen Feld `props` des Spiels gespeichert (`{"sched":"JJJJ-MM-TTTHH:MM"}`, `content` unverändert) und ist nach dem Neuladen noch da.
 
 ### 9.2 Anonymer Besucher (🌐)
 - [x] **TC-SI-06 [🌐]:** Aufrufen von `StageResult` im öffentlichen Modus. Ergebnisse und Tabellenstände sind sichtbar, die Ergebniseingabefelder sind jedoch deaktiviert.

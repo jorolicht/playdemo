@@ -63,6 +63,55 @@ test('TC-SI-14 [👤]: Bemerkung im Spielinfo-Dialog eingeben, mit „!“ geken
   await expect(page.locator('[data-testid="remark-flag"]')).toHaveCount(0);
 });
 
+test('TC-SI-16 [👤]: Spielansetzung im Spielinfo-Dialog eingeben, ändern und entfernen', async ({ page }) => {
+  const main = new MainViewPage(page);
+  await main.goto();
+  await main.startDemo();
+  await page.locator('tr', { hasText: 'D-Klasse Damen Einzel' }).locator('.comp-link').click();
+  await page.locator('.stage-link', { hasText: 'Vorrunde' }).click();
+  await page.evaluate(() => (window as any).appLoadPage('StageInput', ''));
+  await expect(page.locator('#nameA-4')).toBeVisible({ timeout: 10000 });
+
+  // Feld vorhanden und leer, Abbrechen ändert nichts
+  let dlg = await openInfo(page, 4);
+  const sched = dlg.locator('[data-testid="msgbox-scheduled"]');
+  await expect(sched).toHaveAttribute('type', 'datetime-local');
+  await expect(sched).toHaveValue('');
+  await sched.fill('2027-03-14T09:00');
+  await dlg.getByRole('button', { name: /abbruch/i }).click();
+  await expect(dlg).toBeHidden();
+  dlg = await openInfo(page, 4);
+  await expect(dlg.locator('[data-testid="msgbox-scheduled"]')).toHaveValue('');
+
+  // speichern (zusammen mit einer Bemerkung), erneut öffnen: beides vorbelegt
+  await dlg.locator('[data-testid="msgbox-scheduled"]').fill('2027-03-14T10:30');
+  await dlg.locator('[data-testid="msgbox-input"]').fill('Hallenwechsel');
+  await dlg.getByRole('button', { name: 'Speichern' }).click();
+  await expect(dlg).toBeHidden();
+  dlg = await openInfo(page, 4);
+  await expect(dlg.locator('[data-testid="msgbox-scheduled"]')).toHaveValue('2027-03-14T10:30');
+  await expect(dlg.locator('[data-testid="msgbox-input"]')).toHaveValue('Hallenwechsel');
+
+  // nur die Ansetzung ändern: Bemerkung bleibt
+  await dlg.locator('[data-testid="msgbox-scheduled"]').fill('2027-03-15T14:00');
+  await dlg.getByRole('button', { name: 'Speichern' }).click();
+  await expect(dlg).toBeHidden();
+  dlg = await openInfo(page, 4);
+  await expect(dlg.locator('[data-testid="msgbox-scheduled"]')).toHaveValue('2027-03-15T14:00');
+  await expect(dlg.locator('[data-testid="msgbox-input"]')).toHaveValue('Hallenwechsel');
+
+  // Ansetzung leeren: entfernt, andere Spiele ohne Ansetzung
+  await dlg.locator('[data-testid="msgbox-scheduled"]').fill('');
+  await dlg.getByRole('button', { name: 'Speichern' }).click();
+  await expect(dlg).toBeHidden();
+  dlg = await openInfo(page, 4);
+  await expect(dlg.locator('[data-testid="msgbox-scheduled"]')).toHaveValue('');
+  await dlg.getByRole('button', { name: /abbruch/i }).click();
+  await expect(dlg).toBeHidden();
+  dlg = await openInfo(page, 5);
+  await expect(dlg.locator('[data-testid="msgbox-scheduled"]')).toHaveValue('');
+});
+
 const USER = process.env.WP_ADMIN_USER || '';
 const PASS = process.env.WP_ADMIN_PASSWORD || '';
 
@@ -141,5 +190,24 @@ test.describe('Bemerkung im Cloud-Turnier', () => {
     await expect(page.locator('#remark-4')).toHaveAttribute('title', 'Protest eingelegt; Ball gewechselt');
     const dlg = await openInfo(page, 4);
     await expect(dlg.locator('[data-testid="msgbox-input"]')).toHaveValue('Protest eingelegt; Ball gewechselt');
+  });
+
+  test('TC-SI-17 [👤]: Spielansetzung wird im Feld "props" gespeichert und ist nach dem Neuladen noch da', async () => {
+    await openInput();
+    let dlg = await openInfo(page, 6);
+    await dlg.locator('[data-testid="msgbox-scheduled"]').fill('2027-03-14T10:30');
+    await dlg.getByRole('button', { name: 'Speichern' }).click();
+    await expect(dlg).toBeHidden();
+
+    // gespeichert in WordPress: eigenes Feld props, content unverändert ohne Ansetzung
+    await expect.poll(async () => {
+      const stages = (await api('GET', `stages?postId=${postId}`)).json.stages;
+      const m = stages.find((s: any) => s.id === 5).matches.find((x: any) => x.content.startsWith('6^'));
+      return JSON.stringify({ props: m.props ?? null, inContent: m.content.includes('2027') });
+    }, { timeout: 15000 }).toBe(JSON.stringify({ props: { sched: '2027-03-14T10:30' }, inContent: false }));
+
+    await openInput();
+    dlg = await openInfo(page, 6);
+    await expect(dlg.locator('[data-testid="msgbox-scheduled"]')).toHaveValue('2027-03-14T10:30');
   });
 });

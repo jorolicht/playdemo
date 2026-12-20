@@ -66,3 +66,11 @@ class MatchPropsSuite extends munit.FunSuite:
     m.reset()
     assertEquals(m.scheduled, "2027-03-14T10:30")
   }
+
+  test("Ansetzung wird bereinigt: Format JJJJ-MM-TTTHH:MM, Sekunden abgeschnitten, sonst leer") {
+    assertEquals(MEntry.cleanScheduled(" 2027-03-14T10:30 "), "2027-03-14T10:30")
+    assertEquals(MEntry.cleanScheduled("2027-03-14T10:30:45"), "2027-03-14T10:30")
+    assertEquals(MEntry.cleanScheduled("14.03.2027 10:30"), "")
+    assertEquals(MEntry.cleanScheduled(""), "")
+    assertEquals(MEntry.cleanScheduled(null), "")
+  }
