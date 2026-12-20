@@ -238,6 +238,46 @@
             text-align: right;
         }
 
+        /* Nächste Spiele (Spielansetzungen, entryType "schedule") */
+        .sched-section { width: 100%; max-width: 1200px; margin: 2rem auto 0; }   /* wie .match-grid */
+        .sched-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.02em;
+        }
+        .sched-list { display: flex; flex-direction: column; gap: 0.6rem; }
+        .sched-card {
+            background: rgba(255, 255, 255, 0.45);
+            border: 1px dashed rgba(148, 163, 184, 0.45);
+            border-radius: 14px;
+            padding: 0.7rem 2.5rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        .sched-time {
+            width: 150px;
+            flex-shrink: 0;
+            font-weight: 800;
+            font-size: 1.15rem;
+            color: #336699;
+        }
+        .sched-time small { font-weight: 600; color: var(--text-secondary); margin-right: 0.4rem; }
+        .sched-names {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+        .sched-names span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 320px; }
+        .sched-names .vs { color: #a21caf; font-weight: 900; font-size: 0.8rem; align-self: center; }
+        .sched-comp { width: 250px; flex-shrink: 0; text-align: right; color: var(--text-secondary); font-weight: 600;
+                      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
         /* Animations */
         @@keyframes slideIn {
             from { opacity: 0; transform: translateY(-10px); }
@@ -329,6 +369,12 @@
     <div class="match-grid" id="match-grid">
         <!-- Rendered dynamically -->
     </div>
+
+    <!-- Nächste Spiele (Spielansetzungen) -->
+    <section class="sched-section" id="sched-section" hidden>
+        <div class="sched-title">Nächste Spiele</div>
+        <div class="sched-list" id="sched-list"></div>
+    </section>
     </main>
 
     <script>
@@ -338,6 +384,46 @@
         const wsStatus = document.getElementById('ws-status');
         const infoContainer = document.getElementById('info-container');
         const matchGrid = document.getElementById('match-grid');
+        const schedSection = document.getElementById('sched-section');
+        const schedList = document.getElementById('sched-list');
+
+        /** Element mit Klasse und Text (textContent, kein HTML aus den Daten). */
+        function el(tag, cls, text) {
+            const e = document.createElement(tag);
+            if (cls) e.className = cls;
+            if (text !== undefined) e.textContent = text;
+            return e;
+        }
+
+        /**
+         * Nächste Spiele: Einträge mit Ansetzung ("JJJJ-MM-TTTHH:MM" in text), nach Zeit sortiert; Datum nur, wenn
+         * nicht heute.
+         */
+        function renderSchedule(entries) {
+            schedList.innerHTML = '';
+            const sched = entries.filter(e => e.entryType === 'schedule' && e.text)
+                                 .sort((a, b) => a.text.localeCompare(b.text));
+            schedSection.hidden = sched.length === 0;
+            const now = new Date();
+            const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+            sched.forEach(m => {
+                const [day, time] = m.text.split('T');
+                const card = el('div', 'sched-card');
+                card.dataset.testid = 'sched-card';
+                const t = el('div', 'sched-time');
+                if (day !== today) { const [, mo, d] = day.split('-'); t.appendChild(el('small', '', `${d}.${mo}.`)); }
+                t.appendChild(document.createTextNode(time || ''));
+                const names = el('div', 'sched-names');
+                names.appendChild(el('span', '', m.nameA || ''));
+                names.appendChild(el('span', 'vs', 'VS'));
+                names.appendChild(el('span', '', m.nameB || ''));
+                const comp = el('div', 'sched-comp', m.compName || '');
+                comp.title = m.compName || '';
+                card.append(t, names, comp);
+                schedList.appendChild(card);
+            });
+            return sched.length;
+        }
 
         // Initial Data injected from server
         let currentData = {
@@ -388,6 +474,7 @@
 
             const infoEntries = data.entries.filter(e => e.entryType === 'info');
             const matchEntries = data.entries.filter(e => e.entryType === 'start' || e.entryType === 'match');
+            const schedCount = renderSchedule(data.entries);
 
             // Render Info Entries
             if (infoEntries.length > 0) {
@@ -419,7 +506,7 @@
                     `;
                     matchGrid.appendChild(card);
                 });
-            } else if (infoEntries.length === 0) {
+            } else if (infoEntries.length === 0 && schedCount === 0) {
                 // Show empty state if absolutely nothing is displayed
                 const empty = document.createElement('div');
                 empty.className = 'empty-state';

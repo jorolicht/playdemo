@@ -311,6 +311,8 @@ Die Testfälle sind nach **UseCases / Seiten** strukturiert und berücksichtigen
 - [x] **TC-STAT-03 [🌐]:** Unbekannte Ereignisse und Bot-User-Agents werden ignoriert (Antwort immer 204).
 - [x] **TC-STAT-04 [👑]:** Shortcode `[tourney_stats]` zeigt Tageswerte (30 Tage) und Wochenwerte (12 ISO-Wochen) mit Summenzeile, nur für Administratoren.
 - [x] **TC-STAT-05 [👑]:** Eine private WordPress-Seite mit `[tourney_stats]` wird auch in der Website-Variante im Theme angezeigt (nicht als App); anonym ist sie nicht sichtbar.
+- [x] **TC-STAT-06 [🌐]:** Ein anonym (lokal im Browser) neu angelegtes Turnier wird als `local` gemeldet und erhöht den Tageszähler; der Start der Demo meldet kein `local`.
+- [x] **TC-STAT-07 [👑]:** Die tägliche Statistik-Mail hat die Tabelle „Neu“ mit Benutzern (nach Registrierungsdatum), Cloud-Turnieren (Posts `tourney` unter einem Verein, ohne Vereine und Demo-Turniere) und lokalen Turnieren (Zähler `local`) je Zeitraum.
 
 ---
 
@@ -527,6 +529,7 @@ Tabellenberechnung: Unit-Tests `shared/src/test/scala/shared/format/HeadToHeadSu
 ### 38.1 Besucher (🌐)
 - [x] **TC-MB-01 [🌐]:** Der Link „InfoAnzeige“ der Turnierübersicht enthält `?home=`; das Matchboard zeigt oben in der Farbe des Hauptmenüs (#336699) links das Logo (Turnierprogramm, bei hinterlegtem Vereinslogo dieses), mittig den Turniernamen aus WordPress (auch ohne Meldung eines Clients) und rechts eine Uhr (HH:MM); kein Platzhalter „Turnier“.
 - [x] **TC-MB-02 [👤]:** Tischzuweisung in der Ergebniseingabe meldet die Spieler wie in der Eingabe ans Matchboard („Brandenburg, Mark“, über 20 Zeichen „Müller-Lüdenscheidt, L.“); die Anzeigetafel zeigt das Spiel mit diesen Namen (`matchboard_names.spec.ts`).
+- [x] **TC-MB-03 [👤]:** Mit eingeschalteter Funktion „Spielansetzung“ meldet der Spielinfo-Dialog die Ansetzung ans Matchboard (`entryType` `schedule`); die Anzeigetafel zeigt sie unter „Nächste Spiele“ nach Zeit sortiert (Datum nur bei einem anderen Tag); beim Aufruf an einen Tisch erscheint das Spiel als laufend und verschwindet aus „Nächste Spiele“; eine entfernte Ansetzung verschwindet ebenfalls.
 
 ## 39. Layout: Scrollbalken und Footer der Website-Variante (`tourney_render_direct_blank_page`; `layout_scroll.spec.ts`)
 - [x] **TC-LAYOUT-01 [🌐]:** Kurze Seite (Startseite): kein Element scrollt selbst, die Seite passt ins Fenster, Footer innerhalb des Fensters.

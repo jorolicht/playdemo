@@ -18,6 +18,14 @@ const TOURNEY_STATS_EVENTS = [
     'tourney' => 'Turnier',
 ];
 
+/**
+ * Weitere Tageszähler, die nicht zu den Aufrufen zählen (eigene Tabelle „Neu“ in der Statistik-Mail):
+ * local = im Browser neu angelegtes lokales Turnier bzw. lokaler Wettbewerb (ohne Demo).
+ */
+const TOURNEY_STATS_NEW_EVENTS = [
+    'local' => 'Lokale Turniere',
+];
+
 /** Maximale Anzahl Meldungen pro IP-Adresse und Minute. */
 const TOURNEY_STATS_RATE_LIMIT = 30;
 
@@ -81,7 +89,8 @@ function tourney_stats_hit(WP_REST_Request $request) {
     $event = (string) $request->get_param('e');
     $agent = isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '';
 
-    if (array_key_exists($event, TOURNEY_STATS_EVENTS) && !preg_match('/bot|crawl|spider|slurp/i', $agent)) {
+    $known = array_key_exists($event, TOURNEY_STATS_EVENTS) || array_key_exists($event, TOURNEY_STATS_NEW_EVENTS);
+    if ($known && !preg_match('/bot|crawl|spider|slurp/i', $agent)) {
         $ip_key = 'tourney_stats_ip_' . md5(tourney_client_ip());
         $count = (int) get_transient($ip_key);
         if ($count < TOURNEY_STATS_RATE_LIMIT) {

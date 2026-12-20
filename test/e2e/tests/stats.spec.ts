@@ -128,4 +128,68 @@ test.describe('Nutzungsstatistik', () => {
       execSync(`${WP} post delete ${id} --force`);
     }
   });
+  test('TC-STAT-06 [🌐]: Neues lokales Turnier meldet „local“, Demo nicht', async ({ browser }) => {
+    const before = hits('local');
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    const sent = trackBeacons(page);
+    await page.goto('/');
+    await page.locator('#MainView_BtnOption1').click();
+    await expect(page.locator('#tn-name')).toBeVisible({ timeout: 10000 });
+    const day = new Date(Date.now() + 5 * 86400000).toISOString().split('T')[0];
+    await page.locator('#tn-name').fill(`Lokal-Statistik ${Date.now() % 100000}`);
+    await page.locator('#tn-start').fill(day);
+    await page.locator('#tn-end').fill(day);
+    await page.locator('#TourneyNew_BtnSave').click();
+    await expect.poll(() => sent.local).toBe(1);
+    await expect.poll(() => hits('local')).toBeGreaterThanOrEqual(before + 1);
+    await ctx.close();
+
+    // Demo (lokal im Browser) zählt nicht als neues lokales Turnier
+    const ctx2 = await browser.newContext();
+    const page2 = await ctx2.newPage();
+    const sent2 = trackBeacons(page2);
+    await page2.goto('/');
+    await page2.locator('#MainView_BtnDemo').click();
+    await expect.poll(() => sent2.demo).toBe(1);
+    await page2.waitForTimeout(3000);
+    expect(sent2.local).toBeUndefined();
+    await ctx2.close();
+  });
+
+  test('TC-STAT-07 [👑]: Statistik-Mail zählt neue Benutzer, Cloud-Turniere (ohne Vereine, Demos) und lokale Turniere', async () => {
+    const run = (cmd: string) => execSync(`${WP} ${cmd}`).toString().trim();
+    const y = run(`eval 'echo (new DateTimeImmutable("yesterday", wp_timezone()))->format("Y-m-d");'`);
+    const counts = () => JSON.parse(run(`eval 'echo json_encode(tourney_stats_mail_new_counts("${y}", "${y}"));'`));
+    const before = counts();
+    const oldLocal = hits('local', `'${y}'`);
+    const stamp = Date.now() % 1000000;
+    const ids: string[] = [];
+    let user = '';
+    try {
+      const yUtc = run(`eval 'echo (new DateTimeImmutable("${y} 12:00:00", wp_timezone()))->setTimezone(new DateTimeZone("UTC"))->format("Y-m-d H:i:s");'`);
+      user = run(`user create statstest${stamp} statstest${stamp}@example.com --user_registered="${yUtc}" --porcelain`);
+      const club = run(`post create --post_type=tourney --post_status=private --post_title=StatClub${stamp} --post_date="${y} 12:00:00" --porcelain`);
+      ids.push(club);
+      ids.push(run(`post create --post_type=tourney --post_status=private --post_parent=${club} --post_title=StatTourney${stamp} --post_date="${y} 12:00:00" --porcelain`));
+      const demo = run(`post create --post_type=tourney --post_status=private --post_parent=${club} --post_title=StatDemo${stamp} --post_date="${y} 12:00:00" --porcelain`);
+      ids.push(demo);
+      run(`post meta add ${demo} _tourney_demo 1`);
+      run(`db query "REPLACE INTO wp_tourney_stats VALUES ('${y}', 'local', ${oldLocal + 5})"`);
+
+      const after = counts();
+      expect(after.users).toBe(before.users + 1);
+      expect(after.cloud).toBe(before.cloud + 1);   // nur das Turnier, nicht Verein und Demo
+      expect(after.local).toBe(before.local + 5);
+
+      const html = run(`eval '[$s, $h] = tourney_stats_mail_content(); echo $h;'`);
+      expect(html).toContain('<b>Neu</b>');
+      for (const head of ['Benutzer', 'Cloud-Turniere', 'Lokale Turniere']) expect(html).toContain(`>${head}</th>`);
+      expect(html).toMatch(new RegExp(`Gestern[^<]*</td><td[^>]*>${after.users}</td><td[^>]*>${after.cloud}</td><td[^>]*>${after.local}</td>`));
+    } finally {
+      for (const id of ids.reverse()) run(`post delete ${id} --force`);
+      if (user) run(`user delete ${user} --yes`);
+      run(`db query "${oldLocal ? `REPLACE INTO wp_tourney_stats VALUES ('${y}', 'local', ${oldLocal})` : `DELETE FROM wp_tourney_stats WHERE day = '${y}' AND event = 'local'`}"`);
+    }
+  });
 });

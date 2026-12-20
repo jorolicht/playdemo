@@ -1214,10 +1214,22 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
         case _ =>
     }
 
-  private def sendMatchboardUpdate(entryType: String, courtVal: String, m: MEntry, stage: Stage): Unit =
+  /**
+   * Meldet ein Spiel an das Matchboard (Play-Server, /matchboard/set): "start" (Aufruf an einen Tisch), "finish"
+   * (beendet bzw. zurückgesetzt) oder "schedule" (Spielansetzung für „Nächste Spiele“, text = "JJJJ-MM-TTTHH:MM",
+   * leer = entfernen; nur mit eingeschalteter Funktion Spielansetzung). Nur für Cloud-Turniere mit InfoAnzeige.
+   *
+   * @param entryType "start", "finish" oder "schedule"
+   * @param courtVal  Tisch (bei "schedule" leer)
+   * @param m         Spiel
+   * @param stage     Spielphase
+   * @param text      Ansetzung bei "schedule"
+   */
+  private def sendMatchboardUpdate(entryType: String, courtVal: String, m: MEntry, stage: Stage, text: Option[String] = None): Unit =
     val t = services.TourneyDB.tourney
     if (t == null || base.Global.isDemoMode || base.Global.isLocalMode || t.wpId == 999999 || t.wpId <= 0) return
     if (!base.Features.enabled(shared.model.Feature.Matchboard, t)) return   // InfoAnzeige abgeschaltet
+    if (entryType == "schedule" && !base.Features.enabled(shared.model.Feature.Schedule, t)) return
 
     val slugName = t.slug.split('/').lastOption.getOrElse(t.slug)
     val slugParam = s"${slugName.trim}-${t.wpId}"
@@ -1229,14 +1241,15 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
       val nameB = formatSnoName(m.stNoB, pants)
       
       val entry = shared.model.MatchboardEntry(
-        id = s"match_${stage.id.value}_${m.gameNo}",
+        id = s"${if entryType == "schedule" then "sched" else "match"}_${stage.id.value}_${m.gameNo}",
         entryType = entryType,
         court = Some(courtVal.trim),
         nameA = Some(nameA),
         nameB = Some(nameB),
         compName = Some(comp.name),
         stageId = Some(stage.id),
-        gameNo = Some(m.gameNo)
+        gameNo = Some(m.gameNo),
+        text = text
       )
       
       val request = shared.model.MatchboardSetRequest(
@@ -1441,7 +1454,7 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
   /**
    * Speichert geplante Ansetzung (siehe [[MEntry.scheduled]]) und Bemerkung (bereinigt, siehe [[MEntry.cleanRemark]])
    * eines Spiels und zeigt die Eingabe neu an (Markierung „!“ bei Spielen mit Bemerkung). Gespeichert wird nur bei
-   * einer Änderung.
+   * einer Änderung; eine geänderte Ansetzung wird an das Matchboard gemeldet („Nächste Spiele“).
    *
    * @param stage     Spielphase
    * @param gameNo    Spielnummer
@@ -1453,11 +1466,14 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
       val remark = MEntry.cleanRemark(text)
       val sched  = MEntry.cleanScheduled(scheduled)
       if (remark != m.remark || sched != m.scheduled) {
+        val schedChanged = sched != m.scheduled
         m.remark = remark
         m.scheduled = sched
         services.TourneyDB.tourney.updateStage(stage) match
           case Right(updatedStage) =>
             Global.currentSelection = Global.currentSelection.copy(stage = Some(updatedStage))
+            // „Nächste Spiele“ auf dem Matchboard: nur offene Spiele
+            if (schedChanged) sendMatchboardUpdate("schedule", "", m, stage, Some(if m.finished then "" else sched))
             render()
           case Left(err) =>
             error(s"StageInput: Failed to save match info: ${err.msgCode}")

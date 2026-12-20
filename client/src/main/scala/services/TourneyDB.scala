@@ -105,6 +105,8 @@ object TourneyDB extends ComWrapper with Debouncer:
    */
   def apiCreate(t: Tourney, overwrite: Boolean = false, demo: Boolean = false): Future[Either[AppError, String]] =
     if (base.Global.isDemoMode || base.Global.isLocalMode) then
+      // neues lokales Turnier (ohne Demo) für die Statistik melden, nur auf der Website
+      if (!demo && !base.Global.isDemoMode && Global.fws) Stats.track("local")
       t.wpId = 999999
       base.Global.isLocalMode = true
       val req = TourneySyncRequest(1, t)

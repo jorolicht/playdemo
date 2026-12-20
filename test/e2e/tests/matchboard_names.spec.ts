@@ -93,4 +93,76 @@ test.describe('UseCase 38: Matchboard – Spielernamen', () => {
     await expect(board.locator('body')).toContainText('Brandenburg, Mark');
     await board.context().close();
   });
+  test('TC-MB-03 [👤]: Spielansetzungen erscheinen unter „Nächste Spiele“, verschwinden beim Aufruf an einen Tisch', async () => {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const ymd = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    const today = ymd(new Date());
+    const tomorrow = new Date(Date.now() + 86400000);
+
+    // Funktion Spielansetzung einschalten (InfoAnzeige ist standardmäßig an)
+    await page.goto(`/${slug}/`);
+    await page.waitForFunction(() => typeof (window as any).appLoadPage === 'function');
+    await expect(page.getByText('Turnier-Informationen')).toBeVisible({ timeout: 15000 });
+    await page.evaluate(() => (window as any).appLoadPage('TourneyAdmin', 'DATEFORMAT'));
+    const cb = page.locator('#feature-schedule-cb');
+    await expect(cb).not.toBeChecked({ timeout: 10000 });
+    const saved = page.waitForResponse(r => r.url().includes('/tourney/v1/save-aci'));
+    await cb.check();
+    expect((await saved).status()).toBe(200);
+
+    // Eingabe öffnen
+    await page.goto(`/${slug}/`);
+    await page.waitForFunction(() => typeof (window as any).appLoadPage === 'function');
+    await expect(async () => {
+      await page.evaluate(() => (window as any).appLoadPage('TourneyInfo', ''));
+      await page.locator('tr', { hasText: 'D-Klasse Damen Einzel' }).locator('.comp-link').click({ timeout: 2000 });
+    }).toPass({ timeout: 15000 });
+    await page.locator('.stage-link', { hasText: 'Vorrunde' }).click();
+    await page.evaluate(() => (window as any).appLoadPage('StageInput', ''));
+    await expect(page.locator('#nameA-4')).toBeVisible({ timeout: 10000 });
+
+    /** Ansetzung im Spielinfo-Dialog speichern und die Meldung ans Matchboard abwarten. */
+    async function schedule(gameNo: number, value: string) {
+      const sent = page.waitForRequest(r => r.url().includes('/matchboard/set') && (r.postData() || '').includes('"schedule"'));
+      await page.locator(`button[id$="InfoMatchBtn-${gameNo}"]`).click();
+      const dlg = page.locator('.modal.show');
+      await dlg.locator('[data-testid="msgbox-scheduled"]').fill(value);
+      await dlg.getByRole('button', { name: 'Speichern' }).click();
+      await expect(dlg).toBeHidden();
+      return (await sent).postDataJSON();
+    }
+    const body = await schedule(5, `${ymd(tomorrow)}T09:15`);
+    expect(body.entry.entryType).toBe('schedule');
+    expect(body.entry.text).toBe(`${ymd(tomorrow)}T09:15`);
+    await schedule(4, `${today}T23:45`);
+
+    // Anzeigetafel: nach Zeit sortiert, Datum nur bei einem anderen Tag
+    await page.evaluate(() => (window as any).appLoadPage('TourneyInfo', ''));
+    const href = await page.locator('a[href*="/matchboard/view/"]').first().getAttribute('href', { timeout: 15000 });
+    const board = await (await page.context().browser()!.newContext({ ignoreHTTPSErrors: true })).newPage();
+    await board.goto(new URL(href!, page.url()).toString());
+    await expect(board.locator('#sched-section')).toBeVisible({ timeout: 15000 });
+    await expect(board.locator('.sched-title')).toHaveText('Nächste Spiele');
+    const cards = board.locator('[data-testid="sched-card"]');
+    await expect(cards).toHaveCount(2);
+    await expect(cards.nth(0).locator('.sched-time')).toHaveText('23:45');
+    await expect(cards.nth(0)).toContainText('Kaemmerling, T.');
+    await expect(cards.nth(1).locator('.sched-time')).toHaveText(`${pad(tomorrow.getDate())}.${pad(tomorrow.getMonth() + 1)}.09:15`);
+    await expect(cards.nth(1)).toContainText('D-Klasse Damen Einzel');
+
+    // Aufruf an Tisch 7: Spiel 4 läuft, Ansetzung verschwindet
+    await page.locator('tr', { hasText: 'D-Klasse Damen Einzel' }).locator('.comp-link').click();
+    await page.locator('.stage-link', { hasText: 'Vorrunde' }).click();
+    await page.evaluate(() => (window as any).appLoadPage('StageInput', ''));
+    await expect(page.locator('#table_4')).toBeVisible({ timeout: 10000 });
+    await page.locator('#table_4').fill('7');
+    await page.locator('#table_4').press('Tab');
+    await expect(cards).toHaveCount(1, { timeout: 10000 });
+    await expect(board.locator('.match-card', { hasText: 'Kaemmerling, T.' })).toContainText('7');
+
+    // Ansetzung entfernen: Abschnitt verschwindet
+    await schedule(5, '');
+    await expect(board.locator('#sched-section')).toBeHidden({ timeout: 10000 });
+    await board.context().close();
+  });
 });

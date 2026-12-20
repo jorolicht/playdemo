@@ -77,16 +77,17 @@ class MatchboardController @Inject()(
                   logger.info(s"Deleted existing entry with same court '$courtNum'")
                 }
               }
-              // falls in MatchboardDB bereits Eintrag mit gleicher stageId und gameNo, dann den Eintrag löschen
+              // Einträge mit gleicher stageId und gameNo löschen; die Ansetzung („Nächste Spiele“) nur beim Aufruf an
+              // einen Tisch, nicht beim Leeren der Tischnummer
+              val hasCourt = entry.court.exists(_.trim.nonEmpty)
               for {
                 sId <- entry.stageId
                 gNo <- entry.gameNo
               } {
-                val idx = data.matchboardDB.indexWhere(e => e.stageId.contains(sId) && e.gameNo.contains(gNo))
-                if (idx >= 0) {
-                  data.matchboardDB.remove(idx)
-                  logger.info(s"Deleted existing entry with same stageId '$sId' and gameNo '$gNo'")
-                }
+                val before = data.matchboardDB.size
+                data.matchboardDB.filterInPlace(e => !(e.stageId.contains(sId) && e.gameNo.contains(gNo) &&
+                                                       (e.entryType != "schedule" || hasCourt)))
+                if (data.matchboardDB.size < before) logger.info(s"Deleted existing entries with stageId '$sId' and gameNo '$gNo'")
               }
               // neuen Eintrag in MatchboardDB mit den Werten aus MatchboardEntry erstellen (falls court nicht leer)
               if (entry.court.exists(_.trim.nonEmpty)) {
@@ -96,17 +97,29 @@ class MatchboardController @Inject()(
               changed = true
 
             case "finish" | "ended" =>
-              // nur falls Eintrag mit gleicher stageId und gameNo existiert, diesen Eintrag in der MatchboardDB löschen
+              // Einträge mit gleicher stageId und gameNo löschen (laufendes Spiel und Ansetzung)
               for {
                 sId <- entry.stageId
                 gNo <- entry.gameNo
               } {
-                val idx = data.matchboardDB.indexWhere(e => e.stageId.contains(sId) && e.gameNo.contains(gNo))
-                if (idx >= 0) {
-                  data.matchboardDB.remove(idx)
-                  logger.info(s"Deleted finished/reset entry with stageId '$sId' and gameNo '$gNo'")
+                val before = data.matchboardDB.size
+                data.matchboardDB.filterInPlace(e => !(e.stageId.contains(sId) && e.gameNo.contains(gNo)))
+                if (data.matchboardDB.size < before) {
+                  logger.info(s"Deleted finished/reset entries with stageId '$sId' and gameNo '$gNo'")
                   changed = true
                 }
+              }
+
+            case "schedule" =>
+              // Spielansetzung („Nächste Spiele“): bisherige Ansetzung des Spiels ersetzen, leerer Text entfernt sie
+              for {
+                sId <- entry.stageId
+                gNo <- entry.gameNo
+              } {
+                data.matchboardDB.filterInPlace(e => !(e.entryType == "schedule" && e.stageId.contains(sId) && e.gameNo.contains(gNo)))
+                if (entry.text.exists(_.trim.nonEmpty)) data.matchboardDB.append(entry)
+                logger.info(s"Schedule of stageId '$sId' gameNo '$gNo': ${entry.text.getOrElse("")}")
+                changed = true
               }
 
             case "info" =>
