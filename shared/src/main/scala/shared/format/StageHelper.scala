@@ -41,6 +41,44 @@ object StageHelper {
   def setLevel: Level = Sports.current.levelBelowMatch(1).get
 
   /**
+   * Direkte Ergebniseingabe: Liegt unter dem Spiel direkt die atomare Stufe (Darts: Legs), wird nur der Stand des
+   * Spiels erfasst (z. B. 3:1), Einzelergebnisse (`MEntry.result`) bleiben leer.
+   *
+   * @return true bei direkter Eingabe im aktuellen Wertungssystem ([[Sports.current]])
+   */
+  def directScore: Boolean = Sports.current.levelBelowMatch(1).forall(_.kind == Level.Atomic)
+
+  /**
+   * Liest den Stand eines Spiels bei direkter Eingabe. Erlaubt sind "a:b" sowie die Schnelleingabe mit dem Wert des
+   * Verlierers (bei 3 Gewinn-Legs: "1" = 3:1, "0" = 3:0, "-2" = 2:3).
+   *
+   * @param input  Eingabe
+   * @param noSets Gewinneinheiten des Spiels (`Stage.noWinSets`)
+   * @return gültiger, abgeschlossener Stand (A, B) oder None
+   */
+  def parseDirect(input: String, noSets: Int): Option[(Int, Int)] =
+    val t = Option(input).getOrElse("").trim
+    val score = t.split(':') match
+      case Array(a, b) => for x <- a.trim.toIntOption; y <- b.trim.toIntOption yield (x, y)
+      case Array(s)    => Level("direct", Level.Race, target = noSets, winBy = 1).parseShort(s)
+      case _           => None
+    score.filter(validSets(_, noSets))
+
+  /**
+   * Liest einen noch nicht entschiedenen Zwischenstand bei direkter Eingabe ("a:b", leer = 0:0), z. B. bei Aufgabe.
+   *
+   * @param input  Eingabe
+   * @param noSets Gewinneinheiten des Spiels
+   * @return Stand (A, B) mit beiden Werten unter `noSets` oder None
+   */
+  def parsePartial(input: String, noSets: Int): Option[(Int, Int)] =
+    Option(input).getOrElse("").trim.split(':') match
+      case Array("")   => Some((0, 0))
+      case Array(a, b) =>
+        for x <- a.trim.toIntOption; y <- b.trim.toIntOption if x >= 0 && y >= 0 && x < noSets && y < noSets yield (x, y)
+      case _           => None
+
+  /**
    * Inverts a ball score representation (e.g. swaps positive/negative sign).
    *
    * @param x the string representation of a ball score

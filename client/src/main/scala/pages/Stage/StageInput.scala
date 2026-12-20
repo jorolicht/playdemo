@@ -517,7 +517,10 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
         var bWins = 0
         val parsedBalls = ArrayBuffer[String]()
         
-        inputs.foreach { inp =>
+        if (StageHelper.directScore) {
+          // direkte Eingabe (Darts): nur der Stand, keine Einzelergebnisse
+          directInput(gameNo, winSets).foreach { case (a, b) => aWins = a; bWins = b }
+        } else inputs.foreach { inp =>
           parseSetInput(inp).foreach { case (aPoints, bPoints) =>
             if (aPoints > bPoints) aWins += 1 else bWins += 1
             parsedBalls += inp
@@ -689,6 +692,11 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
    * @return Ein Tupel bestehend aus Satzverhältnis ((aWins, bWins)) und dem formatierten Ergebnisstring mit '·'.
    */
   def generateRandomMatchResult(winSets: Int): ((Int, Int), String) =
+    if (StageHelper.directScore) {
+      // direkte Eingabe (Darts): nur der Stand
+      val loser = scala.util.Random.nextInt(math.max(1, winSets))
+      return (if (scala.util.Random.nextBoolean()) (winSets, loser) else (loser, winSets), "")
+    }
     val setInputs = scala.collection.mutable.ArrayBuffer[String]()
     var aWins = 0
     var bWins = 0
@@ -812,6 +820,39 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
    * Activates the save button and shows sets score when valid and complete.
    */
   private def checkMatchValidity(gameNo: Int, winSets: Int): Boolean =
+    if (StageHelper.directScore) checkDirectValidity(gameNo, winSets) else checkSetsValidity(gameNo, winSets)
+
+  /**
+   * Prüft die direkte Eingabe des Stands (Darts, siehe [[StageHelper.directScore]]) und gibt den Speichern-Knopf frei,
+   * wenn der Stand gültig ist und sich vom gespeicherten unterscheidet.
+   *
+   * @param gameNo  Spielnummer
+   * @param winSets Gewinneinheiten
+   * @return true bei gültigem Stand
+   */
+  private def checkDirectValidity(gameNo: Int, winSets: Int): Boolean =
+    val score   = directInput(gameNo, winSets)
+    val saveBtn = dom.document.getElementById(s"${SaveMatchBtn.id}-$gameNo").asInstanceOf[dom.html.Button]
+    val changed = Global.currentSelection.stage.flatMap(_.matches.find(_.gameNo == gameNo)).forall(m => score.exists(_ != m.sets))
+    if (saveBtn != null) saveBtn.disabled = !(score.isDefined && changed)
+    score.isDefined
+
+  /**
+   * Liest den Stand aus dem Eingabefeld bei direkter Eingabe.
+   *
+   * @param gameNo  Spielnummer
+   * @param winSets Gewinneinheiten
+   * @return gültiger Stand oder None
+   */
+  private def directInput(gameNo: Int, winSets: Int): Option[(Int, Int)] =
+    Option(dom.document.getElementById(s"input_${gameNo}_1"))
+      .flatMap(el => StageHelper.parseDirect(el.asInstanceOf[dom.html.Input].value, winSets))
+
+  /**
+   * Performs validation on the set inputs of a specific match.
+   * Activates the save button and shows sets score when valid and complete.
+   */
+  private def checkSetsValidity(gameNo: Int, winSets: Int): Boolean =
     val inputs = (1 to (winSets * 2) - 1).map { setNo =>
       val el = dom.document.getElementById(s"input_${gameNo}_$setNo").asInstanceOf[dom.html.Input]
       if (el != null) el.value.trim else ""
@@ -1383,25 +1424,41 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
     do
       val pants   = comp.pants1Stage.toSeq
       val winSets = stage.noWinSets
+      val direct  = StageHelper.directScore
       var balls: Seq[String] = Nil
+      var directSets: Option[(Int, Int)] = None
       def played: Seq[(Int, Int)] =
         (1 to (winSets * 2) - 1).flatMap { setNo =>
           Option(dom.document.getElementById(s"input_${gameNo}_$setNo")).map(_.asInstanceOf[dom.html.Input].value.trim)
         }.filter(_.nonEmpty).flatMap(parseSetInput).filter(StageHelper.validBalls)
       def check(c: dialogs.DlgWalkover.Choice): Option[String] =
         Walkover.parse(c.wo) match
-          case None => balls = Nil; None
+          case None => balls = Nil; directSets = None; None
           case Some((kind, loserA)) if kind == Walkover.Retired && m.finished =>
             val winnerOk = m.getWinner() == (if loserA then m.stNoB else m.stNoA)
-            if winnerOk then { balls = Nil; None } else Some(gM("wo.winner"))
+            if winnerOk then { balls = Nil; directSets = None; None } else Some(gM("wo.winner"))
+          case Some((kind, loserA)) if kind == Walkover.Retired && direct =>
+            // direkte Eingabe: Zwischenstand aus dem Eingabefeld, z. B. "1:2"
+            val cur = Option(dom.document.getElementById(s"input_${gameNo}_1")).map(_.asInstanceOf[dom.html.Input].value).getOrElse("")
+            StageHelper.parsePartial(cur, winSets).toRight("wo.points").flatMap(Walkover.retireDirect(_, loserA, winSets)) match
+              case Right(sc)  => directSets = Some(sc); None
+              case Left(code) => Some(gM(code))
+          case Some((_, loserA)) if direct =>
+            directSets = Some(Walkover.walkoverResult(loserA, winSets)._1); None
           case Some((kind, loserA)) if kind == Walkover.Retired =>
             Walkover.retireBalls(played, loserA, c.points, winSets) match
               case Right(b)   => balls = b; None
               case Left(code) => Some(gM(code))
           case Some((_, loserA)) =>
             balls = Walkover.walkoverBalls(loserA, winSets); None
-      dialogs.DlgWalkover.show(fullSnoName(m.stNoA, pants), fullSnoName(m.stNoB, pants), m.wo, !m.finished, check).foreach {
+      dialogs.DlgWalkover.show(fullSnoName(m.stNoA, pants), fullSnoName(m.stNoB, pants), m.wo, !m.finished && !direct, check).foreach {
         case Some(choice) =>
+          directSets.foreach { sets =>
+            val playfieldVal = Option(dom.document.getElementById(s"table_$gameNo")).map(_.asInstanceOf[dom.html.Input].value.trim).getOrElse(m.playfield)
+            stage.inputMatch(gameNo, sets, "", m.info, playfieldVal) match
+              case Left(err) => error(s"StageInput: walkover inputMatch failed: ${err.msgCode}")
+              case Right(_)  => ()
+          }
           if (balls.nonEmpty) {
             val sets = balls.flatMap(parseSetInput).foldLeft((0, 0)) { case ((a, b), (x, y)) => if x > y then (a + 1, b) else (a, b + 1) }
             val playfieldVal = Option(dom.document.getElementById(s"table_$gameNo")).map(_.asInstanceOf[dom.html.Input].value.trim).getOrElse(m.playfield)
@@ -1493,8 +1550,10 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
         val winSets = stage.noWinSets
         val maxSets = winSets * 2 - 1
         
-        // 1. Fill the HTML input elements with the short format values
-        for (setIdx <- 1 to maxSets) {
+        // 1. Fill the HTML input elements with the short format values (direkte Eingabe: Stand "a:b")
+        if (StageHelper.directScore) {
+          Option(dom.document.getElementById(s"input_${gameNo}_1")).foreach(_.asInstanceOf[dom.html.Input].value = sets.headOption.getOrElse(""))
+        } else for (setIdx <- 1 to maxSets) {
           val el = dom.document.getElementById(s"input_${gameNo}_$setIdx").asInstanceOf[dom.html.Input]
           if (el != null) {
             if (setIdx <= sets.length) {

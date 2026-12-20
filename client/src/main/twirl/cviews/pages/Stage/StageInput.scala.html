@@ -11,6 +11,7 @@
 @disabledNoAccess = @{ if(!base.Global.hasTourneyAccess(services.TourneyDB.tourney) || isFin || stage.status != StageStatus.EIN) "disabled" else "" }
 @disabledTrashNoAccess = @{ if(!base.Global.hasTourneyAccess(services.TourneyDB.tourney) || isFin || (stage.status != StageStatus.EIN && stage.status != StageStatus.FIN)) "disabled" else "" }
 @teamCfg = @{ compOpt.flatMap(c => TeamEncounter.configFor(c, stage.encSystem)) }
+@direct = @{ StageHelper.directScore }
 
 @anyTable(roundNo: Int, title: String, roundMatches: Seq[(MEntry, String, String)]) = {
     @if(teamCfg.isDefined) {
@@ -44,9 +45,11 @@
                         <th class="text-start" style="width: 250px;">@gM("tpl.common.playerB")</th>
                         <th style="width: 60px;" class="text-center">Nr.</th>
                         <th style="width: 80px;" class="text-center">@gM("StageInput.table")</th>
-                        @* Input fields headers *@
-                        @for(i <- 1 to (stage.noWinSets * 2 - 1)) {
-                            <th style="width: 50px;" class="text-center">@base.SportText.level("set").one @i</th>
+                        @* Input fields headers (direkte Eingabe, z. B. Darts: nur der Stand) *@
+                        @if(!direct) {
+                            @for(i <- 1 to (stage.noWinSets * 2 - 1)) {
+                                <th style="width: 50px;" class="text-center">@base.SportText.level("set").one @i</th>
+                            }
                         }
                         <th style="width: 80px;" class="text-center">@base.SportText.level("set").plural</th>
                         <th style="width: 120px;" class="text-center d-print-none">@gM("tpl.common.actions")</th>
@@ -113,7 +116,21 @@
                                            @disabledRow />
                                 </td>
                                 @* Render input fields *@
-                                @for(setIdx <- 1 to (stage.noWinSets * 2 - 1)) {
+                                @if(direct) {
+                                    <td class="text-center">
+                                        <input type="text"
+                                               id="input_@{m.gameNo}_1"
+                                               class="form-control form-control-sm text-center font-ballInput match-set-input"
+                                               style="width: 4rem; display: inline-block;"
+                                               maxlength="5"
+                                               value="@{if (m.finished) s"${m.sets._1}:${m.sets._2}" else ""}"
+                                               data-game="@m.gameNo"
+                                               data-set="1"
+                                               data-testid="direct-input"
+                                               @disabledRow />
+                                    </td>
+                                }
+                                @for(setIdx <- 1 to (if (direct) 0 else stage.noWinSets * 2 - 1)) {
                                     <td class="text-center">
                                         @defining(if (setIdx <= setInputs.length) setInputs(setIdx - 1) else "") { defaultVal =>
                                             <input type="text" 
@@ -128,12 +145,14 @@
                                         }
                                     </td>
                                 }
-                                @* Sets display *@
+                                @* Sets display (bei direkter Eingabe steht der Stand im Eingabefeld) *@
+                                @if(!direct) {
                                 <td class="text-center fw-bold">
                                     <span id="sets_@m.gameNo" class="badge bg-light text-dark border">
                                         @{if (m.finished) s"${m.sets._1}:${m.sets._2}" else ""}
                                     </span>
                                 </td>
+                                }
                                 @* Action buttons *@
                                 <td class="text-center d-print-none">
                                     <div class="btn-group btn-group-sm">
