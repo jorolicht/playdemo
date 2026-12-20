@@ -12,6 +12,7 @@ enum CompCategory:
   case TT  // Table Tennis
   case PB  // Pickleball
   case BD  // Badminton
+  case SQ  // Squash
 
   def msgCode: String = s"CompCategory.${this.toString}"
 
