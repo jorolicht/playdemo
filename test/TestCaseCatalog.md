@@ -729,3 +729,4 @@ Legs liegen direkt unter dem Spiel: Die Ergebniseingabe erfasst nur den Stand (z
 - [x] **TC-DT-04 [👤]:** Abschnitt mit „3 Gewinn-Legs (Best of 5)“ vorausgewählt; wählbar 2 bis 6 Gewinn-Legs (Best of 3 bis 11).
 - [x] **TC-DT-05 [👤]:** Aufgabe von B beim eingetragenen Stand 1:2 ergibt 3:2 für A (ohne Punktefeld im Dialog); die weiteren offenen Spiele des Aufgebenden werden kampflos 3:0 bzw. 0:3 gewertet.
 - [x] **TC-DT-06 [👤]:** Demo starten: der Dialog bietet Darts; das Darts-Demo „1. Darts Open“ zeigt Herreneinzel, Dameneinzel und Doppel, nirgends „TTR“; die Vorrunde Herreneinzel hat Ergebnisse in Legs (3:x bzw. x:3), kein „Tisch“.
+- [x] **TC-DT-07 [👤]:** Cloud-Turnier (Darts-Demo, Dameneinzel): Der Schiri-Zettel verlinkt das Formular mit `winSets=1` und `setLabel=Legs`; das Formular hat genau eine Zeile „Legs“ (Hinweis „Bitte beide Werte für Legs eintragen.“ bei nur einem Wert); 3:1 absenden → Info-Knopf blinkt, „Ergebnis übernehmen“ trägt 3:1 ein, Speichern.

@@ -1,4 +1,7 @@
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, Browser, BrowserContext, Page } from '@playwright/test';
+import fs from 'fs';
+import path from 'path';
+import { ADMIN_STATE, ADMIN_USER, ADMIN_PASS } from '../helpers/adminAuth';
 import { MainViewPage } from '../pages/MainViewPage';
 import { TourneyNewPage } from '../pages/TourneyNewPage';
 import { TourneyInfoPage } from '../pages/TourneyInfoPage';
@@ -181,5 +184,104 @@ test.describe('UseCase 61: Darts als Sportart', () => {
     const no = (await app.locator('tr[id^="row-"]').first().getAttribute('id'))!.substring(4);
     await expect(page.locator(`#input_${no}_1`)).toHaveValue(/^(3:[0-2]|[0-2]:3)$/, { timeout: 5000 });
     await expect(app).not.toContainText('Tisch');
+  });
+});
+
+test.describe('Darts im Cloud-Turnier: Schiri-Formular', () => {
+  test.skip(!ADMIN_USER || !ADMIN_PASS, 'WP_ADMIN_USER/WP_ADMIN_PASSWORD nicht gesetzt');
+  test.skip(({ browserName }) => browserName !== 'chromium', 'nur Chromium (Cloud-Turnier)');
+
+  let admin: BrowserContext;
+  let page: Page;
+  let postId = 0;
+  let slug = '';
+
+  /** REST-Aufruf im Seitenkontext (mit Nonce und Cookies). */
+  async function api(method: string, route: string, body?: any): Promise<any> {
+    return await page.evaluate(async ([method, route, body]: any) => {
+      const el = document.getElementById('Main_ParamId')!;
+      const home = (el.dataset.homeurl || '').replace(/\/$/, '');
+      const r = await fetch(`${home}/wp-json/tourney/v1/${route}`, {
+        method, credentials: 'include',
+        headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': el.dataset.nonce || '' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      return { status: r.status, json: await r.json().catch(() => null) };
+    }, [method, route, body]);
+  }
+
+  test.beforeAll(async ({ browser }: { browser: Browser }) => {
+    admin = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'de-DE', storageState: ADMIN_STATE });
+    page = await admin.newPage();
+    await page.goto('/');
+    const demo = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../wp-plugin/data/demo_tourney_dt.json'), 'utf8'));
+    const t = demo.tourney.tourney;
+    t.wpId = 0;
+    t.name = `Darts-Schiri-Test ${Date.now() % 100000}`;
+    const res = await api('POST', 'create', t);
+    expect(res.status, JSON.stringify(res.json)).toBe(200);
+    slug = res.json.slug;
+    postId = res.json.pageId;
+    expect((await api('POST', `clubs-sync?postId=${postId}`, { version: 0, clubs: t.clubs })).status).toBe(200);
+    expect((await api('POST', `players-sync?postId=${postId}`, { version: 0, players: t.players })).status).toBe(200);
+    expect((await api('POST', `competitions-sync?postId=${postId}`, { events: t.competitions.filter((c: any) => c) })).status).toBe(200);
+    expect((await api('POST', `stages-sync?postId=${postId}`, { events: t.stages.filter((s: any) => s) })).status).toBe(200);
+  });
+
+  test.afterAll(async () => {
+    if (postId && page) await api('DELETE', `delete?postId=${postId}`).catch(() => {});
+    await admin?.close();
+  });
+
+  test('TC-DT-07 [👤]: Schiri-Formular mit einer Zeile „Legs“, Ergebnis 3:1 wird in die Ergebniseingabe übernommen', async () => {
+    // Ergebniseingabe der Vorrunde Dameneinzel (ausgelost, ohne Ergebnisse)
+    await page.goto(`/${slug}/`);
+    await page.waitForFunction(() => typeof (window as any).appLoadPage === 'function');
+    await expect(async () => {
+      await page.evaluate(() => (window as any).appLoadPage('TourneyInfo', ''));
+      await page.locator('tr', { hasText: 'Dameneinzel' }).locator('.comp-link').click({ timeout: 2000 });
+    }).toPass({ timeout: 15000 });
+    await page.locator('.stage-link', { hasText: 'Vorrunde' }).first().click();
+    await page.evaluate(() => (window as any).appLoadPage('StageInput', ''));
+    const app = page.locator('#Main_AppWrapper');
+    await expect(app.locator('tr[id^="row-"]').first()).toBeVisible({ timeout: 10000 });
+    const no = (await app.locator('tr[id^="row-"]').first().getAttribute('id'))!.substring(4);
+    await expect(page.locator(`#input_${no}_1`)).toHaveValue('');
+
+    // Schiri-Zettel: Link zum Formular mit winSets=1 und Bezeichnung „Legs“
+    await page.locator(`button[id$="SchiriBtn-${no}"]`).first().click();
+    const link = page.locator('.referee-qr-link').first();
+    await expect(link).toHaveAttribute('href', /\/srv\/referee\?/, { timeout: 10000 });
+    const href = (await link.getAttribute('href'))!;
+    const params = new URL(href).searchParams;
+    expect(params.get('winSets')).toBe('1');
+    expect(params.get('setLabel')).toBe('Legs');
+
+    // Formular: genau eine Zeile „Legs“ ohne Nummer, 3:1 absenden
+    const form = await admin.newPage();
+    await form.goto(href);
+    await expect(form.locator('.set-row')).toHaveCount(1);
+    await expect(form.locator('.set-label')).toHaveText('Legs');
+    await form.locator('#set_1_a').fill('3');
+    await form.locator('#submit-btn').click();
+    await expect(form.locator('body')).toContainText('Bitte beide Werte für Legs eintragen.');
+    await form.locator('#set_1_b').fill('1');
+    await form.locator('#submit-btn').click();
+    await expect(form.locator('body')).toContainText("Vielen Dank für die Ergebniseingabe", { timeout: 10000 });
+    await form.close();
+
+    // Ergebniseingabe: Info-Knopf blinkt, „Ergebnis übernehmen“ trägt 3:1 ein, Speichern
+    await page.evaluate(() => (window as any).appLoadPage('StageInput', ''));
+    const infoBtn = page.locator(`button[id$="InfoMatchBtn-${no}"]`);
+    await expect(infoBtn).toHaveClass(/blink-btn-red/, { timeout: 15000 });
+    await infoBtn.click();
+    const dlg = page.locator('.modal.show');
+    await expect(dlg).toContainText('3:1');
+    await dlg.locator('#BoxButton_AcceptResult').click();
+    await expect(page.locator(`#input_${no}_1`)).toHaveValue('3:1');
+    const save = page.locator(`#row-${no} button.btn-success`).first();
+    await expect(save).toBeEnabled();
+    await save.click();
+    await expect(save).toBeDisabled();
   });
 });

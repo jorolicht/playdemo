@@ -289,7 +289,7 @@
 
                 if (valA !== '' || valB !== '') {
                     if (valA === '' || valB === '') {
-                        showAlert('Bitte beide Punktwerte für ' + setLabel + ' ' + i + ' eintragen.', 'danger');
+                        showAlert('Bitte beide Werte für ' + setLabel + (maxSets > 1 ? ' ' + i : '') + ' eintragen.', 'danger');
                         isValid = false;
                         break;
                     }
