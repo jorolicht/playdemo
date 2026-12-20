@@ -1,0 +1,32 @@
+# Darts: abweichende Texte. Schlüssel = <Schlüssel>.DT; gilt, wenn das geladene Turnier Darts ist
+# (Messages.getMsg), sonst der Text ohne Zusatz. Statt Sätzen Legs (direkte Eingabe des Stands); Spielort "Board"; keine Spielstärke.
+results.statSets.DT = Legs
+results.statHint.DT = Alle Einzel und Doppel aller Abschnitte (ohne Mannschaftswettbewerbe und Freilose). Längstes Spiel: die meisten Legs.
+results.exSetsWon.DT = Legs gewonnen
+results.exSetsLost.DT = Legs verloren
+wo.decided.DT = Nach dem eingetragenen Stand ist das Spiel bereits entschieden.
+wo.points.DT = Bitte den Stand der Legs bei der Aufgabe eintragen, z. B. 1:2.
+wo.flagRetiredTitle.DT = Aufgabe von Spieler {0}
+wo.flagNoShowTitle.DT = Spieler {0} nicht angetreten bzw. ausgeschieden (kampflos)
+DlgWalkover.hint.DT = Bei Aufgabe während des Spiels behält der Aufgebende seine Legs (Stand aus der Ergebniseingabe), der Gegner erhält die Gewinn-Legs. Ist ein Spieler nicht angetreten, gewinnt der Gegner zu 0. Danach scheidet der Spieler aus; seine offenen Spiele werden kampflos für den Gegner gewertet.
+StageAdmin.sets_label.DT = Gewinn-Legs
+StageInput.result_label.DT = Ergebnis (Legs)
+myTourney.called.DT = Aufgerufen – Board {0}
+poster.lead.DT = Ihre Spiele, Boards, Ergebnisse und Durchsagen auf dem Handy
+poster.step3.DT = Nächste Spiele, Board und Ergebnisse sehen – Durchsagen auf Wunsch als Benachrichtigung
+dlg.comp.locked.DT = Kategorie und Wettbewerbstyp können nachträglich nicht geändert werden. Änderbar sind Name, Beginn und die Online-Anmeldung.
+DlgCsvInfo.cols_hint.DT = Groß-/Kleinschreibung der Spaltennamen ist egal, die Reihenfolge beliebig. Werden die Spaltennamen nicht erkannt, gilt die Reihenfolge Vorname, Nachname, Verein. Jahrgang, E-Mail und WhatsApp werden nur über den Spaltennamen erkannt. Ungültige Werte (Jahrgang keine Jahreszahl, E-Mail ohne @) bleiben leer. Weitere Spalten werden ignoriert.
+DlgCsvInfo.proc_2.DT = Gibt es im Turnier schon einen Spieler mit gleichem Vor- und Nachnamen, wird er nicht neu angelegt; angegebene Werte für Jahrgang, E-Mail und WhatsApp werden übernommen.
+StageInput.table.DT = Board
+tpl.matchboard.courtPlh.DT = z. B. Board 1
+hallPlan.desc.DT = Zeigt den Spielern auf der Turnierseite, wo welches Board hängt. Bild der Halle hochladen (Foto oder Skizze) oder ein Raster erzeugen und die Boards setzen.
+hallPlan.imageNone.DT = Kein Bild – die Boards liegen auf einer leeren Fläche.
+hallPlan.imageDesc.DT = PNG, JPG oder WebP, höchstens 5 MB; wird auf 1600 px verkleinert, Ortsangaben und andere Metadaten von Handyfotos werden entfernt. Die Boards bleiben beim Entfernen des Bilds erhalten.
+hallPlan.gridCreate.DT = Boards im Raster
+hallPlan.gridDesc.DT = Erzeugt die Boards zeilenweise von links oben (1, 2, 3 …); danach lassen sich Nummern und Positionen ändern.
+hallPlan.gridConfirm.DT = Die vorhandenen Boards werden durch das Raster ersetzt. Fortfahren?
+hallPlan.editHint.DT = Tippen: Board setzen · Marke ziehen: verschieben · Marke antippen: Nummer ändern oder löschen
+hallPlan.editPrompt.DT = Nummer von Board {0} (leer = Board löschen):
+hallPlan.count.DT = {0} Boards
+hallPlan.clear.DT = Alle Boards löschen
+hallPlan.clearConfirm.DT = Alle Boards löschen?

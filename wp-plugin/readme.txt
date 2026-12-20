@@ -9,7 +9,7 @@ Stable tag: 1.5.54
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Table tennis, badminton, pickleball and squash tournaments in WordPress: registration, draws, groups, knockout, Swiss system, live results.
+Table tennis, badminton, pickleball, squash and darts tournaments in WordPress: registration, draws, groups, knockout, Swiss system, live results.
 
 == Description ==
 
@@ -20,7 +20,7 @@ The application runs in the browser as a single-page application and stores all 
 = Features =
 
 * Tournaments with several competitions (singles and doubles), players and clubs.
-* Sports: table tennis (TTR, sets to 11), pickleball (DUPR ratings, games to 11, best of 3, courts), badminton (games to 21, best of 3, courts, no rating) and squash (games to 11, best of 5 or 3, courts, no rating); the sport is chosen per tournament.
+* Sports: table tennis (TTR, sets to 11), pickleball (DUPR ratings, games to 11, best of 3, courts), badminton (games to 21, best of 3, courts, no rating), squash (games to 11, best of 5 or 3, courts, no rating) and darts (leg score only, best of 3 to 11 legs, boards, no rating); the sport is chosen per tournament.
 * Tournament formats: groups, knockout (single elimination), Swiss system and round robin, also combined in several stages.
 * Draw and seeding based on rankings or rating values.
 * Result entry with automatic standings and brackets.
@@ -78,7 +78,7 @@ In your WordPress database: tournaments as posts of the custom post type `tourne
 
 = Which sports are supported? =
 
-Table tennis, pickleball, badminton and squash are built in, with their scoring rules and rating values (TTR for table tennis, DUPR for pickleball). The sport is chosen per tournament. Groups, knockout, Swiss system and round robin also work for other sports with matches between two players or teams.
+Table tennis, pickleball, badminton, squash and darts are built in, with their scoring rules and rating values (TTR for table tennis, DUPR for pickleball). The sport is chosen per tournament. Groups, knockout, Swiss system and round robin also work for other sports with matches between two players or teams.
 
 = Which languages are available? =
 

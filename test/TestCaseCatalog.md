@@ -718,3 +718,14 @@ Turnier-Admins (nicht Administrator/Redakteur) sehen im Benutzermenü der Websit
 - [x] **TC-SQ-02 [👤]:** Squash-Turnier zeigt die Sportart; ein neuer Wettbewerb hat Kategorie `SQ` und Wertungssystem `sq_001`.
 - [x] **TC-SQ-03 [👤]:** Squash ohne Spielstärke (keine Grenzen, kein Feld beim Anmelden, nirgends „TTR“); Abschnitt mit „3 Gewinnsätze (Best of 5)“ vorausgewählt und „2 Gewinnsätze (Best of 3)“; Ergebniseingabe „Satz 1–5“, kein „Tisch“; Schnelleingabe „9“, „-7“, „10“, „5“ ergibt 11:9, 7:11, 12:10, 11:5 = 3:1 und bleibt nach dem Speichern erhalten.
 - [x] **TC-SQ-05 [👤]:** Demo starten: der Dialog bietet Squash; das Squash-Demo „1. Squash Open“ zeigt Herreneinzel, Dameneinzel und Doppel, nirgends „TTR“; die Vorrunde Herreneinzel hat Ergebnisse (3 Gewinnsätze, „Satz 5“), kein „Tisch“.
+
+## 61. UseCase: Darts als Sportart (`darts.spec.ts`, `DartsSuite`, `shared/sports/dt_001.json`, `StageHelper.directScore`)
+
+Legs liegen direkt unter dem Spiel: Die Ergebniseingabe erfasst nur den Stand (z. B. 3:1), keine Einzelergebnisse.
+
+- [x] **TC-DT-01 [👤]:** Beim Anlegen eines Turniers ist „Darts“ wählbar, Tischtennis bleibt vorausgewählt.
+- [x] **TC-DT-02 [👤]:** Darts-Turnier zeigt die Sportart; ein neuer Wettbewerb hat keine Grenzen der Spielstärke, Kategorie `DT` und Wertungssystem `dt_001`.
+- [x] **TC-DT-03 [👤]:** Ergebniseingabe mit einer Spalte „Legs“ (keine Spalten je Leg), kein „Tisch“, nirgends „TTR“; „2:1“ und „4:1“ sind bei 3 Gewinn-Legs ungültig, „-2“ (= 2:3) und „3:1“ gültig; „3:1“ bleibt nach dem Speichern erhalten.
+- [x] **TC-DT-04 [👤]:** Abschnitt mit „3 Gewinn-Legs (Best of 5)“ vorausgewählt; wählbar 2 bis 6 Gewinn-Legs (Best of 3 bis 11).
+- [x] **TC-DT-05 [👤]:** Aufgabe von B beim eingetragenen Stand 1:2 ergibt 3:2 für A (ohne Punktefeld im Dialog); die weiteren offenen Spiele des Aufgebenden werden kampflos 3:0 bzw. 0:3 gewertet.
+- [x] **TC-DT-06 [👤]:** Demo starten: der Dialog bietet Darts; das Darts-Demo „1. Darts Open“ zeigt Herreneinzel, Dameneinzel und Doppel, nirgends „TTR“; die Vorrunde Herreneinzel hat Ergebnisse in Legs (3:x bzw. x:3), kein „Tisch“.

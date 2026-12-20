@@ -249,7 +249,7 @@
             <div class="sets-container">
                 @for(i <- 1 to (if (winSets > 0) 2 * winSets - 1 else 7)) {
                     <div class="set-row">
-                        <span class="set-label">@setLabel @i</span>
+                        <span class="set-label">@setLabel@if(winSets != 1) { @i}</span>
                         <input type="number" min="0" id="set_@{i}_a" class="score-input" placeholder="A">
                         <span class="score-divider">:</span>
                         <input type="number" min="0" id="set_@{i}_b" class="score-input" placeholder="B">

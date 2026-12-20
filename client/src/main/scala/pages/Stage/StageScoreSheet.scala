@@ -371,6 +371,8 @@ object StageScoreSheet extends BasePage with JsWrapper:
         val ratingA = if !estimate then 0 else matchEntryOpt.flatMap(m => comp.pants1Stage.find(_.id == m.stNoA)).map(_.rating).getOrElse(0)
         val ratingB = if !estimate then 0 else matchEntryOpt.flatMap(m => comp.pants1Stage.find(_.id == m.stNoB)).map(_.rating).getOrElse(0)
 
+        // direkte Eingabe (Darts): eine Zeile für den Stand der Legs
+        val direct = StageHelper.directScore
         val refereeAddr = s"$playBase/referee?" +
           s"slug=${js.URIUtils.encodeURIComponent(slugParam)}&" +
           s"tourneyName=${js.URIUtils.encodeURIComponent(t.name)}&" +
@@ -378,12 +380,12 @@ object StageScoreSheet extends BasePage with JsWrapper:
           s"stage=${js.URIUtils.encodeURIComponent(stage.name)}&" +
           s"roundInfo=${js.URIUtils.encodeURIComponent(roundInfo)}&" +
           s"players=${js.URIUtils.encodeURIComponent(players)}&" +
-          s"winSets=${stage.noWinSets}&" +
+          s"winSets=${if direct then 1 else stage.noWinSets}&" +
           s"stageId=${stage.id.value}&" +
           s"gameNo=$gNo&" +
           s"ttrA=$ratingA&" +
           s"ttrB=$ratingB&" +
-          s"setLabel=${js.URIUtils.encodeURIComponent(shared.sport.Sports.current.levelBelowMatch(1).map(l => shared.sport.localized(l.name)("de").one).getOrElse("Satz"))}"
+          s"setLabel=${js.URIUtils.encodeURIComponent(shared.sport.Sports.current.levelBelowMatch(1).map(l => shared.sport.localized(l.name)("de")).map(n => if direct then n.plural else n.one).getOrElse("Satz"))}"
 
         val qrCodeParam = new QRCodeParam { val width = 80; val height = 80 }
         try {

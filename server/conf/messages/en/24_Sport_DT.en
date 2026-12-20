@@ -1,0 +1,32 @@
+# Darts: differing texts. Key = <key>.DT; used when the loaded tournament is Darts (Messages.getMsg),
+# otherwise the text without suffix. Legs instead of sets (direct score input); place "Board"; no rating.
+results.statSets.DT = Legs
+results.statHint.DT = All singles and doubles of all stages (without team competitions and byes). Longest match: most legs.
+results.exSetsWon.DT = Legs won
+results.exSetsLost.DT = Legs lost
+wo.decided.DT = According to the entered score the match is already decided.
+wo.points.DT = Please enter the leg score at retirement, e.g. 1:2.
+wo.flagRetiredTitle.DT = Player {0} retired
+wo.flagNoShowTitle.DT = Player {0} did not play or withdrew (walkover)
+DlgWalkover.hint.DT = If a player retires during a match, they keep their legs (score from the result input) and the opponent gets the legs to win. If a player does not play, the opponent wins to nil. The player then withdraws; their open matches are awarded to the opponent as walkovers.
+StageAdmin.sets_label.DT = Legs to win
+StageInput.result_label.DT = Result (legs)
+myTourney.called.DT = Called – board {0}
+poster.lead.DT = Your matches, boards, results and announcements on your phone
+poster.step3.DT = See your next matches, board and results – announcements as notifications if you like
+dlg.comp.locked.DT = Category and competition type cannot be changed afterwards. Name, start and online registration can be changed.
+DlgCsvInfo.cols_hint.DT = Column names are case-insensitive and may be in any order. If the column names are not recognized, the order first name, last name, club applies. Year of birth, email and WhatsApp are only recognized by their column name. Invalid values (year of birth not a year, email without @) are left empty. Additional columns are ignored.
+DlgCsvInfo.proc_2.DT = If the tournament already has a player with the same first and last name, no new player is created; given values for year of birth, email and WhatsApp are applied.
+StageInput.table.DT = Board
+tpl.matchboard.courtPlh.DT = e.g. board 1
+hallPlan.desc.DT = Shows players on the tournament page where each board is. Upload a picture of the hall (photo or sketch) or create a grid and place the boards.
+hallPlan.imageNone.DT = No picture – the boards are placed on a blank area.
+hallPlan.imageDesc.DT = PNG, JPG or WebP, max. 5 MB; resized to 1600 px, location data and other metadata of phone photos are removed. The boards are kept when the picture is removed.
+hallPlan.gridCreate.DT = Boards in grid
+hallPlan.gridDesc.DT = Creates the boards row by row from the top left (1, 2, 3 …); numbers and positions can be changed afterwards.
+hallPlan.gridConfirm.DT = The existing boards will be replaced by the grid. Continue?
+hallPlan.editHint.DT = Tap: place board · Drag marker: move · Tap marker: change number or delete
+hallPlan.editPrompt.DT = Number of board {0} (empty = delete board):
+hallPlan.count.DT = {0} boards
+hallPlan.clear.DT = Delete all boards
+hallPlan.clearConfirm.DT = Delete all boards?

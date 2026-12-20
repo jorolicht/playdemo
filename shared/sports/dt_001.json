@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "sport": {
+    "id": "DT",
+    "version": 1,
+    "name": {
+      "de": {
+        "one": "Darts"
+      },
+      "en": {
+        "one": "Darts"
+      }
+    }
+  },
+  "levels": [
+    {
+      "id": "leg",
+      "kind": "atomic",
+      "name": {
+        "de": {
+          "one": "Leg",
+          "other": "Legs",
+          "short": "L"
+        },
+        "en": {
+          "one": "Leg",
+          "other": "Legs",
+          "short": "L"
+        }
+      }
+    },
+    {
+      "id": "match",
+      "kind": "bestOf",
+      "unit": "leg",
+      "toWin": 3,
+      "name": {
+        "de": {
+          "one": "Spiel",
+          "other": "Spiele",
+          "short": "Sp"
+        },
+        "en": {
+          "one": "Match",
+          "other": "Matches",
+          "short": "M"
+        }
+      }
+    }
+  ],
+  "match": "match",
+  "variants": {
+    "bo3": {
+      "name": {
+        "de": {
+          "one": "2 Gewinn-Legs (Best of 3)"
+        },
+        "en": {
+          "one": "Best of 3 legs"
+        }
+      },
+      "override": {
+        "match": {
+          "toWin": 2
+        }
+      }
+    },
+    "bo5": {
+      "name": {
+        "de": {
+          "one": "3 Gewinn-Legs (Best of 5)"
+        },
+        "en": {
+          "one": "Best of 5 legs"
+        }
+      },
+      "override": {
+        "match": {
+          "toWin": 3
+        }
+      }
+    },
+    "bo7": {
+      "name": {
+        "de": {
+          "one": "4 Gewinn-Legs (Best of 7)"
+        },
+        "en": {
+          "one": "Best of 7 legs"
+        }
+      },
+      "override": {
+        "match": {
+          "toWin": 4
+        }
+      }
+    },
+    "bo9": {
+      "name": {
+        "de": {
+          "one": "5 Gewinn-Legs (Best of 9)"
+        },
+        "en": {
+          "one": "Best of 9 legs"
+        }
+      },
+      "override": {
+        "match": {
+          "toWin": 5
+        }
+      }
+    },
+    "bo11": {
+      "name": {
+        "de": {
+          "one": "6 Gewinn-Legs (Best of 11)"
+        },
+        "en": {
+          "one": "Best of 11 legs"
+        }
+      },
+      "override": {
+        "match": {
+          "toWin": 6
+        }
+      }
+    }
+  },
+  "formats": {
+    "single": {
+      "type": "single",
+      "name": {
+        "de": {
+          "one": "Einzel"
+        },
+        "en": {
+          "one": "Singles"
+        }
+      }
+    },
+    "double": {
+      "type": "double",
+      "name": {
+        "de": {
+          "one": "Doppel"
+        },
+        "en": {
+          "one": "Doubles"
+        }
+      }
+    }
+  },
+  "standings": {
+    "points": {
+      "win": 2,
+      "draw": 1,
+      "loss": 0
+    },
+    "tieBreakers": [
+      "diff:match",
+      "headToHead",
+      "diff:leg"
+    ]
+  },
+  "features": {
+    "clicktt": {
+      "available": false,
+      "default": false
+    }
+  },
+  "rating": {
+    "available": false
+  },
+  "place": {
+    "de": {
+      "one": "Board",
+      "other": "Boards"
+    },
+    "en": {
+      "one": "Board",
+      "other": "Boards"
+    }
+  }
+}

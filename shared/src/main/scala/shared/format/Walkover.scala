@@ -76,6 +76,33 @@ object Walkover:
     Seq.fill(math.max(1, winSets))(if loserA then "-0" else "0")
 
   /**
+   * Stand und Ergebnis eines kampflosen Spiels. Bei direkter Eingabe ([[StageHelper.directScore]], Darts) gibt es
+   * keine Einzelergebnisse.
+   *
+   * @param loserA  true = Spieler A ist nicht angetreten
+   * @param winSets Gewinnsätze
+   * @return (Stand, Ergebnis), z. B. ((0, 3), "-0·-0·-0") bzw. ((0, 3), "")
+   */
+  def walkoverResult(loserA: Boolean, winSets: Int): ((Int, Int), String) =
+    val n    = math.max(1, winSets)
+    val sets = if loserA then (0, n) else (n, 0)
+    (sets, if StageHelper.directScore then "" else walkoverBalls(loserA, winSets).mkString("·"))
+
+  /**
+   * Stand bei Aufgabe während des Spiels mit direkter Eingabe (Darts): Der Aufgebende behält seine gewonnenen
+   * Einheiten, der Gegner erhält die Gewinneinheiten.
+   *
+   * @param cur     Zwischenstand (A, B) bei der Aufgabe
+   * @param loserA  true = Spieler A gibt auf
+   * @param winSets Gewinneinheiten
+   * @return Endstand oder Left("wo.decided"), wenn das Spiel bereits entschieden ist
+   */
+  def retireDirect(cur: (Int, Int), loserA: Boolean, winSets: Int): Either[String, (Int, Int)] =
+    val n = math.max(1, winSets)
+    if cur._1 >= n || cur._2 >= n then Left("wo.decided")
+    else Right(if loserA then (cur._1, n) else (n, cur._2))
+
+  /**
    * Ergebnis bei Aufgabe während des Spiels: gespielte Sätze unverändert, im laufenden Satz behält der Aufgebende
    * seine Punkte und der Gegner gewinnt (11 bzw. 2 Punkte Vorsprung), weitere Sätze 11:0 bzw. 0:11 bis zum Sieg.
    *
@@ -129,9 +156,8 @@ object Walkover:
       val aOut = out.contains(m.stNoA)
       val bOut = out.contains(m.stNoB)
       if aOut != bOut then
-        val balls = walkoverBalls(aOut, stage.noWinSets)
-        val sets  = if aOut then (0, balls.size) else (balls.size, 0)
-        stage.inputMatch(m.gameNo, sets, balls.mkString("·"), m.info, m.playfield) match
+        val (sets, result) = walkoverResult(aOut, stage.noWinSets)
+        stage.inputMatch(m.gameNo, sets, result, m.info, m.playfield) match
           case Right(_) =>
             stage.matches.find(_.gameNo == m.gameNo).foreach(_.wo = code(Auto, aOut))
             changed += m.gameNo
