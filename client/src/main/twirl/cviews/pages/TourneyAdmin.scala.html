@@ -5,6 +5,34 @@
 
 @(tourney: Tourney, activeTab: String, templates: Seq[pages.TourneyAdmin.WpPage], isLoadingTemplates: Boolean)
 
+@* Karte einer Urkundenvorlage (Reiter "Urkunden") *@
+@certCard(key: String, label: String, isSelected: Boolean, testId: String)(preview: Html) = {
+    <div class="col">
+        <div class="card h-100 shadow-sm @{if(isSelected) "border-primary border-2 shadow" else "border-light-subtle"}" data-testid="@testId">
+            <div class="card-header d-flex justify-content-between align-items-center @{if(isSelected) "bg-primary text-white" else "bg-light text-dark"}" style="padding: 0.5rem 1rem;">
+                <span class="fw-bold small"><i class="bi bi-file-earmark-text me-1"></i>@label</span>
+                @if(isSelected) {
+                    <span class="badge bg-white text-primary fw-bold" style="font-size: 0.75rem;">@gM("tourneyAdmin.selectedBadge")</span>
+                }
+            </div>
+            <div class="card-body p-0 bg-white overflow-hidden" style="height: 280px; border-bottom: 1px solid #eee;">
+                @preview
+            </div>
+            <div class="card-footer bg-white text-end p-2 border-0">
+                @if(isSelected) {
+                    <button class="btn btn-sm btn-success disabled" disabled>
+                        <i class="bi bi-check-circle-fill me-1"></i>@gM("tourneyAdmin.activeTemplateBtn")
+                    </button>
+                } else {
+                    <button class="btn btn-sm btn-outline-primary" @id(RadioCertId, "onclick", s"SETTMPL-${key}")>
+                        <i class="bi bi-check-circle me-1"></i>@gM("tourneyAdmin.selectTemplateBtn")
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+}
+
 @socketMessages = @{ pages.TourneyAdmin.socketMessages }
 
 <div class="container mt-4 mb-5">
@@ -110,14 +138,58 @@
         }
 
         @if(activeTab == "CERT") {
-            <!-- Urkunden-Templates Vorschau -->
+            <!-- Urkunden-Vorlagen -->
             <div class="card shadow-sm border-start border-4 border-warning">
                 <div class="card-body">
                     <h5 class="card-title text-secondary fw-bold mb-3">
                         <i class="bi bi-file-earmark-richtext me-2 text-warning"></i>@gM("tourneyAdmin.certTitle")
                     </h5>
                     <p class="text-muted small">@gM("tourneyAdmin.certDesc")</p>
-                    
+
+                    @* Hintergrundbild der mitgelieferten Designs, nur Cloud-Turniere: Mediathek, siehe includes/api/certbg.php *@
+                    <div class="mb-4" data-testid="cert-bg-section">
+                        <label class="form-label fw-bold">@gM("tourneyAdmin.certBgLabel")</label>
+                        @if(pages.TourneyAdmin.logoSupported(tourney)) {
+                            <div class="d-flex align-items-center flex-wrap gap-3">
+                                @if(base.Global.currentAci.certBgUrl.nonEmpty) {
+                                    <img src="@base.Global.currentAci.certBgUrl" alt="@gM("tourneyAdmin.certBgLabel")" id="cert-bg-preview"
+                                         class="border rounded bg-white" style="max-height: 80px; max-width: 120px; object-fit: contain;">
+                                } else {
+                                    <span class="text-muted small" id="cert-bg-none">@gM("tourneyAdmin.certBgNone")</span>
+                                }
+                                <input type="file" id="cert-bg-file" accept="image/png,image/jpeg,image/webp" class="d-none">
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="cert-bg-upload-btn">
+                                    <i class="bi bi-upload me-1"></i>@gM("tourneyAdmin.certBgUpload")
+                                </button>
+                                @if(base.Global.currentAci.certBgUrl.nonEmpty) {
+                                    <button type="button" class="btn btn-outline-danger btn-sm" id="cert-bg-delete-btn">
+                                        <i class="bi bi-trash me-1"></i>@gM("tourneyAdmin.logoDelete")
+                                    </button>
+                                }
+                            </div>
+                            <div class="alert alert-danger py-2 small mt-2 mb-0 d-none" id="cert-bg-error"></div>
+                            <div class="form-text">@gM("tourneyAdmin.certBgDesc")</div>
+                        } else {
+                            <div class="form-text mt-0">@gM("tourneyAdmin.certBgCloudOnly")</div>
+                        }
+                    </div>
+
+                    <!-- Mitgelieferte Designs (verkleinerte Vorschau) -->
+                    <div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
+                        @pages.Certificate.Designs.map { design =>
+                            @certCard(pages.Certificate.builtinKey(design), gM(s"cert.design.$design"), isSelectedTemplate(tourney, pages.Certificate.builtinKey(design)), s"cert-card-$design") {
+                                <div class="mx-auto mt-2 overflow-hidden" style="width: 240px; height: 270px;">
+                                    <div class="text-center" style="width: 800px; padding: 2rem; transform: scale(0.3); transform-origin: top left; pointer-events: none; @pages.Certificate.bgStyle">
+                                        @cviews.pages.html.CertificateDesign(design, tourney.name, gM("reg.displayNamePlh"), gM("cert.sampleComp"), "1", tourney.category)
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+
+                    <!-- Eigene Vorlagen (WordPress-Seiten unter „Templates“) -->
+                    <h6 class="fw-bold text-secondary">@gM("tourneyAdmin.certPagesTitle")</h6>
+                    <p class="text-muted small">@gM("tourneyAdmin.certPagesDesc")</p>
                     @if(isLoadingTemplates) {
                         <div class="text-center py-4">
                             <div class="spinner-border text-warning" role="status">
@@ -127,38 +199,15 @@
                         </div>
                     } else {
                         @if(templates.isEmpty) {
-                            <div class="alert alert-info py-3 mb-0">
+                            <div class="alert alert-light border py-2 mb-0 small">
                                 <i class="bi bi-info-circle me-2"></i>@gM("tourneyAdmin.noTemplatesFound")
                             </div>
                         } else {
                             <div class="row row-cols-1 row-cols-md-2 g-3">
                                 @templates.map { tmpl =>
-                                    @defining(tourney.certTemplate == tmpl.title.rendered) { isSelected =>
-                                        <div class="col">
-                                            <div class="card h-100 shadow-sm @{if(isSelected) "border-primary border-2 shadow" else "border-light-subtle"}">
-                                                <div class="card-header d-flex justify-content-between align-items-center @{if(isSelected) "bg-primary text-white" else "bg-light text-dark"}" style="padding: 0.5rem 1rem;">
-                                                    <span class="fw-bold small"><i class="bi bi-file-earmark-text me-1"></i>@tmpl.title.rendered</span>
-                                                    @if(isSelected) {
-                                                        <span class="badge bg-white text-primary fw-bold" style="font-size: 0.75rem;">@gM("tourneyAdmin.selectedBadge")</span>
-                                                    }
-                                                </div>
-                                                <div class="card-body p-3 bg-white overflow-auto" style="max-height: 180px; font-size: 0.8rem; border-bottom: 1px solid #eee;">
-                                                    <div class="wp-content-preview text-muted">
-                                                        @Html(tmpl.content.rendered)
-                                                    </div>
-                                                </div>
-                                                <div class="card-footer bg-white text-end p-2 border-0">
-                                                    @if(isSelected) {
-                                                        <button class="btn btn-sm btn-success disabled" disabled>
-                                                            <i class="bi bi-check-circle-fill me-1"></i>@gM("tourneyAdmin.activeTemplateBtn")
-                                                        </button>
-                                                    } else {
-                                                        <button class="btn btn-sm btn-outline-primary" @id(RadioCertId, "onclick", s"SETTMPL-${tmpl.title.rendered}")>
-                                                            <i class="bi bi-check-circle me-1"></i>@gM("tourneyAdmin.selectTemplateBtn")
-                                                        </button>
-                                                    }
-                                                </div>
-                                            </div>
+                                    @certCard(pages.Certificate.pageKey(tmpl.id), tmpl.title.rendered, isSelectedTemplate(tourney, pages.Certificate.pageKey(tmpl.id), tmpl.title.rendered), s"cert-card-page-${tmpl.id}") {
+                                        <div class="wp-content-preview text-muted p-3 overflow-auto h-100" style="font-size: 0.8rem;">
+                                            @Html(tmpl.content.rendered)
                                         </div>
                                     }
                                 }

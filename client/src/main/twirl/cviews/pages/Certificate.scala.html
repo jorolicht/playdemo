@@ -1,7 +1,7 @@
 @import shared.model.*
 @import base.Messages.gM
 
-@(param: String, tourneyName: String, compName: String, playerName: String, rank: String, templateHtml: Option[String] = None, isLoading: Boolean = false)
+@(param: String, tourneyName: String, compName: String, playerName: String, rank: String, design: String, category: CompCategory, templateHtml: Option[String] = None, isLoading: Boolean = false)
 
 <!-- 1. The input form (d-print-none) -->
 <div class="card shadow-sm mb-4 d-print-none animate-fade-in" style="max-width: 800px; margin: 2rem auto 0 auto; border-top: 4px solid #ffc107;">
@@ -32,10 +32,16 @@
 
 <!-- 2. The outer wrapper for the certificate print layout -->
 <div id="CertificatePreviewWrapper">
-    @cviews.pages.html.CertificatePreview(param, playerName, compName, rank, templateHtml, isLoading)
+    @cviews.pages.html.CertificatePreview(param, tourneyName, playerName, compName, rank, design, category, templateHtml, isLoading)
 </div>
 
 <style>
+    /* Inhalt der Urkunde über dem Hintergrundbild */
+    .certificate-container > :not(.cert-bg) {
+        position: relative;
+        z-index: 1;
+    }
+
     @@page {
         size: A4 portrait;
         margin: 0 !important;
@@ -98,6 +104,18 @@
             page-break-inside: avoid !important;
             page-break-after: avoid !important;
             overflow: hidden !important;
+        }
+
+        /* Hintergrundbild füllt das ganze Blatt */
+        body .cert-bg {
+            position: fixed !important;
+            inset: 0 !important;
+        }
+
+        /* Rahmen der mitgelieferten Designs füllt das Blatt */
+        body .cert-frame {
+            min-height: 0 !important;
+            height: 100% !important;
         }
     }
 </style>

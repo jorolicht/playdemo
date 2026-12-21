@@ -45,7 +45,7 @@ object TourneyCopy extends ComWrapper:
       case Right(slug) =>
         val newId = TourneyDB.tourney.wpId
         // Hallenplan (Bild und Tische) wird noch nicht übernommen (doc/HallPlan.md, Stufe 3)
-        val aci = srcAci.copy(logoUrl = "", archived = false, hallPlan = None)
+        val aci = srcAci.copy(logoUrl = "", certBgUrl = "", archived = false, hallPlan = None)
         val logo: Future[Unit] =
           if srcAci.logoUrl.isEmpty then Future.successful(())
           else ajaxPost[Map[String, Int], ujson.Value]("/wp-json/tourney/v1/logo-copy",

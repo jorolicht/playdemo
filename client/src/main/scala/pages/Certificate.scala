@@ -14,6 +14,76 @@ object Certificate extends BasePage with JsWrapper with services.ComWrapper:
   case class WpTitle(rendered: String) derives ReadWriter
   case class WpPage(id: Int, parent: Int, title: WpTitle, content: WpContent) derives ReadWriter
 
+  /** Mitgelieferte Designs; Wert in `Tourney.certTemplate`: "builtin:<design>" ("" = "plain"). */
+  val Designs: Seq[String] = Seq("plain", "classic", "modern")
+
+  /**
+   * Schlüssel eines mitgelieferten Designs für `Tourney.certTemplate`.
+   *
+   * @param design Name aus [[Designs]]
+   * @return z. B. "builtin:classic"
+   */
+  def builtinKey(design: String): String = s"builtin:$design"
+
+  /**
+   * Schlüssel einer Vorlage aus einer WordPress-Seite für `Tourney.certTemplate`.
+   *
+   * @param id ID der WordPress-Seite
+   * @return z. B. "page:346"
+   */
+  def pageKey(id: Int): String = s"page:$id"
+
+  /**
+   * Mitgeliefertes Design zu einem Wert von `Tourney.certTemplate`.
+   *
+   * @param certTemplate gespeicherter Wert
+   * @return Some(design) für "" bzw. "builtin:…" (unbekannte Designs → "plain"),
+   *         None für Vorlagen aus WordPress-Seiten ("page:<id>" oder früher gespeicherter Seitentitel)
+   */
+  def designOf(certTemplate: String): Option[String] =
+    if (certTemplate.isEmpty) Some("plain")
+    else if (certTemplate.startsWith("builtin:")) Some(Some(certTemplate.stripPrefix("builtin:")).filter(Designs.contains).getOrElse("plain"))
+    else None
+
+  /**
+   * Prüft, ob eine Vorlage (WordPress-Seite) zur Sportart passt. Ein Titel mit dem Präfix
+   * einer Sportart („TT-…“, „DT …“) gilt nur für diese, ein Titel ohne Präfix für alle.
+   *
+   * @param title   Titel der Seite
+   * @param sportId Kennung der Sportart des Turniers (z. B. "TT")
+   * @return true, wenn die Vorlage angeboten wird
+   */
+  def forSport(title: String, sportId: String): Boolean =
+    val prefix = title.trim.split("[-\\s_]", 2).head.toUpperCase
+    val known  = CompCategory.values.filter(_ != CompCategory.UNKNOWN).map(_.toString)
+    !known.contains(prefix) || prefix == sportId
+
+  /**
+   * Akzentfarbe der Sportart für das Design "modern".
+   *
+   * @param category Kategorie des Turniers
+   * @return CSS-Farbe
+   */
+  def sportColor(category: CompCategory): String = category match
+    case CompCategory.PB => "#2e7d32"
+    case CompCategory.BD => "#00838f"
+    case CompCategory.SQ => "#6a1b9a"
+    case CompCategory.DT => "#c62828"
+    case _               => "#1565c0"
+
+  /**
+   * CSS für das Hintergrundbild der Urkunden (Turnier-Administration, Reiter "Urkunden"): blattfüllend hinter dem
+   * mitgelieferten Design, mit weißem Schleier (70 %), damit der Text auch auf dunklen Bildern lesbar bleibt.
+   *
+   * @return Inline-CSS oder "" ohne Hintergrundbild
+   */
+  def bgStyle: String =
+    val url = Global.currentAci.certBgUrl
+    if (url.isEmpty) ""
+    else
+      val u = url.replace("'", "%27").replace("\"", "%22")
+      s"background-image: linear-gradient(rgba(255,255,255,0.7), rgba(255,255,255,0.7)), url('$u'); background-size: cover; background-position: center;"
+
   var templateHtml: Option[String] = None
   var loadedTemplateName: String = ""
   var isLoading = false
@@ -39,22 +109,25 @@ object Certificate extends BasePage with JsWrapper with services.ComWrapper:
       currentTourneyName = tourneyOpt.map(_.name).getOrElse("")
     }
 
+    val design   = tourneyOpt.flatMap(t => designOf(t.certTemplate)).getOrElse("plain")
+    val category = tourneyOpt.map(_.category).getOrElse(CompCategory.UNKNOWN)
+
     tourneyOpt match {
-      case Some(tourney) if tourney.certTemplate.nonEmpty =>
+      case Some(tourney) if designOf(tourney.certTemplate).isEmpty =>
         if ((templateHtml.isEmpty || loadedTemplateName != tourney.certTemplate) && !isLoading) {
           fetchTemplateContent(tourney.certTemplate, param)
-          setMain(cviews.pages.html.Certificate(param, currentTourneyName, currentCompName, currentPlayerName, currentRank, None, true))
+          setMain(cviews.pages.html.Certificate(param, currentTourneyName, currentCompName, currentPlayerName, currentRank, design, category, None, true))
         } else {
           // Perform replacements on the templateHtml if defined
           val substitutedHtml = templateHtml.map { rawHtml =>
             replaceKeywords(rawHtml, currentTourneyName, currentCompName, currentPlayerName, currentRank)
           }
-          setMain(cviews.pages.html.Certificate(param, currentTourneyName, currentCompName, currentPlayerName, currentRank, substitutedHtml, false))
+          setMain(cviews.pages.html.Certificate(param, currentTourneyName, currentCompName, currentPlayerName, currentRank, design, category, substitutedHtml, false))
           wireInputEvents()
         }
       case _ =>
-        // Fallback: no template configured
-        setMain(cviews.pages.html.Certificate(param, currentTourneyName, currentCompName, currentPlayerName, currentRank, None, false))
+        // Mitgeliefertes Design
+        setMain(cviews.pages.html.Certificate(param, currentTourneyName, currentCompName, currentPlayerName, currentRank, design, category, None, false))
         wireInputEvents()
     }
     true
@@ -79,7 +152,10 @@ object Certificate extends BasePage with JsWrapper with services.ComWrapper:
       val substitutedHtml = templateHtml.map { rawHtml =>
         replaceKeywords(rawHtml, currentTourneyName, currentCompName, currentPlayerName, currentRank)
       }
-      setHtml(previewWrapper, cviews.pages.html.CertificatePreview(currentParam, currentPlayerName, currentCompName, currentRank, substitutedHtml, false).toString)
+      val tourneyOpt = Global.currentSelection.tourney
+      val design     = tourneyOpt.flatMap(t => designOf(t.certTemplate)).getOrElse("plain")
+      val category   = tourneyOpt.map(_.category).getOrElse(CompCategory.UNKNOWN)
+      setHtml(previewWrapper, cviews.pages.html.CertificatePreview(currentParam, currentTourneyName, currentPlayerName, currentCompName, currentRank, design, category, substitutedHtml, false).toString)
     }
 
   private def replaceKeywords(rawHtml: String, tourneyName: String, compName: String, playerName: String, rank: String): String =
@@ -101,33 +177,28 @@ object Certificate extends BasePage with JsWrapper with services.ComWrapper:
     if (url.isEmpty) ""
     else s"""<img src="${url.replace("\"", "&quot;")}" alt="Logo" class="cert-logo" style="max-height: 140px; max-width: 320px; object-fit: contain;">"""
 
-  private def fetchTemplateContent(templateName: String, param: String): Unit =
+  /**
+   * Lädt den Inhalt einer Vorlage aus einer WordPress-Seite: "page:<id>" direkt über die ID,
+   * ältere Turniere (gespeicherter Seitentitel) über die Suche nach dem Titel.
+   * Ist die Seite nicht (mehr) vorhanden, wird das schlichte Design angezeigt.
+   *
+   * @param templateKey Wert von `Tourney.certTemplate`
+   * @param param       Seitenparameter (für das erneute Rendern)
+   */
+  private def fetchTemplateContent(templateKey: String, param: String): Unit =
     isLoading = true
-    ajaxGet[Seq[WpPage]]("/wp-json/wp/v2/pages?per_page=100", List(), host = Global.homeUrl).map {
-      case Right(pages) =>
-        val matchOpt = pages.find(_.title.rendered.trim.equalsIgnoreCase(templateName))
-        matchOpt match {
-          case Some(page) =>
-            templateHtml = Some(page.content.rendered)
-            loadedTemplateName = templateName
-          case None =>
-            debug(s"Configured template page '$templateName' not found")
-            templateHtml = Some("") // Trigger fallback
-            loadedTemplateName = templateName
-        }
-        isLoading = false
-        render(param)
-      case Left(err) =>
-        debug(s"Failed to fetch templates: ${err.msgCode}")
-        templateHtml = Some("") // Trigger fallback
-        loadedTemplateName = templateName
-        isLoading = false
-        render(param)
-    }.recover {
-      case ex =>
-        debug(s"Failed to fetch templates: ${ex.getMessage}")
-        templateHtml = Some("") // Trigger fallback
-        loadedTemplateName = templateName
-        isLoading = false
-        render(param)
+    val content: Future[Option[String]] =
+      if (templateKey.startsWith("page:"))
+        ajaxGet[WpPage](s"/wp-json/wp/v2/pages/${templateKey.stripPrefix("page:")}", List(), host = Global.homeUrl)
+          .map(_.toOption.map(_.content.rendered))
+      else
+        ajaxGet[Seq[WpPage]]("/wp-json/wp/v2/pages?per_page=100", List(), host = Global.homeUrl)
+          .map(_.toOption.flatMap(_.find(_.title.rendered.trim.equalsIgnoreCase(templateKey)).map(_.content.rendered)))
+
+    content.recover { case ex => debug(s"Failed to fetch template: ${ex.getMessage}"); None }.foreach { html =>
+      if (html.isEmpty) debug(s"Configured template '$templateKey' not found")
+      templateHtml = Some(html.getOrElse(""))  // "" → schlichtes Design
+      loadedTemplateName = templateKey
+      isLoading = false
+      render(param)
     }

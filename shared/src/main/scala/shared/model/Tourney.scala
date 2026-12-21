@@ -1095,6 +1095,8 @@ object Tourney:
  *                          "" = kein Hinweis
  * @param logoUrl           Adresse des eigenen Logos (Turnierseite, Urkunden), "" = kein Logo; wird vom Server
  *                          aus dem Logo-Anhang ermittelt (read-aci) und nicht gespeichert
+ * @param certBgUrl         Adresse des Hintergrundbilds der Urkunden (mitgelieferte Designs), "" = keins; wird vom
+ *                          Server aus dem Anhang ermittelt (read-aci) und nicht gespeichert
  * @param archived          Turnier archiviert (1 Jahr nach Turnierende, schreibgeschützt); vom Server ermittelt
  * @param hallPlan          Hallenplan (Tische auf Bild bzw. Raster), nur Cloud-Turniere der Website; None = keiner
  * @param features          Schalter der Funktionen (Schlüssel [[Feature.key]]), nur Abweichungen vom Standard der
@@ -1110,6 +1112,7 @@ case class ACI(
   showMessagesTab: Boolean = true,
   registrationHint: Option[String] = None,
   logoUrl: String = "",
+  certBgUrl: String = "",
   archived: Boolean = false,
   hallPlan: Option[HallPlan] = None,
   features: Map[String, Boolean] = Map(),

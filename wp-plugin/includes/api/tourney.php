@@ -787,6 +787,8 @@ function tourney_read_aci(WP_REST_Request $request)
     }
     // Logo des Turniers (Mediathek, siehe includes/api/logo.php) und Archivstatus; werden nicht im ACI gespeichert
     $aci->logoUrl = tourney_logo_url($post_id);
+    // Hintergrundbild der Urkunden (Mediathek, siehe includes/api/certbg.php); wird nicht im ACI gespeichert
+    $aci->certBgUrl = tourney_cert_bg_url($post_id);
     $aci->archived = tourney_is_archived($post_id);
     // Schreibrecht des angemeldeten Benutzers (gleiche Prüfung wie bei Schreibzugriffen); der Client blendet damit
     // Administration und Bearbeiten ein, statt es aus dem Veranstalter-Text abzuleiten
@@ -817,9 +819,9 @@ function tourney_save_aci(WP_REST_Request $request)
     if (json_last_error() !== JSON_ERROR_NONE) {
         return Tourney_Api_Helper::error("invalid_json", "Invalid JSON payload", "", "", Tourney_Http_Status::BAD_REQUEST);
     }
-    // logoUrl ergibt sich aus dem Logo-Anhang (tourney_logo_url) und wird nicht gespeichert
+    // logoUrl und certBgUrl ergeben sich aus den Anhängen (tourney_logo_url, tourney_cert_bg_url) und werden nicht gespeichert
     if (is_array($aci)) {
-        unset($aci['logoUrl'], $aci['archived'], $aci['canEdit']);
+        unset($aci['logoUrl'], $aci['certBgUrl'], $aci['archived'], $aci['canEdit']);
         if (isset($aci['hallPlan']) && is_array($aci['hallPlan'])) {
             unset($aci['hallPlan']['imageUrl']);   // ergibt sich aus dem Anhang (tourney_hallplan_url)
         }

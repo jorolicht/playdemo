@@ -731,3 +731,16 @@ Legs liegen direkt unter dem Spiel: Die Ergebniseingabe erfasst nur den Stand (z
 - [x] **TC-DT-06 [👤]:** Demo starten: der Dialog bietet Darts; das Darts-Demo „1. Darts Open“ zeigt Herreneinzel, Dameneinzel und Doppel, nirgends „TTR“; die Vorrunde Herreneinzel hat Ergebnisse in Legs (3:x bzw. x:3), kein „Tisch“; die Tabelle hat die Spalten Platz, Name, Spiele, Legs, Diff. (Leg-Differenz, keine leere Spalte).
 - [x] **TC-DT-07 [👤]:** Cloud-Turnier (Darts-Demo, Dameneinzel): Der Schiri-Zettel verlinkt das Formular mit `winSets=1` und `setLabel=Legs`; das Formular hat genau eine Zeile „Legs“ (Hinweis „Bitte beide Werte für Legs eintragen.“ bei nur einem Wert); 3:1 absenden → Info-Knopf blinkt, „Ergebnis übernehmen“ trägt 3:1 ein, Speichern.
 - [x] **TC-DT-08 [👤]:** CSV-Export im Darts-Demo: Spielergebnisse mit Spalte „Legs“ und ohne „Bälle“ (Stand 3:x bzw. x:3), Spielerstatistik mit „Legs gewonnen/verloren“ und ohne „Bälle gewonnen/verloren“.
+
+## 62. UseCase: Urkunden-Vorlagen (`cert_templates.spec.ts`, `pages/Certificate.scala`, `cviews/pages/CertificateDesign.scala.html`)
+
+Mitgelieferte Designs „Schlicht“, „Klassisch“, „Modern“ für jede Sportart (`Tourney.certTemplate` = `builtin:<design>`), optional mit Hintergrundbild (`includes/api/certbg.php`, nur Cloud-Turniere); eigene Vorlagen sind Unterseiten der WordPress-Seite „Templates“ (`page:<id>`), ein Titel mit Sportart-Präfix („TT-…“, „DT-…“) gilt nur für diese Sportart.
+
+- [x] **TC-CERT-01 [👤]:** Reiter „Urkunden“ zeigt die drei Designs mit Vorschau, „Schlicht“ ist vorausgewählt; die Urkunde zeigt das schlichte Design.
+- [x] **TC-CERT-02 [👤]:** „Klassisch“ wählen: Die Urkunde zeigt Name, „1. Platz“, Turniername und „Tischtennis“; die Auswahl bleibt nach dem Neuladen erhalten.
+- [x] **TC-CERT-03 [👤]:** Darts-Turnier mit „Modern“: Die Urkunde zeigt „Darts“ und die rote Akzentfarbe.
+- [x] **TC-CERT-04 [👤]:** Eigene Vorlagen: Eine Vorlage ohne Präfix erscheint bei Tischtennis und Darts, „DT-…“ nur bei Darts, „TT-…“ nicht bei Darts.
+- [x] **TC-CERT-05 [👤]:** Eigene Vorlage wählen (gespeichert über die Seiten-ID): Die Urkunde zeigt den Seiteninhalt mit ersetzten Platzhaltern #Name, #Platz, #Wettbewerb, #Turnier.
+- [x] **TC-CERT-06 [👤]:** Hintergrundbild hochladen (Reiter „Urkunden“): Vorschau, Adresse über read-aci (`certBgUrl`), Vorschau der Designs mit Bild; eine eigene Vorlage (WordPress-Seite) bleibt ohne Hintergrundbild.
+- [x] **TC-CERT-07 [👤]:** Design „Klassisch“ mit Hintergrundbild: eigene Ebene hinter dem Text, im Druck blattfüllend (`position: fixed`).
+- [x] **TC-CERT-08 [👤]:** Falsches Format wird abgelehnt (Client und Server, `certbg_type`); „Entfernen“ löscht das Bild.
