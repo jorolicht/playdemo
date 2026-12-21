@@ -104,6 +104,16 @@ services:
       - "traefik.http.routers.wordpress.rule=Host(`${MY_DOMAIN}`) && PathPrefix(`/`)"
       - "traefik.http.routers.wordpress.tls=true"
       - "traefik.http.services.wordpress.loadbalancer.server.port=80"
+      # Sicherheits-Header: nosniff, Referrer-Policy, Einbetten nur durch die eigene Seite, keine Kamera/Mikrofon/Standort,
+      # keine Versionsangaben von Apache/PHP/nginx, HSTS (1 Jahr, ohne Subdomains)
+      - "traefik.http.middlewares.sec-headers.headers.stsSeconds=31536000"
+      - "traefik.http.middlewares.sec-headers.headers.contentTypeNosniff=true"
+      - "traefik.http.middlewares.sec-headers.headers.referrerPolicy=strict-origin-when-cross-origin"
+      - "traefik.http.middlewares.sec-headers.headers.customFrameOptionsValue=SAMEORIGIN"
+      - "traefik.http.middlewares.sec-headers.headers.permissionsPolicy=camera=(), microphone=(), geolocation=()"
+      - "traefik.http.middlewares.sec-headers.headers.customResponseHeaders.X-Powered-By="
+      - "traefik.http.middlewares.sec-headers.headers.customResponseHeaders.Server="
+      - "traefik.http.routers.wordpress.middlewares=sec-headers"
       # XML-RPC sperren, bevor WordPress startet (Passwort-Raten per system.multicall): eigener Router für
       # /xmlrpc.php mit einer IP-Freigabe, die niemand erfüllt -> Traefik antwortet selbst mit 403
       - "traefik.http.routers.xmlrpc.entrypoints=websecure"
@@ -226,7 +236,9 @@ services:
       - "traefik.http.routers.playsrv.tls=true"
       - "traefik.http.services.playsrv.loadbalancer.server.port=${PLAY_HTTP_PORT}"
       - "traefik.docker.network=proxy"
-      - "traefik.http.routers.playsrv.middlewares=playsrv-strip"
+      # Play setzt nosniff, X-Frame-Options und Referrer-Policy selbst; hier nur HSTS
+      - "traefik.http.routers.playsrv.middlewares=playsrv-strip,hsts"
+      - "traefik.http.middlewares.hsts.headers.stsSeconds=31536000"
       - "traefik.http.middlewares.playsrv-strip.stripprefix.prefixes=/srv"
     environment:
       APP_VERSION: ${APP_VERSION}
@@ -276,6 +288,7 @@ services:
       - "traefik.http.routers.downloads.rule=Host(`${MY_DOMAIN}`) && PathPrefix(`/downloads`)"
       - "traefik.http.routers.downloads.tls=true"
       - "traefik.http.routers.downloads.service=downloads"
+      - "traefik.http.routers.downloads.middlewares=sec-headers"
       # Übergabeseite /umzug/ unter der früheren Adresse (MY_LEGACY_RULE), Vorrang vor dem Router "legacy"
       - "traefik.http.routers.umzug.rule=(${MY_LEGACY_RULE:-ClientIP(`127.0.0.1/32`)}) && PathPrefix(`/umzug`)"
       - "traefik.http.routers.umzug.priority=2000"

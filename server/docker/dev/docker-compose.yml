@@ -74,6 +74,15 @@ services:
       - "traefik.http.routers.wordpress.rule=PathPrefix(`/`)"
       - "traefik.http.routers.wordpress.tls=true"
       - "traefik.http.services.wordpress.loadbalancer.server.port=80"
+      # Sicherheits-Header: nosniff, Referrer-Policy, Einbetten nur durch die eigene Seite, keine Kamera/Mikrofon/Standort,
+      # keine Versionsangaben von Apache/PHP/nginx (Dev ohne HSTS, sonst merkt sich der Browser localhost als HTTPS-only)
+      - "traefik.http.middlewares.sec-headers.headers.contentTypeNosniff=true"
+      - "traefik.http.middlewares.sec-headers.headers.referrerPolicy=strict-origin-when-cross-origin"
+      - "traefik.http.middlewares.sec-headers.headers.customFrameOptionsValue=SAMEORIGIN"
+      - "traefik.http.middlewares.sec-headers.headers.permissionsPolicy=camera=(), microphone=(), geolocation=()"
+      - "traefik.http.middlewares.sec-headers.headers.customResponseHeaders.X-Powered-By="
+      - "traefik.http.middlewares.sec-headers.headers.customResponseHeaders.Server="
+      - "traefik.http.routers.wordpress.middlewares=sec-headers"
       # KORREKTUR: Netzwerk-Name korrigiert von 'web' zu 'proxy'
       - "traefik.docker.network=proxy"
     networks:
@@ -210,6 +219,7 @@ services:
       - "traefik.http.routers.downloads.rule=PathPrefix(`/downloads`)"
       - "traefik.http.routers.downloads.tls=true"
       - "traefik.http.routers.downloads.service=downloads"
+      - "traefik.http.routers.downloads.middlewares=sec-headers"
       # Übergabeseite nach dem Umzug (Test: https://127.0.0.1/umzug/ als frühere Adresse, test/e2e migration.spec.ts)
       - "traefik.http.routers.umzug.rule=PathPrefix(`/umzug`)"
       - "traefik.http.routers.umzug.entrypoints=websecure"
