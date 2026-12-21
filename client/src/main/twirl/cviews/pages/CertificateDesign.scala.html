@@ -1,0 +1,107 @@
+@import shared.model.*
+@import base.Messages.gM
+
+@*
+ * Mitgelieferte Urkunden-Designs (Turnier-Administration, Reiter "Urkunden").
+ * Sportneutral; die Sportart erscheint als Text, beim Design "modern" auch als Akzentfarbe.
+ *
+ * @param design      "plain", "classic" oder "modern" (siehe pages.Certificate.Designs)
+ * @param tourneyName Name des Turniers
+ * @param name        Name der Spielerin/des Spielers bzw. der Mannschaft
+ * @param comp        Name des Wettbewerbs
+ * @param place       Platz (Zahl)
+ * @param category    Sportart des Turniers
+ *@
+@(design: String, tourneyName: String, name: String, comp: String, place: String, category: CompCategory)
+
+@logo(color: String) = {
+    @if(base.Global.currentAci.logoUrl.nonEmpty) {
+        <img src="@base.Global.currentAci.logoUrl" alt="Logo" data-testid="cert-logo" style="max-height: 120px; max-width: 300px; object-fit: contain;">
+    } else {
+        <i class="bi bi-award-fill" style="font-size: 4.5rem; color: @color;"></i>
+    }
+}
+@sport = @{ if (category == CompCategory.UNKNOWN) "" else gM(category.msgCode) }
+@issued = @{ gM("cert.issuedOn", new scala.scalajs.js.Date().toLocaleDateString()) }
+
+@design match {
+    case "classic" => {
+        <div class="cert-frame" data-testid="cert-design-classic" style="display: flex; flex-direction: column; min-height: 880px; border: 4px solid #b8860b; padding: 8px; box-sizing: border-box; font-family: Georgia, 'Times New Roman', serif; color: #3e3214;">
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #b8860b; padding: 2.5rem 2rem; text-align: center;">
+                <div>
+                    <div class="mb-3">@logo("#b8860b")</div>
+                    <div style="font-size: 3.6rem; font-weight: bold; letter-spacing: 0.2em; color: #5c4813;">@gM("cert.title")</div>
+                    <div style="color: #b8860b; font-size: 1.4rem; letter-spacing: 0.6em;">&#10022; &#10022; &#10022;</div>
+                </div>
+                <div>
+                    <p class="fs-4 mb-2 fst-italic">@gM("cert.awardedTo")</p>
+                    <div style="font-size: 2.6rem; font-weight: bold; color: #5c4813;">@name</div>
+                    <p class="fs-4 mt-3 mb-2 fst-italic">@gM("cert.the")</p>
+                    <div style="font-size: 2.4rem; font-weight: bold; color: #b8860b;">@gM("cert.place", place)</div>
+                    <p class="fs-4 mt-3 mb-2 fst-italic">@gM("cert.inCompetition")</p>
+                    <div class="fs-2 fw-bold">@comp</div>
+                    @if(tourneyName.nonEmpty) { <div class="fs-5 mt-3">@tourneyName</div> }
+                    @if(sport.nonEmpty) { <div class="small mt-1 text-uppercase" style="letter-spacing: 0.3em; color: #8a6d1d;">@sport</div> }
+                </div>
+                <div>
+                    <p class="small mb-5">@issued</p>
+                    <div class="mx-auto pt-2" style="width: 50%; border-top: 1px solid #3e3214;">
+                        <p class="small mb-0">@gM("cert.signature")</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    case "modern" => {
+        @defining(pages.Certificate.sportColor(category)) { color =>
+        <div class="cert-frame" data-testid="cert-design-modern" style="display: flex; flex-direction: column; min-height: 880px; border-top: 18px solid @color; border-bottom: 6px solid @color; box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #212529;">
+            <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 2.5rem 1.5rem; text-align: center;">
+                <div>
+                    <div class="mb-3">@logo(color)</div>
+                    @if(tourneyName.nonEmpty) { <div class="fw-bold text-uppercase" style="letter-spacing: 0.15em; color: @color;">@tourneyName</div> }
+                    @if(sport.nonEmpty) { <div class="small text-muted text-uppercase" style="letter-spacing: 0.3em;">@sport</div> }
+                </div>
+                <div>
+                    <div style="font-size: 4rem; font-weight: 800; letter-spacing: 0.12em;">@gM("cert.title")</div>
+                    <p class="fs-5 text-muted mt-3 mb-1">@gM("cert.awardedTo")</p>
+                    <div style="font-size: 2.6rem; font-weight: 700;">@name</div>
+                    <div class="my-4">
+                        <span style="display: inline-block; background: @color; color: #fff; font-size: 2.2rem; font-weight: 700; padding: 0.4rem 2.2rem; border-radius: 3rem;">@gM("cert.place", place)</span>
+                    </div>
+                    <p class="fs-5 text-muted mb-1">@gM("cert.inCompetition")</p>
+                    <div class="fs-2 fw-bold">@comp</div>
+                </div>
+                <div class="d-flex justify-content-between align-items-end small text-muted">
+                    <span>@issued</span>
+                    <span class="pt-2" style="width: 40%; border-top: 1px solid #212529;">@gM("cert.signature")</span>
+                </div>
+            </div>
+        </div>
+        }
+    }
+    case _ => {
+        <div class="mb-5">
+            @* Eigenes Logo des Turniers statt des Pokal-Symbols *@
+            @if(base.Global.currentAci.logoUrl.nonEmpty) {
+                <img src="@base.Global.currentAci.logoUrl" alt="Logo" data-testid="cert-logo" style="max-height: 140px; max-width: 320px; object-fit: contain;">
+            } else {
+                <i class="bi bi-award-fill text-warning" style="font-size: 5rem;"></i>
+            }
+        </div>
+        <h1 class="display-1 fw-bold mb-4" style="font-family: serif;">@gM("cert.title")</h1>
+        <p class="lead mb-5 fs-3">@gM("cert.awardedTo")</p>
+        <h2 class="display-4 fw-bold text-primary mb-5">@name</h2>
+        <p class="lead mb-4 fs-4">@gM("cert.the")</p>
+        <div class="mb-5">
+            <span class="display-3 fw-bold border-bottom border-warning pb-2">@gM("cert.place", place)</span>
+        </div>
+        <p class="lead mb-5 fs-4">@gM("cert.inCompetition")</p>
+        <h3 class="h2 fw-bold mb-5">@comp</h3>
+        <p class="mb-5 text-muted">@issued</p>
+        <div class="row mt-5 pt-5">
+            <div class="col-6 mx-auto border-top border-dark pt-2">
+                <p class="small text-muted">@gM("cert.signature")</p>
+            </div>
+        </div>
+    }
+}

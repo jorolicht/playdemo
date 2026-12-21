@@ -207,7 +207,9 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
         }
 
         comps.ContextHeader.render()
-        setMain(cviews.pages.html.TourneyAdmin(tourney, activeTab, templates, isLoadingTemplates))
+        // Vorlagen aus WordPress-Seiten: nur passend zur Sportart des Turniers
+        val sportTemplates = templates.filter(p => Certificate.forSport(p.title.rendered, tourney.category.sportId))
+        setMain(cviews.pages.html.TourneyAdmin(tourney, activeTab, sportTemplates, isLoadingTemplates))
 
         if (activeTab == "HOMEPAGE") {
           val ta = dom.document.getElementById("homepage-info-textarea").asInstanceOf[dom.html.TextArea]
@@ -368,18 +370,17 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
         loadPage(MainSearch.name, "")
         false
 
+  /**
+   * Lädt die eigenen Urkundenvorlagen: Unterseiten der WordPress-Seite „Templates“.
+   * Ohne diese Seite (z. B. im Embed-Plugin) gibt es nur die mitgelieferten Designs.
+   */
   private def fetchTemplates(): Unit =
     isLoadingTemplates = true
     ajaxGet[Seq[WpPage]]("/wp-json/wp/v2/pages?per_page=100", List(), host = Global.homeUrl).map {
       case Right(pages) =>
-        val parentOpt = pages.find(_.title.rendered.trim.equalsIgnoreCase("templates"))
-        parentOpt match {
-          case Some(parentPage) =>
-            templates = pages.filter(p => p.parent == parentPage.id && p.title.rendered.trim.toUpperCase.startsWith("TT"))
-          case None =>
-            debug("Parent page 'Templates' not found in pages list")
-            templates = pages.filter(_.title.rendered.trim.toUpperCase.startsWith("TT"))
-        }
+        templates = pages.find(_.title.rendered.trim.equalsIgnoreCase("templates")) match
+          case Some(parentPage) => pages.filter(_.parent == parentPage.id)
+          case None             => debug("Parent page 'Templates' not found in pages list"); Seq.empty
         isLoadingTemplates = false
         templatesLoaded = true
         render()
@@ -396,11 +397,32 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
         render()
     }
 
-  private def selectTemplate(templateName: String): Unit =
+  /**
+   * Prüft, ob eine Vorlage die gewählte des Turniers ist.
+   *
+   * @param tourney Turnier
+   * @param key     Schlüssel der Vorlage ("builtin:<design>" oder "page:<id>")
+   * @param title   Seitentitel (früher gespeicherter Wert) bzw. "" bei mitgelieferten Designs
+   * @return true, wenn ausgewählt
+   */
+  def isSelectedTemplate(tourney: Tourney, key: String, title: String = ""): Boolean =
+    tourney.certTemplate == key ||
+      (key == Certificate.builtinKey("plain") && tourney.certTemplate.isEmpty) ||
+      (title.nonEmpty && tourney.certTemplate == title)
+
+  /**
+   * Speichert die gewählte Urkundenvorlage am Turnier.
+   *
+   * @param key Schlüssel der Vorlage ("builtin:<design>" oder "page:<id>")
+   */
+  private def selectTemplate(key: String): Unit =
     Global.currentSelection.tourney.foreach { t =>
-      t.certTemplate = templateName
+      t.certTemplate = key
       services.TourneyDB.update(t)
-      dom.window.alert(gM("notice.templateSaved", templateName))
+      val label = Certificate.designOf(key) match
+        case Some(design) => gM(s"cert.design.$design")
+        case None         => templates.find(p => Certificate.pageKey(p.id) == key).map(_.title.rendered).getOrElse(key)
+      dom.window.alert(gM("notice.templateSaved", label))
       render()
     }
 
