@@ -4,7 +4,13 @@
 @(param: String, tourneyName: String, name: String, comp: String, place: String, design: String, category: CompCategory, templateHtml: Option[String] = None, isLoading: Boolean = false)
 
 <div class="container mt-5 mb-5 d-flex justify-content-center">
-    <div class="certificate-container w-100 p-5 border-0 shadow-lg bg-white text-center" style="max-width: 800px; min-height: 1000px;">
+    @* Hintergrundbild nur bei den mitgelieferten Designs, nicht bei Vorlagen aus WordPress-Seiten *@
+    @defining(if (templateHtml.exists(_.nonEmpty) || isLoading) "" else pages.Certificate.bgStyle) { bg =>
+    <div class="certificate-container position-relative w-100 p-5 border-0 shadow-lg bg-white text-center" style="max-width: 800px; min-height: 1000px;">
+        @if(bg.nonEmpty) {
+            @* eigene Ebene: im Druck position: fixed (Blatt), da der Container dort schmaler als A4 ist *@
+            <div class="cert-bg" data-testid="cert-bg" style="position: absolute; inset: 0; @bg"></div>
+        }
         
         @if(isLoading) {
             <div class="text-center py-5 my-5">
@@ -34,4 +40,5 @@
             </div>
         }
     </div>
+    }
 </div>

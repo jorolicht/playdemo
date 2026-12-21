@@ -187,6 +187,7 @@ require_once TOURNEY_PLUGIN_PATH . 'includes/api/competition.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/stage.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/changelog.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/logo.php';
+require_once TOURNEY_PLUGIN_PATH . 'includes/api/certbg.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/api/stats.php';
 require_once TOURNEY_PLUGIN_PATH . 'includes/helpers.php';
 if (!TOURNEY_FWS && is_admin()) {

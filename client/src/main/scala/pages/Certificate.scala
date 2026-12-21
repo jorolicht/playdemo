@@ -71,6 +71,19 @@ object Certificate extends BasePage with JsWrapper with services.ComWrapper:
     case CompCategory.DT => "#c62828"
     case _               => "#1565c0"
 
+  /**
+   * CSS für das Hintergrundbild der Urkunden (Turnier-Administration, Reiter "Urkunden"): blattfüllend hinter dem
+   * mitgelieferten Design, mit weißem Schleier (70 %), damit der Text auch auf dunklen Bildern lesbar bleibt.
+   *
+   * @return Inline-CSS oder "" ohne Hintergrundbild
+   */
+  def bgStyle: String =
+    val url = Global.currentAci.certBgUrl
+    if (url.isEmpty) ""
+    else
+      val u = url.replace("'", "%27").replace("\"", "%22")
+      s"background-image: linear-gradient(rgba(255,255,255,0.7), rgba(255,255,255,0.7)), url('$u'); background-size: cover; background-position: center;"
+
   var templateHtml: Option[String] = None
   var loadedTemplateName: String = ""
   var isLoading = false

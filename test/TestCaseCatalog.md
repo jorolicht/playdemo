@@ -734,10 +734,13 @@ Legs liegen direkt unter dem Spiel: Die Ergebniseingabe erfasst nur den Stand (z
 
 ## 62. UseCase: Urkunden-Vorlagen (`cert_templates.spec.ts`, `pages/Certificate.scala`, `cviews/pages/CertificateDesign.scala.html`)
 
-Mitgelieferte Designs „Schlicht“, „Klassisch“, „Modern“ für jede Sportart (`Tourney.certTemplate` = `builtin:<design>`); eigene Vorlagen sind Unterseiten der WordPress-Seite „Templates“ (`page:<id>`), ein Titel mit Sportart-Präfix („TT-…“, „DT-…“) gilt nur für diese Sportart.
+Mitgelieferte Designs „Schlicht“, „Klassisch“, „Modern“ für jede Sportart (`Tourney.certTemplate` = `builtin:<design>`), optional mit Hintergrundbild (`includes/api/certbg.php`, nur Cloud-Turniere); eigene Vorlagen sind Unterseiten der WordPress-Seite „Templates“ (`page:<id>`), ein Titel mit Sportart-Präfix („TT-…“, „DT-…“) gilt nur für diese Sportart.
 
 - [x] **TC-CERT-01 [👤]:** Reiter „Urkunden“ zeigt die drei Designs mit Vorschau, „Schlicht“ ist vorausgewählt; die Urkunde zeigt das schlichte Design.
 - [x] **TC-CERT-02 [👤]:** „Klassisch“ wählen: Die Urkunde zeigt Name, „1. Platz“, Turniername und „Tischtennis“; die Auswahl bleibt nach dem Neuladen erhalten.
 - [x] **TC-CERT-03 [👤]:** Darts-Turnier mit „Modern“: Die Urkunde zeigt „Darts“ und die rote Akzentfarbe.
 - [x] **TC-CERT-04 [👤]:** Eigene Vorlagen: Eine Vorlage ohne Präfix erscheint bei Tischtennis und Darts, „DT-…“ nur bei Darts, „TT-…“ nicht bei Darts.
 - [x] **TC-CERT-05 [👤]:** Eigene Vorlage wählen (gespeichert über die Seiten-ID): Die Urkunde zeigt den Seiteninhalt mit ersetzten Platzhaltern #Name, #Platz, #Wettbewerb, #Turnier.
+- [x] **TC-CERT-06 [👤]:** Hintergrundbild hochladen (Reiter „Urkunden“): Vorschau, Adresse über read-aci (`certBgUrl`), Vorschau der Designs mit Bild; eine eigene Vorlage (WordPress-Seite) bleibt ohne Hintergrundbild.
+- [x] **TC-CERT-07 [👤]:** Design „Klassisch“ mit Hintergrundbild: eigene Ebene hinter dem Text, im Druck blattfüllend (`position: fixed`).
+- [x] **TC-CERT-08 [👤]:** Falsches Format wird abgelehnt (Client und Server, `certbg_type`); „Entfernen“ löscht das Bild.

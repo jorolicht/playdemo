@@ -126,15 +126,47 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
    * @param t Turnier
    */
   private def wireLogo(t: Tourney): Unit =
-    val fileInput = dom.document.getElementById("tourney-logo-file").asInstanceOf[dom.html.Input]
-    val uploadBtn = dom.document.getElementById("tourney-logo-upload-btn").asInstanceOf[dom.html.Button]
-    val deleteBtn = dom.document.getElementById("tourney-logo-delete-btn").asInstanceOf[dom.html.Button]
-    val errElem   = dom.document.getElementById("tourney-logo-error")
+    wireImage("tourney-logo", "tourneyAdmin.logoErr", "logo", 2 * 1024 * 1024,
+      services.TourneyDB.uploadLogo(t.wpId, _), () => services.TourneyDB.deleteLogo(t.wpId),
+      url => Global.currentAci = Global.currentAci.copy(logoUrl = url))
+
+  /**
+   * Bindet Hochladen und Entfernen des Hintergrundbilds der Urkunden im Reiter "Urkunden" an
+   * (includes/api/certbg.php).
+   *
+   * @param t Turnier
+   */
+  private def wireCertBg(t: Tourney): Unit =
+    wireImage("cert-bg", "tourneyAdmin.certBgErr", "certbg", 5 * 1024 * 1024,
+      services.TourneyDB.uploadCertBg(t.wpId, _), () => services.TourneyDB.deleteCertBg(t.wpId),
+      url => Global.currentAci = Global.currentAci.copy(certBgUrl = url))
+
+  /**
+   * Bindet Hochladen und Entfernen eines Bilds an (Elemente `<prefix>-file`, `<prefix>-upload-btn`,
+   * `<prefix>-delete-btn`, `<prefix>-error`). Die Datei wird vor dem Hochladen auf Format (PNG, JPG, WebP) und Größe
+   * geprüft; der Server prüft beides erneut.
+   *
+   * @param prefix   Präfix der Element-IDs
+   * @param errKeys  Präfix der Meldungsschlüssel (`<errKeys>.<code>`)
+   * @param errCode  Präfix der Fehlercodes (`<errCode>_type`, `<errCode>_too_large`, `<errCode>_save`)
+   * @param maxBytes maximale Dateigröße
+   * @param upload   lädt die Datei hoch, liefert die Adresse
+   * @param delete   entfernt das Bild
+   * @param setUrl   übernimmt die neue Adresse ("" = entfernt) in das ACI
+   */
+  private def wireImage(prefix: String, errKeys: String, errCode: String, maxBytes: Int,
+                        upload: dom.File => Future[Either[shared.basic.AppError, String]],
+                        delete: () => Future[Either[shared.basic.AppError, Unit]],
+                        setUrl: String => Unit): Unit =
+    val fileInput = dom.document.getElementById(s"$prefix-file").asInstanceOf[dom.html.Input]
+    val uploadBtn = dom.document.getElementById(s"$prefix-upload-btn").asInstanceOf[dom.html.Button]
+    val deleteBtn = dom.document.getElementById(s"$prefix-delete-btn").asInstanceOf[dom.html.Button]
+    val errElem   = dom.document.getElementById(s"$prefix-error")
     def showError(code: String): Unit =
       if (errElem != null) {
-        val key = s"tourneyAdmin.logoErr.$code"
+        val key = s"$errKeys.$code"
         val msg = gM(key)
-        errElem.textContent = if (msg == key) gM("tourneyAdmin.logoErr.logo_save") else msg
+        errElem.textContent = if (msg == key) gM(s"$errKeys.${errCode}_save") else msg
         errElem.classList.remove("d-none")
       }
     if (uploadBtn != null && fileInput != null) {
@@ -142,13 +174,13 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
       fileInput.onchange = (_: dom.Event) => {
         if (fileInput.files.length > 0) {
           val file = fileInput.files(0)
-          if (!Seq("image/png", "image/jpeg", "image/webp").contains(file.`type`)) showError("logo_type")
-          else if (file.size > 2 * 1024 * 1024) showError("logo_too_large")
+          if (!Seq("image/png", "image/jpeg", "image/webp").contains(file.`type`)) showError(s"${errCode}_type")
+          else if (file.size > maxBytes) showError(s"${errCode}_too_large")
           else {
             uploadBtn.disabled = true
-            services.TourneyDB.uploadLogo(t.wpId, file).map {
+            upload(file).map {
               case Right(url) =>
-                Global.currentAci = Global.currentAci.copy(logoUrl = url)
+                setUrl(url)
                 render()
               case Left(err) =>
                 uploadBtn.disabled = false
@@ -161,9 +193,9 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
     if (deleteBtn != null) {
       deleteBtn.onclick = (_: dom.Event) => {
         deleteBtn.disabled = true
-        services.TourneyDB.deleteLogo(t.wpId).map {
+        delete().map {
           case Right(_) =>
-            Global.currentAci = Global.currentAci.copy(logoUrl = "")
+            setUrl("")
             render()
           case Left(err) =>
             deleteBtn.disabled = false
@@ -210,6 +242,7 @@ object TourneyAdmin extends BasePage with JsWrapper with services.ComWrapper:
         // Vorlagen aus WordPress-Seiten: nur passend zur Sportart des Turniers
         val sportTemplates = templates.filter(p => Certificate.forSport(p.title.rendered, tourney.category.sportId))
         setMain(cviews.pages.html.TourneyAdmin(tourney, activeTab, sportTemplates, isLoadingTemplates))
+        if (activeTab == "CERT" && logoSupported(tourney)) wireCertBg(tourney)
 
         if (activeTab == "HOMEPAGE") {
           val ta = dom.document.getElementById("homepage-info-textarea").asInstanceOf[dom.html.TextArea]

@@ -146,12 +146,40 @@
                     </h5>
                     <p class="text-muted small">@gM("tourneyAdmin.certDesc")</p>
 
+                    @* Hintergrundbild der mitgelieferten Designs, nur Cloud-Turniere: Mediathek, siehe includes/api/certbg.php *@
+                    <div class="mb-4" data-testid="cert-bg-section">
+                        <label class="form-label fw-bold">@gM("tourneyAdmin.certBgLabel")</label>
+                        @if(pages.TourneyAdmin.logoSupported(tourney)) {
+                            <div class="d-flex align-items-center flex-wrap gap-3">
+                                @if(base.Global.currentAci.certBgUrl.nonEmpty) {
+                                    <img src="@base.Global.currentAci.certBgUrl" alt="@gM("tourneyAdmin.certBgLabel")" id="cert-bg-preview"
+                                         class="border rounded bg-white" style="max-height: 80px; max-width: 120px; object-fit: contain;">
+                                } else {
+                                    <span class="text-muted small" id="cert-bg-none">@gM("tourneyAdmin.certBgNone")</span>
+                                }
+                                <input type="file" id="cert-bg-file" accept="image/png,image/jpeg,image/webp" class="d-none">
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="cert-bg-upload-btn">
+                                    <i class="bi bi-upload me-1"></i>@gM("tourneyAdmin.certBgUpload")
+                                </button>
+                                @if(base.Global.currentAci.certBgUrl.nonEmpty) {
+                                    <button type="button" class="btn btn-outline-danger btn-sm" id="cert-bg-delete-btn">
+                                        <i class="bi bi-trash me-1"></i>@gM("tourneyAdmin.logoDelete")
+                                    </button>
+                                }
+                            </div>
+                            <div class="alert alert-danger py-2 small mt-2 mb-0 d-none" id="cert-bg-error"></div>
+                            <div class="form-text">@gM("tourneyAdmin.certBgDesc")</div>
+                        } else {
+                            <div class="form-text mt-0">@gM("tourneyAdmin.certBgCloudOnly")</div>
+                        }
+                    </div>
+
                     <!-- Mitgelieferte Designs (verkleinerte Vorschau) -->
                     <div class="row row-cols-1 row-cols-md-3 g-3 mb-4">
                         @pages.Certificate.Designs.map { design =>
                             @certCard(pages.Certificate.builtinKey(design), gM(s"cert.design.$design"), isSelectedTemplate(tourney, pages.Certificate.builtinKey(design)), s"cert-card-$design") {
                                 <div class="mx-auto mt-2 overflow-hidden" style="width: 240px; height: 270px;">
-                                    <div class="text-center" style="width: 800px; padding: 2rem; transform: scale(0.3); transform-origin: top left; pointer-events: none;">
+                                    <div class="text-center" style="width: 800px; padding: 2rem; transform: scale(0.3); transform-origin: top left; pointer-events: none; @pages.Certificate.bgStyle">
                                         @cviews.pages.html.CertificateDesign(design, tourney.name, gM("reg.displayNamePlh"), gM("cert.sampleComp"), "1", tourney.category)
                                     </div>
                                 </div>
