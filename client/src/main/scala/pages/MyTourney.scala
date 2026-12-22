@@ -45,8 +45,9 @@ object MyTourney extends BasePage with JsWrapper:
    * @param stage    Spielphase
    * @param m        Spiel
    * @param opponent Name des Gegners bzw. Hinweis, dass er noch nicht feststeht
+   * @param white    Spieler ist Seite A (bei Schach: Weiß)
    */
-  case class NextGame(comp: Competition, stage: Stage, m: MEntry, opponent: String):
+  case class NextGame(comp: Competition, stage: Stage, m: MEntry, opponent: String, white: Boolean = true):
     def called: Boolean = m.status == MEntry.MS_RUN && m.playfield.trim.nonEmpty
     def ready: Boolean  = m.status == MEntry.MS_READY
 
@@ -218,7 +219,7 @@ object MyTourney extends BasePage with JsWrapper:
     yield (c, stage, m, sno)
 
     val next = games.filter((_, _, m, _) => !m.finished && m.status != MEntry.MS_SKIP)
-      .map { (c, s, m, sno) => NextGame(c, s, m, pantName(c, if (m.stNoA == sno) m.stNoB else m.stNoA)) }
+      .map { (c, s, m, sno) => NextGame(c, s, m, pantName(c, if (m.stNoA == sno) m.stNoB else m.stNoA), m.stNoA == sno) }
       .sortBy(g => (if (g.called) 0 else if (g.ready) 1 else 2, g.stage.id.value, -g.m.round, g.m.gameNo))
 
     val results = games.filter((_, _, m, _) => m.finished)

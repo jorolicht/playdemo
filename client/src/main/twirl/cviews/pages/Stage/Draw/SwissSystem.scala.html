@@ -53,7 +53,7 @@
                     <div class="d-flex align-items-center gap-2">
                       <span class="badge bg-secondary bg-opacity-25 text-dark fw-bold">@{val tr1 = ttrRank(p1); if (tr1 > 0) tr1.toString else "-"}</span>
                       <div>
-                        <strong class="player-name">@{if (m.stNoA.isBye) gM("bye") else p1.name}</strong>
+                        <strong class="player-name">@if(!(m.stNoA.isBye || m.stNoB.isBye)) {@chessColor(true)}@{if (m.stNoA.isBye) gM("bye") else p1.name}</strong>
                         @if(!m.stNoA.isBye && p1.club.trim.nonEmpty) {
                           <small class="text-muted ms-1">(@p1.club)</small>
                         }
@@ -78,7 +78,7 @@
                     <div class="d-flex align-items-center gap-2">
                       <span class="badge bg-secondary bg-opacity-25 text-dark fw-bold">@{val tr2 = ttrRank(p2); if (tr2 > 0) tr2.toString else "-"}</span>
                       <div>
-                        <strong class="player-name">@{if (m.stNoB.isBye) gM("bye") else p2.name}</strong>
+                        <strong class="player-name">@if(!(m.stNoA.isBye || m.stNoB.isBye)) {@chessColor(false)}@{if (m.stNoB.isBye) gM("bye") else p2.name}</strong>
                         @if(!m.stNoB.isBye && p2.club.trim.nonEmpty) {
                           <small class="text-muted ms-1">(@p2.club)</small>
                         }
@@ -99,7 +99,8 @@
 }
 
 
-@playerBox(p: Pant, pos: Int, isRed: Boolean = false) = {
+@* color: Some(true) = Weiß, Some(false) = Schwarz (nur Schach), None = ohne Farbe (Freilos) *@
+@playerBox(p: Pant, pos: Int, isRed: Boolean = false, color: Option[Boolean] = None) = {
   @defining(p.id.isBye || p.id.isNN) { isBye =>
     <div @id(PlayerItem, "onclick", s"1-${p.id.toString}") 
          class="player-draw-item card p-2 h-100 border @{if (isBye) "bg-light bg-opacity-50 text-muted" else ""} @{if (isRed) "border-danger border-opacity-50" else ""}" 
@@ -108,7 +109,7 @@
         <div class="d-flex align-items-center gap-2">
           <span class="badge bg-secondary bg-opacity-25 text-dark fw-bold">@pos</span>
           <div>
-            <strong class="player-name @{if (isRed) "text-danger" else ""}">@{if (isBye) gM("bye") else p.name}</strong>
+            <strong class="player-name @{if (isRed) "text-danger" else ""}">@for(c <- color) {@chessColor(c)}@{if (isBye) gM("bye") else p.name}</strong>
             @if(!isBye && p.club.trim.nonEmpty) {
               <small class="text-muted ms-1">(@p.club)</small>
             }
@@ -182,13 +183,13 @@
                               <div class="col">
                                 <div class="row align-items-center">
                                   <div class="col-md-5">
-                                    @playerBox(p1, ttrRank(p1), isRed)
+                                    @playerBox(p1, ttrRank(p1), isRed, Some(true).filter(_ => !(p1.id.isBye || p2.id.isBye || p1.id.isNN || p2.id.isNN)))
                                   </div>
                                   <div class="col-md-2 text-center py-2">
                                     <span class="badge @{if (isRed) "bg-danger text-white border-danger" else "bg-secondary bg-opacity-10 text-secondary border-secondary border-opacity-25"} border px-3 py-1">VS</span>
                                   </div>
                                   <div class="col-md-5">
-                                    @playerBox(p2, ttrRank(p2), isRed)
+                                    @playerBox(p2, ttrRank(p2), isRed, Some(false).filter(_ => !(p1.id.isBye || p2.id.isBye || p1.id.isNN || p2.id.isNN)))
                                   </div>
                                 </div>
                               </div>

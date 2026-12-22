@@ -103,6 +103,15 @@ object SwissSys:
     }
   }
 
+  /**
+   * Tauscht zwei Spieler in der Paarung einer Runde (ab Runde 2). Stehen beide in derselben Paarung, werden die Seiten
+   * getauscht (bei Schach: Farbtausch, Seite A = Weiß).
+   *
+   * @param stage Spielphase im Schweizer System
+   * @param round Runde (1-basiert)
+   * @param sno1  erster Spieler
+   * @param sno2  zweiter Spieler
+   */
   def swapPairing(stage: Stage, round: Int, sno1: SNO, sno2: SNO): Unit = {
     stage.data match {
       case StageData.SwissStage(state) =>
@@ -139,7 +148,10 @@ object SwissSys:
             }
           }
           
-          if (pairIdx1 != -1 && pairIdx2 != -1) {
+          if (pairIdx1 != -1 && pairIdx1 == pairIdx2) {
+            // dieselbe Paarung: Seiten tauschen
+            pairs(pairIdx1) = pairs(pairIdx1).copy(id = pairs(pairIdx1).id.swap)
+          } else if (pairIdx1 != -1 && pairIdx2 != -1) {
             val pair1 = pairs(pairIdx1)
             val pair2 = pairs(pairIdx2)
             

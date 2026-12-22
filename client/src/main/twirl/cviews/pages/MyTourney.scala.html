@@ -93,7 +93,7 @@
                         <li class="list-group-item @if(g.called){list-group-item-warning}">
                             <div class="d-flex justify-content-between align-items-start gap-2">
                                 <div class="flex-grow-1" style="min-width: 0;">
-                                    <div class="fw-bold">@gM("myTourney.vs", g.opponent)</div>
+                                    <div class="fw-bold">@if(!(g.m.stNoA.isBye || g.m.stNoB.isBye || g.m.stNoA.isNN || g.m.stNoB.isNN)) {@cviews.helper.html.chessColor(g.white, shared.sport.Sports.get(g.comp.scoring).isChess)}@gM("myTourney.vs", g.opponent)</div>
                                     <div class="small text-muted">@g.comp.name · @g.stage.name · @roundLabel(g.stage, g.m)</div>
                                 </div>
                                 @if(g.called) {

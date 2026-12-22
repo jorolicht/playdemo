@@ -70,6 +70,29 @@ async function startRoundRobin(page: Page): Promise<string[]> {
   return ids;
 }
 
+/**
+ * Schachturnier mit Wettbewerb „Swiss“, acht Platzhaltern (Schweizer System ab 7) und Auslosung im Schweizer System (Runde 1 noch nicht
+ * gestartet); bleibt auf der Auslosungsseite.
+ */
+async function drawSwiss(page: Page): Promise<void> {
+  const info = new TourneyInfoPage(page);
+  const start = await createChessTourney(page, `Schach Swiss ${Date.now() % 100000}`);
+  await info.openAddCompetition();
+  await info.fillCompetition('Swiss', `${start}T10:00`, 'SINGLE');
+  await info.saveCompetition();
+  await expect(info.compTable).toContainText('Swiss', { timeout: 5000 });
+  await page.locator('tr', { hasText: 'Swiss' }).locator('.comp-link').click();
+  await page.evaluate(() => (window as any).appLoadPage('CompetitionInfo', ''));
+  await page.locator('button[id*="BtnStartStage"]').click();
+  await page.locator('input[id*="DlgStageStart_InputNameId"]').fill('Turnier');
+  await page.locator('button[id*="DlgStageStart_ApplyId"]').click();
+  await expect(page.locator('#DlgStageStart_ModalId')).not.toBeVisible({ timeout: 5000 });
+  for (let i = 0; i < 8; i++) await page.locator('#StageAdmin_BtnAddDummy').click();
+  await page.locator('#StageAdmin_SelectDrawMode').selectOption('SW');
+  await page.locator('#StageAdmin_BtnStartDrawing').click();
+  await expect(page.locator('[id^="StageDraw_PlayerItem-"]').first()).toBeVisible({ timeout: 5000 });
+}
+
 test.describe('UseCase 64: Schach als Sportart', () => {
   test('TC-CH-01 [👤]: Schach wählbar, Wettbewerb mit Wertungssystem ch_001', async ({ page }) => {
     const info = new TourneyInfoPage(page);
@@ -141,5 +164,34 @@ test.describe('UseCase 64: Schach als Sportart', () => {
     const points = await Promise.all((await table.locator('tbody tr').all()).map(async row =>
       (await row.locator('td').nth(col).textContent())!.trim()));
     expect(points.sort()).toEqual(['0', '1', '½', '½']);
+  });
+
+  test('TC-CH-04 [👤]: Farben im Schweizer System: Auslosung, Seitentausch = Farbtausch, Ergebniseingabe', async ({ page }) => {
+    await drawSwiss(page);
+    const app = page.locator('#Main_AppWrapper');
+    const items = page.locator('.tab-pane.active [id^="StageDraw_PlayerItem-"]');
+    await expect(items).toHaveCount(8);
+    // je Paarung links Weiß (♔), rechts Schwarz (♚)
+    const colors = async () => await items.locator('[data-testid="chess-color"]').evaluateAll(es => es.map(e => (e as HTMLElement).dataset.color));
+    expect(await colors()).toEqual(['w', 'b', 'w', 'b', 'w', 'b', 'w', 'b']);
+    const names = async () => (await items.locator('.player-name').allTextContents()).map(t => t.replace(/[♔♚]/g, '').trim());
+    const [white, black] = (await names()).slice(0, 2);
+
+    // beide Spieler der ersten Paarung tauschen -> Farben getauscht
+    await items.nth(0).click();
+    await items.nth(1).click();
+    await page.locator('#BoxButton_Yes').click();
+    await expect.poll(async () => (await names()).slice(0, 2), { timeout: 5000 }).toEqual([black, white]);
+
+    // Runde starten: Ergebniseingabe mit ♔ vor Seite A und ♚ vor Seite B
+    await page.locator('#StageDraw_BtnStartSwiss').click();
+    await page.evaluate(() => (window as any).appLoadPage('StageInput', ''));
+    const row = app.locator('tr[id^="row-"]', { hasText: black }).first();
+    await expect(row).toBeVisible({ timeout: 5000 });
+    await expect(row.locator('[data-testid="chess-color"]')).toHaveCount(2);
+    await expect(app.locator('th', { hasText: 'Weiß' }).first()).toBeVisible();
+    await expect(app.locator('th', { hasText: 'Schwarz' }).first()).toBeVisible();
+    await expect(row.locator('td', { has: page.locator('[data-color="w"]') })).toContainText(black);
+    await expect(row.locator('td', { has: page.locator('[data-color="b"]') })).toContainText(white);
   });
 });

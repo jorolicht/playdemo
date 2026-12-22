@@ -766,3 +766,4 @@ Eine Partie zählt 2 Halbpunkte (1-0 = 2:0, ½-½ = 1:1, 0-1 = 0:2); Anzeige und
 - [x] **TC-CH-01 [👤]:** Schach beim Anlegen wählbar; neuer Wettbewerb mit Kategorie CH und Wertungssystem `ch_001`.
 - [x] **TC-CH-02 [👤]:** Rundenturnier: Spielphase bietet nur „Partie“; Ergebnis per Knopf (1-0 / ½ / 0-1) oder von Hand („1“ = 1-0, „2:1“ ungültig), nach dem Neuladen als ½-½ bzw. 1-0; Brett statt Tisch; Schiri-Zettel mit „Einkreisen: 1 · ½ · 0“ statt Satzzeilen und „Punkte“.
 - [x] **TC-CH-03 [👤]:** Tabelle mit Spalte „Punkte“ (½) nach einem Remis und einem Sieg Schwarz: 1, ½, ½, 0.
+- [x] **TC-CH-04 [👤]:** Schweizer System mit 8 Spielern: Auslosung zeigt je Paarung ♔ (Weiß, links) und ♚ (Schwarz, rechts); Tausch der beiden Spieler einer Paarung tauscht die Farben; Ergebniseingabe mit Spalten „Weiß“/„Schwarz“ und den Farben vor den Namen.

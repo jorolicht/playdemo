@@ -41,9 +41,9 @@
                                 <th style="width: 80px;" class="text-center">@gM("StageInput.group")</th>
                             }
                         }
-                        <th class="text-end" style="width: 250px;">@gM("tourneyAdmin.mbPlayerALabel")</th>
+                        <th class="text-end" style="width: 250px;">@gM(if (chess) "chess.white" else "tourneyAdmin.mbPlayerALabel")</th>
                         <th style="width: 80px;" class="text-center">@gM("StageInput.time")</th>
-                        <th class="text-start" style="width: 250px;">@gM("tpl.common.playerB")</th>
+                        <th class="text-start" style="width: 250px;">@gM(if (chess) "chess.black" else "tpl.common.playerB")</th>
                         <th style="width: 60px;" class="text-center">Nr.</th>
                         <th style="width: 80px;" class="text-center">@gM("StageInput.table")</th>
                         @* Input fields headers (direkte Eingabe, z. B. Darts: nur der Stand) *@
@@ -52,7 +52,7 @@
                                 <th style="width: 50px;" class="text-center">@base.SportText.level("set").one @i</th>
                             }
                         }
-                        <th style="width: 80px;" class="text-center">@base.SportText.level("set").plural</th>
+                        <th style="width: 80px;" class="text-center">@{if (chess) gM("chess.result") else base.SportText.level("set").plural}</th>
                         <th style="width: 120px;" class="text-center d-print-none">@gM("tpl.common.actions")</th>
                     </tr>
                 </thead>
@@ -77,7 +77,7 @@
                                         }
                                     }
                                 <td class="text-end">
-                                    <span id="nameA-@m.gameNo" class="fw-bold player-name-display">@nameA</span>
+                                    @if(!(m.stNoA.isBye || m.stNoB.isBye)) {@chessColor(true)}<span id="nameA-@m.gameNo" class="fw-bold player-name-display">@nameA</span>
                                     @if(m.remark.nonEmpty) {
                                         <span id="remark-@m.gameNo" class="badge rounded-pill bg-warning text-dark ms-1" title="@m.remark" data-testid="remark-flag">!</span>
                                     }
@@ -101,7 +101,7 @@
                                     }
                                 </td>
                                 <td class="text-start">
-                                    <span id="nameB-@m.gameNo" class="fw-bold player-name-display">@nameB</span>
+                                    @if(!(m.stNoA.isBye || m.stNoB.isBye)) {@chessColor(false)}<span id="nameB-@m.gameNo" class="fw-bold player-name-display">@nameB</span>
                                 </td>
                                 <td class="text-center text-muted small">
                                     @m.gameNo
