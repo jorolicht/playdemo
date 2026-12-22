@@ -41,9 +41,9 @@ async function createChessTourney(page: Page, name: string): Promise<string> {
 
 /**
  * Schachturnier mit Wettbewerb „Open“, vier Platzhaltern und gestartetem Rundenturnier; öffnet die Ergebniseingabe
- * und liefert die Nummern der Spiele der ersten Runde.
+ * und liefert die Nummern der Spiele der ersten Runde. `onDraw` läuft auf der Auslosungsseite vor dem Start.
  */
-async function startRoundRobin(page: Page): Promise<string[]> {
+async function startRoundRobin(page: Page, onDraw?: () => Promise<void>): Promise<string[]> {
   const info = new TourneyInfoPage(page);
   const start = await createChessTourney(page, `Schach Cup ${Date.now() % 100000}`);
   await info.openAddCompetition();
@@ -63,6 +63,7 @@ async function startRoundRobin(page: Page): Promise<string[]> {
   for (let i = 0; i < 4; i++) await page.locator('#StageAdmin_BtnAddDummy').click();
   await page.locator('#StageAdmin_SelectDrawMode').selectOption('RR');
   await page.locator('#StageAdmin_BtnStartDrawing').click();
+  if (onDraw) await onDraw();
   await page.locator('#StageDraw_BtnStartPlaying').click();
   const app = page.locator('#Main_AppWrapper');
   await expect(app.locator('tr[id^="row-"]').first()).toBeVisible({ timeout: 5000 });
@@ -314,5 +315,23 @@ test.describe('UseCase 64: Schach als Sportart', () => {
     const games = players.map(l => l.substring(91).trim()).filter(g => g !== '');
     expect(games).toHaveLength(2);
     expect(games.map(g => g.split(/\s+/).slice(1).join(' ')).sort()).toEqual(['b 0', 'w 1']);
+  });
+
+  test('TC-CH-07 [👤]: Rundenturnier nach Berger-Tabelle mit ausgeglichenen Farben', async ({ page }) => {
+    let pos: string[] = [];
+    await startRoundRobin(page, async () => {
+      const items = page.locator('.player-draw-item strong');
+      await expect(items).toHaveCount(4, { timeout: 5000 });
+      pos = (await items.allTextContents()).map(t => t.trim());
+    });
+    // FIDE-Berger-Tabelle für 4: 1-4 2-3 | 4-3 1-2 | 2-4 3-1 (erster Platz = Weiß = Seite A)
+    const berger = [[1, 4], [2, 3], [4, 3], [1, 2], [2, 4], [3, 1]];
+    const app = page.locator('#Main_AppWrapper');
+    for (let g = 1; g <= 6; g++) {
+      const [w, b] = berger[g - 1];
+      await expect(app.locator(`#nameA-${g}`)).toHaveText(pos[w - 1]);
+      await expect(app.locator(`#nameB-${g}`)).toHaveText(pos[b - 1]);
+    }
+    await expect(app.locator('[data-testid="chess-color"][data-color="w"]')).toHaveCount(6);
   });
 });

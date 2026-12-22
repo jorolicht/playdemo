@@ -370,7 +370,7 @@ object StageDraw extends BasePage with JsWrapper:
       if (listItems.length < size) return
       
       import shared.utils.GroupPlan
-      val plan = GroupPlan.get(size)
+      val plan = GroupPlan.forSport(size, Global.currentSelection.stage.exists(st => shared.sport.Sports.get(st.scoring).isChess))
       if (plan.rounds.length == 0) return
       val round1Matches = plan.rounds(0)
       

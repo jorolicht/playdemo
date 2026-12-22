@@ -486,7 +486,7 @@ object Groups:
     val buf = ArrayBuffer[MEntry]()
     try {
       groups.foreach { g =>
-        val gPE = GroupPlan.get(g.size)
+        val gPE = GroupPlan.forSport(g.size, Sports.current.isChess)
         for (rnd <- 1 to gPE.noRounds) {
           gPE.rounds(rnd - 1).foreach { wgw =>
             buf += MEntryGr.init(

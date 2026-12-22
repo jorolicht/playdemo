@@ -27,6 +27,16 @@ object GroupPlan {
     rotateLeft(seq, index).to(Array)
   } 
 
+  /**
+   * Spielplan einer Gruppe: bei Schach die Berger-Tabelle (ausgeglichene Farben, alle Bretter einer Runde
+   * gleichzeitig), sonst der Plan nach Schurig mit Pausen zwischen den Spielen.
+   *
+   * @param size  Anzahl der Teilnehmer
+   * @param chess Schach (Wertungssystem mit `scoreStyle` "chess")
+   * @return Spielplan
+   */
+  def forSport(size: Int, chess: Boolean): GroupPlan = if (chess) BergerTable.toGroupPlan(size) else get(size)
+
   def get(size: Int): GroupPlan = {
     val even    = size + size%2                        
     val noMpR   = even/2                                                            
@@ -91,52 +101,35 @@ object BergerTable {
   case class Match(home: Int, away: Int)
 
   /**
-   * Erzeugt Berger-Spielplan (jeder gegen jeden)
+   * Berger-Tabelle nach FIDE (Handbuch C.05, Anhang 1) für Rundenturniere mit ausgeglichenen Farben:
+   * `home` hat Weiß. Bei n Plätzen (gerade) laufen die ersten Zahlen je Brett zyklisch 1 … n−1, die zweiten
+   * (ab Brett 2) rückwärts n−1 … 1; an Brett 1 spielt der Platz gegen n, in ungeraden Runden mit Weiß.
+   * Beispiel 4: 1-4 2-3 | 4-3 1-2 | 2-4 3-1.
    *
-   * @param players Anzahl der Teilnehmer
-   * @return Liste der Runden mit den jeweiligen Paarungen
+   * @param players Anzahl der Teilnehmer; bei ungerader Zahl hat der Gegner des Platzes n+1 spielfrei
+   * @return Runden (n−1) mit ihren Paarungen in Brettreihenfolge, ohne Freilos-Paarungen
    */
   def generate(players: Int): Seq[Seq[Match]] = {
-    val dummy = 0
-    // Bei ungerader Teilnehmerzahl Freilos hinzufügen
-    val list =
-      if (players % 2 == 0)
-        (1 to players).toVector
-      else
-        (1 to players).toVector :+ dummy
-
-    val n = list.length
-    val rounds = n - 1
-    var current = list
-    val result = collection.mutable.ArrayBuffer[Seq[Match]]()
-
-    for (round <- 0 until rounds) {
-      val matches =
-        for (i <- 0 until n / 2)
-          yield Match(current(i), current(n - 1 - i))
-
-      result += matches.filter(m => m.home != dummy && m.away != dummy)
-
-      // Rotation
-      current =
-        Vector(current.head) ++
-          Vector(current.last) ++
-          current.slice(1, n - 1)
+    val n = players + players % 2
+    if (n < 2) return Seq()
+    val first  = Iterator.continually(1 until n).flatten
+    val second = Iterator.continually((n - 1) to 1 by -1).flatten
+    (1 until n).map { round =>
+      val p = first.next()
+      val board1 = if (round % 2 == 1) Match(p, n) else Match(n, p)
+      val others = (2 to n / 2).map(_ => first.next()).map(a => Match(a, second.next()))
+      (board1 +: others).filter(m => m.home <= players && m.away <= players)
     }
-    result.toSeq
   }
 
   /**
    * Erzeugt einen GroupPlan auf Basis der Berger-Tabelle.
+   *
+   * @param players Anzahl der Teilnehmer
+   * @return Spielplan (Paarung = (Weiß, Schwarz) als Plätze 1 … players)
    */
   def toGroupPlan(players: Int): GroupPlan = {
-    val rMatches = generate(players)
-    val roundsArray = rMatches.map { roundMatches =>
-      roundMatches.map(m => (m.home, m.away)).toArray
-    }.toArray
-    
-    val rnds = roundsArray.length
-    val noMatches = roundsArray.map(_.length).sum
-    GroupPlan(s"gameplan.berger.${players}", players, rnds, noMatches, roundsArray)
+    val roundsArray = generate(players).map(_.map(m => (m.home, m.away)).toArray).toArray
+    GroupPlan(s"gameplan.berger.${players}", players, roundsArray.length, roundsArray.map(_.length).sum, roundsArray)
   }
 }
