@@ -483,7 +483,7 @@ Button „Kopieren“ in der Turnierübersicht: Dialog mit Name und Startdatum (
 
 ### 32.1 Turnierverwalter (🌐 / 👤)
 - [x] **TC-COPY-01 [🌐]:** Lokales Demo-Turnier kopieren: Vorschlag 2031-03-31; nach der Rückfrage „überschreiben“ öffnet sich das neue Turnier mit 4 Wettbewerben in Konfiguration, ohne Teilnehmer, Startzeit verschoben; „Wettbewerbsabschnitt starten“ schlägt „Vorrunde“ (Jeder gegen Jeden) und danach „Endrunde“ (K.-o.) vor.
-- [x] **TC-COPY-02 [👤]:** Cloud-Turnier kopieren: neues Cloud-Turnier mit 4 Wettbewerben (Status Konfiguration, Phasenplan, verschobene Startzeit), ohne Spieler und Spielphasen, mit Homepage-Text, Anmeldeeinstellung und eigener Kopie des Logos; das Quellturnier bleibt unverändert.
+- [x] **TC-COPY-02 [👤]:** Cloud-Turnier kopieren: neues Cloud-Turnier mit 4 Wettbewerben (Status Konfiguration, Phasenplan, verschobene Startzeit), ohne Spieler und Spielphasen, mit Homepage-Text, Anmeldeeinstellung und eigenen Kopien des Logos und des Urkunden-Hintergrundbilds; das Quellturnier bleibt unverändert.
 
 ---
 
