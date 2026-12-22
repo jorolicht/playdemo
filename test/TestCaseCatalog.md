@@ -744,3 +744,13 @@ Mitgelieferte Designs „Schlicht“, „Klassisch“, „Modern“ für jede Sp
 - [x] **TC-CERT-06 [👤]:** Hintergrundbild hochladen (Reiter „Urkunden“): Vorschau, Adresse über read-aci (`certBgUrl`), Vorschau der Designs mit Bild; eine eigene Vorlage (WordPress-Seite) bleibt ohne Hintergrundbild.
 - [x] **TC-CERT-07 [👤]:** Design „Klassisch“ mit Hintergrundbild: eigene Ebene hinter dem Text, im Druck blattfüllend (`position: fixed`).
 - [x] **TC-CERT-08 [👤]:** Falsches Format wird abgelehnt (Client und Server, `certbg_type`); „Entfernen“ löscht das Bild.
+
+---
+
+## 63. UseCase: Paarungs-Engine Schach (`chess_pairing.spec.ts`, `services/BbpPairings.scala`, `lib/bbppairings`)
+
+bbpPairings (FIDE Dutch) als WebAssembly-Modul im Web Worker, geladen aus `wp-plugin/lib/bbppairings` erst beim ersten Aufruf; getestet über die Addon-Konsole (`test --group chess`, nur mit `APP_ADDON`).
+
+- [x] **TC-CHESS-01 [🌐]:** Runde 2 eines Turniers mit 8 Spielern wird gepaart (8-1 7-2 5-3 6-4); Worker, Lader und `.wasm` kommen aus dem Plugin-Verzeichnis `lib/bbppairings/`.
+- [x] **TC-CHESS-02 [🌐]:** Zufallsturnier mit 100 Spielern und 9 Runden: von der Engine erzeugt und vom Checker ohne Fehler geprüft.
+- [x] **TC-CHESS-03 [🌐]:** Ungültige Turnierdaten (Punkte passen nicht zu den Ergebnissen) ergeben die Meldung `err0271.chess.pairing.input` mit dem Text der Engine.

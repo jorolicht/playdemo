@@ -1,14 +1,15 @@
 /**
- * Web Worker für bbpPairings (Probebau): hält die Engine aus dem Haupt-Thread heraus, damit die Oberfläche bei
- * großen Turnieren nicht hängt.
+ * Web Worker für bbpPairings (Schweizer System Schach): hält die Engine aus dem Haupt-Thread heraus, damit die
+ * Oberfläche bei großen Turnieren nicht hängt. Gestartet von services.BbpPairings (Client) als Modul-Worker.
  *
- * Nachricht an den Worker: { id, trf, args, files }
+ * Nachricht an den Worker: { id, trf, cfg, args, files }
  *   trf   TRF-Text, wird als /in.trf abgelegt (optional)
+ *   cfg   Konfiguration des Zufallsgenerators, wird als /cfg.txt abgelegt (optional)
  *   args  Argumente wie auf der Kommandozeile, z. B. ["--dutch", "/in.trf", "-p", "/out.txt"]
  *   files Dateien, die danach gelesen werden, z. B. ["/out.txt"]
  * Antwort: { id, code, files: {pfad: text}, log: [zeilen], ms }
  */
-import createBbpPairings from './out/bbpPairings.mjs';
+import createBbpPairings from './bbpPairings.js';
 
 self.onmessage = async ({ data: { id, trf, cfg, args, files = [] } }) => {
   const log = [];

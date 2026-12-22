@@ -1,5 +1,5 @@
 /**
- * Probebau bbpPairings als WebAssembly: Funktions- und Laufzeittest in Node (ab Version 20).
+ * bbpPairings als WebAssembly (wp-plugin/lib/bbppairings): Funktions- und Laufzeittest in Node (ab Version 22).
  *
  *   1. Paarung der 2. Runde eines kleinen Turniers (8 Spieler, TRF von Hand erzeugt)
  *   2. mehrere Aufrufe hintereinander in derselben Modul-Instanz
@@ -12,8 +12,8 @@ import path from 'node:path';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 
-const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../target/chess-wasm/out');
-const { default: createBbpPairings } = await import(path.join(OUT, 'bbpPairings.mjs'));
+const OUT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../wp-plugin/lib/bbppairings');
+const { default: createBbpPairings } = await import(path.join(OUT, 'bbpPairings.js'));
 
 /**
  * Erzeugt eine Modul-Instanz, deren Ausgaben gesammelt werden.

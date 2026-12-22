@@ -115,7 +115,7 @@ object DebugConsole extends JsWrapper:
                |
                |""".stripMargin)
 
-      val group  = choice(name="group", choices=Seq("basic", "dialog", "auth", "html", "club", "player", "competition", "stage", "tourney", "result", "ws"))
+      val group  = choice(name="group", choices=Seq("basic", "dialog", "auth", "html", "club", "player", "competition", "stage", "tourney", "result", "ws", "chess"))
       val number = opt[Int](name="number")
       val param  = opt[String](name="param")  
       verify()
@@ -139,5 +139,6 @@ object DebugConsole extends JsWrapper:
         case "tourney"   => TestTourney.exec(group, number, param)
         case "result"    => TestResult.exec(group, number, param)
         case "ws"        => TestWebSocket.exec(group, number, param)
+        case "chess"     => TestChess.exec(group, number, param)
         case _           => Future(Left(AppError("command.invalid"))) 
     catch { case _:Exception => Future(Left(AppError("command.invalid"))) }

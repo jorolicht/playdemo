@@ -50,6 +50,8 @@ The JavaScript file `js/main.js` is compiled from Scala source code with Scala.j
 
 https://github.com/jorolicht/playdemo
 
+The chess pairing engine in `lib/bbppairings/` (`bbpPairings.wasm` with its loader `bbpPairings.js`) is the unmodified C++ program bbpPairings by Jeremy Bierema (Apache License 2.0, see `lib/bbppairings/LICENSE.txt` and `Apache-2.0.txt`; source code: https://github.com/BieremaBoyzProgramming/bbpPairings), compiled to WebAssembly with Emscripten by `wasm/bbppairings/build.sh` in the repository. `lib/bbppairings/VERSION` lists the version and the SHA-256 checksums; `lib/bbppairings/worker.js` is plain JavaScript of this plugin.
+
 Build: install sbt, Node.js and Composer, then run `APP_FWS=false sbt packageWp` in the repository root. The installable ZIP is created as `target/wordpress/tourney-embed-<version>.zip`. Details are described in `README.md` of the repository.
 
 == External services ==

@@ -1,10 +1,10 @@
 /**
- * Kleiner Webserver für die Demo des Probebaus: liefert wasm/bbppairings/ und unter /out/ den Build aus
- * target/chess-wasm/out (WASM braucht http, file:// genügt nicht). Aufruf: node wasm/bbppairings/serve.mjs [port]
+ * Kleiner Webserver für die Demo: liefert wasm/bbppairings/ und unter /out/ die Engine samt Worker aus
+ * wp-plugin/lib/bbppairings (WASM braucht http, file:// genügt nicht). Aufruf: node wasm/bbppairings/serve.mjs [port]
  */
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 const DIR = path.dirname(fileURLToPath(import.meta.url));
-const OUT = path.resolve(DIR, '../../target/chess-wasm/out');
+const OUT = path.resolve(DIR, '../../wp-plugin/lib/bbppairings');
 const TYPES = { '.html': 'text/html', '.mjs': 'text/javascript', '.js': 'text/javascript', '.wasm': 'application/wasm' };
 const port = Number(process.argv[2] || 8790);
 http.createServer((req, res) => {
