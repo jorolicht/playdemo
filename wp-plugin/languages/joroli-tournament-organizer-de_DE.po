@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Joroli Tournament Organizer\n"
 "Report-Msgid-Bugs-To: https://github.com/jorolicht/playdemo/issues\n"
-"POT-Creation-Date: 2026-12-07 10:14+0100\n"
+"POT-Creation-Date: 2026-12-22 21:00+0100\n"
 "PO-Revision-Date: 2026-12-06 12:00+0100\n"
 "Last-Translator: Tourney\n"
 "Language-Team: German\n"
@@ -94,107 +94,107 @@ msgstr "Ein Turnier mit diesem Namen existiert bereits."
 msgid "No write permission for the existing tournament."
 msgstr "Keine Schreibrechte auf das bestehende Turnier."
 
-#: includes/api/user.php:107
-msgid "Too many failed login attempts. Your access has been temporarily blocked for 5 minutes."
-msgstr "Zu viele fehlgeschlagene Anmeldeversuche. Dein Zugriff wurde für 5 Minuten temporär gesperrt."
-
-#: includes/api/user.php:134
-msgid "Because of several failed login attempts, a security check (captcha) is required."
-msgstr "Aufgrund mehrerer fehlgeschlagener Anmeldeversuche ist eine Sicherheitsüberprüfung (Captcha) erforderlich."
-
-#: includes/api/user.php:152
-msgid "Security check failed. Please confirm that you are human."
-msgstr "Sicherheitsüberprüfung fehlgeschlagen. Bitte bestätige, dass du ein Mensch bist."
-
-#: includes/api/user.php:159
-msgid "Email and password are required."
-msgstr "E-Mail und Passwort sind erforderlich."
-
-#: includes/api/user.php:164
-msgid "Please log in with your email address."
-msgstr "Bitte melde dich mit deiner E-Mail-Adresse an."
-
-#: includes/api/user.php:177 includes/api/user.php:213
-msgid "Too many failed login attempts. Access blocked for 5 minutes."
-msgstr "Zu viele fehlgeschlagene Anmeldeversuche. Zugriff für 5 Minuten gesperrt."
-
-#: includes/api/user.php:182 includes/api/user.php:219
-msgid "Invalid email address or password."
-msgstr "E-Mail-Adresse oder Passwort ungültig."
-
-#: includes/api/user.php:190
+#: includes/api/user.php:102
 msgid "Please confirm your email address first (link in the welcome email)."
 msgstr "Bitte bestätige zuerst deine E-Mail-Adresse (Link in der Willkommens-Mail)."
 
-#: includes/api/user.php:193
+#: includes/api/user.php:105
 msgid "Your account has not been approved by the administrator yet."
 msgstr "Dein Account wurde noch nicht vom Administrator freigeschaltet."
 
-#: includes/api/user.php:267
+#: includes/api/user.php:124
+msgid "Too many failed login attempts. Your access has been temporarily blocked for 5 minutes."
+msgstr "Zu viele fehlgeschlagene Anmeldeversuche. Dein Zugriff wurde für 5 Minuten temporär gesperrt."
+
+#: includes/api/user.php:151
+msgid "Because of several failed login attempts, a security check (captcha) is required."
+msgstr "Aufgrund mehrerer fehlgeschlagener Anmeldeversuche ist eine Sicherheitsüberprüfung (Captcha) erforderlich."
+
+#: includes/api/user.php:169
+msgid "Security check failed. Please confirm that you are human."
+msgstr "Sicherheitsüberprüfung fehlgeschlagen. Bitte bestätige, dass du ein Mensch bist."
+
+#: includes/api/user.php:176
+msgid "Email and password are required."
+msgstr "E-Mail und Passwort sind erforderlich."
+
+#: includes/api/user.php:181
+msgid "Please log in with your email address."
+msgstr "Bitte melde dich mit deiner E-Mail-Adresse an."
+
+#: includes/api/user.php:194 includes/api/user.php:227
+msgid "Too many failed login attempts. Access blocked for 5 minutes."
+msgstr "Zu viele fehlgeschlagene Anmeldeversuche. Zugriff für 5 Minuten gesperrt."
+
+#: includes/api/user.php:199 includes/api/user.php:233
+msgid "Invalid email address or password."
+msgstr "E-Mail-Adresse oder Passwort ungültig."
+
+#: includes/api/user.php:281
 msgid "Security check failed (missing token)."
 msgstr "Sicherheitsprüfung fehlgeschlagen (Fehlendes Token)."
 
-#: includes/api/user.php:281
+#: includes/api/user.php:295
 msgid "Please confirm that you are human."
 msgstr "Bitte bestätigen Sie, dass Sie ein Mensch sind."
 
-#: includes/api/user.php:288
+#: includes/api/user.php:302
 msgid "Please enter a valid email address."
 msgstr "Bitte geben Sie eine gültige E-Mail-Adresse an."
 
-#: includes/api/user.php:366
+#: includes/api/user.php:380
 msgid "Email address confirmed. You are now logged in."
 msgstr "E-Mail erfolgreich bestätigt. Du bist jetzt eingeloggt."
 
-#: includes/api/user.php:369
+#: includes/api/user.php:383
 msgid "Invalid or expired link."
 msgstr "Ungültiger oder abgelaufener Link."
 
-#: includes/api/user.php:489
+#: includes/api/user.php:503
 msgid "You are not logged in."
 msgstr "Sie sind nicht angemeldet."
 
-#: includes/api/user.php:492
+#: includes/api/user.php:506
 msgid "You do not have administrator permissions."
 msgstr "Sie haben keine Administrationsrechte."
 
-#: includes/api/user.php:567
+#: includes/api/user.php:581
 msgid "Invalid user ID."
 msgstr "Ungültige Benutzer-ID."
 
-#: includes/api/user.php:572
+#: includes/api/user.php:586
 msgid "User not found."
 msgstr "Benutzer nicht gefunden."
 
-#: includes/api/user.php:581
+#: includes/api/user.php:595
 msgid "The club name is already used as a short name or user name."
 msgstr "Vereinsname ist als Kurzname oder Benutzername vergeben."
 
-#: includes/api/user.php:596
+#: includes/api/user.php:610
 msgid "Short name too short or already taken."
 msgstr "Kurzname zu kurz oder bereits vergeben."
 
-#: includes/api/user.php:612
+#: includes/api/user.php:626
 msgid "Club changed."
 msgstr "Verein geändert."
 
-#: includes/api/user.php:647
+#: includes/api/user.php:661
 msgid "Invalid target user ID."
 msgstr "Ungültige Ziel-Benutzer-ID."
 
-#: includes/api/user.php:652
+#: includes/api/user.php:666
 msgid "Target user not found."
 msgstr "Ziel-Benutzer nicht gefunden."
 
-#: includes/api/user.php:657
+#: includes/api/user.php:671
 msgid "There are no unassigned purchases."
 msgstr "Keine nicht zugewiesenen Käufe vorhanden."
 
-#: includes/api/user.php:673
+#: includes/api/user.php:687
 msgid "Matching unassigned purchase not found."
 msgstr "Passender nicht zugewiesener Kauf nicht gefunden."
 
-#: includes/api/user.php:690
+#: includes/api/user.php:704
 msgid "Purchase assigned to the user."
 msgstr "Kauf erfolgreich dem Benutzer zugewiesen."
 
@@ -230,7 +230,7 @@ msgstr "Benutzer konnte nicht identifiziert werden."
 msgid "Passkey not found in your account."
 msgstr "Passkey nicht in deinem Account gefunden."
 
-#: includes/fws/webauthn.php:239
+#: includes/fws/webauthn.php:245
 msgid "Passkey(s) deleted."
 msgstr "Passkey(s) erfolgreich gelöscht."
 
@@ -376,14 +376,14 @@ msgstr "Preis (€)"
 msgid "No purchases."
 msgstr "Keine Käufe vorhanden."
 
-#: tourney.php:352
+#: tourney.php:354
 msgid "Loading…"
 msgstr "Wird geladen …"
 
-#: tourney.php:504
+#: tourney.php:506
 msgid "XML-RPC is disabled."
 msgstr "XML-RPC ist deaktiviert."
 
 #. Description of the plugin
-msgid "Tournament management for table tennis and other sports: tournaments, competitions, players and clubs."
-msgstr "Turnierverwaltung für Tischtennis und andere Sportarten: Turniere, Wettbewerbe, Spieler und Vereine."
+msgid "Tournament management for table tennis, badminton, pickleball, squash and darts: tournaments, competitions, players and clubs."
+msgstr "Turnierverwaltung für Tischtennis, Badminton, Pickleball, Squash und Darts: Turniere, Wettbewerbe, Spieler und Vereine."
