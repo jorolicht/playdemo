@@ -9,7 +9,8 @@ import shared.sport.SportConfig
  * Punkte sind die Tabellenpunkte des Wertungssystems (`standings.points`, bei Schach 2/1/0 = Halbpunkte). Ein Freilos
  * zählt wie ein Sieg, geht aber nicht in die Wertungen der Gegner (Buchholz, Sonneborn-Berger) ein. Die Reihenfolge
  * bestimmen die Kriterien `standings.swiss` (siehe [[shared.sport.Standings]]); bei Gleichstand in allen Kriterien
- * entscheidet die Startnummer (Platz in der Setzliste).
+ * entscheidet die Startnummer (Platz in der Setzliste). Ein beantragtes Halbpunkt-Freilos (Schach,
+ * [[SwissSys.absent]]) zählt in gestarteten Runden die Punkte eines Unentschiedens, ist aber kein Spiel.
  */
 object SwissStandings:
 
@@ -60,7 +61,11 @@ object SwissStandings:
           Some(Game(Option(opp).filterNot(o => o.isBye || o.isNN), pts, sets, !isA))
       }
       val games  = players.map(p => p.sno -> gamesOf(p.sno)).toMap
-      val points = games.view.mapValues(_.map(_.points).sum).toMap
+      val started = stage.matches.toSeq.map(_.round).distinct
+      def halfByes(sno: SNO): Int =
+        started.count(r => ChessPairing.absence(state, sno, r).contains(Trf.Result.HalfBye) &&
+                           !stage.matches.exists(m => m.round == r && (m.stNoA == sno || m.stNoB == sno)))
+      val points = games.map((sno, gs) => sno -> (gs.map(_.points).sum + halfByes(sno) * cfg.standings.points.draw))
       val rows = players.zipWithIndex.map { (p, i) =>
         val gs      = games(p.sno)
         val oppPts  = gs.flatMap(_.opp).map(o => points.getOrElse(o, 0))

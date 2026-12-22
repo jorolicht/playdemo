@@ -334,4 +334,71 @@ test.describe('UseCase 64: Schach als Sportart', () => {
     }
     await expect(app.locator('[data-testid="chess-color"][data-color="w"]')).toHaveCount(6);
   });
+
+  test('TC-CH-08 [👤]: Abwesenheit: Halbpunkt-Freilos und Rückzug, Neuauslosung, Punkte in der Tabelle', async ({ page }) => {
+    await drawSwiss(page);
+    const app = page.locator('#Main_AppWrapper');
+    const abs = page.locator('[data-testid="chess-absence"]');
+    await expect(abs).toBeVisible();
+    const boards = page.locator('.tab-pane.active .col-md-2 .badge');   // „VS“ je Paarung
+    await expect(boards).toHaveCount(4);
+    const player = page.locator('#StageDraw_SelectAbsPlayer');
+    const typ = page.locator('#StageDraw_SelectAbsType');
+    const absentName = (await player.locator('option').first().textContent())!.trim();
+
+    // Halbpunkt-Freilos: 7 Spieler werden gepaart (3 Bretter + Freilos)
+    await typ.selectOption('H');
+    await page.locator('#StageDraw_BtnAbsAdd').click();
+    await expect(abs.locator('[data-testid="chess-absent"]')).toHaveCount(1, { timeout: 5000 });
+    await expect(abs.locator('[data-testid="chess-absent"]')).toContainText(`${absentName} · ½`);
+    await expect(player.locator('option', { hasText: absentName })).toHaveCount(0);
+    const names = async () => (await page.locator('.tab-pane.active [id^="StageDraw_PlayerItem-"] .player-name').allTextContents())
+      .map(t => t.replace(/[♔♚]/g, '').trim());
+    expect(await names()).not.toContain(absentName);
+
+    // Rückzug eines zweiten Spielers: 6 Spieler, 3 Bretter; Entfernen nimmt ihn wieder auf
+    const withdrawnName = (await player.locator('option').first().textContent())!.trim();
+    await typ.selectOption('W');
+    await page.locator('#StageDraw_BtnAbsAdd').click();
+    await expect(abs.locator('[data-testid="chess-absent"]')).toHaveCount(2, { timeout: 5000 });
+    await expect(abs).toContainText(`${withdrawnName} · zurückgezogen ab Runde 1`);
+    await expect(boards).toHaveCount(3);
+    await abs.locator('[data-testid="chess-absent"]', { hasText: withdrawnName }).locator('button').click();
+    await expect(abs.locator('[data-testid="chess-absent"]')).toHaveCount(1, { timeout: 5000 });
+    await expect(boards).toHaveCount(4);
+
+    // Runde 1 spielen: alle Partien Remis
+    await page.locator('#StageDraw_BtnStartSwiss').click();
+    await expect(app.locator('#round-section-1')).toBeVisible({ timeout: 5000 });
+    const rows = app.locator('#round-section-1 tr[id^="row-"]:has([data-testid="chess-buttons"])');
+    await expect(rows).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      await rows.nth(i).locator('[data-testid="chess-buttons"] button').nth(1).click();
+      await rows.nth(i).locator('button.btn-success').first().click();
+      await expect(rows.nth(i).locator('button.btn-success').first()).toBeDisabled();
+    }
+
+    // Runde 2 (Folgerunde): der Spieler mit Halbpunkt-Freilos ist wieder dabei; ein anderer fehlt ohne Punkte
+    await page.locator('#StageInput_BtnStartNextRound').click();
+    await expect(page.locator('#round2-tab')).toBeVisible({ timeout: 10000 });
+    await expect(abs).toBeVisible();
+    await expect(abs.locator('[data-testid="chess-absent"]')).toHaveCount(0);
+    expect(await names()).toContain(absentName);
+    const zeroName = (await player.locator('option', { hasNotText: absentName }).first().textContent())!.trim();
+    await player.selectOption({ label: zeroName });
+    await typ.selectOption('Z');
+    await page.locator('#StageDraw_BtnAbsAdd').click();
+    await expect(abs.locator('[data-testid="chess-absent"]')).toContainText(`${zeroName} · 0`, { timeout: 5000 });
+    await expect.poll(names, { timeout: 5000 }).not.toContain(zeroName);
+    expect(await names()).toContain(absentName);
+
+    // Tabelle: der Abwesende hat ½ Punkt (wie Remis), Summe 3×1 + 1 (Freilos der Paarung) + ½ = 4½
+    await page.evaluate(() => (window as any).appLoadPage('StageResult', ''));
+    const table = page.locator('#standings-pane table');
+    await expect(table).toBeVisible({ timeout: 5000 });
+    await expect(table.locator('tbody tr', { hasText: absentName }).locator('td:nth-child(3)')).toHaveText('½');
+    const pts = (await table.locator('tbody tr td:nth-child(3)').allTextContents())
+      .map(t => t.trim()).map(t => (t.replace('½', '') === '' ? 0 : Number(t.replace('½', ''))) + (t.includes('½') ? 0.5 : 0));
+    expect(pts.reduce((a, b) => a + b, 0)).toBe(4.5);
+  });
 });

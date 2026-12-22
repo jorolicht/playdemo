@@ -28,6 +28,9 @@ object SwissPlayer:
  * @param size the size configuration (number of players/participants)
  * @param initialColor Schach (Paarungs-Engine): Farbe des Startranglisten-Ersten in Runde 1, "w" oder "b"
  * @param rounds       Schach (Paarungs-Engine): Anzahl der Runden, 0 = Vorschlag ([[ChessPairing.defaultRounds]])
+ * @param absent       Schach (Paarungs-Engine): abwesend je Runde, Runde → Spieler → "H" (Halbpunkt-Freilos) oder
+ *                     "Z" (ohne Punkte); diese Spieler werden in der Runde nicht gepaart
+ * @param withdrawn    Schach (Paarungs-Engine): zurückgezogene Spieler → erste Runde, in der sie fehlen
  */
 case class SwissSys(
   val id:         Long,
@@ -39,7 +42,9 @@ case class SwissSys(
   var swPants:    ArrayBuffer[SwissPlayer] = ArrayBuffer.empty,
   var sno2pos:    scala.collection.mutable.Map[SNO, Int] = scala.collection.mutable.Map.empty,
   var initialColor: String = "w",
-  var rounds:     Int = 0
+  var rounds:     Int = 0,
+  var absent:     Map[Int, Map[SNO, String]] = Map.empty,
+  var withdrawn:  Map[SNO, Int] = Map.empty
 )
 
 /**

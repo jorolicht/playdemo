@@ -30,6 +30,11 @@ object StageDraw extends BasePage with JsWrapper:
   /** Schach (Paarungs-Engine): Anfangsfarbe und Rundenzahl in Runde 1. */
   val SelectChessColor:  HtmlId = genId(name)
   val SelectChessRounds: HtmlId = genId(name)
+  /** Schach (Paarungs-Engine): Abwesenheit in der ausgelosten Runde (Spieler, Art, Eintragen, Entfernen je Spieler). */
+  val SelectAbsPlayer:   HtmlId = genId(name)
+  val SelectAbsType:     HtmlId = genId(name)
+  val BtnAbsAdd:         HtmlId = genId(name)
+  val BtnAbsDel:         HtmlId = genId(name)
 
   private var selectedPlayer: Option[(Int, SNO, HTMLElement)] = None
   private var rrResizeListener: Option[scala.scalajs.js.Function1[dom.Event, Unit]] = None
@@ -135,10 +140,25 @@ object StageDraw extends BasePage with JsWrapper:
         val value = elem.asInstanceOf[dom.html.Select].value
         // „zufällig“: einmal gelost und als Weiß/Schwarz gespeichert
         val color = if (value == "random") (if (scala.util.Random.nextBoolean()) "w" else "b") else value
-        repairChessRound1(_.initialColor = color)
+        repairChessRound(_.initialColor = color)
       case `SelectChessRounds` =>
         val n = elem.asInstanceOf[dom.html.Select].value.toIntOption.getOrElse(0)
-        repairChessRound1(_.rounds = n)
+        repairChessRound(_.rounds = n)
+      case `BtnAbsAdd` =>
+        val player = SNO.fromString(gE(SelectAbsPlayer).asInstanceOf[dom.html.Select].value)
+        val kind   = gE(SelectAbsType).asInstanceOf[dom.html.Select].value
+        if (player.isSingle || player.isDouble) repairChessRound { g =>
+          val r = g.pairing.length
+          if (kind == "W") g.withdrawn = g.withdrawn.updated(player, r)
+          else g.absent = g.absent.updated(r, g.absent.getOrElse(r, Map.empty).updated(player, kind))
+        }
+      case id if id.id.startsWith(BtnAbsDel.id + "-") =>
+        val player = SNO.fromString(elem.id.substring(BtnAbsDel.id.length + 1))
+        repairChessRound { g =>
+          val r = g.pairing.length
+          g.absent = g.absent.updated(r, g.absent.getOrElse(r, Map.empty) - player).filter(_._2.nonEmpty)
+          g.withdrawn = g.withdrawn - player
+        }
       case `BtnSetzen` =>
         applySeeding()
       case `BtnStartPlaying` =>
@@ -264,18 +284,20 @@ object StageDraw extends BasePage with JsWrapper:
       case _ =>
 
   /**
-   * Schach: ändert eine Einstellung der Spielphase (Anfangsfarbe, Rundenzahl) und lost Runde 1 neu aus, solange noch
-   * keine Runde gestartet ist; danach wird nur die Einstellung gespeichert.
+   * Schach: ändert eine Einstellung der Spielphase (Anfangsfarbe, Rundenzahl, Abwesenheit, Rückzug) und lost die
+   * ausgeloste, noch nicht gestartete Runde neu aus; sonst wird nur die Einstellung gespeichert. Lehnt die Engine
+   * ab (z. B. zu wenige Spieler), bleibt die bisherige Einstellung.
    *
    * @param change Änderung am Zustand des Schweizer Systems
    */
-  private def repairChessRound1(change: SwissSys => Unit): Unit =
+  private def repairChessRound(change: SwissSys => Unit): Unit =
     import scala.scalajs.concurrent.JSExecutionContext.Implicits.queue
     for
       stage <- Global.currentSelection.stage
       comp  <- Global.currentSelection.competition
     do stage.data match
       case StageData.SwissStage(g) =>
+        val before = (g.initialColor, g.rounds, g.absent, g.withdrawn)
         change(g)
         def save(): Unit =
           services.TourneyDB.tourney.updateStage(stage) match
@@ -283,15 +305,17 @@ object StageDraw extends BasePage with JsWrapper:
               Global.currentSelection = Global.currentSelection.copy(stage = Some(updated))
               render()
             case Left(err) => dialogs.DlgMsgbox.showError(err, gM("error.ctx.savePairing"))
-        if (stage.matches.isEmpty)
+        if (shared.format.ChessPairing.nextRound(stage) == g.pairing.length)
           // bis zum Ergebnis der Engine gesperrt (render() gibt frei): sonst könnte die Runde mit der alten
           // Auslosung starten und die Engine sie danach überschreiben
-          Seq(BtnStartSwiss, SelectChessColor, SelectChessRounds).foreach { id =>
+          Seq(BtnStartSwiss, SelectChessColor, SelectChessRounds, SelectAbsPlayer, SelectAbsType, BtnAbsAdd).foreach { id =>
             Option(dom.document.getElementById(id.id)).foreach(_.setAttribute("disabled", "disabled"))
           }
           services.ChessDraw.pairNext(stage, comp).foreach {
             case Right(_)  => save()
-            case Left(err) => dialogs.DlgMsgbox.showError(err, gM("error.ctx.chessPairing")); save()
+            case Left(err) =>
+              g.initialColor = before._1; g.rounds = before._2; g.absent = before._3; g.withdrawn = before._4
+              dialogs.DlgMsgbox.showError(err, gM("error.ctx.chessPairing")); save()
           }
         else save()
       case _ => ()

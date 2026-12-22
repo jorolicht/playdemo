@@ -190,6 +190,34 @@
                     }
                   </div>
                   <div class="card-body">
+                    @if(engine) {
+                      @defining(ChessPairing.seeded(g).map(_.sno)) { snos =>
+                      <div class="d-flex align-items-center gap-2 flex-wrap mb-3" data-testid="chess-absence">
+                        <small class="text-secondary fw-bold">@gMP("chess_absent_label"):</small>
+                        <select class="form-select form-select-sm" style="width: auto;" @id(SelectAbsPlayer) @disabledNoAccess>
+                          @for(s <- snos if ChessPairing.absence(g, s, r).isEmpty) {
+                            <option value="@s.toString">@findPant(s).name</option>
+                          }
+                        </select>
+                        <select class="form-select form-select-sm" style="width: auto;" @id(SelectAbsType) @disabledNoAccess>
+                          <option value="H">@gMP("chess_absent_half")</option>
+                          <option value="Z">@gMP("chess_absent_zero")</option>
+                          <option value="W">@gMP("chess_absent_withdraw")</option>
+                        </select>
+                        <button class="btn btn-sm btn-outline-primary" @id(BtnAbsAdd, "onclick") @disabledNoAccess>@gMP("chess_absent_add")</button>
+                        @for(s <- snos; a <- ChessPairing.absence(g, s, r)) {
+                          <span class="badge bg-warning-subtle text-dark border d-inline-flex align-items-center gap-1" data-testid="chess-absent">
+                            @findPant(s).name ·
+                            @{g.withdrawn.get(s) match {
+                              case Some(from) => gMP("chess_absent_withdrawn", from.toString)
+                              case None       => if (a == Trf.Result.HalfBye) "½" else "0"
+                            }}
+                            <button type="button" class="btn-close" style="font-size: 0.6em;" aria-label="@gMP("chess_absent_remove")" title="@gMP("chess_absent_remove")" @id(BtnAbsDel, "onclick", s.toString) @disabledNoAccess></button>
+                          </span>
+                        }
+                      </div>
+                      }
+                    }
                     <div class="row row-cols-1 g-3">
                       @if(pants.isEmpty) {
                         <div class="col text-center py-5 text-muted italic">@gM("tpl.swiss.noPlayers")</div>

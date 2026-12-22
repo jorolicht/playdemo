@@ -128,3 +128,35 @@ class ChessPairingSuite extends munit.FunSuite:
     assert(line4.slice(57, 68).trim.isEmpty)                           // ohne FIDE-ID
     assert(text.split("\n").exists(l => l.startsWith("001    1") && l.slice(57, 68).trim == "24601"), text)
   }
+
+  test("Abwesenheit: 240 für die nächste Runde, Freilos H/Z in gespielten Runden, Rückzug, Punkte in der Tabelle") {
+    val st = stage()
+    val sw = st.data.asInstanceOf[StageData.SwissStage].state
+    // Runde 1: 1-2 1-0, 3-4 ½-½, 5 Halbpunkt-Freilos (beantragt, nicht gepaart)
+    sw.absent = Map(1 -> Map(sno(5) -> ChessPairing.HalfBye), 2 -> Map(sno(2) -> ChessPairing.ZeroBye))
+    sw.withdrawn = Map(sno(4) -> 2)
+    st.matches ++= Seq(game(1, 1, sno(2), 1, MEntry.MS_FIN, (2, 0)), game(2, 3, sno(4), 1, MEntry.MS_DRAW, (1, 1)))
+    val t = ChessPairing.tournament(st, pants).toOption.get
+    assertEquals(t.player(5).get.games, Vector(Trf.Game(0, Trf.Color.NoColor, Some(Trf.Result.HalfBye))))
+    assertEquals(t.player(5).get.points, 0.5)
+    // Runde 2: 2 abwesend ohne Punkte, 4 zurückgezogen (auch in Runde 3 und 4)
+    assertEquals(t.absent(2).toSet, Set(2 -> Trf.Result.ZeroBye, 4 -> Trf.Result.ZeroBye))
+    assertEquals(t.absent(3), Seq(4 -> Trf.Result.ZeroBye))
+    val lines = Trf.write(t).split("\n")
+    assert(lines.exists(_.startsWith("240 Z   2    2    4")), lines.mkString("\n"))
+    assertEquals(lines.find(_.startsWith("001    5")).get.drop(91), "0000 - H")
+    // Tabelle: Halbpunkt-Freilos = Remis-Punkte, aber kein Spiel und keine Wertung für Gegner
+    val rows = SwissStandings.compute(st, shared.sport.Sports.get("ch_001")).map(r => r.sno -> r).toMap
+    assertEquals(rows(sno(5)).points, 1)
+    assertEquals((rows(sno(5)).wins, rows(sno(5)).draws, rows(sno(5)).buchholz), (0, 0, 0))
+    assertEquals(rows(sno(1)).buchholz, 0)
+  }
+
+  test("Abwesenheit: alte Daten ohne absent/withdrawn lesbar") {
+    import shared.basic.Pickle.*
+    val json = write(SwissSys(1L, "Open", 1, 2))
+    val old  = json.replaceAll(""",?"absent":\{\}""", "").replaceAll(""",?"withdrawn":\{\}""", "")
+    val sw = read[SwissSys](old)
+    assertEquals((sw.absent, sw.withdrawn), (Map.empty[Int, Map[SNO, String]], Map.empty[SNO, Int]))
+  }
+

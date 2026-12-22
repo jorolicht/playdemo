@@ -37,12 +37,31 @@ object ChessPairing:
    */
   def rounds(state: SwissSys): Int = if state.rounds > 0 then state.rounds else defaultRounds(seeded(state).size)
 
+  /** Code für ein beantragtes Halbpunkt-Freilos in [[SwissSys.absent]]. */
+  val HalfBye = "H"
+  /** Code für eine Abwesenheit ohne Punkte in [[SwissSys.absent]]. */
+  val ZeroBye = "Z"
+
+  /**
+   * Abwesenheit eines Spielers in einer Runde (zurückgezogen oder beantragt).
+   *
+   * @param state Schweizer System
+   * @param sno   Spieler
+   * @param round Runde
+   * @return Halbpunkt-Freilos, Null-Freilos oder None (wird gepaart)
+   */
+  def absence(state: SwissSys, sno: SNO, round: Int): Option[Trf.Result] =
+    if state.withdrawn.get(sno).exists(_ <= round) then Some(Trf.Result.ZeroBye)
+    else state.absent.get(round).flatMap(_.get(sno)).map(c => if c == HalfBye then Trf.Result.HalfBye else Trf.Result.ZeroBye)
+
   /**
    * Turnier mit allen gespielten Runden der Spielphase.
    *
    * @param stage Spielphase im Schweizer System
    * @param pants     Teilnehmer des Wettbewerbs (Name, Wertung)
    * @param allowOpen Partien ohne Ergebnis zulassen (ohne Ergebnis übernommen, im TRF nicht geschrieben)
+   * Abwesende ([[absence]]) stehen in gespielten Runden als Freilos `H`/`Z` in der Spielerzeile, in den folgenden
+   * Runden als Kopfzeile 240 (werden nicht gepaart).
    * @return Turnier; Fehler `err0274.chess.pairing.open`, wenn eine Partie noch kein Ergebnis hat
    */
   def tournament(stage: Stage, pants: Seq[Pant], allowOpen: Boolean = false): Either[AppError, Trf.Tournament] = stage.data match
@@ -56,7 +75,7 @@ object ChessPairing:
         case None =>
           def game(sno: SNO, round: Int): Trf.Game =
             matches.find(m => m.round == round && (m.stNoA == sno || m.stNoB == sno)) match
-              case None    => Trf.Game(0, Trf.Color.NoColor, Some(Trf.Result.ZeroBye))
+              case None    => Trf.Game(0, Trf.Color.NoColor, Some(absence(state, sno, round).getOrElse(Trf.Result.ZeroBye)))
               case Some(m) =>
                 val isA = m.stNoA == sno
                 val opp = if isA then m.stNoB else m.stNoA
@@ -77,8 +96,11 @@ object ChessPairing:
             Trf.Player(i + 1, pant.map(_.name).getOrElse(p.sno.toString), pant.map(_.rating).getOrElse(p.rating),
                        games = (1 to played).map(game(p.sno, _)).toVector)
           }
+          val absent = (played + 1 to rounds(state)).map { r =>
+            r -> players.zipWithIndex.flatMap((p, i) => absence(state, p.sno, r).map(i + 1 -> _))
+          }.filter(_._2.nonEmpty).toMap
           Right(Trf.Tournament(stage.name, rounds(state),
-                               if state.initialColor == "b" then Trf.Color.Black else Trf.Color.White, trfPlayers))
+                               if state.initialColor == "b" then Trf.Color.Black else Trf.Color.White, trfPlayers, absent))
     case _ => Left(AppError("error.not_swiss_stage"))
 
   /**
