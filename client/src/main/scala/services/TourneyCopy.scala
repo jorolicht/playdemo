@@ -14,7 +14,7 @@ import base.Messages.gM
  * [[shared.model.TourneyTemplate]].
  *
  * - Cloud-Turnier → neues Cloud-Turnier (reserviert ein Turnier vom Guthaben bzw. Lizenz), dazu die Homepage-Texte,
- *   die Anmeldeeinstellungen und das Logo.
+ *   die Anmeldeeinstellungen, das Logo und das Hintergrundbild der Urkunden.
  * - Lokales Turnier (auch Demo) → neues lokales Turnier; vorher fragt der bekannte Dialog, ob das bisherige lokale
  *   Turnier in eine Datei gespeichert werden soll.
  */
@@ -37,7 +37,7 @@ object TourneyCopy extends ComWrapper:
       case None => Logging.debug("Copy tourney cancelled")
     }
 
-  /** Neues Cloud-Turnier mit Homepage-Einstellungen und Logo des Quellturniers. */
+  /** Neues Cloud-Turnier mit Homepage-Einstellungen, Logo und Urkunden-Hintergrundbild des Quellturniers. */
   private def copyToCloud(src: Tourney, copy: Tourney): Unit =
     val srcAci = Global.currentAci
     // offene Änderungen des Quellturniers zuerst speichern
@@ -46,16 +46,18 @@ object TourneyCopy extends ComWrapper:
         val newId = TourneyDB.tourney.wpId
         // Hallenplan (Bild und Tische) wird noch nicht übernommen (doc/HallPlan.md, Stufe 3)
         val aci = srcAci.copy(logoUrl = "", certBgUrl = "", archived = false, hallPlan = None)
-        val logo: Future[Unit] =
-          if srcAci.logoUrl.isEmpty then Future.successful(())
-          else ajaxPost[Map[String, Int], ujson.Value]("/wp-json/tourney/v1/logo-copy",
+        // Bild des Quellturniers als eigenen Anhang übernehmen (route: logo-copy bzw. cert-bg-copy)
+        def copyImage(srcUrl: String, route: String): Future[Unit] =
+          if srcUrl.isEmpty then Future.successful(())
+          else ajaxPost[Map[String, Int], ujson.Value](s"/wp-json/tourney/v1/$route",
                  List("postId" -> newId.toString), Map("from" -> src.wpId), host = Global.homeUrl).map {
-                   case Left(err) => Logging.error(s"TourneyCopy: logo-copy ${err.msgCode}")
+                   case Left(err) => Logging.error(s"TourneyCopy: $route ${err.msgCode}")
                    case _         => ()
                  }
         for
           _ <- TourneyDB.saveAci(newId, aci)
-          _ <- logo
+          _ <- copyImage(srcAci.logoUrl, "logo-copy")
+          _ <- copyImage(srcAci.certBgUrl, "cert-bg-copy")
           _ <- TourneyDB.loadAci(newId)
         do
           Global.isLocalMode = false

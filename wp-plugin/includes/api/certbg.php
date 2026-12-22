@@ -39,6 +39,14 @@ add_action('rest_api_init', function () {
         ],
     ]);
 
+    // POST /tourney/v1/cert-bg-copy?postId=<ziel>  Body {"from": <quelle>} - Hintergrundbild eines anderen Turniers
+    // übernehmen ("Turnier kopieren"); Schreibrecht auf beide Turniere nötig
+    register_rest_route('tourney/v1', '/cert-bg-copy', [
+        'methods'             => 'POST',
+        'callback'            => 'tourney_copy_cert_bg',
+        'permission_callback' => 'tourney_api_can_edit_request_post'
+    ]);
+
 });
 
 /**
@@ -174,3 +182,49 @@ function tourney_cert_bg_delete_post($post_id) {
     }
 }
 add_action('before_delete_post', 'tourney_cert_bg_delete_post');
+
+/**
+ * Übernimmt das Hintergrundbild eines anderen Turniers als eigenen Anhang ("Turnier kopieren"). Die Datei wird
+ * kopiert (sie ist bereits neu kodiert), damit beide Turniere ihr Bild unabhängig ändern oder löschen können.
+ *
+ * @param WP_REST_Request $request Parameter postId (Ziel), Body {"from": Post-ID der Quelle}.
+ * @return array|WP_REST_Response ["imageUrl" => URL] (leer, wenn die Quelle kein Bild hat) oder Fehler.
+ */
+function tourney_copy_cert_bg(WP_REST_Request $request) {
+    $post_id = Tourney_Api_Helper::getPostId($request);
+    $body    = json_decode($request->get_body(), true);
+    $from    = intval(is_array($body) ? ($body['from'] ?? 0) : 0);
+    if (!$post_id || $from <= 0) {
+        return Tourney_Api_Helper::error("missing_param", "Post ID or source missing", "", "", Tourney_Http_Status::BAD_REQUEST);
+    }
+    if (!tourney_user_can_edit_post($from)) {
+        return Tourney_Api_Helper::error("forbidden", "No access to the source tournament", "", "tourney_copy_cert_bg", Tourney_Http_Status::FORBIDDEN);
+    }
+    $src_id = intval(get_post_meta($from, 'tourney_cert_bg', true));
+    $path   = $src_id > 0 ? get_attached_file($src_id) : '';
+    if (!$path || !file_exists($path)) {
+        return ["imageUrl" => ""];
+    }
+
+    $ext    = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+    $upload = wp_upload_bits('urkunde-hintergrund-' . $post_id . '.' . $ext, null, file_get_contents($path));
+    if (!empty($upload['error'])) {
+        return Tourney_Api_Helper::error("certbg_save", $upload['error'], "", "tourney_copy_cert_bg", Tourney_Http_Status::INTERNAL_SERVER_ERROR);
+    }
+    $type = wp_check_filetype($upload['file']);
+    $attachment_id = wp_insert_attachment([
+        'post_mime_type' => $type['type'],
+        'post_title'     => 'Urkunde Hintergrund ' . get_the_title($post_id),
+        'post_status'    => 'inherit',
+    ], $upload['file'], $post_id);
+    if (is_wp_error($attachment_id) || !$attachment_id) {
+        @unlink($upload['file']);
+        return Tourney_Api_Helper::error("certbg_save", "Attachment failed", "", "tourney_copy_cert_bg", Tourney_Http_Status::INTERNAL_SERVER_ERROR);
+    }
+    require_once ABSPATH . 'wp-admin/includes/image.php';   // wp_generate_attachment_metadata()
+    wp_update_attachment_metadata($attachment_id, wp_generate_attachment_metadata($attachment_id, $upload['file']));
+
+    tourney_remove_cert_bg($post_id);
+    update_post_meta($post_id, 'tourney_cert_bg', $attachment_id);
+    return ["imageUrl" => tourney_cert_bg_url($post_id)];
+}

@@ -27,6 +27,8 @@ const TOURNEY_DEMO_LOCKED_ROUTES = array(
     '/tourney/v1/save-aci',
     '/tourney/v1/logo',
     '/tourney/v1/logo-copy',
+    '/tourney/v1/cert-bg',
+    '/tourney/v1/cert-bg-copy',
     '/tourney/v1/hall-plan',
     '/tourney/v1/waitlist-notify',
     '/tourney/v1/public-register',

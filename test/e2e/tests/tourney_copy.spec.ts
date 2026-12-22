@@ -8,7 +8,7 @@ import { MainViewPage } from '../pages/MainViewPage';
 /**
  * UseCase 32: Turnier kopieren – Turniervorlage aus dem Vorjahr (TourneyInfo „Kopieren“, services.TourneyCopy,
  * shared TourneyTemplate). Lokal: Demo-Turnier → neues lokales Turnier. Cloud: Cloud-Turnier → neues Cloud-Turnier
- * mit Homepage-Texten und Logo.
+ * mit Homepage-Texten, Logo und Urkunden-Hintergrundbild.
  */
 
 const USER = process.env.WP_ADMIN_USER || '';
@@ -96,7 +96,7 @@ test.describe('UseCase 32: Turnier kopieren', () => {
       await ctx?.close();
     });
 
-    test('TC-COPY-02 [👤]: Cloud-Turnier kopieren: neues Cloud-Turnier mit Wettbewerben, Homepage-Text und Logo', async ({ browser }) => {
+    test('TC-COPY-02 [👤]: Cloud-Turnier kopieren: neues Cloud-Turnier mit Wettbewerben, Homepage-Text, Logo und Urkunden-Hintergrund', async ({ browser }) => {
       ctx = await browser.newContext({ ignoreHTTPSErrors: true, locale: 'de-DE', storageState: ADMIN_STATE });
       page = await ctx.newPage();
       await page.goto('/');
@@ -121,6 +121,13 @@ test.describe('UseCase 32: Turnier kopieren', () => {
       await expect(page.locator('#tourney-logo-preview')).toBeVisible({ timeout: 10000 });
       const srcLogo = (await api('GET', `read-aci?postId=${srcId}`)).json.logoUrl;
 
+      // Urkunden-Hintergrundbild hochladen (Reiter Urkunden)
+      await page.evaluate(() => (window as any).appLoadPage('TourneyAdmin', 'CERT'));
+      await page.locator('#cert-bg-file').setInputFiles(LOGO);
+      await expect(page.locator('#cert-bg-preview')).toBeVisible({ timeout: 10000 });
+      const srcBg = (await api('GET', `read-aci?postId=${srcId}`)).json.certBgUrl;
+      expect(srcBg).toMatch(/\.png$/);
+
       await page.evaluate(() => (window as any).appLoadPage('TourneyInfo', ''));
       await copyTourney(page, dstName, '2031-03-31');
       await expect(page.locator('.card', { hasText: 'Turnier-Informationen' })).toContainText(dstName, { timeout: 20000 });
@@ -144,8 +151,12 @@ test.describe('UseCase 32: Turnier kopieren', () => {
       expect(aci.allowRegistration).toBe(true);
       expect(aci.logoUrl).toMatch(/\.png$/);
       expect(aci.logoUrl).not.toBe(srcLogo);
+      expect(aci.certBgUrl).toMatch(new RegExp(`urkunde-hintergrund-${dstId}(-\\d+)?\\.png$`));
+      expect(aci.certBgUrl).not.toBe(srcBg);
       // Quelle unverändert
-      expect((await api('GET', `read-aci?postId=${srcId}`)).json.logoUrl).toBe(srcLogo);
+      const srcAci = (await api('GET', `read-aci?postId=${srcId}`)).json;
+      expect(srcAci.logoUrl).toBe(srcLogo);
+      expect(srcAci.certBgUrl).toBe(srcBg);
       expect((await api('GET', `players?postId=${srcId}`)).json.players.length).toBeGreaterThan(0);
     });
   });
