@@ -99,47 +99,12 @@ object ResultList extends BasePage with JsWrapper:
       case Some(stage) =>
         stage.data match {
           case StageData.SwissStage(sw) =>
-            // Dynamic standings calculation for SwissSystem
-            val playersData = sw.swPants.map { sp =>
-              val sno = sp.sno
-              var wins = 0
-              var losses = 0
-              var setsWon = 0
-              var setsLost = 0
-              val opponents = scala.collection.mutable.ListBuffer[SNO]()
-              
-              stage.matches.foreach { m =>
-                if (m.finished) {
-                  if (m.stNoA == sno) {
-                    setsWon += m.sets._1
-                    setsLost += m.sets._2
-                    if (m.sets._1 > m.sets._2) wins += 1 else losses += 1
-                    opponents += m.stNoB
-                  } else if (m.stNoB == sno) {
-                    setsWon += m.sets._2
-                    setsLost += m.sets._1
-                    if (m.sets._2 > m.sets._1) wins += 1 else losses += 1
-                    opponents += m.stNoA
-                  }
-                }
-              }
-              (sp, wins, losses, setsWon, setsLost, opponents.toList)
-            }
-
-            val winsMap = playersData.map(d => (d._1.sno, d._2)).toMap
-
-            val finalData = playersData.map { case (sp, w, l, sw, sl, opps) =>
-              val bh = opps.filter(o => !o.isBye && !o.isNN).map(o => winsMap.getOrElse(o, 0)).sum
-              (sp, w, l, sw, sl, bh)
-            }
-
-            // Sort by wins desc, Buchholz desc, sets diff desc, rating desc
-            val sortedSwiss = finalData.sortBy { case (sp, w, l, sw, sl, bh) =>
-              (-w, -bh, -(sw - sl), -sp.rating)
-            }
+            // Tabelle wie in der Ergebnisansicht (Punkte und Feinwertungen aus dem Wertungssystem)
+            val sortedSwiss = shared.format.SwissStandings.compute(stage, shared.sport.Sports.get(comp.scoring))
+              .flatMap(row => sw.swPants.find(sp => sp != null && sp.sno == row.sno))
 
             // Convert sorted Swiss players to Pants with assigned place
-            sortedSwiss.zipWithIndex.flatMap { case ((sp, _, _, _, _, _), idx) =>
+            sortedSwiss.zipWithIndex.flatMap { case (sp, idx) =>
               val rank = idx + 1
               comp.pants1Stage.find(_.id == sp.sno).map { p =>
                 p.copy(place = (rank, 0))

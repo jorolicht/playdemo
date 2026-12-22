@@ -312,16 +312,24 @@ object TablePoints:
  * Kriterien: `points` (Tabellenpunkte), `diff:<level>`, `sum:<level>`, `ratio:<level>` (aus allen Spielen) und
  * `headToHead`: direkter Vergleich der bis dahin Gleichstehenden – Teiltabelle nur aus den Spielen untereinander
  * (Spiel-, Satz-, Balldifferenz); trennt sie einen Teil ab, wird für die übrigen neu verglichen, sonst gelten die
- * folgenden Kriterien (siehe `shared.format.Group.calc`).
+ * folgenden Kriterien (siehe `shared.format.Group.calc`). Zusätzlich `sonnebornBerger` (Summe der Tabellenpunkte der
+ * Gegner, gewichtet mit den eigenen Punkten gegen sie) und `wins` (Anzahl der Siege).
+ *
+ * Schweizer System (`swiss`, siehe `shared.format.SwissStandings`): `points`, `buchholz` (Summe der Punkte der
+ * Gegner), `buchholzCut1` (ohne den schwächsten Gegner), `sonnebornBerger`, `headToHead` (Punkte untereinander, nur
+ * wenn alle Gleichstehenden gegeneinander gespielt haben), `wins`, `black` (Partien mit Schwarz = Seite B), `setDiff`
+ * (Differenz der Einheiten unter dem Spiel), `rating`.
  *
  * @param points         Tabellenpunkte je Ausgang
  * @param pointsByResult ergebnisabhängige Tabellenpunkte, Schlüssel "a:b" auf der Spielstufe
- * @param tieBreakers    geordnete Liste der Entscheidungskriterien
+ * @param tieBreakers    geordnete Liste der Entscheidungskriterien (Gruppen, Jeder gegen Jeden)
+ * @param swiss          Entscheidungskriterien im Schweizer System; leer = `points`, `buchholz`, `setDiff`, `rating`
  */
 case class Standings(
   points:         TablePoints                       = TablePoints(),
   pointsByResult: Option[Map[String, (Int, Int)]]   = None,
-  tieBreakers:    Seq[String]                       = Seq("points")
+  tieBreakers:    Seq[String]                       = Seq("points"),
+  swiss:          Seq[String]                       = Seq()
 ):
 
   /**

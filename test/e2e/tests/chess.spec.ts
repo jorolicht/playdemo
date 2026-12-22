@@ -243,5 +243,18 @@ test.describe('UseCase 64: Schach als Sportart', () => {
     }
     // alle Runden gespielt: Meldung statt Auslosung
     await expect(page.locator('.modal.show')).toContainText('Alle 3 Runden sind gespielt.', { timeout: 10000 });
+    await page.locator('.modal.show #BoxButton_Close').click();
+    await expect(page.locator('.modal.show')).toHaveCount(0);
+
+    // Tabelle: Punkte mit ½ und Feinwertungen; Summe der Punkte = Anzahl der Partien (3 Runden × 4 Bretter)
+    await page.evaluate(() => (window as any).appLoadPage('StageResult', ''));
+    const table = page.locator('#standings-pane table');
+    await expect(table).toBeVisible({ timeout: 5000 });
+    expect((await table.locator('thead th').allTextContents()).map(t => t.trim()))
+      .toEqual(['Platz', 'Name', 'Punkte', 'Bh-1', 'Bh', 'SB', 'Siege', 'Elo/DWZ']);
+    const pts = (await table.locator('tbody tr td:nth-child(3)').allTextContents())
+      .map(t => t.trim()).map(t => (t.replace('½', '') === '' ? 0 : Number(t.replace('½', ''))) + (t.includes('½') ? 0.5 : 0));
+    expect(pts.reduce((a, b) => a + b, 0)).toBe(12);
+    expect([...pts].sort((a, b) => b - a)).toEqual(pts);   // absteigend nach Punkten
   });
 });

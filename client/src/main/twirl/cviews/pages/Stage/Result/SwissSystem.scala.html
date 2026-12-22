@@ -12,44 +12,20 @@
   compOpt.flatMap(_.pants1Stage.find(_.id == sno)).getOrElse(Pant(sno, name = if (sno.isBye) gM("bye") else ""))
 }
 
-@* Standings dynamically computed from finished matches *@
-@standings = @{
-  val playersData = swissState.swPants.map { sp =>
-    val sno = sp.sno
-    var wins = 0
-    var losses = 0
-    var setsWon = 0
-    var setsLost = 0
-    val opponents = scala.collection.mutable.ListBuffer[SNO]()
-    
-    stage.matches.foreach { m =>
-      if (m.finished) {
-        if (m.stNoA == sno) {
-          setsWon += m.sets._1
-          setsLost += m.sets._2
-          if (m.sets._1 > m.sets._2) wins += 1 else losses += 1
-          opponents += m.stNoB
-        } else if (m.stNoB == sno) {
-          setsWon += m.sets._2
-          setsLost += m.sets._1
-          if (m.sets._2 > m.sets._1) wins += 1 else losses += 1
-          opponents += m.stNoA
-        }
-      }
-    }
-    (sp, wins, losses, setsWon, setsLost, opponents.toList)
-  }
-  
-  val winsMap = playersData.map(d => (d._1.sno, d._2)).toMap
-  
-  val finalData = playersData.map { case (sp, w, l, sw, sl, opps) =>
-    val bh = opps.filter(o => !o.isBye && !o.isNN).map(o => winsMap.getOrElse(o, 0)).sum
-    (sp, w, l, sw, sl, bh)
-  }
-  
-  // Sort by wins desc, Buchholz desc, sets diff desc, rating desc
-  finalData.sortBy { case (sp, w, l, sw, sl, bh) =>
-    (-w, -bh, -(sw - sl), -sp.rating)
+@* Tabelle aus den beendeten Spielen (shared.format.SwissStandings, Kriterien aus dem Wertungssystem) *@
+@cfg = @{ shared.sport.Sports.get(stage.scoring) }
+@standings = @{ SwissStandings.compute(stage, cfg) }
+@* Schach: eine Spalte je Feinwertung (ohne Punkte und direkten Vergleich) *@
+@chessCols = @{ cfg.standings.swiss.filter(c => c != "points" && c != "headToHead" && c != "rating") }
+@tbValue(c: String, row: SwissStandings.Row) = @{
+  c match {
+    case "buchholz"        => SwissStandings.scoreText(row.buchholz, cfg)
+    case "buchholzCut1"    => SwissStandings.scoreText(row.buchholzCut1, cfg)
+    case "sonnebornBerger" => SwissStandings.sbText(row.sonnebornBerger, cfg)
+    case "wins"            => row.wins.toString
+    case "black"           => row.black.toString
+    case "setDiff"         => (row.setsWon - row.setsLost).toString
+    case _                 => ""
   }
 }
 
@@ -126,22 +102,36 @@
                                     <tr>
                                         <th class="ps-3 text-center" style="width: 60px;">@gM("results.thPlace")</th>
                                         <th>@gMP("name_header")</th>
-                                        <th class="text-center" style="width: 120px;">@base.SportText.level("match").plural (S:N)</th>
-                                        <th class="text-center" style="width: 120px;">@base.SportText.level("set").plural</th>
-                                        <th class="text-center" style="width: 120px;">Buchholz</th>
-                                        @if(base.SportText.ratingShown){<th class="text-center" style="width: 120px;">@gM("tpl.swiss.ttr")</th>}
+                                        @if(cfg.isChess) {
+                                            <th class="text-center" style="width: 90px;">@gM("results.thPoints")</th>
+                                            @for(c <- chessCols) {
+                                                <th class="text-center" style="width: 90px;" title="@gM(s"tpl.swiss.tbTitle.$c")" data-tb="@c">@gM(s"tpl.swiss.tb.$c")</th>
+                                            }
+                                        } else {
+                                            <th class="text-center" style="width: 120px;">@base.SportText.level("match").plural (S:N)</th>
+                                            <th class="text-center" style="width: 120px;">@base.SportText.level("set").plural</th>
+                                            <th class="text-center" style="width: 120px;">Buchholz</th>
+                                        }
+                                        @if(base.SportText.ratingShown){<th class="text-center" style="width: 120px;">@base.SportText.ratingName</th>}
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @standings.zipWithIndex.map { case ((sp, w, l, sw, sl, bh), idx) =>
-                                        @defining(findPant(sp.sno)) { p =>
+                                    @standings.zipWithIndex.map { case (row, idx) =>
+                                        @defining(findPant(row.sno)) { p =>
                                             <tr>
                                                 <td class="ps-3 fw-bold text-center">@{idx + 1}.</td>
                                                 <td class="fw-bold">@p.name@if(cert) {@CertBtn(stage, p.name, (idx + 1).toString)}</td>
-                                                <td class="text-center">@w : @l</td>
-                                                <td class="text-center">@sw : @sl</td>
-                                                <td class="text-center fw-bold text-primary">@bh</td>
-                                                @if(base.SportText.ratingShown){<td class="text-center text-muted">@{if(sp.rating > 0) base.SportText.rating(sp.rating) else "-"}</td>}
+                                                @if(cfg.isChess) {
+                                                    <td class="text-center fw-bold text-primary">@SwissStandings.scoreText(row.points, cfg)</td>
+                                                    @for(c <- chessCols) {
+                                                        <td class="text-center">@tbValue(c, row)</td>
+                                                    }
+                                                } else {
+                                                    <td class="text-center">@row.wins : @row.losses</td>
+                                                    <td class="text-center">@row.setsWon : @row.setsLost</td>
+                                                    <td class="text-center fw-bold text-primary">@SwissStandings.scoreText(row.buchholz, cfg)</td>
+                                                }
+                                                @if(base.SportText.ratingShown){<td class="text-center text-muted">@{if(row.rating > 0) base.SportText.rating(row.rating) else "-"}</td>}
                                             </tr>
                                         }
                                     }

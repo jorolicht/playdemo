@@ -71,6 +71,12 @@
     },
     "tieBreakers": [
       "points",
+      "sonnebornBerger",
+      "headToHead",
+      "wins"
+    ],
+    "swiss": [
+      "points",
       "buchholzCut1",
       "buchholz",
       "sonnebornBerger",
