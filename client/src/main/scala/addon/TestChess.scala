@@ -2,15 +2,23 @@ package addon
 
 import scala.concurrent.Future
 import scala.scalajs.concurrent.JSExecutionContext.Implicits.queue
+import scala.scalajs.js
 import shared.basic.AppError
+import shared.format.Trf
+import shared.format.Trf.{ Player, Result, Tournament }
+import shared.format.BbpPairingsOutput.Pairing
 import services.BbpPairings
 
 /**
- * Konsole: Tests der Paarungs-Engine bbpPairings (WebAssembly im Web Worker, services.BbpPairings).
+ * Konsole: Tests der Paarungs-Engine bbpPairings (WebAssembly im Web Worker, services.BbpPairings) mit TRF aus
+ * shared.format.Trf.
  *
  *   test --group chess --number 1             Runde 2 eines Turniers mit 8 Spielern paaren
- *   test --group chess --number 2 --param 100 Zufallsturnier (Spieler, 9 Runden) erzeugen und prüfen
+ *   test --group chess --number 2 --param 100 Zufallsturnier der Engine (Spieler, 9 Runden) erzeugen und prüfen
  *   test --group chess --number 3             ungültige Eingabe (Punkte passen nicht): Fehlermeldung err0271
+ *   test --group chess --number 4 --param 30  Turnier mit Trf simulieren (Spieler, 7 Runden, Remis, Halbpunkt-
+ *                                             Freilos, kampflos) und am Ende mit dem Checker prüfen
+ *   test --group chess --number 5 --param 60  Zufallsturnier der Engine mit Trf einlesen, neu schreiben und prüfen
  *
  * Kein geladenes Turnier nötig.
  */
@@ -24,65 +32,113 @@ object TestChess:
    * @param param  Parameter des Tests
    */
   def exec(group: String, number: Int, param: String): Future[Either[AppError, String]] =
+    val done = Right(s"FINISHED: ${group}-Test:${number} param:${param}")
     number match
-      case 1 => pairSample(group, number, sampleTrf(1.0))
-      case 2 => randomTourney(group, number, param.toIntOption.getOrElse(100))
-      case 3 => pairSample(group, number, sampleTrf(2.0))
+      case 1 => pairSample(Trf.write(afterRound1)).map(_ => done)
+      case 2 => randomTourney(param.toIntOption.getOrElse(100)).map(_ => done)
+      case 3 => pairSample(wrongPoints(Trf.write(afterRound1))).map(_ => done)
+      case 4 => simulate(param.toIntOption.getOrElse(30), 7).map(_ => done)
+      case 5 => roundTrip(param.toIntOption.getOrElse(60)).map(_ => done)
       case _ =>
         addOutput(s"FAILED: ${group}-Test:${number} param:${param} unknown test number")
         Future(Left(AppError("unknown test number")))
 
-  /**
-   * Spielerzeile (001) im festen Spaltenformat von TRF; Runden ab Spalte 92, je 10 Zeichen.
-   *
-   * @param sno    Startnummer
-   * @param name   Name
-   * @param rating Wertungszahl
-   * @param points Punkte
-   * @param round1 Runde 1 als (Gegner, Farbe w/b, Ergebnis 1/0/=)
-   */
-  private def playerLine(sno: Int, name: String, rating: Int, points: Double, round1: (Int, Char, Char)): String =
-    val head = Array.fill(91)(' ')
-    def put(col: Int, s: String) = s.zipWithIndex.foreach((c, i) => head(col - 1 + i) = c)
-    put(1, "001"); put(5, f"$sno%4d"); put(15, name.padTo(33, ' ').take(33)); put(49, f"$rating%4d")
-    put(81, f"$points%4.1f".replace(',', '.')); put(86, f"$sno%4d")
-    head.mkString + f"${round1._1}%4d ${round1._2} ${round1._3}"
+  /** Turnier mit 8 Spielern nach Runde 1 (1-5 1:0, 6-2 0:1, 3-7 remis, 8-4 1:0), 5 Runden. */
+  private def afterRound1: Tournament =
+    val names = Seq("Alpha, Anna", "Bravo, Ben", "Charlie, Clara", "Delta, David", "Echo, Emma", "Foxtrot, Finn", "Golf, Greta", "Hotel, Hanna")
+    val start = Tournament("Konsole", rounds = 5, players = names.zipWithIndex.map((n, i) => Player(i + 1, n, 2200 - i * 50)))
+    val paired = Trf.withPairings(start, Seq(Pairing(1, 5), Pairing(6, 2), Pairing(3, 7), Pairing(8, 4)))
+    Seq((1, Result.Win), (6, Result.Loss), (3, Result.Draw), (8, Result.Win)).foldLeft(paired)((t, r) => Trf.withResult(t, 1, r._1, r._2))
 
-  /**
-   * Turnier mit 8 Spielern nach Runde 1 (1-5 1:0, 6-2 0:1, 3-7 remis, 8-4 1:0), 5 Runden.
-   *
-   * @param pointsPlayer1 Punkte von Startnummer 1 (1.0 richtig, sonst ungültig)
-   */
-  private def sampleTrf(pointsPlayer1: Double): String =
-    Seq("012 Konsole", "XXR 5",
-      playerLine(1, "Alpha, Anna", 2200, pointsPlayer1, (5, 'w', '1')),
-      playerLine(2, "Bravo, Ben", 2150, 1.0, (6, 'w', '1')),
-      playerLine(3, "Charlie, Clara", 2100, 0.5, (7, 'w', '=')),
-      playerLine(4, "Delta, David", 2050, 0.0, (8, 'w', '0')),
-      playerLine(5, "Echo, Emma", 2000, 0.0, (1, 'b', '0')),
-      playerLine(6, "Foxtrot, Finn", 1950, 0.0, (2, 'b', '0')),
-      playerLine(7, "Golf, Greta", 1900, 0.5, (3, 'b', '=')),
-      playerLine(8, "Hotel, Hanna", 1850, 1.0, (4, 'b', '1'))).mkString("", "\n", "\n")
+  /** Setzt die Punkte (Spalten 81–84) von Startnummer 1 auf 2.0: passen nicht mehr zu den Ergebnissen. */
+  private def wrongPoints(trf: String): String =
+    trf.split("\n").map(l => if l.startsWith("001    1 ") then l.take(80) + " 2.0" + l.drop(84) else l).mkString("", "\n", "\n")
 
   /** Paart die Beispiel-Runde und gibt Paarungen oder Fehler aus. */
-  private def pairSample(group: String, number: Int, trf: String): Future[Either[AppError, String]] =
-    val t0 = scala.scalajs.js.Date.now()
+  private def pairSample(trf: String): Future[Unit] =
+    val t0 = js.Date.now()
     BbpPairings.pair(trf).map {
-      case Right(pairs) =>
-        addOutput(s"pairings: ${pairs.map(p => s"${p.white}-${p.black}").mkString(" ")} (${(scala.scalajs.js.Date.now() - t0).toInt} ms)")
-        Right(s"FINISHED: ${group}-Test:${number}")
-      case Left(err) =>
-        addOutput(s"error: ${err.msgCode} ${err.in1} ${err.in2}".trim)
-        Right(s"FINISHED: ${group}-Test:${number}")
+      case Right(pairs) => addOutput(s"pairings: ${pairs.map(p => s"${p.white}-${p.black}").mkString(" ")} (${(js.Date.now() - t0).toInt} ms)")
+      case Left(err)    => addOutput(s"error: ${err.msgCode} ${err.in1} ${err.in2}".trim)
     }
 
+  /** Ergebnis des Checkers als Ausgabezeile. */
+  private def checkLine(chk: Either[AppError, Seq[String]]): String =
+    chk.fold(e => s"check error: ${e.msgCode} ${e.in1} ${e.in2}", log =>
+      val (rounds, other) = log.filter(_.trim.nonEmpty).partition(_.contains("Round #"))
+      s"check ok: ${rounds.length} rounds" + other.map(" | " + _).mkString)
+
+  /** Gibt das Ergebnis des Checkers aus. */
+  private def report(chk: Either[AppError, Seq[String]]): Unit = addOutput(checkLine(chk))
+
   /** Erzeugt ein Zufallsturnier (jede Runde von der Engine gepaart) und prüft es mit dem Checker. */
-  private def randomTourney(group: String, number: Int, players: Int): Future[Either[AppError, String]] =
+  private def randomTourney(players: Int): Future[Unit] =
     val cfg = s"PlayersNumber=$players\nRoundsNumber=9\nDrawPercentage=30\n"
     for
       gen <- BbpPairings.run(Seq("--dutch", "-g", "/cfg.txt", "-o", "/gen.trf", "-s", "42"), cfg = Some(cfg), files = Seq("/gen.trf"))
       chk <- gen.files.get("/gen.trf").map(BbpPairings.check).getOrElse(Future.successful(Left(AppError("no output"))))
     yield
       addOutput(s"generated: $players players, 9 rounds, exit ${gen.code}, ${gen.ms.toInt} ms")
-      addOutput(chk.fold(e => s"check error: ${e.msgCode} ${e.in1} ${e.in2}", log => s"check ok: ${log.length} rounds"))
-      Right(s"FINISHED: ${group}-Test:${number} param:$players")
+      report(chk)
+
+  /**
+   * Simuliert ein Turnier: je Runde TRF schreiben, von der Engine paaren lassen, Paarungen übernehmen und Ergebnisse
+   * setzen (feste Pseudozufallsfolge: Stärkere gewinnen eher, etwa ein Drittel Remis, ab und zu kampflos; in Runde 3
+   * nimmt ein Spieler ein Halbpunkt-Freilos). Am Ende prüft der Checker alle Runden.
+   *
+   * @param players Anzahl Spieler
+   * @param rounds  Anzahl Runden
+   */
+  private def simulate(players: Int, rounds: Int): Future[Unit] =
+    var seed = 12345L
+    def rnd(): Double = { seed = (seed * 6364136223846793005L + 1442695040888963407L); ((seed >>> 33) % 1000).toDouble / 1000 }
+    val start = Tournament("Simulation", rounds,
+      players = (1 to players).map(i => Player(i, f"Spieler $i%03d, Test", 2400 - i * 10)),
+      absent = Map(3 -> Seq(players -> Result.HalfBye)))
+    val t0 = js.Date.now()
+    def round(t: Tournament, r: Int): Future[Either[AppError, Tournament]] =
+      if r > rounds then Future.successful(Right(t))
+      else BbpPairings.pair(Trf.write(t)).flatMap {
+        case Left(err) => Future.successful(Left(err))
+        case Right(pairs) =>
+          val paired = Trf.withPairings(t, pairs)
+          val played = pairs.filterNot(_.isBye).foldLeft(paired) { (acc, p) =>
+            val x = rnd()
+            val res =
+              if x < 0.03 then Result.ForfeitWin
+              else if x < 0.33 then Result.Draw
+              else if (x < 0.66) == (p.white < p.black) then Result.Win else Result.Loss
+            Trf.withResult(acc, r, p.white, res)
+          }
+          round(played, r + 1)
+      }
+    round(start, 1).flatMap {
+      case Left(err) =>
+        addOutput(s"simulate error: ${err.msgCode} ${err.in1} ${err.in2}")
+        Future.successful(())
+      case Right(t) =>
+        val top = t.players.sortBy(p => (-p.points, p.startNo)).take(3).map(p => s"${p.startNo}:${p.points}").mkString(" ")
+        val line = s"simulated: $players players, $rounds rounds, ${(js.Date.now() - t0).toInt} ms, top $top"
+        // beide Zeilen zusammen ausgeben: die Konsole öffnet sich nach dem Kommando neu
+        BbpPairings.check(Trf.write(t)).map(chk => { addOutput(line); addOutput(checkLine(chk)) })
+    }
+
+  /**
+   * Rückweg: Zufallsturnier der Engine mit Trf einlesen und neu schreiben; Spieler, Punkte und Partien müssen gleich
+   * bleiben und der Checker muss das neu geschriebene Turnier annehmen.
+   *
+   * @param players Anzahl Spieler
+   */
+  private def roundTrip(players: Int): Future[Unit] =
+    val cfg = s"PlayersNumber=$players\nRoundsNumber=9\nDrawPercentage=30\nForfeitRate=20\n"
+    BbpPairings.run(Seq("--dutch", "-g", "/cfg.txt", "-o", "/gen.trf", "-s", "7"), cfg = Some(cfg), files = Seq("/gen.trf")).flatMap { gen =>
+      gen.files.get("/gen.trf").map(Trf.parse) match
+        case Some(Right(t)) =>
+          val again = Trf.parse(Trf.write(t))
+          val line = s"roundtrip: ${t.players.length} players, ${t.playedRounds} rounds, " +
+            s"equal ${again == Right(t)}, points ${t.players.map(_.points).sum}"
+          BbpPairings.check(Trf.write(t)).map(chk => { addOutput(line); addOutput(checkLine(chk)) })
+        case other =>
+          addOutput(s"roundtrip error: exit ${gen.code} $other")
+          Future.successful(())
+    }

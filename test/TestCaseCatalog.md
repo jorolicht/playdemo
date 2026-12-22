@@ -747,10 +747,12 @@ Mitgelieferte Designs „Schlicht“, „Klassisch“, „Modern“ für jede Sp
 
 ---
 
-## 63. UseCase: Paarungs-Engine Schach (`chess_pairing.spec.ts`, `services/BbpPairings.scala`, `lib/bbppairings`)
+## 63. UseCase: Paarungs-Engine Schach (`chess_pairing.spec.ts`, `services/BbpPairings.scala`, `shared/format/Trf.scala`, `lib/bbppairings`)
 
-bbpPairings (FIDE Dutch) als WebAssembly-Modul im Web Worker, geladen aus `wp-plugin/lib/bbppairings` erst beim ersten Aufruf; getestet über die Addon-Konsole (`test --group chess`, nur mit `APP_ADDON`).
+bbpPairings (FIDE Dutch) als WebAssembly-Modul im Web Worker, geladen aus `wp-plugin/lib/bbppairings` erst beim ersten Aufruf; TRF schreiben und lesen mit `shared.format.Trf` (munit: `TrfSuite`); getestet über die Addon-Konsole (`test --group chess`, nur mit `APP_ADDON`).
 
-- [x] **TC-CHESS-01 [🌐]:** Runde 2 eines Turniers mit 8 Spielern wird gepaart (8-1 7-2 5-3 6-4); Worker, Lader und `.wasm` kommen aus dem Plugin-Verzeichnis `lib/bbppairings/`.
+- [x] **TC-CHESS-01 [🌐]:** Runde 2 eines Turniers mit 8 Spielern wird gepaart (2-1 7-8 4-3 5-6, Farben wechseln); Worker, Lader und `.wasm` kommen aus dem Plugin-Verzeichnis `lib/bbppairings/`.
 - [x] **TC-CHESS-02 [🌐]:** Zufallsturnier mit 100 Spielern und 9 Runden: von der Engine erzeugt und vom Checker ohne Fehler geprüft.
 - [x] **TC-CHESS-03 [🌐]:** Ungültige Turnierdaten (Punkte passen nicht zu den Ergebnissen) ergeben die Meldung `err0271.chess.pairing.input` mit dem Text der Engine.
+- [x] **TC-CHESS-04 [🌐]:** Turnier mit 30 Spielern und 7 Runden: je Runde TRF aus `Trf` geschrieben, von der Engine gepaart, Paarungen und Ergebnisse (Remis, kampflos, Halbpunkt-Freilos) übernommen; der Checker bestätigt alle Runden.
+- [x] **TC-CHESS-05 [🌐]:** Zufallsturnier der Engine (60 Spieler, 9 Runden, mit kampflosen Partien) mit `Trf` eingelesen und neu geschrieben: Daten unverändert, der Checker bestätigt das neu geschriebene Turnier.

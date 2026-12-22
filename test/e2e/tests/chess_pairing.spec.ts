@@ -3,7 +3,7 @@ import { MainViewPage } from '../pages/MainViewPage';
 
 /**
  * UseCase 63: Paarungs-Engine Schach – bbpPairings (FIDE Dutch) als WebAssembly im Web Worker
- * (services.BbpPairings, wp-plugin/lib/bbppairings, addon.TestChess).
+ * (services.BbpPairings, wp-plugin/lib/bbppairings, shared.format.Trf, addon.TestChess).
  *
  * Nur mit eingebundener Konsole (APP_ADDON=true, Standard bei APP_ENV=dev). Kein Turnier und keine Anmeldung nötig.
  */
@@ -30,7 +30,7 @@ test.describe('UseCase 63: Paarungs-Engine Schach (WebAssembly)', () => {
   test('TC-CHESS-01 [🌐]: Runde 2 mit 8 Spielern, Engine aus lib/bbppairings', async ({ page }) => {
     const loaded: string[] = [];
     page.context().on('response', r => { if (r.url().includes('/lib/bbppairings/') && r.status() === 200) loaded.push(r.url().split('/').pop()!.split('?')[0]); });
-    await consoleCmd(page, 'test --group chess --number 1', /pairings: 8-1 7-2 5-3 6-4/);
+    await consoleCmd(page, 'test --group chess --number 1', /pairings: 2-1 7-8 4-3 5-6/);
     expect(loaded).toEqual(expect.arrayContaining(['worker.js', 'bbpPairings.js', 'bbpPairings.wasm']));
   });
 
@@ -43,5 +43,17 @@ test.describe('UseCase 63: Paarungs-Engine Schach (WebAssembly)', () => {
   test('TC-CHESS-03 [🌐]: ungültige Turnierdaten ergeben err0271 mit dem Text der Engine', async ({ page }) => {
     const out = await consoleCmd(page, 'test --group chess --number 3', /error: err0271/);
     expect(out).toContain('does not match the game results');
+  });
+
+  test('TC-CHESS-04 [🌐]: Turnier mit Trf simuliert (30 Spieler, 7 Runden) und vom Checker bestätigt', async ({ page }) => {
+    const out = await consoleCmd(page, 'test --group chess --number 4 --param 30', /check (ok|error)|simulate error/, 60000);
+    expect(out).toMatch(/simulated: 30 players, 7 rounds/);
+    expect(out).toMatch(/check ok: 7 rounds/);
+  });
+
+  test('TC-CHESS-05 [🌐]: Turnier der Engine mit Trf eingelesen, neu geschrieben und geprüft', async ({ page }) => {
+    const out = await consoleCmd(page, 'test --group chess --number 5 --param 60', /check (ok|error)|roundtrip error/, 60000);
+    expect(out).toMatch(/roundtrip: 60 players, 9 rounds, equal true/);
+    expect(out).toMatch(/check ok: 9 rounds/);
   });
 });
