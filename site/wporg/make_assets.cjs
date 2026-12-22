@@ -4,6 +4,8 @@
  *   icon-128x128.png, icon-256x256.png       aus wp-plugin/img/pwa-512.png
  *   banner-772x250.png, banner-1544x500.png  aus banner.html
  *   screenshot-1.png … screenshot-6.png      von einer Testinstallation des Embed-Plugins (server/docker/embed)
+ *   certbg/<sportart>.jpg                    gezeichnete Urkunden-Hintergründe aus certbg.cjs
+ *   screenshot-7.png … screenshot-11.png     Urkunde je Sportart mit diesem Hintergrund (Option --certs)
  *
  * Die Screenshots brauchen eine WordPress-Installation mit dem Embed-Plugin, Website-Sprache Englisch und zwei Seiten
  * mit [tourney]: EMPTY_URL bleibt leer (Startansicht), auf TOURNEY_URL legt das Skript bei Bedarf das Demo-Turnier an.
@@ -13,10 +15,16 @@
  *   NODE_PATH=test/e2e/node_modules node site/wporg/make_assets.cjs               # nur Icon und Banner
  *   WP_URL=http://… WP_USER=admin WP_PW=… EMPTY_URL=http://…/start/ TOURNEY_URL=http://…/championship/ \
  *     NODE_PATH=test/e2e/node_modules node site/wporg/make_assets.cjs --screenshots
+ *   WP_URL=https://localhost WP_USER=admin WP_PW=… NODE_PATH=test/e2e/node_modules node site/wporg/make_assets.cjs --certs
+ *
+ * --certs legt in der angegebenen Installation (auch dev) je Sportart ein Turnier an, lädt das Hintergrundbild hoch,
+ * wählt ein Design, fotografiert die Urkunde und löscht das Turnier wieder.
  */
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
+
+const certbg = require('./certbg.cjs');
 
 const DIR = __dirname;
 const OUT = path.join(DIR, 'assets');
@@ -102,7 +110,90 @@ async function makeScreenshots(browser) {
   await anon.close();
 }
 
+/** Urkunden je Sportart: [Nr., Sportart, Design, Turnier, Name|Wettbewerb|Platz] (Reihenfolge wie in readme.txt). */
+const CERTS = [
+  [7,  'TT', 'classic', 'Riverside Table Tennis Open', 'Emma Wilson|Women\'s Singles|1'],
+  [8,  'BD', 'modern',  'Spring Badminton Cup',        'Lukas Becker / Mia Schulz|Mixed Doubles|1'],
+  [9,  'PB', 'classic', 'Lakeside Pickleball Classic', 'Olivia Brown|Women\'s Singles 3.5|2'],
+  [10, 'SQ', 'modern',  'Autumn Squash Open',          'Noah Clark|Men\'s Open|1'],
+  [11, 'DT', 'classic', 'Friday Night Darts',          'Jack Turner|501 Singles|1'],
+];
+
+/**
+ * Rendert die Hintergründe aus certbg.cjs als JPG nach certbg/.
+ *
+ * @param browser Playwright-Browser
+ */
+async function makeCertBackgrounds(browser) {
+  const page = await browser.newPage({ viewport: { width: certbg.W, height: certbg.H } });
+  for (const [, sport] of CERTS) {
+    await page.setContent(`<html><body style="margin:0">${certbg[sport]()}</body></html>`);
+    await page.screenshot({ path: path.join(DIR, 'certbg', `${sport.toLowerCase()}.jpg`), type: 'jpeg', quality: 85 });
+  }
+  await page.close();
+}
+
+/**
+ * Screenshots der Urkunden je Sportart (siehe Kopfkommentar).
+ *
+ * @param browser Playwright-Browser
+ */
+async function makeCertScreenshots(browser) {
+  const { WP_URL, WP_USER = 'admin', WP_PW } = process.env;
+  if (!WP_URL || !WP_PW) throw new Error('WP_URL und WP_PW setzen');
+  const ctx = await browser.newContext({ locale: 'en-US', viewport: { width: 1000, height: 1200 }, ignoreHTTPSErrors: true });
+  const page = await ctx.newPage();
+  await page.goto(WP_URL + '/wp-login.php');
+  await page.fill('#user_login', WP_USER); await page.fill('#user_pass', WP_PW); await page.click('#wp-submit');
+  await page.waitForLoadState('networkidle');
+  await page.goto(WP_URL + '/'); await page.waitForSelector('#Main_ParamId', { state: 'attached' });
+
+  // REST-Aufruf im Seitenkontext (Cookie und Nonce)
+  const api = (method, route, body) => page.evaluate(async ([method, route, body]) => {
+    const el = document.getElementById('Main_ParamId');
+    const r = await fetch(`${el.dataset.homeurl.replace(/\/$/, '')}/wp-json/tourney/v1/${route}`, {
+      method, credentials: 'include', body: body === undefined ? undefined : JSON.stringify(body),
+      headers: { 'Content-Type': 'application/json', 'X-WP-Nonce': el.dataset.nonce || '' } });
+    return r.json();
+  }, [method, route, body]);
+
+  const d = new Date(Date.now() + 30 * 86400000);
+  const day = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  for (const [n, sport, design, name, param] of CERTS) {
+    const res = await api('POST', 'create', { wpId: 0, name, organizer: 'Sports Club', startDate: day, endDate: day, ident: '',
+      category: sport, clubs: [], players: [], competitions: [], stages: [], address: null });
+    if (!res.slug) throw new Error(`create ${sport}: ${JSON.stringify(res)}`);
+    try {
+      await page.goto(`${WP_URL}/${res.slug}/`);
+      await page.waitForFunction(() => typeof appLoadPage === 'function');
+      await page.waitForSelector('[id^="TourneyInfo_"]', { timeout: 20000 });
+      await page.evaluate(() => appLoadPage('TourneyAdmin', 'CERT'));
+      await page.locator('#cert-bg-file').setInputFiles(path.join(DIR, 'certbg', `${sport.toLowerCase()}.jpg`));
+      await page.waitForSelector('#cert-bg-preview', { state: 'visible', timeout: 15000 });
+      page.once('dialog', dlg => dlg.accept());
+      await page.locator(`[data-testid="cert-card-${design}"] button.btn-outline-primary`).click();
+      await page.waitForSelector(`[data-testid="cert-card-${design}"] .badge`);
+      await page.evaluate(p => appLoadPage('Certificate', p), param);
+      await page.waitForSelector(`[data-testid="cert-design-${design}"]`);
+      await page.addStyleTag({ content: '.certificate-container .d-print-none { display: none !important; }' });
+      await page.waitForTimeout(1000);   // Hintergrundbild laden
+      await page.locator('.certificate-container').screenshot({ path: path.join(OUT, `screenshot-${n}.png`) });
+    } finally {
+      await api('DELETE', `delete?postId=${res.pageId}`);
+    }
+  }
+  await ctx.close();
+}
+
 (async () => {
+  if (process.argv.includes('--certs')) {
+    const browser = await chromium.launch();
+    await makeCertBackgrounds(browser);
+    await makeCertScreenshots(browser);
+    await browser.close();
+    console.log('Urkunden in ' + OUT);
+    return;
+  }
   makeIcons();
   const browser = await chromium.launch();
   await makeBanners(browser);

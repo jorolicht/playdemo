@@ -118,6 +118,11 @@ The plugin stores personal data of players entered by organizers or through the 
 4. Knockout bracket with results.
 5. Public tournament page for visitors: competitions, schedule and registration status.
 6. Settings page for Cloudflare Turnstile (protection of the public player registration).
+7. Table tennis certificate, design "Classic" with a custom background image.
+8. Badminton certificate, design "Modern" in the colour of the sport.
+9. Pickleball certificate, design "Classic".
+10. Squash certificate, design "Modern".
+11. Darts certificate, design "Classic" with a dartboard background.
 
 == Changelog ==
 
