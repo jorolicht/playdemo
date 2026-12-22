@@ -442,6 +442,8 @@ object Sport:
  *                      Funktion verfügbar und eingeschaltet
  * @param rating        Spielstärke; ohne Angabe TTR (ganzzahlig, 0–3500)
  * @param place         Name des Spielorts je Sprache (Tisch, Court …); ohne Angabe Tisch/Table
+ * @param scoreStyle    Darstellung der Ergebnisse: leer = Stand "a:b", "chess" = Partie aus 2 Halbpunkten als
+ *                      1-0 / ½-½ / 0-1, Punkte als 1, ½, 2½ (siehe [[scoreText]], [[pointsText]])
  */
 case class SportConfig(
   schemaVersion:                 Int,
@@ -453,8 +455,46 @@ case class SportConfig(
   standings:                     Standings            = Standings(),
   features:                      Map[String, FeatureCfg] = Map(),
   rating:                        RatingCfg            = RatingCfg(),
-  place:                         Names                = Map("de" -> Name("Tisch", "Tische"), "en" -> Name("Table", "Tables"))
+  place:                         Names                = Map("de" -> Name("Tisch", "Tische"), "en" -> Name("Table", "Tables")),
+  scoreStyle:                    String               = ""
 ):
+
+  /** Ergebnisse in Schachschreibweise (1-0 / ½-½ / 0-1, Punkte mit ½), siehe [[scoreStyle]]. */
+  def isChess: Boolean = scoreStyle == SportConfig.ChessStyle
+
+  /**
+   * Ergebnis eines Spiels als Text.
+   *
+   * @param sets Stand (A, B), bei Schach Halbpunkte
+   * @return "3:1"; bei Schach "1-0", "½-½", "0-1" (andere Stände wie 0:0 als "a:b")
+   */
+  def scoreText(sets: (Int, Int)): String =
+    if isChess then sets match
+      case (2, 0) => "1-0"
+      case (1, 1) => "½-½"
+      case (0, 2) => "0-1"
+      case (a, b) => s"$a:$b"
+    else s"${sets._1}:${sets._2}"
+
+  /**
+   * Stand aus Sicht einer Seite (eigene : gegnerische Einheiten), ohne Bezug auf Weiß/Schwarz.
+   *
+   * @param sets Stand (eigene, gegnerische Einheiten)
+   * @return "3:1"; bei Schach Punkte, z. B. "1:0", "½:½"
+   */
+  def pointsScore(sets: (Int, Int)): String = s"${pointsText(sets._1)}:${pointsText(sets._2)}"
+
+  /**
+   * Punkte bzw. Einheiten einer Seite als Text.
+   *
+   * @param units Anzahl der Einheiten (bei Schach Halbpunkte)
+   * @return die Zahl; bei Schach Punkte mit ½, z. B. 5 → "2½", 1 → "½", 0 → "0"
+   */
+  def pointsText(units: Int): String =
+    if !isChess then units.toString
+    else
+      val whole = if units / 2 == 0 && units % 2 != 0 then "" else (units / 2).toString
+      whole + (if units % 2 != 0 then "½" else "")
 
   /** Stufe mit der Kennung `id`. */
   def level(id: String): Option[Level] = levels.find(_.id == id)
@@ -598,6 +638,9 @@ case class SportConfig(
 
 object SportConfig:
   given rw: RW[SportConfig] = macroRW
+
+  /** Wert von [[SportConfig.scoreStyle]] für Schach. */
+  val ChessStyle = "chess"
 
   /**
    * Liest eine Konfiguration aus JSON und prüft die Verweise der Stufen.

@@ -12,6 +12,7 @@
 @disabledTrashNoAccess = @{ if(!base.Global.hasTourneyAccess(services.TourneyDB.tourney) || isFin || (stage.status != StageStatus.EIN && stage.status != StageStatus.FIN)) "disabled" else "" }
 @teamCfg = @{ compOpt.flatMap(c => TeamEncounter.configFor(c, stage.encSystem)) }
 @direct = @{ StageHelper.directScore }
+@chess = @{ shared.sport.Sports.current.isChess }
 
 @anyTable(roundNo: Int, title: String, roundMatches: Seq[(MEntry, String, String)]) = {
     @if(teamCfg.isDefined) {
@@ -122,12 +123,21 @@
                                                id="input_@{m.gameNo}_1"
                                                class="form-control form-control-sm text-center font-ballInput match-set-input"
                                                style="width: 4rem; display: inline-block;"
-                                               maxlength="5"
-                                               value="@{if (m.finished) s"${m.sets._1}:${m.sets._2}" else ""}"
+                                               maxlength="7"
+                                               value="@{if (m.finished) shared.sport.Sports.current.scoreText(m.sets) else ""}"
                                                data-game="@m.gameNo"
                                                data-set="1"
                                                data-testid="direct-input"
                                                @disabledRow />
+                                        @* Schach: Ergebnis per Knopf (Weiß = Seite A) *@
+                                        @if(chess && !(m.stNoA.isBye || m.stNoB.isBye)) {
+                                            <div class="btn-group btn-group-sm ms-1 d-print-none" role="group" data-testid="chess-buttons">
+                                                @for((code, label) <- Seq("w" -> "1-0", "d" -> "½", "b" -> "0-1")) {
+                                                    <button type="button" class="btn btn-outline-secondary px-1"
+                                                            @id(ChessBtn, "onclick", s"${m.gameNo}_$code") @disabledRow>@label</button>
+                                                }
+                                            </div>
+                                        }
                                     </td>
                                 }
                                 @for(setIdx <- 1 to (if (direct) 0 else stage.noWinSets * 2 - 1)) {

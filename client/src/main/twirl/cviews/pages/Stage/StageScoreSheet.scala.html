@@ -13,7 +13,12 @@
 @* Translation helper *@
 @msg(key: String) = @{
   val isDe = base.Global.lang == "de"
+  // Schach: keine Satzzeilen, je Spieler die Punkte der Partie (1, ½, 0)
+  val chess = shared.sport.Sports.current.isChess
   key match {
+    case "set1" if chess => base.Messages.gM("scoreSheet.chessCircle")
+    case s if chess && s.startsWith("set") && s.drop(3).toIntOption.nonEmpty => ""
+    case "sets" if chess => base.Messages.gM("results.thPoints")
     case "tableInfo1" => base.Messages.gM("StageInput.table")
     case "tableInfo2" => if (isDe) "" else ""
     case "gameNo" => if (isDe) "Spiel-Nr." else "Game No."
@@ -83,8 +88,9 @@
   <div class="RefereeClub2 text-muted small text-center px-1 text-truncate">@clubB</div>
 
   <div class="RefereeLabelSet1 small">@{msg("set1")}</div>
-  <div class="RefereePlayer1Set1"></div>
-  <div class="RefereePlayer2Set1"></div>
+  @* Schach: Ergebnis je Spieler einkreisen *@
+  <div class="RefereePlayer1Set1">@{if (shared.sport.Sports.current.isChess) "1 · ½ · 0" else ""}</div>
+  <div class="RefereePlayer2Set1">@{if (shared.sport.Sports.current.isChess) "1 · ½ · 0" else ""}</div>
   
   <div class="RefereeLabelSet2 small">@{msg("set2")}</div>
   <div class="RefereePlayer1Set2"></div>

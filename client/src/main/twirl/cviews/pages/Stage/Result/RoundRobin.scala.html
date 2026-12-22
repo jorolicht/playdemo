@@ -49,7 +49,7 @@
                                                 <td class="ps-3 fw-bold text-center">@{if(p.place._1 > 0) p.place._1 else "-"}</td>
                                                 <td>@p.name@if(cert && p.place._1 > 0) {@CertBtn(stage, p.name, p.place._1.toString)}</td>
                                                 <td class="text-center">@pts._1:@pts._2</td>
-                                                <td class="text-center">@sts._1:@sts._2</td>
+                                                <td class="text-center">@setsCell(sts)</td>
                                                 @if(levelHeader(g, 2).nonEmpty) { <td class="text-center">@bls._1:@bls._2</td> }
                                                 <td class="text-center">@{if(diff > 0) "+" + diff else diff}</td>
                                             </tr>

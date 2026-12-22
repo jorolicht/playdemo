@@ -123,7 +123,7 @@
                                 <div class="small text-muted">@r.comp.name · @r.stage.name · @roundLabel(r.stage, r.m)</div>
                             </div>
                             @if(!r.bye) {
-                                <span class="badge flex-shrink-0 fs-6 @{r.won match { case Some(true) => "bg-success"; case Some(false) => "bg-danger"; case None => "bg-secondary" }}">@{r.sets._1}:@{r.sets._2}</span>
+                                <span class="badge flex-shrink-0 fs-6 @{r.won match { case Some(true) => "bg-success"; case Some(false) => "bg-danger"; case None => "bg-secondary" }}">@{shared.sport.Sports.get(r.comp.scoring).pointsScore(r.sets)}</span>
                             }
                         </li>
                     }

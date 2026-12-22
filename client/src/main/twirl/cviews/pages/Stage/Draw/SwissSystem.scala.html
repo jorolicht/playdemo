@@ -67,7 +67,7 @@
               </div>
               <div class="col-md-2 text-center py-2">
                 @if(m.finished) {
-                  <span class="badge bg-success border border-success px-3 py-1">@m.sets._1 : @m.sets._2</span>
+                  <span class="badge bg-success border border-success px-3 py-1">@{if (shared.sport.Sports.current.isChess) shared.sport.Sports.current.scoreText(m.sets) else s"${m.sets._1} : ${m.sets._2}"}</span>
                 } else {
                   <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 px-3 py-1">VS</span>
                 }

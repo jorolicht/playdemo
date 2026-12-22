@@ -293,7 +293,7 @@ object StageDB extends ComWrapper with Debouncer:
             val game = gM("multiuser.game", m.gameNo.toString)
             if (done(m) && (!done(bm) || bm.sets != m.sets || bm.result != m.result)) {
               val balls = if (m.result.trim.nonEmpty) s" (${m.result})" else ""
-              Some(ChangeLogItem(own.id.value, s"$lbl: $game ${names(m)} ${m.sets._1}:${m.sets._2}$balls"))
+              Some(ChangeLogItem(own.id.value, s"$lbl: $game ${names(m)} ${comp.map(c => shared.sport.Sports.get(c.scoring)).getOrElse(shared.sport.Sports.current).scoreText(m.sets)}$balls"))
             } else if (!done(m) && done(bm)) {
               Some(ChangeLogItem(own.id.value, s"$lbl: $game ${names(bm)} – ${gM("multiuser.resultDeleted")}"))
             } else None

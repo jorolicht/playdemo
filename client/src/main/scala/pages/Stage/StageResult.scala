@@ -16,11 +16,23 @@ object StageResult extends BasePage with JsWrapper:
    *
    * @param g     Gruppe
    * @param depth Abstand zur obersten Ebene
-   * @return Plural der Stufe aus dem Wertungssystem, leer wenn es die Stufe nicht gibt
+   * @return Plural der Stufe aus dem Wertungssystem, leer wenn es die Stufe nicht gibt; bei Schach statt "Halbpunkte"
+   *         die Überschrift "Punkte"
    */
   def levelHeader(g: shared.format.Group, depth: Int): String =
     import shared.sport.{ Sports, localized }
-    Sports.current.forFormat(g.format).levelBelowMatch(depth).map(_.name.localized(Global.lang).plural).getOrElse("")
+    if depth == 1 && Sports.current.isChess then gM("results.thPoints")
+    else Sports.current.forFormat(g.format).levelBelowMatch(depth).map(_.name.localized(Global.lang).plural).getOrElse("")
+
+  /**
+   * Zelle der Satzebene in der Gruppentabelle.
+   *
+   * @param sts gewonnene und verlorene Einheiten
+   * @return "a:b"; bei Schach die Punkte mit ½ (Halbpunkte / 2), z. B. "2½"
+   */
+  def setsCell(sts: (Int, Int)): String =
+    val cfg = shared.sport.Sports.current
+    if cfg.isChess then cfg.pointsText(sts._1) else s"${sts._1}:${sts._2}"
   val NextStageBtn:   HtmlId = genId(name)
   /**
    * Name des Wettbewerbs eines Wettbewerbsabschnitts (Überschrift der Druckausgabe).

@@ -29,6 +29,8 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
   val SchiriBtn:      HtmlId = genId(name)
   val BtnStartNextRound: HtmlId = genId(name)
   val BtnDemoScores:     HtmlId = genId(name)
+  /** Schach: Ergebnisknopf 1-0 / ½-½ / 0-1 (Suffix gameNo_w, gameNo_d, gameNo_b). */
+  val ChessBtn:          HtmlId = genId(name)
 
   // Mannschaften: Aufstellung (Suffix gameNo_side), Auf-/Zuklappen und Start (gameNo),
   // Spiel speichern/löschen/Info (gameNo_no)
@@ -83,6 +85,10 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
       case id if id.id.startsWith(InfoMatchBtn.id) =>
         val gameNo = elem.id.substring(InfoMatchBtn.id.length + 1).toInt
         showMatchInfo(gameNo)
+      case id if id.id.startsWith(ChessBtn.id + "-") =>
+        id.id.substring(ChessBtn.id.length + 1).split('_') match
+          case Array(g, r) => g.toIntOption.foreach(setChessResult(_, r))
+          case _           => ()
       case id if id.id.startsWith(SchiriBtn.id) =>
         val gameNo = elem.id.substring(SchiriBtn.id.length + 1).toInt
         loadPage(PageNameTyp("StageScoreSheet"), gameNo.toString)
@@ -692,6 +698,10 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
    * @return Ein Tupel bestehend aus Satzverhältnis ((aWins, bWins)) und dem formatierten Ergebnisstring mit '·'.
    */
   def generateRandomMatchResult(winSets: Int): ((Int, Int), String) =
+    if (shared.sport.Sports.current.isChess) {
+      // Schach: Weiß gewinnt, remis oder Schwarz gewinnt
+      return (Seq((2, 0), (1, 1), (0, 2))(scala.util.Random.nextInt(3)), "")
+    }
     if (StageHelper.directScore) {
       // direkte Eingabe (Darts): nur der Stand
       val loser = scala.util.Random.nextInt(math.max(1, winSets))
@@ -836,6 +846,27 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
     val changed = Global.currentSelection.stage.flatMap(_.matches.find(_.gameNo == gameNo)).forall(m => score.exists(_ != m.sets))
     if (saveBtn != null) saveBtn.disabled = !(score.isDefined && changed)
     score.isDefined
+
+  /**
+   * Schach: trägt das Ergebnis eines Knopfs (1-0, ½-½, 0-1) in das Eingabefeld ein und prüft es; gespeichert wird wie
+   * bei der Eingabe von Hand über den Speichern-Knopf.
+   *
+   * @param gameNo Spielnummer
+   * @param code   "w" = Weiß gewinnt, "d" = remis, "b" = Schwarz gewinnt
+   */
+  private def setChessResult(gameNo: Int, code: String): Unit =
+    val sets = code match
+      case "w" => Some((2, 0))
+      case "d" => Some((1, 1))
+      case "b" => Some((0, 2))
+      case _   => None
+    for
+      score <- sets
+      el    <- Option(dom.document.getElementById(s"input_${gameNo}_1"))
+      stage <- Global.currentSelection.stage
+    do
+      el.asInstanceOf[dom.html.Input].value = shared.sport.Sports.current.scoreText(score)
+      checkMatchValidity(gameNo, stage.noWinSets)
 
   /**
    * Liest den Stand aus dem Eingabefeld bei direkter Eingabe.

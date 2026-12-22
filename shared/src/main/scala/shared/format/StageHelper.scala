@@ -48,7 +48,8 @@ object StageHelper {
 
   /**
    * Liest den Stand eines Spiels bei direkter Eingabe. Erlaubt sind "a:b" sowie die Schnelleingabe mit dem Wert des
-   * Verlierers (bei 3 Gewinn-Legs: "1" = 3:1, "0" = 3:0, "-2" = 2:3).
+   * Verlierers (bei 3 Gewinn-Legs: "1" = 3:1, "0" = 3:0, "-2" = 2:3). Bei Schach (siehe [[parseChess]]) zusätzlich die
+   * Schachschreibweise.
    *
    * @param input  Eingabe
    * @param noSets Gewinneinheiten des Spiels (`Stage.noWinSets`)
@@ -56,11 +57,29 @@ object StageHelper {
    */
   def parseDirect(input: String, noSets: Int): Option[(Int, Int)] =
     val t = Option(input).getOrElse("").trim
-    val score = t.split(':') match
+    val chess = if Sports.current.isChess then parseChess(t) else None
+    val score = if chess.isDefined then chess else t.split(':') match
       case Array(a, b) => for x <- a.trim.toIntOption; y <- b.trim.toIntOption yield (x, y)
       case Array(s)    => Level("direct", Level.Race, target = noSets, winBy = 1).parseShort(s)
       case _           => None
     score.filter(validSets(_, noSets))
+
+  /**
+   * Ergebnis einer Schachpartie in Halbpunkten (Weiß = Seite A).
+   *
+   *  - Sieg Weiß: "1-0", "1:0", "1"
+   *  - Remis: "½-½", "½", "=", "r", "remis", "draw", "0,5", "0.5", "0.5-0.5"
+   *  - Sieg Schwarz: "0-1", "0:1", "0"
+   *
+   * @param input Eingabe
+   * @return (2, 0), (1, 1), (0, 2) oder None (dann gilt "a:b" in Halbpunkten)
+   */
+  def parseChess(input: String): Option[(Int, Int)] =
+    Option(input).getOrElse("").trim.toLowerCase.replace(" ", "").replace(',', '.').replace("1/2", "½") match
+      case "1-0" | "1:0" | "1"                                          => Some((2, 0))
+      case "0-1" | "0:1" | "0"                                          => Some((0, 2))
+      case "½-½" | "½:½" | "½" | "=" | "r" | "remis" | "draw" | "0.5" | "0.5-0.5" | "0.5:0.5" => Some((1, 1))
+      case _                                                            => None
 
   /**
    * Liest einen noch nicht entschiedenen Zwischenstand bei direkter Eingabe ("a:b", leer = 0:0), z. B. bei Aufgabe.

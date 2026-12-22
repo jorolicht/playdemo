@@ -756,3 +756,13 @@ bbpPairings (FIDE Dutch) als WebAssembly-Modul im Web Worker, geladen aus `wp-pl
 - [x] **TC-CHESS-03 [🌐]:** Ungültige Turnierdaten (Punkte passen nicht zu den Ergebnissen) ergeben die Meldung `err0271.chess.pairing.input` mit dem Text der Engine.
 - [x] **TC-CHESS-04 [🌐]:** Turnier mit 30 Spielern und 7 Runden: je Runde TRF aus `Trf` geschrieben, von der Engine gepaart, Paarungen und Ergebnisse (Remis, kampflos, Halbpunkt-Freilos) übernommen; der Checker bestätigt alle Runden.
 - [x] **TC-CHESS-05 [🌐]:** Zufallsturnier der Engine (60 Spieler, 9 Runden, mit kampflosen Partien) mit `Trf` eingelesen und neu geschrieben: Daten unverändert, der Checker bestätigt das neu geschriebene Turnier.
+
+---
+
+## 64. UseCase: Schach als Sportart (`chess.spec.ts`, `shared/sports/ch_001.json`, `CompCategory.CH`)
+
+Eine Partie zählt 2 Halbpunkte (1-0 = 2:0, ½-½ = 1:1, 0-1 = 0:2); Anzeige und Eingabe in Schachschreibweise (`SportConfig.scoreStyle = "chess"`), Punkte mit ½, Spielort Brett (munit: `ChessSuite`).
+
+- [x] **TC-CH-01 [👤]:** Schach beim Anlegen wählbar; neuer Wettbewerb mit Kategorie CH und Wertungssystem `ch_001`.
+- [x] **TC-CH-02 [👤]:** Rundenturnier: Spielphase bietet nur „Partie“; Ergebnis per Knopf (1-0 / ½ / 0-1) oder von Hand („1“ = 1-0, „2:1“ ungültig), nach dem Neuladen als ½-½ bzw. 1-0; Brett statt Tisch; Schiri-Zettel mit „Einkreisen: 1 · ½ · 0“ statt Satzzeilen und „Punkte“.
+- [x] **TC-CH-03 [👤]:** Tabelle mit Spalte „Punkte“ (½) nach einem Remis und einem Sieg Schwarz: 1, ½, ½, 0.

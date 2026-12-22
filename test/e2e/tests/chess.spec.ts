@@ -1,0 +1,145 @@
+import { test, expect, Page } from '@playwright/test';
+import { MainViewPage } from '../pages/MainViewPage';
+import { TourneyNewPage } from '../pages/TourneyNewPage';
+import { TourneyInfoPage } from '../pages/TourneyInfoPage';
+
+/**
+ * UseCase 64: Schach als Sportart (shared/sports/ch_001.json, CompCategory.CH, SportConfig.scoreStyle "chess").
+ *
+ * Eine Partie zählt 2 Halbpunkte (1-0 = 2:0, ½-½ = 1:1, 0-1 = 0:2); Anzeige und Eingabe in Schachschreibweise,
+ * Punkte mit ½, Spielstärke „Elo/DWZ“, Spielort Brett.
+ */
+
+/** Datum als JJJJ-MM-TT. */
+function isoDate(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** Rohdaten eines Wettbewerbs des lokalen Turniers (App.demo_comps). */
+async function localCompetition(page: Page, name: string): Promise<any> {
+  return await page.evaluate((n) => {
+    const raw = window.localStorage.getItem('App.demo_comps');
+    return ((raw ? JSON.parse(raw).events : []) || []).find((c: any) => c.name === n) ?? null;
+  }, name);
+}
+
+/** Legt ein lokales Schachturnier an (Start in 14 Tagen) und liefert das Startdatum (JJJJ-MM-TT). */
+async function createChessTourney(page: Page, name: string): Promise<string> {
+  const main = new MainViewPage(page);
+  const form = new TourneyNewPage(page);
+  await main.goto();
+  await main.startFullTourney();
+  await expect(form.inputName).toBeVisible({ timeout: 5000 });
+  const start = isoDate(new Date(Date.now() + 14 * 86400000));
+  await form.fillForm({ name, ident: 'CH-01', organizer: 'Schachclub Test', startDate: start, endDate: start });
+  await expect(form.selectTyp.locator('option[value="CH"]')).toHaveText('Schach');
+  await form.selectTyp.selectOption('CH');
+  await form.save();
+  await expect(page.locator('body')).toContainText(name, { timeout: 7000 });
+  return start;
+}
+
+/**
+ * Schachturnier mit Wettbewerb „Open“, vier Platzhaltern und gestartetem Rundenturnier; öffnet die Ergebniseingabe
+ * und liefert die Nummern der Spiele der ersten Runde.
+ */
+async function startRoundRobin(page: Page): Promise<string[]> {
+  const info = new TourneyInfoPage(page);
+  const start = await createChessTourney(page, `Schach Cup ${Date.now() % 100000}`);
+  await info.openAddCompetition();
+  await info.fillCompetition('Open', `${start}T10:00`, 'SINGLE');
+  await info.saveCompetition();
+  await expect(info.compTable).toContainText('Open', { timeout: 5000 });
+  await page.locator('tr', { hasText: 'Open' }).locator('.comp-link').click();
+  await page.evaluate(() => (window as any).appLoadPage('CompetitionInfo', ''));
+  await page.locator('button[id*="BtnStartStage"]').click();
+  await page.locator('input[id*="DlgStageStart_InputNameId"]').fill('Turnier');
+  await page.locator('button[id*="DlgStageStart_ApplyId"]').click();
+  await expect(page.locator('#DlgStageStart_ModalId')).not.toBeVisible({ timeout: 5000 });
+  // feste Anzahl: nur eine Option „Partie“ (2 Halbpunkte)
+  const sets = page.locator('#rnd-sets');
+  expect((await sets.locator('option').allTextContents()).map(o => o.trim())).toEqual(['Partie']);
+  await expect(sets).toHaveValue('2');
+  for (let i = 0; i < 4; i++) await page.locator('#StageAdmin_BtnAddDummy').click();
+  await page.locator('#StageAdmin_SelectDrawMode').selectOption('RR');
+  await page.locator('#StageAdmin_BtnStartDrawing').click();
+  await page.locator('#StageDraw_BtnStartPlaying').click();
+  const app = page.locator('#Main_AppWrapper');
+  await expect(app.locator('tr[id^="row-"]').first()).toBeVisible({ timeout: 5000 });
+  const ids = await app.locator('tr[id^="row-"]').evaluateAll(rows => rows.map(r => r.id.substring(4)));
+  return ids;
+}
+
+test.describe('UseCase 64: Schach als Sportart', () => {
+  test('TC-CH-01 [👤]: Schach wählbar, Wettbewerb mit Wertungssystem ch_001', async ({ page }) => {
+    const info = new TourneyInfoPage(page);
+    const start = await createChessTourney(page, `Schach Open ${Date.now() % 100000}`);
+    await info.openAddCompetition();
+    await expect(info.selectCompCategory).toHaveValue('CH');
+    await info.fillCompetition('Open', `${start}T10:00`, 'SINGLE');
+    await info.saveCompetition();
+    await expect(info.compTable).toContainText('Open', { timeout: 5000 });
+    await expect.poll(async () => {
+      const c = await localCompetition(page, 'Open');
+      return c && { category: c.category, scoring: c.scoring };
+    }, { timeout: 5000 }).toEqual({ category: 'CH', scoring: 'ch_001' });
+  });
+
+  test('TC-CH-02 [👤]: Ergebnis per Knopf oder Eingabe in Schachschreibweise, Brett statt Tisch', async ({ page }) => {
+    const app = page.locator('#Main_AppWrapper');
+    const [no1, no2] = await startRoundRobin(page);
+    await expect(app.locator('th', { hasText: 'Brett' }).first()).toBeVisible();
+    await expect(app).not.toContainText('Tisch');
+
+    // Knopf ½ trägt ½-½ ein, Speichern
+    const save1 = page.locator(`#row-${no1} button.btn-success`).first();
+    await expect(page.locator(`#row-${no1} [data-testid="chess-buttons"] button`)).toHaveText(['1-0', '½', '0-1']);
+    await page.locator(`#row-${no1} [data-testid="chess-buttons"] button`, { hasText: '½' }).click();
+    await expect(page.locator(`#input_${no1}_1`)).toHaveValue('½-½');
+    await expect(save1).toBeEnabled();
+    await save1.click();
+    await expect(save1).toBeDisabled();
+
+    // Eingabe von Hand: ungültig, dann „1“ = Weiß gewinnt
+    const input2 = page.locator(`#input_${no2}_1`);
+    const save2 = page.locator(`#row-${no2} button.btn-success`).first();
+    await input2.fill('2:1');
+    await expect(save2).toBeDisabled();
+    await input2.fill('1');
+    await expect(save2).toBeEnabled();
+    await save2.click();
+    await expect(save2).toBeDisabled();
+
+    await page.evaluate(() => (window as any).appLoadPage('StageInput', ''));
+    await expect(page.locator(`#input_${no1}_1`)).toHaveValue('½-½', { timeout: 5000 });
+    await expect(page.locator(`#input_${no2}_1`)).toHaveValue('1-0');
+
+    // Schiri-Zettel: Ergebnis einkreisen statt Satzzeilen
+    await page.locator(`button[id$="SchiriBtn-${no1}"]`).first().click();
+    const card = page.locator('.refereeGrid').first();
+    await expect(card.locator('.RefereeLabelSet1')).toHaveText('Einkreisen', { timeout: 10000 });
+    await expect(card.locator('.RefereePlayer1Set1')).toHaveText('1 · ½ · 0');
+    await expect(card.locator('.RefereeLabelSet2')).toHaveText('');
+    await expect(card.locator('.RefereeLabelSets')).toHaveText('Punkte');
+  });
+
+  test('TC-CH-03 [👤]: Tabelle mit Punkten (½), Summe der Punkte = Anzahl der Partien', async ({ page }) => {
+    const app = page.locator('#Main_AppWrapper');
+    const nos = await startRoundRobin(page);
+    // erste Runde: ein Remis, ein Sieg Schwarz
+    await page.locator(`#row-${nos[0]} [data-testid="chess-buttons"] button`, { hasText: '½' }).click();
+    await page.locator(`#row-${nos[0]} button.btn-success`).first().click();
+    await page.locator(`#row-${nos[1]} [data-testid="chess-buttons"] button`, { hasText: '0-1' }).click();
+    await page.locator(`#row-${nos[1]} button.btn-success`).first().click();
+    await expect(page.locator(`#row-${nos[1]} button.btn-success`).first()).toBeDisabled();
+
+    await page.evaluate(() => (window as any).appLoadPage('StageResult', ''));
+    const table = app.locator('table', { has: page.locator('th', { hasText: 'Punkte' }) }).first();
+    await expect(table).toBeVisible({ timeout: 5000 });
+    const heads = (await table.locator('thead th').allTextContents()).map(t => t.trim());
+    const col = heads.indexOf('Punkte');
+    const points = await Promise.all((await table.locator('tbody tr').all()).map(async row =>
+      (await row.locator('td').nth(col).textContent())!.trim()));
+    expect(points.sort()).toEqual(['0', '1', '½', '½']);
+  });
+});

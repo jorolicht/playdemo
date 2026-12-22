@@ -71,11 +71,11 @@
                             @if(!shared.format.DoubleElimination.resetNotNeeded(m)) {
                             <div class="d-flex justify-content-between @if(m.finished && m.getWinner() == m.stNoA){fw-bold}">
                                 <span class="@if(m.stNoA.isBye || m.stNoA.isNN){text-muted}">@playerName(m.stNoA)</span>
-                                <span>@{if (m.finished || m.status == MEntry.MS_RUN) m.sets._1.toString else "-"}</span>
+                                <span>@{if (m.finished || m.status == MEntry.MS_RUN) shared.sport.Sports.current.pointsText(m.sets._1) else "-"}</span>
                             </div>
                             <div class="d-flex justify-content-between @if(m.finished && m.getWinner() == m.stNoB){fw-bold}">
                                 <span class="@if(m.stNoB.isBye || m.stNoB.isNN){text-muted}">@playerName(m.stNoB)</span>
-                                <span>@{if (m.finished || m.status == MEntry.MS_RUN) m.sets._2.toString else "-"}</span>
+                                <span>@{if (m.finished || m.status == MEntry.MS_RUN) shared.sport.Sports.current.pointsText(m.sets._2) else "-"}</span>
                             </div>
                             }
                         </div>

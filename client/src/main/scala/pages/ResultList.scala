@@ -259,14 +259,15 @@ object ResultList extends BasePage with JsWrapper:
     def club(id: PlayerId) = player(id).flatMap(pl => t.clubs.find(c => c != null && c.id.toInt == pl.clubId)).map(_.name).getOrElse("")
     def ballText(g: PlayerStats.Game) = if g.ballCount > 0 then s", ${gM("results.statBalls", g.ballCount.toString)}" else ""
     val games = statGames(comps, stages)
+    val cfg   = shared.sport.Sports.get(shared.sport.Sports.latestKey(t.category.sportId))
     val lines = PlayerStats.compute(games, id => player(id).flatMap(_.meta.ttr)).map { r =>
       val longest = r.longest.map { g =>
         val (opp, sets) = if g.sideA.contains(r.player) then (g.sideB, g.sets) else (g.sideA, g.sets.swap)
-        s"${sets._1}:${sets._2} ${gM("results.statVs")} ${names(opp)}${ballText(g)} (${g.ref})"
+        s"${cfg.pointsScore(sets)} ${gM("results.statVs")} ${names(opp)}${ballText(g)} (${g.ref})"
       }.getOrElse("")
       StatLine(player(r.player).map(_.displayName).getOrElse(s"#${r.player}"), club(r.player), r, longest)
     }
-    val longest = PlayerStats.longest(games).map(g => s"${names(g.sideA)} – ${names(g.sideB)} ${g.sets._1}:${g.sets._2}${ballText(g)} (${g.ref})")
+    val longest = PlayerStats.longest(games).map(g => s"${names(g.sideA)} – ${names(g.sideB)} ${cfg.scoreText(g.sets)}${ballText(g)} (${g.ref})")
     StatsView(lines, longest)
 
   /**
@@ -340,7 +341,7 @@ object ResultList extends BasePage with JsWrapper:
       val (nameB, clubB) = pant(m.stNoB)
       val balls = try m.getBalls.toSeq.filter(b => b._1 >= 0 && b._2 >= 0).map(b => s"${b._1}:${b._2}").mkString(" ")
                   catch case _: Throwable => m.result
-      Seq(comp.name, st.name, roundText(st, m), nameA, clubA, nameB, clubB, s"${m.sets._1}:${m.sets._2}", balls)
+      Seq(comp.name, st.name, roundText(st, m), nameA, clubA, nameB, clubB, shared.sport.Sports.get(comp.scoring).scoreText(m.sets), balls)
 
   /**
    * Hat die Sportart des Turniers eine Ebene unter dem Satz (Bälle/Punkte)? Bei Darts nicht.

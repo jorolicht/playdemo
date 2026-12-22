@@ -108,5 +108,6 @@
       "one": "Board",
       "other": "Boards"
     }
-  }
+  },
+  "scoreStyle": "chess"
 }

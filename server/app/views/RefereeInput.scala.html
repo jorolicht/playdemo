@@ -1,4 +1,4 @@
-@(slug: String, tourneyName: String, competition: String, stage: String, roundInfo: String, players: String, winSets: Int, setLabel: String)
+@(slug: String, tourneyName: String, competition: String, stage: String, roundInfo: String, players: String, winSets: Int, setLabel: String, chess: Boolean = false)
 
 <!DOCTYPE html>
 <html lang="de">
@@ -113,6 +113,27 @@
             margin-bottom: 1.5rem;
             color: #e2e8f0;
         }
+
+        /* Schach: Ergebnis per Knopf */
+        .chess-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+        }
+        .chess-btn {
+            background: rgba(255,255,255,0.05);
+            color: #e2e8f0;
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 0.85rem 0.25rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        .chess-btn small { display: block; font-size: 0.75rem; font-weight: 400; opacity: 0.8; }
+        .chess-btn.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
 
         .sets-container {
             display: flex;
@@ -246,7 +267,14 @@
                 Ergebnis eintragen
             </div>
 
-            <div class="sets-container">
+            @if(chess) {
+                <div class="chess-buttons">
+                    <button type="button" class="chess-btn" data-a="2" data-b="0">1-0<small>Weiß gewinnt</small></button>
+                    <button type="button" class="chess-btn" data-a="1" data-b="1">½-½<small>Remis</small></button>
+                    <button type="button" class="chess-btn" data-a="0" data-b="2">0-1<small>Schwarz gewinnt</small></button>
+                </div>
+            }
+            <div class="sets-container"@if(chess){ style="display: none;"}>
                 @for(i <- 1 to (if (winSets > 0) 2 * winSets - 1 else 7)) {
                     <div class="set-row">
                         <span class="set-label">@setLabel@if(winSets != 1) { @i}</span>
@@ -267,6 +295,16 @@
         const submitBtn = document.getElementById('submit-btn');
         const maxSets = @(if (winSets > 0) 2 * winSets - 1 else 7);
         const setLabel = '@setLabel.replace("\\", "").replace("'", "")';
+
+        // Schach: Knopf trägt die Halbpunkte (Weiß = A) in die versteckte Zeile ein
+        document.querySelectorAll('.chess-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.chess-btn').forEach(function(b) { b.classList.remove('selected'); });
+                btn.classList.add('selected');
+                document.getElementById('set_1_a').value = btn.dataset.a;
+                document.getElementById('set_1_b').value = btn.dataset.b;
+            });
+        });
 
         function showAlert(msg, type) {
             alertBox.textContent = msg;

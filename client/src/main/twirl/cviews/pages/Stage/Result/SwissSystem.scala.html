@@ -63,7 +63,7 @@
               </div>
               <div class="col-md-2 text-center">
                   @if(m.finished) {
-                      <span class="badge bg-primary px-3 py-2 fs-6">@m.sets._1 : @m.sets._2</span>
+                      <span class="badge bg-primary px-3 py-2 fs-6">@{if (shared.sport.Sports.current.isChess) shared.sport.Sports.current.scoreText(m.sets) else s"${m.sets._1} : ${m.sets._2}"}</span>
                       @if(m.result.trim.nonEmpty) {
                           <div class="small text-muted mt-1 font-monospace">@m.result</div>
                       }
