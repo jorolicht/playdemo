@@ -5,7 +5,7 @@ Tags: tournament, table tennis, darts, badminton, pickleball
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.5.58
+Stable tag: 1.5.59
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -125,6 +125,9 @@ The plugin stores personal data of players entered by organizers or through the 
 11. Darts certificate, design "Classic" with a dartboard background.
 
 == Changelog ==
+
+= 1.5.59 =
+* Sports in the plugin directory, English certificate fixed
 
 = 1.5.58 =
 * Copying a tournament keeps the certificate background image
