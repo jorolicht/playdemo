@@ -74,9 +74,11 @@ object Trf:
    * @param title   Titel (GM, IM, …)
    * @param birth   Geburtsdatum JJJJ/MM/TT
    * @param games   Partien je Runde (Index 0 = Runde 1)
+   * @param rank    Platz (z. B. nach Feinwertung), 0 = nach Punkten und Startnummer
    */
   case class Player(startNo: Int, name: String, rating: Int = 0, fed: String = "", fideId: String = "",
-                    sex: String = "", title: String = "", birth: String = "", games: Vector[Game] = Vector.empty):
+                    sex: String = "", title: String = "", birth: String = "", games: Vector[Game] = Vector.empty,
+                    rank: Int = 0):
     /** Punkte aus allen Partien mit Ergebnis. */
     def points: Double = games.flatMap(_.result).map(_.points).sum
 
@@ -102,9 +104,10 @@ object Trf:
     /** Spieler zu einer Startnummer. */
     def player(startNo: Int): Option[Player] = players.find(_.startNo == startNo)
 
-  /** Rang nach Punkten (absteigend), bei Gleichstand Startnummer. */
+  /** Rang: angegebene Plätze, wenn alle Spieler einen haben, sonst nach Punkten (absteigend) und Startnummer. */
   private def ranks(t: Tournament): Map[Int, Int] =
-    t.players.sortBy(p => (-p.points, p.startNo)).zipWithIndex.map((p, i) => p.startNo -> (i + 1)).toMap
+    if t.players.nonEmpty && t.players.forall(_.rank > 0) then t.players.map(p => p.startNo -> p.rank).toMap
+    else t.players.sortBy(p => (-p.points, p.startNo)).zipWithIndex.map((p, i) => p.startNo -> (i + 1)).toMap
 
   /** Punkte mit einer Nachkommastelle und Punkt (unabhängig vom Gebietsschema). */
   private def fmtPoints(p: Double): String =

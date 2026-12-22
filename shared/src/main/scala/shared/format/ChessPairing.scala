@@ -41,16 +41,17 @@ object ChessPairing:
    * Turnier mit allen gespielten Runden der Spielphase.
    *
    * @param stage Spielphase im Schweizer System
-   * @param pants Teilnehmer des Wettbewerbs (Name, Wertung)
+   * @param pants     Teilnehmer des Wettbewerbs (Name, Wertung)
+   * @param allowOpen Partien ohne Ergebnis zulassen (ohne Ergebnis übernommen, im TRF nicht geschrieben)
    * @return Turnier; Fehler `err0274.chess.pairing.open`, wenn eine Partie noch kein Ergebnis hat
    */
-  def tournament(stage: Stage, pants: Seq[Pant]): Either[AppError, Trf.Tournament] = stage.data match
+  def tournament(stage: Stage, pants: Seq[Pant], allowOpen: Boolean = false): Either[AppError, Trf.Tournament] = stage.data match
     case StageData.SwissStage(state) =>
       val players = seeded(state)
       val startNo = players.zipWithIndex.map((p, i) => p.sno -> (i + 1)).toMap
       val matches = stage.matches.toSeq.collect { case m: MEntrySw => m }
       val played  = matches.map(_.round).maxOption.getOrElse(0)
-      matches.find(m => !m.finished).map(m => AppError("err0274.chess.pairing.open", m.round.toString)) match
+      matches.find(m => !m.finished && !allowOpen).map(m => AppError("err0274.chess.pairing.open", m.round.toString)) match
         case Some(err) => Left(err)
         case None =>
           def game(sno: SNO, round: Int): Trf.Game =
@@ -62,7 +63,8 @@ object ChessPairing:
                 if opp.isBye then Trf.Game(0, Trf.Color.NoColor, Some(Trf.Result.PairingBye))
                 else
                   val oppNo = startNo.getOrElse(opp, 0)
-                  Walkover.parse(m.wo).filter(_._1 != Walkover.Retired) match
+                  if !m.finished then Trf.Game(oppNo, if isA then Trf.Color.White else Trf.Color.Black, None)
+                  else Walkover.parse(m.wo).filter(_._1 != Walkover.Retired) match
                     case Some((_, loserA)) =>
                       val won = loserA != isA
                       Trf.Game(oppNo, Trf.Color.NoColor, Some(if won then Trf.Result.ForfeitWin else Trf.Result.ForfeitLoss))
@@ -78,6 +80,38 @@ object ChessPairing:
           Right(Trf.Tournament(stage.name, rounds(state),
                                if state.initialColor == "b" then Trf.Color.Black else Trf.Color.White, trfPlayers))
     case _ => Left(AppError("error.not_swiss_stage"))
+
+  /**
+   * Turnierbericht für die Wertung (TRF-Export, z. B. an FIDE/DSB): alle Runden der Spielphase mit den Angaben der
+   * Spieler und des Turniers; Partien ohne Ergebnis werden nicht geschrieben.
+   *
+   * @param stage   Spielphase im Schweizer System
+   * @param comp    Wettbewerb
+   * @param tourney Turnier (Name, Ort, Datum, Spieler)
+   * @param cfg     Wertungssystem (Feinwertungen für die Plätze)
+   * @return TRF-Turnier mit FIDE-ID, Verband (Nationalität mit drei Buchstaben), Geschlecht, Geburtsjahr und Platz
+   */
+  def report(stage: Stage, comp: Competition, tourney: Tourney, cfg: shared.sport.SportConfig): Either[AppError, Trf.Tournament] =
+    tournament(stage, comp.pants1Stage.toSeq, allowOpen = true).map { t =>
+      val seededSnos = stage.data match
+        case StageData.SwissStage(state) => seeded(state).map(_.sno)
+        case _                           => Seq()
+      val place = SwissStandings.compute(stage, cfg).map(_.sno).zipWithIndex.toMap
+      def date(d: Int) = if d <= 0 then "" else f"${d / 10000}%04d/${d / 100 % 100}%02d/${d % 100}%02d"
+      val players = t.players.map { tp =>
+        val sno = seededSnos(tp.startNo - 1)
+        val pl  = sno.singleIdOpt.flatMap(id => tourney.players.find(p => p != null && p.id == id))
+        tp.copy(
+          fideId = pl.flatMap(_.meta.fideId).getOrElse(""),
+          fed    = pl.flatMap(_.meta.nationality).map(_.trim.toUpperCase).filter(_.matches("[A-Z]{3}")).getOrElse(""),
+          sex    = pl.map(_.sex) match { case Some(Sex.Male) => "m"; case Some(Sex.Female) => "w"; case _ => "" },
+          birth  = pl.flatMap(_.birthYear).map(y => f"$y%04d/00/00").getOrElse(""),
+          rank   = place.get(sno).map(_ + 1).getOrElse(0))
+      }
+      t.copy(name = s"${tourney.name} - ${comp.name}", players = players,
+             city = tourney.address.map(_.city.trim).getOrElse(""),
+             startDate = date(tourney.startDate), endDate = date(tourney.endDate))
+    }
 
   /**
    * Paarungen der Engine als Paarungen der Spielphase (Weiß = Seite A, Freilos = (id, -1)).

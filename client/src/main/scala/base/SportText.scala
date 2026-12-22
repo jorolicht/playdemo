@@ -98,6 +98,11 @@ object SportText:
     val t = services.TourneyDB.tourney
     Sports.rating(if t == null then Sports.DefaultId else t.category.sportId)
 
+  /** Ist das geladene Turnier ein Schachturnier (Ergebnisse in Schachschreibweise, FIDE-ID)? */
+  def isChess: Boolean =
+    val t = services.TourneyDB.tourney
+    t != null && Sports.get(Sports.latestKey(t.category.sportId)).isChess
+
   /** Gibt es bei der Sportart des geladenen Turniers eine Spielstärke? (Badminton: nein, Eingabe und Anzeige ausgeblendet) */
   def ratingShown: Boolean = ratingCfg.available
 

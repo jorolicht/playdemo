@@ -43,7 +43,8 @@ case class PlayerMeta(
   nationality: Option[String] = None,
   foreignerEqState: Option[String] = None,
   region: Option[String] = None,
-  subRegion: Option[String] = None
+  subRegion: Option[String] = None,
+  fideId: Option[String] = None      // FIDE-ID (Schach, TRF-Export)
 )
 
 object PlayerMeta:

@@ -72,9 +72,10 @@ async function startRoundRobin(page: Page): Promise<string[]> {
 
 /**
  * Schachturnier mit Wettbewerb „Swiss“, acht Platzhaltern (Schweizer System ab 7) und Auslosung im Schweizer System (Runde 1 noch nicht
- * gestartet); bleibt auf der Auslosungsseite.
+ * gestartet); bleibt auf der Auslosungsseite. `beforeStage` läuft nach dem Anlegen des Wettbewerbs (z. B. Anmeldungen),
+ * `dummies` ist die Zahl der Platzhalter.
  */
-async function drawSwiss(page: Page): Promise<void> {
+async function drawSwiss(page: Page, beforeStage?: () => Promise<void>, dummies = 8): Promise<void> {
   const info = new TourneyInfoPage(page);
   const start = await createChessTourney(page, `Schach Swiss ${Date.now() % 100000}`);
   await info.openAddCompetition();
@@ -82,12 +83,13 @@ async function drawSwiss(page: Page): Promise<void> {
   await info.saveCompetition();
   await expect(info.compTable).toContainText('Swiss', { timeout: 5000 });
   await page.locator('tr', { hasText: 'Swiss' }).locator('.comp-link').click();
+  if (beforeStage) await beforeStage();
   await page.evaluate(() => (window as any).appLoadPage('CompetitionInfo', ''));
   await page.locator('button[id*="BtnStartStage"]').click();
   await page.locator('input[id*="DlgStageStart_InputNameId"]').fill('Turnier');
   await page.locator('button[id*="DlgStageStart_ApplyId"]').click();
   await expect(page.locator('#DlgStageStart_ModalId')).not.toBeVisible({ timeout: 5000 });
-  for (let i = 0; i < 8; i++) await page.locator('#StageAdmin_BtnAddDummy').click();
+  for (let i = 0; i < dummies; i++) await page.locator('#StageAdmin_BtnAddDummy').click();
   await page.locator('#StageAdmin_SelectDrawMode').selectOption('SW');
   await page.locator('#StageAdmin_BtnStartDrawing').click();
   await expect(page.locator('[id^="StageDraw_PlayerItem-"]').first()).toBeVisible({ timeout: 5000 });
@@ -256,5 +258,61 @@ test.describe('UseCase 64: Schach als Sportart', () => {
       .map(t => t.trim()).map(t => (t.replace('½', '') === '' ? 0 : Number(t.replace('½', ''))) + (t.includes('½') ? 0.5 : 0));
     expect(pts.reduce((a, b) => a + b, 0)).toBe(12);
     expect([...pts].sort((a, b) => b - a)).toEqual(pts);   // absteigend nach Punkten
+  });
+
+  test('TC-CH-06 [👤]: TRF-Export mit FIDE-ID und Verband, offene Partien fehlen', async ({ page }) => {
+    const app = page.locator('#Main_AppWrapper');
+    await drawSwiss(page, async () => {
+      // Spieler mit Elo/DWZ, FIDE-ID und Verband anmelden (Felder nur bei Schach)
+      await page.evaluate(() => (window as any).appLoadPage('PlayerRegistration', ''));
+      await page.locator('button[id*="PlayerRegistration_BtnAddParticipant"]').click();
+      const dlg = page.locator('.modal.show');
+      await expect(dlg.locator('[data-testid="chess-fide"]')).toBeVisible({ timeout: 5000 });
+      await expect(dlg).toContainText('Elo/DWZ');
+      await dlg.locator('input[id*="DlgAddSingle_InputLastId"]').fill('Springer');
+      await dlg.locator('input[id*="DlgAddSingle_InputFirstId"]').fill('Sophie');
+      await dlg.locator('input[id*="DlgAddSingle_InputClubId"]').fill('SC Test');
+      await dlg.locator('input[id*="DlgAddSingle_InputTtrId"]').fill('2105');
+      // ungültige FIDE-ID: Hinweis, Dialog bleibt offen
+      await dlg.locator('input[id*="DlgAddSingle_InputFideId"]').fill('46x');
+      page.once('dialog', d => d.accept());
+      await dlg.locator('button[id*="DlgAddSingle_ApplyId"]').click();
+      await expect(dlg).toBeVisible();
+      await dlg.locator('input[id*="DlgAddSingle_InputFideId"]').fill('4600001');
+      await dlg.locator('input[id*="DlgAddSingle_InputFedId"]').fill('ger');
+      await dlg.locator('button[id*="DlgAddSingle_ApplyId"]').click();
+      await expect(page.locator('.modal.show')).toHaveCount(0, { timeout: 5000 });
+      await expect(app).toContainText('Springer', { timeout: 5000 });
+    }, 7);
+
+    // Runde 1 starten, ein Ergebnis eintragen (die übrigen Partien bleiben offen)
+    await page.locator('#StageDraw_BtnStartSwiss').click();
+    const rows = app.locator('#round-section-1 tr[id^="row-"]');
+    await expect(rows).toHaveCount(4, { timeout: 5000 });
+    await rows.nth(0).locator('[data-testid="chess-buttons"] button').nth(0).click();
+    await rows.nth(0).locator('button.btn-success').first().click();
+    await expect(rows.nth(0).locator('button.btn-success').first()).toBeDisabled();
+
+    // Tabelle: TRF-Datei herunterladen
+    await page.evaluate(() => (window as any).appLoadPage('StageResult', ''));
+    const btn = page.locator('[data-testid="trf-download"]');
+    await expect(btn).toBeVisible({ timeout: 5000 });
+    const [download] = await Promise.all([page.waitForEvent('download'), btn.click()]);
+    expect(download.suggestedFilename()).toMatch(/^Schach-Swiss-\d+_Swiss\.trf$/);
+    const fs = await import('fs');
+    const trf = fs.readFileSync(await download.path(), 'utf-8');
+    const lines = trf.split(/\r?\n/);
+    expect(lines.find(l => l.startsWith('012 '))).toContain('Schach Swiss');
+    const players = lines.filter(l => l.startsWith('001 '));
+    expect(players).toHaveLength(8);
+    const sophie = players.find(l => l.includes('Springer'));
+    expect(sophie, trf).toBeTruthy();
+    expect(sophie!).toContain('4600001');
+    expect(sophie!).toContain(' GER ');
+    expect(sophie!).toContain('2105');
+    // nur die beendete Partie steht darin (Weiß 1, Schwarz 0); die offenen Partien fehlen
+    const games = players.map(l => l.substring(91).trim()).filter(g => g !== '');
+    expect(games).toHaveLength(2);
+    expect(games.map(g => g.split(/\s+/).slice(1).join(' ')).sort()).toEqual(['b 0', 'w 1']);
   });
 });

@@ -158,6 +158,11 @@
                     <button class="btn btn-outline-primary" onclick="window.print()">
                         <i class="bi bi-printer me-1"></i>@gMP("btn_print")
                     </button>
+                    @if(services.ChessDraw.uses(stage)) {
+                    <button class="btn btn-outline-secondary ms-2" data-testid="trf-download" @id(TrfBtn, "onclick")>
+                        <i class="bi bi-download me-1"></i>@gMP("btn_trf")
+                    </button>
+                    }
                     @if(!cert) {
                     <div class="d-flex">
                         <button class="btn btn-mv-tourney px-4 fw-bold d-inline-flex align-items-center gap-2" @id(NextStageBtn, "onclick")>

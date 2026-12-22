@@ -284,6 +284,11 @@ object StageDraw extends BasePage with JsWrapper:
               render()
             case Left(err) => dialogs.DlgMsgbox.showError(err, gM("error.ctx.savePairing"))
         if (stage.matches.isEmpty)
+          // bis zum Ergebnis der Engine gesperrt (render() gibt frei): sonst könnte die Runde mit der alten
+          // Auslosung starten und die Engine sie danach überschreiben
+          Seq(BtnStartSwiss, SelectChessColor, SelectChessRounds).foreach { id =>
+            Option(dom.document.getElementById(id.id)).foreach(_.setAttribute("disabled", "disabled"))
+          }
           services.ChessDraw.pairNext(stage, comp).foreach {
             case Right(_)  => save()
             case Left(err) => dialogs.DlgMsgbox.showError(err, gM("error.ctx.chessPairing")); save()

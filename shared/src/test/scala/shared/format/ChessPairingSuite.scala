@@ -97,3 +97,34 @@ class ChessPairingSuite extends munit.FunSuite:
     assertEquals(read[SwissSys](write(changed)).initialColor, "b")
     assertEquals(read[SwissSys](write(changed)).rounds, 7)
   }
+
+  test("TRF-Export: Spielerangaben, Turnierdaten, Plätze nach Feinwertung, offene Partien nicht geschrieben") {
+    val st = stage()
+    st.matches ++= Seq(
+      game(1, 1, sno(4), 1, MEntry.MS_FIN, (0, 2)),                 // 4 schlägt 1
+      game(2, 5, sno(2), 1, MEntry.MS_DRAW, (1, 1)),
+      game(3, 3, SNO.bye(6), 1, MEntry.MS_FIX, (2, 0)),
+      game(4, 4, sno(3), 2, MEntry.MS_READY, (0, 0)))               // Runde 2 offen
+    val tourney = Tourney.default.copy(name = "Vereinsturnier", startDate = 20270105, endDate = 20270107,
+                                       address = Some(Address("Saal", "DE", "12345", "Musterstadt", "")))
+    tourney.players ++= (1 to 5).map { i =>
+      Player(PlayerId(i), s"Vorname$i", s"Nachname$i", birthYear = Some(1980 + i), sex = if i == 1 then Sex.Female else Sex.Male,
+             meta = PlayerMeta(fideId = if i == 1 then Some("24601") else None, nationality = Some(if i == 1 then "ger" else "Deutschland")))
+    }
+    val comp = Competition(CompId(1), "Open", CompTyp.SINGLE, CompCategory.CH, "", CompStatus.RUN, pants1Stage = scala.collection.mutable.ArrayBuffer.from(pants))
+    val t = ChessPairing.report(st, comp, tourney, shared.sport.Sports.get("ch_001")).toOption.get
+    assertEquals((t.name, t.city, t.startDate, t.endDate), ("Vereinsturnier - Open", "Musterstadt", "2027/01/05", "2027/01/07"))
+    val p1 = t.player(1).get
+    assertEquals((p1.fideId, p1.fed, p1.sex, p1.birth), ("24601", "GER", "w", "1981/00/00"))
+    assertEquals((t.player(2).get.fed, t.player(2).get.sex), ("", "m"))       // „Deutschland“ ist kein Verbandskürzel
+    // Plätze wie in der Tabelle (SwissStandings mit Feinwertungen), nicht nur nach Punkten
+    val order = SwissStandings.compute(st, shared.sport.Sports.get("ch_001")).map(_.startNo)
+    assertEquals(t.players.sortBy(_.rank).map(_.startNo), order)
+    val text = Trf.write(t)
+    assert(text.contains("022 Musterstadt") && text.contains("042 2027/01/05"), text)
+    val line4 = text.split("\n").find(_.startsWith("001    4")).get
+    assertEquals(line4.slice(91, 99), "   1 b 1")                       // Runde 1 geschrieben
+    assertEquals(line4.length, 99)                                      // offene Runde 2 nicht
+    assert(line4.slice(57, 68).trim.isEmpty)                           // ohne FIDE-ID
+    assert(text.split("\n").exists(l => l.startsWith("001    1") && l.slice(57, 68).trim == "24601"), text)
+  }

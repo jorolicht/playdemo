@@ -50,6 +50,19 @@
                         </div>
                     </div>
 
+                    @if(base.SportText.isChess) {
+                    <div class="row g-2 mb-3" data-testid="chess-fide">
+                        <div class="col-md-6">
+                            <label @forAttr(InputFideId) class="form-label small fw-bold">@gM("DlgAddSingle.fideId")</label>
+                            <input type="text" class="form-control" @id(InputFideId) maxlength="11" inputmode="numeric">
+                        </div>
+                        <div class="col-md-6">
+                            <label @forAttr(InputFedId) class="form-label small fw-bold">@gM("DlgAddSingle.fed")</label>
+                            <input type="text" class="form-control text-uppercase" @id(InputFedId) maxlength="3" placeholder="GER">
+                        </div>
+                    </div>
+                    }
+
                     <div class="row g-2 mb-3">
                         <div class="col-md-6">
                             <label @forAttr(InputEmailId) class="form-label small fw-bold">@gM("DlgAddSingle.email")</label>

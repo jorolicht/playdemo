@@ -34,6 +34,8 @@ object StageResult extends BasePage with JsWrapper:
     val cfg = shared.sport.Sports.current
     if cfg.isChess then cfg.pointsText(sts._1) else s"${sts._1}:${sts._2}"
   val NextStageBtn:   HtmlId = genId(name)
+  /** Download der TRF-Datei (Schach, Paarungs-Engine) */
+  val TrfBtn:         HtmlId = genId(name)
   /**
    * Name des Wettbewerbs eines Wettbewerbsabschnitts (Überschrift der Druckausgabe).
    *
@@ -323,9 +325,38 @@ object StageResult extends BasePage with JsWrapper:
           prepareSuccessor(comp, currentStage)
         }
       case `FinalizeCompBtn` => finalizeCompetition()
+      case `TrfBtn`          => exportTrf()
       case `BtnDrrTotal`     => drrTotal = true;  render()
       case `BtnDrrSecond`    => drrTotal = false; render()
       case _ =>
+
+  /**
+   * Lädt den ausgewählten Abschnitt (Schweizer System mit Paarungs-Engine) als TRF-Datei für die
+   * Auswertung (FIDE/DSB) herunter: `<Turnier>_<Wettbewerb>.trf`. Partien ohne Ergebnis fehlen
+   * (laufende Runde).
+   */
+  def exportTrf(): Unit =
+    for
+      stage <- Global.currentSelection.stage
+      comp  <- Global.currentSelection.competition
+    do
+      val tourney = services.TourneyDB.tourney
+      shared.format.ChessPairing.report(stage, comp, tourney, shared.sport.Sports.get(stage.scoring)) match
+        case Left(err) => dialogs.DlgMsgbox.showError(err, gMP("btn_trf"))
+        case Right(t)  =>
+          def part(s: String) = s.trim.replaceAll("[^A-Za-z0-9ÄÖÜäöüß]+", "-").stripPrefix("-").stripSuffix("-")
+          val name = Seq(part(tourney.name), part(comp.name)).filter(_.nonEmpty).mkString("_") match
+            case "" => "turnier.trf"
+            case n  => s"$n.trf"
+          val blob = new dom.Blob(js.Array(shared.format.Trf.write(t)), dom.BlobPropertyBag("text/plain;charset=utf-8"))
+          val url  = dom.URL.createObjectURL(blob)
+          val a    = dom.document.createElement("a").asInstanceOf[dom.html.Anchor]
+          a.href = url
+          a.setAttribute("download", name)
+          dom.document.body.appendChild(a)
+          a.click()
+          dom.document.body.removeChild(a)
+          dom.window.setTimeout(() => dom.URL.revokeObjectURL(url), 1000)
 
   /**
    * Finalisiert nach Rückfrage den ausgewählten Wettbewerb (Status FIN, wie "Finalisieren" in der

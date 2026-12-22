@@ -5,6 +5,7 @@ StageResult.table_title = Table {0}
 StageResult.rank_header = Rank
 StageResult.name_header = Name
 StageResult.btn_print = Print Standings
+StageResult.btn_trf = TRF File
 StageResult.btn_next = Start successor
 StageResult.tbd = TBD
 StageResult.bye = Bye
