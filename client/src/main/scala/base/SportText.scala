@@ -81,11 +81,15 @@ object SportText:
    * Auswahl der Gewinneinheiten eines Spiels (z. B. "3 Gewinnsätze").
    *
    * @param cfg Wertungssystem
-   * @return (Gewinneinheiten, Bezeichnung), aufsteigend; ohne passende Varianten 2 bis 4 mit der Zahl
+   * @return (Gewinneinheiten, Bezeichnung), aufsteigend; ohne passende Varianten 2 bis 4 mit der Zahl; bei fester
+   *         Anzahl (Schach: eine Partie aus 2 Halbpunkten) nur diese Anzahl mit dem Namen des Spiels
    */
   def winOptions(cfg: SportConfig = Sports.current): Seq[(Int, String)] =
+    val ml = cfg.matchLevel
     val vs = cfg.winVariants.map((n, names) => (n, names.localized(lang).one)).filter(_._2.nonEmpty)
-    if vs.nonEmpty then vs else (2 to 4).map(n => (n, n.toString))
+    if ml.kind == shared.sport.Level.Fixed then Seq((ml.count, cfg.levelName(ml.id, lang).map(_.one).getOrElse(ml.id)))
+    else if vs.nonEmpty then vs
+    else (2 to 4).map(n => (n, n.toString))
 
   // --- Spielstärke (TTR, DUPR …) des geladenen Turniers --------------------------------------------------------
 

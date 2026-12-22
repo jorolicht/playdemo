@@ -1,0 +1,26 @@
+# Chess: differing texts. Key = <key>.CH; used when the loaded tournament is chess (Messages.getMsg),
+# otherwise the text without suffix. A game counts 2 half points (1-0 = 2:0, draw = 1:1); place "Board".
+results.statSets.CH = Half points
+results.statHint.CH = All games of all stages (without team competitions and byes).
+results.exSetsWon.CH = Half points won
+results.exSetsLost.CH = Half points lost
+wo.flagRetiredTitle.CH = Player {0} resigned
+wo.flagNoShowTitle.CH = Player {0} did not play or withdrew (forfeit)
+StageAdmin.sets_label.CH = Scoring
+StageInput.result_label.CH = Result (half points)
+myTourney.called.CH = Called – board {0}
+poster.lead.CH = Your games, boards, results and announcements on your phone
+poster.step3.CH = See your next games, board and results – announcements as notifications if you like
+StageInput.table.CH = Board
+tpl.matchboard.courtPlh.CH = e.g. board 1
+hallPlan.desc.CH = Shows players on the tournament page where each board is. Upload a picture of the playing hall (photo or sketch) or create a grid and place the boards.
+hallPlan.imageNone.CH = No picture – the boards are placed on a blank area.
+hallPlan.imageDesc.CH = PNG, JPG or WebP, max. 5 MB; resized to 1600 px, location data and other metadata of phone photos are removed. The boards are kept when the picture is removed.
+hallPlan.gridCreate.CH = Boards in grid
+hallPlan.gridDesc.CH = Creates the boards row by row from the top left (1, 2, 3 …); numbers and positions can be changed afterwards.
+hallPlan.gridConfirm.CH = The existing boards will be replaced by the grid. Continue?
+hallPlan.editHint.CH = Tap: place board · Drag marker: move · Tap marker: change number or delete
+hallPlan.editPrompt.CH = Number of board {0} (empty = delete board):
+hallPlan.count.CH = {0} boards
+hallPlan.clear.CH = Delete all boards
+hallPlan.clearConfirm.CH = Delete all boards?

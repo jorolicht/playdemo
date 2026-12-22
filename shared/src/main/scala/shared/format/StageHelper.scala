@@ -23,18 +23,16 @@ object StageHelper {
     else Sports.current.withToWin(noSets).matchLevel
 
   /**
-   * Stand bei einem Freilos: Der Gegner des Freiloses gewinnt mit der nötigen Anzahl.
+   * Stand bei einem Freilos: Der Gegner des Freiloses gewinnt mit der nötigen Anzahl (`bestOf`: Gewinneinheiten,
+   * `fixed`: alle Einheiten, z. B. Schach 2:0 Halbpunkte).
    *
    * @param winSets `winSets` des Eintrags
    * @param aIsBye  true, wenn Seite A das Freilos ist
    * @return Stand (A, B)
    */
   def byeSets(winSets: Int, aIsBye: Boolean): (Int, Int) =
-    val n =
-      if winSets >= 0 then winSets
-      else
-        val lv = TeamEncounter.levelFromCode(winSets)
-        if lv.kind == shared.sport.Level.BestOf then lv.toWin else lv.count
+    val lv = matchLevel(winSets)
+    val n  = if lv.kind == shared.sport.Level.BestOf then lv.toWin else lv.count
     if aIsBye then (0, n) else (n, 0)
 
   /** Satzstufe (eine Ebene unter dem Spiel) des aktuellen Wertungssystems ([[Sports.current]]). */
