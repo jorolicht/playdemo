@@ -1,7 +1,7 @@
 === Joroli Tournament Organizer ===
 Contributors: joroli
 Donate link: https://joroli.de
-Tags: tournament, table tennis, badminton, pickleball, swiss system
+Tags: tournament, table tennis, darts, badminton, pickleball
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.2
@@ -20,7 +20,7 @@ The application runs in the browser as a single-page application and stores all 
 = Features =
 
 * Tournaments with several competitions (singles and doubles), players and clubs.
-* Sports: table tennis (TTR, sets to 11), pickleball (DUPR ratings, games to 11, best of 3, courts), badminton (games to 21, best of 3, courts, no rating), squash (games to 11, best of 5 or 3, courts, no rating) and darts (leg score only, best of 3 to 11 legs, boards, no rating); the sport is chosen per tournament.
+* Five sports built in: table tennis, badminton, pickleball, squash and darts (see below); the sport is chosen per tournament.
 * Tournament formats: groups, knockout (single elimination), Swiss system and round robin, also combined in several stages.
 * Draw and seeding based on rankings or rating values.
 * Result entry with automatic standings and brackets.
@@ -29,6 +29,20 @@ The application runs in the browser as a single-page application and stores all 
 * Announcements to players, optionally as push notifications to their devices.
 * Organizers log in with their WordPress account; everyone with edit rights for the page can manage its tournament.
 * User interface in German and English.
+
+= Supported sports =
+
+**Table tennis tournaments:** sets to 11, best of 3, 5 or 7 sets; draw and seeding by TTR rating.
+
+**Badminton tournaments:** games to 21, best of 3; matches assigned to courts.
+
+**Pickleball tournaments:** games to 11, single game, best of 3 or 5; DUPR ratings for draw and seeding; matches assigned to courts.
+
+**Squash tournaments:** games to 11, best of 5 or 3; matches assigned to courts.
+
+**Darts tournaments:** leg score per match, best of 3 up to 11 legs; standings with leg difference; matches assigned to boards.
+
+For every sport: groups, knockout, Swiss system and round robin, online registration, live results and certificates with designs in the colour of the sport.
 
 = Source code and build =
 
