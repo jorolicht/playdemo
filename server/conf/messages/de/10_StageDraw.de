@@ -38,3 +38,6 @@ StageDraw.de_first = {0} – Gewinnerrunde
 StageDraw.de_second = {0} – Verliererrunde
 StageDraw.de_start_info = Beim Start der Spielphase wird die Verliererrunde mit Finale angelegt. Wer in der Gewinnerrunde verliert, spielt dort weiter.
 StageDraw.de_partner = Die Verliererrunde hat keine eigene Auslosung: Sie wird mit den Verlierern der Gewinnerrunde befüllt.
+StageDraw.chess_color_label = Anfangsfarbe Brett 1
+StageDraw.chess_color_random = zufällig
+StageDraw.chess_rounds_label = Runden

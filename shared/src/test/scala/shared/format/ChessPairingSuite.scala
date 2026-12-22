@@ -1,0 +1,99 @@
+package shared.format
+
+import scala.collection.mutable.ArrayBuffer
+import shared.model.*
+
+/**
+ * Tests für die Abbildung einer Spielphase im Schweizer System auf ein TRF-Turnier und zurück ([[ChessPairing]]):
+ * Startnummern aus der Setzliste, Farben (Seite A = Weiß), Ergebnisse, Freilos, kampflos, Aufgabe, offene Partien,
+ * Rundenzahl, Paarungen der Engine.
+ */
+class ChessPairingSuite extends munit.FunSuite:
+
+  private def sno(i: Int) = SNO.single(PlayerId(i))
+
+  /** Fünf Spieler (Wertung 2000, 1900 … 1600) und ein Freilos. */
+  private val pants = (1 to 5).map(i => Pant(sno(i), s"Spieler $i", rating = 2100 - i * 100)) :+ Pant(SNO.bye(6))
+
+  /** Spielphase nach der Auslosung (Setzliste nach Wertung), noch ohne Spiele. */
+  private def stage(): Stage =
+    val s = Stage(StageId(1), CompId(1), "Open", StageConfig.SW, StageStatus.AUS, false, 0, 2,
+                  StageData.SwissStage(SwissSys(1L, "Open", 1, 2)))
+    s.data = SwissSys.draw(s, CompTyp.SINGLE, StageConfig.SW, pants.reverse, DrawOption.SwUpperLower)
+    s
+
+  private def game(no: Int, a: Int, b: SNO, round: Int, status: Int, sets: (Int, Int), wo: String = ""): MEntrySw =
+    val m = MEntrySw.init(CompId(1), CompTyp.SINGLE, StageId(1), StageFormat.SW, sno(a), b, no, round, no, status, sets, -102)
+    m.wo = wo
+    m
+
+  test("Rundenzahl: ⌈log2 n⌉ + 2, höchstens n - 1") {
+    assertEquals(Seq(2, 3, 5, 8, 9, 30, 100, 200).map(ChessPairing.defaultRounds), Seq(1, 2, 4, 5, 6, 7, 9, 10))
+    val st = stage()
+    val sw = st.data.asInstanceOf[StageData.SwissStage].state
+    assertEquals(ChessPairing.rounds(sw), 4)
+    sw.rounds = 7
+    assertEquals(ChessPairing.rounds(sw), 7)
+  }
+
+  test("Runde 1: Startnummern nach Wertung, Anfangsfarbe, keine Partien") {
+    val st = stage()
+    st.data.asInstanceOf[StageData.SwissStage].state.initialColor = "b"
+    val t = ChessPairing.tournament(st, pants).toOption.get
+    assertEquals(t.players.map(p => (p.startNo, p.name, p.rating)),
+                 (1 to 5).map(i => (i, s"Spieler $i", 2100 - i * 100)))
+    assertEquals(t.initialColor, Trf.Color.Black)
+    assertEquals(t.rounds, 4)
+    assertEquals(t.playedRounds, 0)
+    assert(Trf.write(t).contains("XXC black1") || Trf.write(t).contains("152 B"), Trf.write(t))
+  }
+
+  test("Ergebnisse: Sieg, Remis, kampflos ohne Farbe, Aufgabe als Niederlage, Freilos U") {
+    val st = stage()
+    st.matches ++= Seq(
+      game(1, 1, sno(4), 1, MEntry.MS_DRAW, (1, 1)),                // 1 ½-½ 4
+      game(2, 5, sno(2), 1, MEntry.MS_FIN, (0, 2)),                 // 5 0-1 2
+      game(3, 3, SNO.bye(6), 1, MEntry.MS_FIX, (2, 0)),             // 3 Freilos
+      game(4, 2, sno(1), 2, MEntry.MS_FIN, (2, 0), wo = "wo:B"),    // 2 +:- 1 (nicht angetreten)
+      game(5, 4, sno(3), 2, MEntry.MS_FIN, (0, 2), wo = "ret:A"),   // 4 gibt auf gegen 3
+      game(6, 5, SNO.bye(6), 2, MEntry.MS_FIX, (2, 0)))
+    val t = ChessPairing.tournament(st, pants).toOption.get
+    import Trf.{ Color, Game, Result }
+    assertEquals(t.player(1).get.games, Vector(Game(4, Color.White, Some(Result.Draw)), Game(2, Color.NoColor, Some(Result.ForfeitLoss))))
+    assertEquals(t.player(2).get.games, Vector(Game(5, Color.Black, Some(Result.Win)), Game(1, Color.NoColor, Some(Result.ForfeitWin))))
+    assertEquals(t.player(3).get.games, Vector(Game(0, Color.NoColor, Some(Result.PairingBye)), Game(4, Color.Black, Some(Result.Win))))
+    assertEquals(t.player(4).get.games, Vector(Game(1, Color.Black, Some(Result.Draw)), Game(3, Color.White, Some(Result.Loss))))
+    assertEquals(t.players.map(_.points), Seq(0.5, 2.0, 2.0, 0.5, 1.0))
+    // Rückweg über TRF unverändert
+    assertEquals(Trf.parse(Trf.write(t)).map(_.players.map(_.games)), Right(t.players.map(_.games)))
+  }
+
+  test("offene Partie: keine Auslosung") {
+    val st = stage()
+    st.matches += game(1, 1, sno(2), 1, MEntry.MS_READY, (0, 0))
+    assertEquals(ChessPairing.tournament(st, pants).left.map(e => (e.msgCode, e.in1)), Left(("err0274.chess.pairing.open", "1")))
+  }
+
+  test("Paarungen der Engine: Weiß = Seite A, Freilos (id, -1), Runde auf AUS") {
+    val st = stage()
+    st.status = StageStatus.EIN
+    val sw = st.data.asInstanceOf[StageData.SwissStage].state
+    val ids = ChessPairing.seeded(sw).map(_.id)
+    import BbpPairingsOutput.Pairing
+    ChessPairing.applyPairings(st, 2, Seq(Pairing(4, 1), Pairing(2, 5), Pairing(3, 0)))
+    assertEquals(sw.pairing.length, 2)
+    assertEquals(sw.pairing(1).map(_.id).toSeq, Seq((ids(3), ids(0)), (ids(1), ids(4)), (ids(2), -1)))
+    assertEquals(st.status, StageStatus.AUS)
+    assertEquals(ChessPairing.nextRound(st), 1)
+  }
+
+  test("gespeicherte Spielphasen ohne Anfangsfarbe und Rundenzahl bleiben lesbar") {
+    import shared.basic.Pickle.*
+    val json = ujson.read(write(SwissSys(1L, "Open", 1, 3, size = 2)))
+    json.obj.remove("initialColor"); json.obj.remove("rounds")
+    val sw = read[SwissSys](json)
+    assertEquals((sw.initialColor, sw.rounds), ("w", 0))
+    val changed = SwissSys(1L, "Open", 1, 3, initialColor = "b", rounds = 7)
+    assertEquals(read[SwissSys](write(changed)).initialColor, "b")
+    assertEquals(read[SwissSys](write(changed)).rounds, 7)
+  }

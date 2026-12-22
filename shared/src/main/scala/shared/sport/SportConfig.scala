@@ -444,6 +444,8 @@ object Sport:
  * @param place         Name des Spielorts je Sprache (Tisch, Court …); ohne Angabe Tisch/Table
  * @param scoreStyle    Darstellung der Ergebnisse: leer = Stand "a:b", "chess" = Partie aus 2 Halbpunkten als
  *                      1-0 / ½-½ / 0-1, Punkte als 1, ½, 2½ (siehe [[scoreText]], [[pointsText]])
+ * @param pairing       Auslosung im Schweizer System: leer = eigene Auslosung ([[shared.format.SwissMatcher]]),
+ *                      "fide-dutch" = Paarungs-Engine bbpPairings nach FIDE-Regeln (siehe [[enginePairing]])
  */
 case class SportConfig(
   schemaVersion:                 Int,
@@ -456,8 +458,12 @@ case class SportConfig(
   features:                      Map[String, FeatureCfg] = Map(),
   rating:                        RatingCfg            = RatingCfg(),
   place:                         Names                = Map("de" -> Name("Tisch", "Tische"), "en" -> Name("Table", "Tables")),
-  scoreStyle:                    String               = ""
+  scoreStyle:                    String               = "",
+  pairing:                       String               = ""
 ):
+
+  /** Schweizer System über die Paarungs-Engine (FIDE Dutch), siehe [[pairing]]. */
+  def enginePairing: Boolean = pairing == SportConfig.FideDutch
 
   /** Ergebnisse in Schachschreibweise (1-0 / ½-½ / 0-1, Punkte mit ½), siehe [[scoreStyle]]. */
   def isChess: Boolean = scoreStyle == SportConfig.ChessStyle
@@ -641,6 +647,9 @@ object SportConfig:
 
   /** Wert von [[SportConfig.scoreStyle]] für Schach. */
   val ChessStyle = "chess"
+
+  /** Wert von [[SportConfig.pairing]] für die Paarungs-Engine nach FIDE (Dutch System). */
+  val FideDutch = "fide-dutch"
 
   /**
    * Liest eine Konfiguration aus JSON und prüft die Verweise der Stufen.

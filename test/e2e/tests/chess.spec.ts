@@ -194,4 +194,54 @@ test.describe('UseCase 64: Schach als Sportart', () => {
     await expect(row.locator('td', { has: page.locator('[data-color="w"]') })).toContainText(black);
     await expect(row.locator('td', { has: page.locator('[data-color="b"]') })).toContainText(white);
   });
+
+  test('TC-CH-05 [👤]: Schweizer System über die Paarungs-Engine: Anfangsfarbe, Rundenzahl, drei Runden', async ({ page }) => {
+    await drawSwiss(page);
+    const app = page.locator('#Main_AppWrapper');
+    const opts = page.locator('[data-testid="chess-draw-options"]');
+    await expect(opts).toBeVisible();
+    await expect(page.locator('#StageDraw_SelectChessRounds')).toHaveValue('5');   // 8 Spieler: ⌈log2 8⌉ + 2
+
+    /** Wertungen (Badge) je Paarung der aktiven Runde: [Weiß, Schwarz]. */
+    const boards = async () => {
+      const r = await page.locator('.tab-pane.active [id^="StageDraw_PlayerItem-"] .badge.bg-white').allTextContents();
+      const n = r.map(Number);
+      return Array.from({ length: n.length / 2 }, (_, i) => [n[2 * i], n[2 * i + 1]]);
+    };
+    // Runde 1 von der Engine: Brett 1 hat den Setzlisten-Ersten mit Weiß, die Farben wechseln je Brett
+    const all = (await boards()).flat();
+    const top = Math.max(...all);
+    expect((await boards())[0][0]).toBe(top);
+    await page.locator('#StageDraw_SelectChessColor').selectOption('b');
+    await expect.poll(async () => (await boards())[0][1], { timeout: 5000 }).toBe(top);
+    await expect(page.locator('#StageDraw_SelectChessColor')).toHaveValue('b');
+    await page.locator('#StageDraw_SelectChessRounds').selectOption('3');
+    await expect(page.locator('#StageDraw_SelectChessRounds')).toHaveValue('3');
+
+    const pairs = new Set<string>();
+    for (let round = 1; round <= 3; round++) {
+      // Paarungen der Runde: keine Wiederholung
+      const names = (await page.locator('.tab-pane.active [id^="StageDraw_PlayerItem-"] .player-name').allTextContents())
+        .map(t => t.replace(/[♔♚]/g, '').trim());
+      for (let i = 0; i < names.length; i += 2) {
+        const key = [names[i], names[i + 1]].sort().join('|');
+        expect(pairs.has(key), `Runde ${round}: ${key} wiederholt`).toBe(false);
+        pairs.add(key);
+      }
+      await page.locator('#StageDraw_BtnStartSwiss').click();
+      await expect(app.locator(`#round-section-${round}`)).toBeVisible({ timeout: 5000 });
+      const rows = app.locator(`#round-section-${round} tr[id^="row-"]`);
+      await expect(rows).toHaveCount(4);
+      for (let i = 0; i < 4; i++) {
+        const row = rows.nth(i);
+        await row.locator('[data-testid="chess-buttons"] button').nth(i % 3).click();
+        await row.locator('button.btn-success').first().click();
+        await expect(row.locator('button.btn-success').first()).toBeDisabled();
+      }
+      await page.locator('#StageInput_BtnStartNextRound').click();
+      if (round < 3) await expect(page.locator(`#round${round + 1}-tab`)).toBeVisible({ timeout: 10000 });
+    }
+    // alle Runden gespielt: Meldung statt Auslosung
+    await expect(page.locator('.modal.show')).toContainText('Alle 3 Runden sind gespielt.', { timeout: 10000 });
+  });
 });

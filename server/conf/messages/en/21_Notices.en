@@ -33,6 +33,7 @@ ctt.exportError                                     = Error creating the click-T
 error.ctx.loadLocal                                 = Error loading the local tournament
 error.ctx.cloudImport                               = Error during cloud import
 error.ctx.loadTourney                               = Error loading the tournament
+error.ctx.chessPairing                              = Pairing error (pairing engine)
 error.ctx.updateComp                                = Error updating the competition
 error.ctx.deleteComp                                = Error deleting the competition
 error.ctx.addComp                                   = Error adding the competition

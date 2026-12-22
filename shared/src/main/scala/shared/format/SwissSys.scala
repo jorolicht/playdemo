@@ -26,6 +26,8 @@ object SwissPlayer:
  * @param coId the competition ID associated with this stage
  * @param noWinSets number of winning sets required
  * @param size the size configuration (number of players/participants)
+ * @param initialColor Schach (Paarungs-Engine): Farbe des Startranglisten-Ersten in Runde 1, "w" oder "b"
+ * @param rounds       Schach (Paarungs-Engine): Anzahl der Runden, 0 = Vorschlag ([[ChessPairing.defaultRounds]])
  */
 case class SwissSys(
   val id:         Long,
@@ -35,7 +37,9 @@ case class SwissSys(
   var size:       Int = 0,
   var pairing:    ArrayBuffer[ArrayBuffer[SwissPair]] = ArrayBuffer.empty,
   var swPants:    ArrayBuffer[SwissPlayer] = ArrayBuffer.empty,
-  var sno2pos:    scala.collection.mutable.Map[SNO, Int] = scala.collection.mutable.Map.empty
+  var sno2pos:    scala.collection.mutable.Map[SNO, Int] = scala.collection.mutable.Map.empty,
+  var initialColor: String = "w",
+  var rounds:     Int = 0
 )
 
 /**

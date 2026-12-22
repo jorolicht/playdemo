@@ -19,6 +19,8 @@
 @maxRound = @{ if (stage.matches.isEmpty) 0 else stage.matches.collect { case m: MEntrySw => m.round }.maxOption.getOrElse(0) }
 @numTabs = @{ swissState.pairing.length.max(1) }
 @activeDrawRound = @{ if (maxRound < numTabs) maxRound + 1 else 0 }
+@* Schach: Auslosung über die Paarungs-Engine (Anfangsfarbe und Rundenzahl statt Paarungs-Modus) *@
+@engine = @{ services.ChessDraw.uses(stage) }
 
 @ttrRank(p: Pant) = @{
   val activePants = pants.filter(x => x != null && x.id != SNO.nn && !x.id.isBye).sortBy(-_.rating)
@@ -158,7 +160,23 @@
                       <i class="bi bi-grid-3x3-gap me-2"></i>@gM("StageDraw.round_tab_title", r.toString)
                     </h6>
                     
-                    @if(r == 1) {
+                    @if(r == 1 && engine) {
+                      <div class="d-flex align-items-center gap-2 flex-wrap" data-testid="chess-draw-options">
+                        <small class="text-secondary fw-bold">@gMP("chess_color_label"):</small>
+                        <select class="form-select form-select-sm border-primary" style="width: auto;" @id(SelectChessColor, "onchange") @disabledNoAccess>
+                          <option value="w" @{if(g.initialColor != "b") "selected" else ""}>@gM("chess.white")</option>
+                          <option value="b" @{if(g.initialColor == "b") "selected" else ""}>@gM("chess.black")</option>
+                          <option value="random">@gMP("chess_color_random")</option>
+                        </select>
+                        <small class="text-secondary fw-bold ms-2">@gMP("chess_rounds_label"):</small>
+                        <select class="form-select form-select-sm border-primary" style="width: auto;" @id(SelectChessRounds, "onchange") @disabledNoAccess>
+                          @for(n <- 1 to math.max(1, math.min(activeCount - 1, 15))) {
+                            <option value="@n" @{if(n == shared.format.ChessPairing.rounds(g)) "selected" else ""}>@n</option>
+                          }
+                        </select>
+                      </div>
+                    }
+                    @if(r == 1 && !engine) {
                       <div class="d-flex align-items-center gap-2">
                         <small class="text-secondary fw-bold">@gMP("draw_option_label"):</small>
                         <select class="form-select form-select-sm border-primary" style="width: auto; max-width: 250px;" @id(SelectSwissDrawOption, "onchange") @disabledNoAccess>

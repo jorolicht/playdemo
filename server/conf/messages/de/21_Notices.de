@@ -33,6 +33,7 @@ ctt.exportError                                     = Fehler beim Erzeugen der c
 error.ctx.loadLocal                                 = Fehler beim Laden des lokalen Turniers
 error.ctx.cloudImport                               = Fehler beim Cloud-Import
 error.ctx.loadTourney                               = Fehler beim Laden des Turniers
+error.ctx.chessPairing                              = Fehler bei der Auslosung (Paarungs-Engine)
 error.ctx.updateComp                                = Fehler beim Aktualisieren des Wettbewerbs
 error.ctx.deleteComp                                = Fehler beim Löschen des Wettbewerbs
 error.ctx.addComp                                   = Fehler beim Hinzufügen des Wettbewerbs

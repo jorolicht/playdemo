@@ -27,6 +27,9 @@ object StageDraw extends BasePage with JsWrapper:
   val PlayerItem:      HtmlId = genId(name)
   /** Select menu for Swiss System draw pairing option. */
   val SelectSwissDrawOption: HtmlId = genId(name)
+  /** Schach (Paarungs-Engine): Anfangsfarbe und Rundenzahl in Runde 1. */
+  val SelectChessColor:  HtmlId = genId(name)
+  val SelectChessRounds: HtmlId = genId(name)
 
   private var selectedPlayer: Option[(Int, SNO, HTMLElement)] = None
   private var rrResizeListener: Option[scala.scalajs.js.Function1[dom.Event, Unit]] = None
@@ -128,6 +131,14 @@ object StageDraw extends BasePage with JsWrapper:
             }
           case _ =>
         }
+      case `SelectChessColor` =>
+        val value = elem.asInstanceOf[dom.html.Select].value
+        // „zufällig“: einmal gelost und als Weiß/Schwarz gespeichert
+        val color = if (value == "random") (if (scala.util.Random.nextBoolean()) "w" else "b") else value
+        repairChessRound1(_.initialColor = color)
+      case `SelectChessRounds` =>
+        val n = elem.asInstanceOf[dom.html.Select].value.toIntOption.getOrElse(0)
+        repairChessRound1(_.rounds = n)
       case `BtnSetzen` =>
         applySeeding()
       case `BtnStartPlaying` =>
@@ -224,8 +235,9 @@ object StageDraw extends BasePage with JsWrapper:
                       val numTabs = sw.pairing.length.max(1)
                       val activeDrawRound = if (maxRound < numTabs) maxRound + 1 else 0
                       
-                      if (activeDrawRound > 1) {
-                        SwissSys.swapPairing(stage, activeDrawRound, oldSno, sno)
+                      // Schach: auch in Runde 1 innerhalb der Paarung tauschen (Startnummern bleiben, Farbtausch)
+                      if (activeDrawRound > 1 || services.ChessDraw.uses(stage)) {
+                        SwissSys.swapPairing(stage, activeDrawRound.max(1), oldSno, sno)
                       } else {
                         SwissSys.swapPlayers(stage, oldSno, sno)
                       }
@@ -250,6 +262,34 @@ object StageDraw extends BasePage with JsWrapper:
           }
         }
       case _ =>
+
+  /**
+   * Schach: ändert eine Einstellung der Spielphase (Anfangsfarbe, Rundenzahl) und lost Runde 1 neu aus, solange noch
+   * keine Runde gestartet ist; danach wird nur die Einstellung gespeichert.
+   *
+   * @param change Änderung am Zustand des Schweizer Systems
+   */
+  private def repairChessRound1(change: SwissSys => Unit): Unit =
+    import scala.scalajs.concurrent.JSExecutionContext.Implicits.queue
+    for
+      stage <- Global.currentSelection.stage
+      comp  <- Global.currentSelection.competition
+    do stage.data match
+      case StageData.SwissStage(g) =>
+        change(g)
+        def save(): Unit =
+          services.TourneyDB.tourney.updateStage(stage) match
+            case Right(updated) =>
+              Global.currentSelection = Global.currentSelection.copy(stage = Some(updated))
+              render()
+            case Left(err) => dialogs.DlgMsgbox.showError(err, gM("error.ctx.savePairing"))
+        if (stage.matches.isEmpty)
+          services.ChessDraw.pairNext(stage, comp).foreach {
+            case Right(_)  => save()
+            case Left(err) => dialogs.DlgMsgbox.showError(err, gM("error.ctx.chessPairing")); save()
+          }
+        else save()
+      case _ => ()
 
   private def applySeeding(): Unit =
     Global.currentSelection.stage.foreach { stage =>

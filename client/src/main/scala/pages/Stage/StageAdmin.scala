@@ -535,13 +535,21 @@ object StageAdmin extends BasePage with JsWrapper:
             case _ => debug(s"Unsupported generation for mode $cfg")
 
           r.status = StageStatus.AUS
-          services.TourneyDB.tourney.updateStage(r) match {
-            case Right(updatedStage) =>
-              Global.currentSelection = Global.currentSelection.copy(stage = Some(updatedStage))
-              loadPage(StageDraw.name, "")
-            case Left(err) =>
-              error(s"Failed to update stage: ${err.msgCode}")
-          }
+          def save(): Unit =
+            services.TourneyDB.tourney.updateStage(r) match {
+              case Right(updatedStage) =>
+                Global.currentSelection = Global.currentSelection.copy(stage = Some(updatedStage))
+                loadPage(StageDraw.name, "")
+              case Left(err) =>
+                error(s"Failed to update stage: ${err.msgCode}")
+            }
+          // Schach: Runde 1 lost die Paarungs-Engine aus (asynchron); bei einem Fehler bleibt die Setzliste-Paarung
+          if (services.ChessDraw.uses(r))
+            services.ChessDraw.pairNext(r, comp).foreach {
+              case Right(_)  => save()
+              case Left(err) => DlgMsgbox.showError(err, gM("error.ctx.chessPairing")); save()
+            }
+          else save()
         }
       }
     }

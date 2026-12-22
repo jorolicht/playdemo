@@ -648,6 +648,19 @@ object StageInput extends BasePage with JsWrapper with services.ComWrapper:
       val isFin = comp.status == CompStatus.FIN || !base.Global.hasTourneyAccess(services.TourneyDB.tourney)
       if (isFin) {
         debug("StageInput: Cannot start next Swiss round because competition is finalized or no write access.")
+      } else if (services.ChessDraw.uses(stage)) {
+        // Schach: Paarungs-Engine (asynchron)
+        import scala.scalajs.concurrent.JSExecutionContext.Implicits.queue
+        services.ChessDraw.pairNext(stage, comp).foreach {
+          case Right(updatedStage) =>
+            services.TourneyDB.tourney.updateStage(updatedStage) match {
+              case Right(savedStage) =>
+                Global.currentSelection = Global.currentSelection.copy(stage = Some(savedStage))
+                loadPage(PageNameTyp("StageDraw"), "")
+              case Left(err) => error(s"Failed to update stage status: ${err.msgCode}")
+            }
+          case Left(err) => dialogs.DlgMsgbox.showError(err, gM("error.ctx.chessPairing"))
+        }
       } else {
         SwissSys.generateNextRoundPairing(stage) match {
           case Right(updatedStage) =>
