@@ -1,7 +1,7 @@
 === Joroli Tournament Organizer ===
 Contributors: joroli
 Donate link: https://joroli.de
-Tags: tournament, table tennis, darts, badminton, pickleball
+Tags: tournament, table tennis, darts, badminton, chess
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.2
