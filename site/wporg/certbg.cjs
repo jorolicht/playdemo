@@ -127,4 +127,20 @@ function dt() {
   ${dart(cx - 230, cy - 120, -50, '#c62828')}${dart(cx - 120, cy + 60, -70, '#1565c0')}${dart(cx - 300, cy + 200, -35, '#fdd835')}</g>`);
 }
 
-module.exports = { TT: tt, BD: bd, PB: pb, SQ: sq, DT: dt, W, H };
+/** Schach: schräg liegendes Brett (8 × 8) am unteren Rand, König als große Figur. */
+function ch() {
+  const s = 120;   // Feldgröße
+  let fields = '';
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    fields += `<rect x="${c * s}" y="${r * s}" width="${s}" height="${s}" fill="${(r + c) % 2 === 0 ? '#f3e2c7' : '#8d6e63'}"/>`;
+  }
+  const board = `<g transform="translate(420 1430) rotate(-18) skewX(12)">
+    <rect x="-28" y="-28" width="${8 * s + 56}" height="${8 * s + 56}" rx="10" fill="#3e2723"/>${fields}</g>`;
+  const piece = (x, y, size, glyph, fill) =>
+    `<text x="${x}" y="${y}" font-family="'DejaVu Sans', 'Segoe UI Symbol', 'Apple Symbols', serif" font-size="${size}"
+      fill="${fill}" stroke="#1b0f0b" stroke-width="6" paint-order="stroke" text-anchor="middle">${glyph}</text>`;
+  return svg('#f7efe6', '#4e342e', `${board}
+  ${piece(1190, 1640, 420, '♚', '#212121')}`);
+}
+
+module.exports = { TT: tt, BD: bd, PB: pb, SQ: sq, DT: dt, CH: ch, W, H };

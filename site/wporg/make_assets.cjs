@@ -5,7 +5,7 @@
  *   banner-772x250.png, banner-1544x500.png  aus banner.html
  *   screenshot-1.png … screenshot-6.png      von einer Testinstallation des Embed-Plugins (server/docker/embed)
  *   certbg/<sportart>.jpg                    gezeichnete Urkunden-Hintergründe aus certbg.cjs
- *   screenshot-7.png … screenshot-11.png     Urkunde je Sportart mit diesem Hintergrund (Option --certs)
+ *   screenshot-7.png … screenshot-12.png     Urkunde je Sportart mit diesem Hintergrund (Option --certs)
  *
  * Die Screenshots brauchen eine WordPress-Installation mit dem Embed-Plugin, Website-Sprache Englisch und zwei Seiten
  * mit [tourney]: EMPTY_URL bleibt leer (Startansicht), auf TOURNEY_URL legt das Skript bei Bedarf das Demo-Turnier an.
@@ -18,7 +18,8 @@
  *   WP_URL=https://localhost WP_USER=admin WP_PW=… NODE_PATH=test/e2e/node_modules node site/wporg/make_assets.cjs --certs
  *
  * --certs legt in der angegebenen Installation (auch dev) je Sportart ein Turnier an, lädt das Hintergrundbild hoch,
- * wählt ein Design, fotografiert die Urkunde und löscht das Turnier wieder.
+ * wählt ein Design, fotografiert die Urkunde und löscht das Turnier wieder. CERT_SPORTS=CH,DT beschränkt das auf
+ * einzelne Sportarten (sonst alle).
  */
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -117,7 +118,8 @@ const CERTS = [
   [9,  'PB', 'classic', 'Lakeside Pickleball Classic', 'Olivia Brown|Women\'s Singles 3.5|2'],
   [10, 'SQ', 'modern',  'Autumn Squash Open',          'Noah Clark|Men\'s Open|1'],
   [11, 'DT', 'classic', 'Friday Night Darts',          'Jack Turner|501 Singles|1'],
-];
+  [12, 'CH', 'modern',  'City Chess Open',             'Anna Novak|Open|1'],
+].filter(([, sport]) => !process.env.CERT_SPORTS || process.env.CERT_SPORTS.split(',').includes(sport));
 
 /**
  * Rendert die Hintergründe aus certbg.cjs als JPG nach certbg/.

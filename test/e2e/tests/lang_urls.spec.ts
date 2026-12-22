@@ -14,7 +14,7 @@ test.describe('Sprachfassungen /en/', () => {
     test.skip(browserName !== 'chromium', 'Reine HTTP-Prüfung, browserunabhängig');
     const home = await (await request.get('/en/')).text();
     expect(home).toContain('<html lang="en-GB"');
-    expect(home).toMatch(/<h1[^>]*>Organize table tennis, badminton, pickleball, squash and darts tournaments/);
+    expect(home).toMatch(/<h1[^>]*>Organize table tennis, badminton, pickleball, squash, darts and chess tournaments/);
     expect(home).toMatch(/rel="canonical" href="[^"]*\/en\/"/);
     expect(home).toContain('property="og:locale" content="en_GB"');
     const de = await (await request.get('/')).text();
@@ -40,13 +40,13 @@ test.describe('Sprachfassungen /en/', () => {
   test('TC-LANG-02 [🌐]: Besuch von /en/ merkt Englisch; deutsche URL zeigt Deutsch, Seiten ohne Sprach-URL die gemerkte Sprache', async ({ page }) => {
     await page.goto('/en/');
     await expect(page.locator('#MainView_BtnDemo')).toBeVisible({ timeout: 15000 });
-    await expect(page.locator('h1')).toContainText('Organize table tennis, badminton, pickleball, squash and darts tournaments');
+    await expect(page.locator('h1')).toContainText('Organize table tennis, badminton, pickleball, squash, darts and chess tournaments');
     expect(await page.evaluate(() => localStorage.getItem('tourney_lang'))).toBe('en');
     await expect(page.locator('#Main_FooterId a[href$="/en/imprint/"]')).toHaveCount(1);
 
     // Deutsche URL: Deutsch, Wahl bleibt gemerkt
     await page.goto('/');
-    await expect(page.locator('h1')).toContainText('Tischtennis-, Badminton-, Pickleball-, Squash- und Darts-Turniere', { timeout: 15000 });
+    await expect(page.locator('h1')).toContainText('Tischtennis-, Badminton-, Pickleball-, Squash-, Darts- und Schachturniere', { timeout: 15000 });
     expect(await page.evaluate(() => localStorage.getItem('tourney_lang'))).toBe('en');
     // Englisch gewählt, deutsche Seite: Hinweis auf die englische Fassung
     await expect(page.locator('#Navbar_LangSwitch a.fw-bold')).toHaveText('DE', { timeout: 15000 });

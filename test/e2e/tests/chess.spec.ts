@@ -401,4 +401,96 @@ test.describe('UseCase 64: Schach als Sportart', () => {
       .map(t => t.trim()).map(t => (t.replace('½', '') === '' ? 0 : Number(t.replace('½', ''))) + (t.includes('½') ? 0.5 : 0));
     expect(pts.reduce((a, b) => a + b, 0)).toBe(4.5);
   });
+
+  test('TC-CH-09 [👤]: Kompletter Ablauf: 9 Spieler, 5 Runden mit Freilos, Tabelle und TRF-Export', async ({ page }) => {
+    test.setTimeout(120000);
+    await drawSwiss(page, undefined, 9);
+    const app = page.locator('#Main_AppWrapper');
+    await expect(page.locator('#StageDraw_SelectChessRounds')).toHaveValue('6');   // Vorschlag ⌈log2 9⌉ + 2
+    await page.locator('#StageDraw_SelectChessRounds').selectOption('5');
+    await expect(page.locator('#StageDraw_SelectChessRounds')).toHaveValue('5');
+    for (let round = 1; round <= 5; round++) {
+      await page.locator('#StageDraw_BtnStartSwiss').click();
+      await expect(app.locator(`#round-section-${round}`)).toBeVisible({ timeout: 5000 });
+      const rows = app.locator(`#round-section-${round} tr[id^="row-"]:has([data-testid="chess-buttons"])`);
+      await expect(rows).toHaveCount(4);   // 9 Spieler: 4 Bretter + Freilos
+      for (let i = 0; i < 4; i++) {
+        await rows.nth(i).locator('[data-testid="chess-buttons"] button').nth((i + round) % 3).click();
+        await rows.nth(i).locator('button.btn-success').first().click();
+        await expect(rows.nth(i).locator('button.btn-success').first()).toBeDisabled();
+      }
+      await page.locator('#StageInput_BtnStartNextRound').click();
+      if (round < 5) await expect(page.locator(`#round${round + 1}-tab`)).toBeVisible({ timeout: 10000 });
+    }
+    await expect(page.locator('.modal.show')).toContainText('Alle 5 Runden sind gespielt.', { timeout: 10000 });
+    await page.locator('.modal.show #BoxButton_Close').click();
+    await expect(page.locator('.modal.show')).toHaveCount(0);
+
+    // Tabelle: 9 Spieler, Summe 5 × (4 Partien + 1 Freilos) = 25 Punkte, absteigend
+    await page.evaluate(() => (window as any).appLoadPage('StageResult', ''));
+    const table = page.locator('#standings-pane table');
+    await expect(table).toBeVisible({ timeout: 5000 });
+    await expect(table.locator('tbody tr')).toHaveCount(9);
+    const pts = (await table.locator('tbody tr td:nth-child(3)').allTextContents())
+      .map(t => t.trim()).map(t => (t.replace('½', '') === '' ? 0 : Number(t.replace('½', ''))) + (t.includes('½') ? 0.5 : 0));
+    expect(pts.reduce((a, b) => a + b, 0)).toBe(25);
+    expect([...pts].sort((a, b) => b - a)).toEqual(pts);
+
+    // TRF: 9 Spieler mit je 5 Runden, insgesamt 5 Freilose U (eines je Runde), Plätze 1 … 9
+    const [download] = await Promise.all([page.waitForEvent('download'), page.locator('[data-testid="trf-download"]').click()]);
+    const fs = await import('fs');
+    const lines = fs.readFileSync(await download.path(), 'utf-8').split(/\r?\n/);
+    expect(lines).toContain('142 5');
+    const players = lines.filter(l => l.startsWith('001 '));
+    expect(players).toHaveLength(9);
+    for (const l of players) expect(l.substring(91).trim().split(/\s{2,}/)).toHaveLength(5);
+    expect(players.map(l => (l.match(/0000 - U/g) || []).length).reduce((a, b) => a + b, 0)).toBe(5);
+    expect(players.map(l => Number(l.substring(85, 89).trim())).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  });
+
+  test('TC-CH-10 [👤]: Schach-Demo: Open im Schweizer System (Runde 4 ausgelost), Senioren als Rundenturnier', async ({ page }) => {
+    const main = new MainViewPage(page);
+    await main.goto();
+    await main.btnDemo.first().click();
+    const dlg = page.locator('div[id*="DlgDemoSport_ModalId"]');
+    await expect(dlg).toBeVisible({ timeout: 5000 });
+    await expect(dlg.locator('#DlgDemoSport_Sport-CH')).toHaveText('Schach');
+    await page.locator('#DlgDemoSport_Sport-CH').click();
+    if (await main.dlgStartDemoModal.isVisible({ timeout: 1500 }).catch(() => false)) {
+      await main.btnStartDemoApply.click();
+      await expect(main.dlgStartDemoModal).not.toBeVisible({ timeout: 7000 });
+    }
+    const app = page.locator('#Main_AppWrapper');
+    await expect(app).toContainText('Schach Open', { timeout: 15000 });
+    for (const c of ['Open', 'Senioren']) await expect(app).toContainText(c);
+    await expect(app).not.toContainText('TTR');
+
+    // Open: Tabelle nach 3 Runden (12 Spieler, 6 Partien je Runde = 18 Punkte), Feinwertungen, TRF-Knopf
+    await page.locator('tr', { hasText: 'Open' }).locator('.comp-link').click();
+    await page.locator('.stage-link', { hasText: 'Turnier' }).first().click();
+    await page.evaluate(() => (window as any).appLoadPage('StageResult', ''));
+    const table = page.locator('#standings-pane table');
+    await expect(table).toBeVisible({ timeout: 5000 });
+    expect((await table.locator('thead th').allTextContents()).map(t => t.trim()))
+      .toEqual(['Platz', 'Name', 'Punkte', 'Bh-1', 'Bh', 'SB', 'Siege', 'Elo/DWZ']);
+    await expect(table.locator('tbody tr')).toHaveCount(12);
+    const pts = (await table.locator('tbody tr td:nth-child(3)').allTextContents())
+      .map(t => t.trim()).map(t => (t.replace('½', '') === '' ? 0 : Number(t.replace('½', ''))) + (t.includes('½') ? 0.5 : 0));
+    expect(pts.reduce((a, b) => a + b, 0)).toBe(18);
+    await expect(page.locator('[data-testid="trf-download"]')).toBeVisible();
+
+    // Runde 4 ist ausgelost, aber nicht gestartet: Auslosung mit Farben und Abwesenheits-Zeile
+    await page.evaluate(() => (window as any).appLoadPage('StageDraw', ''));
+    await expect(page.locator('#round4-tab')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('[data-testid="chess-absence"]')).toBeVisible();
+    await expect(page.locator('#StageDraw_BtnStartSwiss')).toContainText('Runde 4');
+
+    // Senioren: Rundenturnier, alle 15 Partien beendet (Summe 15 Punkte)
+    await page.evaluate(() => (window as any).appLoadPage('TourneyInfo', ''));
+    await page.locator('tr', { hasText: 'Senioren' }).locator('.comp-link').click();
+    await page.locator('.stage-link', { hasText: 'Turnier' }).first().click();
+    await page.evaluate(() => (window as any).appLoadPage('StageInput', ''));
+    await expect(app.locator('tr[id^="row-"]')).toHaveCount(15, { timeout: 5000 });
+    await expect(app.locator('[data-testid="chess-color"][data-color="w"]')).toHaveCount(15);
+  });
 });
