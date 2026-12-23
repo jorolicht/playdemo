@@ -99,47 +99,12 @@ object ResultList extends BasePage with JsWrapper:
       case Some(stage) =>
         stage.data match {
           case StageData.SwissStage(sw) =>
-            // Dynamic standings calculation for SwissSystem
-            val playersData = sw.swPants.map { sp =>
-              val sno = sp.sno
-              var wins = 0
-              var losses = 0
-              var setsWon = 0
-              var setsLost = 0
-              val opponents = scala.collection.mutable.ListBuffer[SNO]()
-              
-              stage.matches.foreach { m =>
-                if (m.finished) {
-                  if (m.stNoA == sno) {
-                    setsWon += m.sets._1
-                    setsLost += m.sets._2
-                    if (m.sets._1 > m.sets._2) wins += 1 else losses += 1
-                    opponents += m.stNoB
-                  } else if (m.stNoB == sno) {
-                    setsWon += m.sets._2
-                    setsLost += m.sets._1
-                    if (m.sets._2 > m.sets._1) wins += 1 else losses += 1
-                    opponents += m.stNoA
-                  }
-                }
-              }
-              (sp, wins, losses, setsWon, setsLost, opponents.toList)
-            }
-
-            val winsMap = playersData.map(d => (d._1.sno, d._2)).toMap
-
-            val finalData = playersData.map { case (sp, w, l, sw, sl, opps) =>
-              val bh = opps.filter(o => !o.isBye && !o.isNN).map(o => winsMap.getOrElse(o, 0)).sum
-              (sp, w, l, sw, sl, bh)
-            }
-
-            // Sort by wins desc, Buchholz desc, sets diff desc, rating desc
-            val sortedSwiss = finalData.sortBy { case (sp, w, l, sw, sl, bh) =>
-              (-w, -bh, -(sw - sl), -sp.rating)
-            }
+            // Tabelle wie in der Ergebnisansicht (Punkte und Feinwertungen aus dem Wertungssystem)
+            val sortedSwiss = shared.format.SwissStandings.compute(stage, shared.sport.Sports.get(comp.scoring))
+              .flatMap(row => sw.swPants.find(sp => sp != null && sp.sno == row.sno))
 
             // Convert sorted Swiss players to Pants with assigned place
-            sortedSwiss.zipWithIndex.flatMap { case ((sp, _, _, _, _, _), idx) =>
+            sortedSwiss.zipWithIndex.flatMap { case (sp, idx) =>
               val rank = idx + 1
               comp.pants1Stage.find(_.id == sp.sno).map { p =>
                 p.copy(place = (rank, 0))
@@ -259,14 +224,15 @@ object ResultList extends BasePage with JsWrapper:
     def club(id: PlayerId) = player(id).flatMap(pl => t.clubs.find(c => c != null && c.id.toInt == pl.clubId)).map(_.name).getOrElse("")
     def ballText(g: PlayerStats.Game) = if g.ballCount > 0 then s", ${gM("results.statBalls", g.ballCount.toString)}" else ""
     val games = statGames(comps, stages)
+    val cfg   = shared.sport.Sports.get(shared.sport.Sports.latestKey(t.category.sportId))
     val lines = PlayerStats.compute(games, id => player(id).flatMap(_.meta.ttr)).map { r =>
       val longest = r.longest.map { g =>
         val (opp, sets) = if g.sideA.contains(r.player) then (g.sideB, g.sets) else (g.sideA, g.sets.swap)
-        s"${sets._1}:${sets._2} ${gM("results.statVs")} ${names(opp)}${ballText(g)} (${g.ref})"
+        s"${cfg.pointsScore(sets)} ${gM("results.statVs")} ${names(opp)}${ballText(g)} (${g.ref})"
       }.getOrElse("")
       StatLine(player(r.player).map(_.displayName).getOrElse(s"#${r.player}"), club(r.player), r, longest)
     }
-    val longest = PlayerStats.longest(games).map(g => s"${names(g.sideA)} – ${names(g.sideB)} ${g.sets._1}:${g.sets._2}${ballText(g)} (${g.ref})")
+    val longest = PlayerStats.longest(games).map(g => s"${names(g.sideA)} – ${names(g.sideB)} ${cfg.scoreText(g.sets)}${ballText(g)} (${g.ref})")
     StatsView(lines, longest)
 
   /**
@@ -340,7 +306,7 @@ object ResultList extends BasePage with JsWrapper:
       val (nameB, clubB) = pant(m.stNoB)
       val balls = try m.getBalls.toSeq.filter(b => b._1 >= 0 && b._2 >= 0).map(b => s"${b._1}:${b._2}").mkString(" ")
                   catch case _: Throwable => m.result
-      Seq(comp.name, st.name, roundText(st, m), nameA, clubA, nameB, clubB, s"${m.sets._1}:${m.sets._2}", balls)
+      Seq(comp.name, st.name, roundText(st, m), nameA, clubA, nameB, clubB, shared.sport.Sports.get(comp.scoring).scoreText(m.sets), balls)
 
   /**
    * Hat die Sportart des Turniers eine Ebene unter dem Satz (Bälle/Punkte)? Bei Darts nicht.

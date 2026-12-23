@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "sport": {
+    "id": "CH",
+    "version": 1,
+    "name": {
+      "de": {
+        "one": "Schach"
+      },
+      "en": {
+        "one": "Chess"
+      }
+    }
+  },
+  "levels": [
+    {
+      "id": "halfpoint",
+      "kind": "atomic",
+      "name": {
+        "de": {
+          "one": "Halbpunkt",
+          "other": "Halbpunkte",
+          "short": "HP"
+        },
+        "en": {
+          "one": "Half point",
+          "other": "Half points",
+          "short": "HP"
+        }
+      }
+    },
+    {
+      "id": "match",
+      "kind": "fixed",
+      "unit": "halfpoint",
+      "count": 2,
+      "allowDraw": true,
+      "name": {
+        "de": {
+          "one": "Partie",
+          "other": "Partien",
+          "short": "P"
+        },
+        "en": {
+          "one": "Game",
+          "other": "Games",
+          "short": "G"
+        }
+      }
+    }
+  ],
+  "match": "match",
+  "formats": {
+    "single": {
+      "type": "single",
+      "name": {
+        "de": {
+          "one": "Einzel"
+        },
+        "en": {
+          "one": "Individual"
+        }
+      }
+    }
+  },
+  "standings": {
+    "points": {
+      "win": 2,
+      "draw": 1,
+      "loss": 0
+    },
+    "tieBreakers": [
+      "points",
+      "sonnebornBerger",
+      "headToHead",
+      "wins"
+    ],
+    "swiss": [
+      "points",
+      "buchholzCut1",
+      "buchholz",
+      "sonnebornBerger",
+      "headToHead",
+      "wins"
+    ]
+  },
+  "features": {
+    "clicktt": {
+      "available": false,
+      "default": false
+    }
+  },
+  "rating": {
+    "available": true,
+    "name": {
+      "de": {
+        "one": "Elo/DWZ"
+      },
+      "en": {
+        "one": "Elo/DWZ"
+      }
+    },
+    "decimals": 0,
+    "min": 0,
+    "max": 3500,
+    "estimate": false
+  },
+  "place": {
+    "de": {
+      "one": "Brett",
+      "other": "Bretter"
+    },
+    "en": {
+      "one": "Board",
+      "other": "Boards"
+    }
+  },
+  "scoreStyle": "chess",
+  "pairing": "fide-dutch"
+}

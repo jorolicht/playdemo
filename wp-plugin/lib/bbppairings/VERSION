@@ -1,0 +1,5 @@
+bbpPairings v6.0.0 (https://github.com/BieremaBoyzProgramming/bbpPairings, Apache License 2.0)
+commit 16a000f9811de322b0e835d5643198226165b5a9
+built with emscripten/emsdk:4.0.10 by wasm/bbppairings/build.sh
+761ebee9ad0a8a22d9a251266075022476ad8cf1d0f42b5b84970175e5e47df6  bbpPairings.js
+0ddf3294dd28bc9507ac652e0f5f0e18369c9a85976cbf564c1d5abb91ae798e  bbpPairings.wasm

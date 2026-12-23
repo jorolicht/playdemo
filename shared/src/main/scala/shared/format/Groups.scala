@@ -160,10 +160,21 @@ case class Group(
           if v._2 != 0 then v._1.toDouble / v._2
           else if v._1 == 0 then 0.0 else Double.PositiveInfinity
 
+        // Tabellenpunkte eines Teilnehmers aus einem Spiel (Ergebniseintrag)
+        def entryPoints(e: GroupEntry): Int =
+          cfg.standings.tablePoints(e.sets, Integer.signum(e.points._1 - e.points._2))._1
+
+        // gewertete Spiele eines Teilnehmers mit dem Gegner (Doppelte Runde: Index mod Größe)
+        def played(pos: Int): Seq[(Int, GroupEntry)] =
+          results(pos).indices.collect { case k if k % size != pos && results(pos)(k).valid => (k % size, results(pos)(k)) }
+
         // Wert eines Entscheidungskriteriums aus allen Spielen (größer = besser), leer bei unbekanntem Kriterium
         def crit(pos: Int, tb: String): Seq[Double] =
           tb.split(':') match
             case Array("points")       => Seq(tablePoints(pos).toDouble)
+            // Sonneborn-Berger: eigene Punkte gegen einen Gegner × dessen Tabellenpunkte, über alle Gegner
+            case Array("sonnebornBerger") => Seq(played(pos).map((opp, e) => entryPoints(e) * tablePoints(opp)).sum.toDouble)
+            case Array("wins")         => Seq(played(pos).count((_, e) => e.points._1 > e.points._2).toDouble)
             case Array("diff",  level) => byLevel(pos, level).map(v => (v._1 - v._2).toDouble).toSeq
             case Array("sum",   level) => byLevel(pos, level).map(_._1.toDouble).toSeq
             case Array("ratio", level) => byLevel(pos, level).map(ratio).toSeq
@@ -475,7 +486,7 @@ object Groups:
     val buf = ArrayBuffer[MEntry]()
     try {
       groups.foreach { g =>
-        val gPE = GroupPlan.get(g.size)
+        val gPE = GroupPlan.forSport(g.size, Sports.current.isChess)
         for (rnd <- 1 to gPE.noRounds) {
           gPE.rounds(rnd - 1).foreach { wgw =>
             buf += MEntryGr.init(

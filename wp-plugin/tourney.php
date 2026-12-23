@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Joroli Tournament Organizer
  * Plugin URI: https://joroli.de/en/plugin/
- * Description: Tournament management for table tennis, badminton, pickleball, squash and darts: tournaments, competitions, players and clubs.
+ * Description: Tournament management for table tennis, badminton, pickleball, squash, darts and chess: tournaments, competitions, players and clubs.
  * Version: 1.5.59
  * Requires at least: 6.5
  * Requires PHP: 8.2

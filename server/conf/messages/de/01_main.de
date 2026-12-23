@@ -239,7 +239,7 @@ tourneyAdmin.mbActionCol                            = Aktion
 ###
 # MainView Landing
 ###
-mainView.heroTitle                                  = Tischtennis-, Badminton-, Pickleball-, Squash- und Darts-Turniere einfach im Browser organisieren
+mainView.heroTitle                                  = Tischtennis-, Badminton-, Pickleball-, Squash-, Darts- und Schachturniere einfach im Browser organisieren
 mainView.heroSubtitle                               = Professionelle Organisation für Ihre sportlichen Events – schnell, einfach und übersichtlich.
 mainView.heroDesc                                   = Verwalten Sie Ihre Turniere und Wettbewerbe effizient an einem zentralen Ort. Vom ersten Teilnehmer bis zur Siegerehrung unterstützen wir Sie bei jedem Schritt.
 mainView.demoTitle                                  = Demo
@@ -388,6 +388,11 @@ results.thName                                      = Name, Vorname
 results.thClub                                      = Verein
 results.thComp                                      = Wettbewerb
 results.thPlace                                     = Platz
+results.thPoints                                    = Punkte
+scoreSheet.chessCircle                              = Einkreisen
+chess.white                                         = Weiß
+chess.black                                         = Schwarz
+chess.result                                        = Ergebnis
 results.noResults                                   = Noch keine Ergebnisse vorhanden.
 results.btnCert                                     = Urkunde
 results.expandAll                                   = Alle ausklappen

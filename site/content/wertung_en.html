@@ -2,9 +2,10 @@
  * Scoring system (English)
  *
  * Static page /en/scoring/ (TOURNEY_STATIC_PAGES in wp-plugin/includes/fws/static-pages.php, MainView.StaticSlugs),
- * linked from the help page (hilfe_en.html, sections 6 and 9). German version: wertung.html.
+ * linked from the help page (hilfe_en.html, sections 6, 9 and 18). German version: wertung.html.
  * Content follows the table tennis scoring system version 3 (shared/sports/tt_003.json) and the table calculation
- * in shared/format (Groups.calc, TeamEncounter, Result/SwissSystem.scala.html).
+ * in shared/format (Groups.calc, TeamEncounter, Result/SwissSystem.scala.html); section 12 summarises the other sports
+ * (shared/sports/*.json, SwissStandings, ChessPairing).
 -->
 <style>
     .wrt-wrapper { font-family: 'Inter', system-ui, -apple-system, sans-serif; color: var(--bs-body-color, #1e293b); line-height: 1.6; }
@@ -33,7 +34,7 @@
         <h2 class="wrt-title"><i class="bi bi-calculator text-primary me-2"></i>Scoring System</h2>
         <p class="wrt-subtitle">
             How Joroli Tournaments scores sets, matches and team ties and calculates tables –
-            from a single point to the final placing. Described here is the table tennis scoring system, version 3.
+            from a single point to the final placing. Described here is the table tennis scoring system, version 3; the other sports are in section 12.
         </p>
     </div>
 
@@ -49,6 +50,7 @@
         <a href="#begegnung">9. Teams: the tie</a>
         <a href="#spielsysteme">10. Team systems</a>
         <a href="#versionen">11. Scoring system versions</a>
+        <a href="#sportarten">12. Other sports</a>
     </nav>
 
     <!-- 1 -->
@@ -182,6 +184,7 @@
         <p>The draw of the next round follows these rules, in this order: no pairing twice and no second bye for the same player; the bye
            goes to a player of the lowest score group; players with the same number of wins play each other; club protection; ratings
            as similar as possible, with the bye going to the weakest player.</p>
+        <p>Chess has its own pairing rules and criteria (<a href="#schach">section 12</a>).</p>
     </div>
 
     <!-- 8 -->
@@ -300,5 +303,60 @@
             <tr><td>Version 3</td><td>as version 2, plus <a href="#direkter-vergleich">head-to-head</a> for singles and doubles
                 when the match difference is equal (section 6).</td></tr>
         </table>
+    </div>
+
+    <!-- 12 -->
+    <div class="wrt-section" id="sportarten">
+        <h2>12. Other sports</h2>
+        <p>Sections 2 to 11 describe table tennis. The other sports use the same level model with their own units
+           and their own table tie-breakers. Teams exist only in table tennis; byes, knockout and versioning
+           (sections 5, 8 and 11) work the same everywhere – each sport is currently at version 1.</p>
+        <table data-testid="wrt-sports-table">
+            <tr><th>Sport</th><th>Levels</th><th>Game</th><th>Match</th><th>Table (groups, round robin)</th></tr>
+            <tr><td>Table tennis</td><td>point → game → match</td><td>to 11, 2-point lead</td><td>2, 3 or 4 games to win</td>
+                <td>match difference, head-to-head, game difference, point difference</td></tr>
+            <tr><td>Badminton</td><td>point → game → match</td><td>to 21, 2-point lead, at most 30 (30:29)</td><td>2 games to win</td>
+                <td>match difference, head-to-head, game difference, point difference</td></tr>
+            <tr><td>Pickleball</td><td>point → game → match</td><td>to 11, 2-point lead</td><td>1 game, 2 (default) or 3 games to win</td>
+                <td>match difference, head-to-head, game difference, point difference</td></tr>
+            <tr><td>Squash</td><td>point → game → match</td><td>to 11, 2-point lead</td><td>3 (default) or 2 games to win</td>
+                <td>match difference, head-to-head, game difference, point difference</td></tr>
+            <tr><td>Darts</td><td>leg → match</td><td>–</td><td>2 to 6 legs to win, default 3 (best of 5)</td>
+                <td>match difference, head-to-head, leg difference</td></tr>
+            <tr><td>Chess</td><td>half point → game</td><td>–</td><td>one game: 1-0, ½-½ or 0-1</td>
+                <td>points, Sonneborn-Berger, head-to-head, wins</td></tr>
+        </table>
+        <p>Head-to-head is calculated as described in section 6, using the units of the sport.
+           In the Swiss system the table of every sport except chess is ordered as in section 7 (wins, Buchholz, difference of games or legs, rating).</p>
+
+        <h3 id="eingabe-sportarten">Entry</h3>
+        <ul>
+            <li><strong>Badminton, pickleball, squash:</strong> short notation as in section 4 – the loser’s points, negative if player B wins.
+                For badminton the program completes to 21: <code>15</code> = 21:15, <code>20</code> = 22:20; the cap of 30 ends the game:
+                <code>29</code> = 30:29, <code>28</code> = 30:28. Entries of 30 or more are invalid.</li>
+            <li><strong>Darts:</strong> directly as a score in legs (<code>3:1</code>) or briefly the loser’s legs, negative if player B wins
+                (with 3 legs to win: <code>1</code> = 3:1, <code>0</code> = 3:0, <code>-2</code> = 2:3).</li>
+            <li><strong>Chess:</strong> <code>1-0</code>, <code>1:0</code> or <code>1</code> for a win by White (player A); <code>0-1</code>, <code>0:1</code>
+                or <code>0</code> for Black; a draw as <code>½-½</code>, <code>½</code>, <code>=</code>, <code>r</code>, <code>draw</code>, <code>0.5</code> or <code>1/2</code>.</li>
+        </ul>
+
+        <h3 id="schach">Chess</h3>
+        <p>A game counts two <strong>half points</strong>: win 2:0, draw 1:1, loss 0:2. The usual points are displayed
+           (win 1, draw ½, loss 0). Unlike the other sports, a game can end in a draw.</p>
+        <p><strong>Round robin and groups:</strong> pairings, order of rounds and colours follow the FIDE <strong>Berger tables</strong>
+           (White is always player A). The table is decided by points, Sonneborn-Berger, head-to-head and number of wins, in this order.</p>
+        <p><strong>Swiss system:</strong> instead of the rules in section 7, an engine pairs according to the FIDE rules (Dutch system, bbpPairings).
+           It respects score groups, no pairing twice, at most one bye per player and colour balance; there is no club protection.
+           The table is ordered by:</p>
+        <ol>
+            <li><strong>points</strong> – the pairing bye with an odd number of players counts as a win, a half-point bye ½, a zero-point bye 0,</li>
+            <li><strong>Bh-1</strong> (Buchholz cut 1, after Bruno Buchholz): sum of all opponents’ points without the opponent with the fewest points,</li>
+            <li><strong>Bh</strong> (Buchholz): sum of all opponents’ points – byes do not count as opponents,</li>
+            <li><strong>SB</strong> (Sonneborn-Berger): sum of the points of the opponents beaten plus half the points of the opponents drawn with,</li>
+            <li><strong>head-to-head</strong>: points from the games against each other – only if all tied players have played each other,</li>
+            <li><strong>wins</strong>: number of games won.</li>
+        </ol>
+        <div class="wrt-note">Example: Anna and Ben both have 3 points. Anna’s opponents have 9 points in total, the weakest of them 1 point;
+            Ben’s opponents have 10 points in total, the weakest 3 points. Bh-1: Anna 8, Ben 7 – Anna ranks ahead although Ben has the higher Buchholz (10 instead of 9).</div>
     </div>
 </div>

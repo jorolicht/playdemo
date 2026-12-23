@@ -63,6 +63,7 @@ class RefereeController @Inject()(
    * @param players     Paarung als Text
    * @param winSets     Gewinneinheiten des Spiels (Anzahl Eingabezeilen 2n-1)
    * @param setLabel    Name der Einheit unter dem Spiel ("Satz", bei Pickleball "Game")
+   * @param scoreStyle  Darstellung der Ergebnisse ("chess": drei Knöpfe 1-0 / ½-½ / 0-1, gesendet als Halbpunkte)
    * @return HTML-Seite
    */
   def input(
@@ -73,9 +74,10 @@ class RefereeController @Inject()(
     roundInfo: String,
     players: String,
     winSets: Int,
-    setLabel: String
+    setLabel: String,
+    scoreStyle: String
   ): Action[AnyContent] = Action { implicit request =>
-    Ok(views.html.RefereeInput(slug, tourneyName, competition, stage, roundInfo, players, winSets, setLabel))
+    Ok(views.html.RefereeInput(slug, tourneyName, competition, stage, roundInfo, players, winSets, setLabel, scoreStyle == "chess"))
   }
 
   case class SubmitPayload(

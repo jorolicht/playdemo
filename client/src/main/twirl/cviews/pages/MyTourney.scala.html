@@ -93,7 +93,7 @@
                         <li class="list-group-item @if(g.called){list-group-item-warning}">
                             <div class="d-flex justify-content-between align-items-start gap-2">
                                 <div class="flex-grow-1" style="min-width: 0;">
-                                    <div class="fw-bold">@gM("myTourney.vs", g.opponent)</div>
+                                    <div class="fw-bold">@if(!(g.m.stNoA.isBye || g.m.stNoB.isBye || g.m.stNoA.isNN || g.m.stNoB.isNN)) {@cviews.helper.html.chessColor(g.white, shared.sport.Sports.get(g.comp.scoring).isChess)}@gM("myTourney.vs", g.opponent)</div>
                                     <div class="small text-muted">@g.comp.name · @g.stage.name · @roundLabel(g.stage, g.m)</div>
                                 </div>
                                 @if(g.called) {
@@ -123,7 +123,7 @@
                                 <div class="small text-muted">@r.comp.name · @r.stage.name · @roundLabel(r.stage, r.m)</div>
                             </div>
                             @if(!r.bye) {
-                                <span class="badge flex-shrink-0 fs-6 @{r.won match { case Some(true) => "bg-success"; case Some(false) => "bg-danger"; case None => "bg-secondary" }}">@{r.sets._1}:@{r.sets._2}</span>
+                                <span class="badge flex-shrink-0 fs-6 @{r.won match { case Some(true) => "bg-success"; case Some(false) => "bg-danger"; case None => "bg-secondary" }}">@{shared.sport.Sports.get(r.comp.scoring).pointsScore(r.sets)}</span>
                             }
                         </li>
                     }

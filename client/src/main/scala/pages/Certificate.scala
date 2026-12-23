@@ -69,6 +69,7 @@ object Certificate extends BasePage with JsWrapper with services.ComWrapper:
     case CompCategory.BD => "#00838f"
     case CompCategory.SQ => "#6a1b9a"
     case CompCategory.DT => "#c62828"
+    case CompCategory.CH => "#4e342e"
     case _               => "#1565c0"
 
   /**

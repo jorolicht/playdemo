@@ -470,10 +470,11 @@ Guthaben in Posten (gekaufte Turniere 2 Jahre gültig, Altbestand und manuelle G
 Statische Seiten `/hilfe/` und `/en/help/` (`hilfe_en.html`), Menüpunkt „Hilfe“/„Help“. Die Screenshots erzeugt `test/e2e/docs` aus dem Demo-Turnier bzw. einem vorübergehenden Cloud-Turnier: `npx playwright test --config docs.config.ts` (Deutsch, `site/content/hilfe/`), mit `HELP_LANG=en` Englisch (`site/content/help/`).
 
 ### 31.1 Besucher (🌐)
-- [x] **TC-HELP-01 [🌐]:** Der Menüpunkt „Hilfe“ öffnet das Handbuch; alle 18 Einträge des Inhaltsverzeichnisses haben ein Ziel, alle 20 Screenshots werden geladen.
+- [x] **TC-HELP-01 [🌐]:** Der Menüpunkt „Hilfe“ öffnet das Handbuch; alle 19 Einträge des Inhaltsverzeichnisses haben ein Ziel, alle 20 Screenshots werden geladen.
 - [x] **TC-HELP-02 [🌐]:** `/hilfe/` und `/en/help/` sind indexierbar (Canonical, kein noindex), per hreflang verknüpft und stehen in der Sitemap.
-- [x] **TC-HELP-03 [🌐]:** Die englische Fassung hat 18 Abschnitte und lädt alle 20 englischen Screenshots (`pages/help/`).
+- [x] **TC-HELP-03 [🌐]:** Die englische Fassung hat 19 Abschnitte und lädt alle 20 englischen Screenshots (`pages/help/`).
 - [x] **TC-HELP-04 [🌐]:** Abschnitt 1 „Offline oder Cloud?“ enthält „Internet in der Halle“ mit der Empfehlung mobiler Router (LTE/5G) bzw. Smartphone-Hotspot (deutsch und englisch).
+- [x] **TC-HELP-05 [🌐]:** Abschnitt 18 „Sportarten“ zeigt eine Übersicht aller sechs Sportarten (Wettbewerbstypen, Spielstärke, Spiellänge, Spielort), kennzeichnet ClickTT als „nur Tischtennis“ und beschreibt Schach (Abwesenheit, Bh-1, TRF-Datei, Berger-Tabellen) – deutsch und englisch.
 
 ---
 
@@ -499,9 +500,10 @@ Im Dialog „Wettbewerb bearbeiten“ legt der Turnierleiter eine Höchstzahl Te
 
 ## 34. UseCase: Statische Seite „Wertungssystem“ (`site/content/wertung.html`, `wertung_en.html`; `scoring_page.spec.ts`)
 ### 34.1 Besucher (🌐)
-- [x] **TC-WRT-01 [🌐]:** Die Hilfe (Abschnitt 6) verweist auf `/wertung/`; die Seite hat 11 Abschnitte im Inhaltsverzeichnis (alle Ziele vorhanden), Kurzschreibweise, Tabellenkriterien und Spielsysteme für Mannschaften; Abschnitt 9 der Hilfe verweist auf `/wertung/#tabelle`.
+- [x] **TC-WRT-01 [🌐]:** Die Hilfe (Abschnitt 6) verweist auf `/wertung/`; die Seite hat 12 Abschnitte im Inhaltsverzeichnis (alle Ziele vorhanden), Kurzschreibweise, Tabellenkriterien und Spielsysteme für Mannschaften; Abschnitt 9 der Hilfe verweist auf `/wertung/#tabelle`.
 - [x] **TC-WRT-02 [🌐]:** `/wertung/` und `/en/scoring/` liefern 200, sind indexierbar, haben Canonical und hreflang aufeinander und stehen in der Sitemap.
 - [x] **TC-WRT-03 [🌐]:** Die englische Hilfe verweist auf `/en/scoring/` mit englischem Inhalt.
+- [x] **TC-WRT-04 [🌐]:** Abschnitt 12 „Andere Sportarten“ beschreibt Einheiten, Spiellänge und Tabellenkriterien von Badminton, Pickleball, Squash, Darts und Schach sowie die Schach-Wertung (Buchholz, Sonneborn-Berger, Berger-Tabellen) – deutsch und englisch.
 
 ## 35. UseCase: Bezeichnungen aus dem Wertungssystem (`base.SportText`, `shared/sports/tt_00n.json`; `sport_labels.spec.ts`)
 ### 35.1 Turnierverwalter (👤), deutsch und englisch
@@ -744,3 +746,33 @@ Mitgelieferte Designs „Schlicht“, „Klassisch“, „Modern“ für jede Sp
 - [x] **TC-CERT-06 [👤]:** Hintergrundbild hochladen (Reiter „Urkunden“): Vorschau, Adresse über read-aci (`certBgUrl`), Vorschau der Designs mit Bild; eine eigene Vorlage (WordPress-Seite) bleibt ohne Hintergrundbild.
 - [x] **TC-CERT-07 [👤]:** Design „Klassisch“ mit Hintergrundbild: eigene Ebene hinter dem Text, im Druck blattfüllend (`position: fixed`).
 - [x] **TC-CERT-08 [👤]:** Falsches Format wird abgelehnt (Client und Server, `certbg_type`); „Entfernen“ löscht das Bild.
+
+---
+
+## 63. UseCase: Paarungs-Engine Schach (`chess_pairing.spec.ts`, `services/BbpPairings.scala`, `shared/format/Trf.scala`, `lib/bbppairings`)
+
+bbpPairings (FIDE Dutch) als WebAssembly-Modul im Web Worker, geladen aus `wp-plugin/lib/bbppairings` erst beim ersten Aufruf; TRF schreiben und lesen mit `shared.format.Trf` (munit: `TrfSuite`); getestet über die Addon-Konsole (`test --group chess`, nur mit `APP_ADDON`).
+
+- [x] **TC-CHESS-01 [🌐]:** Runde 2 eines Turniers mit 8 Spielern wird gepaart (2-1 7-8 4-3 5-6, Farben wechseln); Worker, Lader und `.wasm` kommen aus dem Plugin-Verzeichnis `lib/bbppairings/`.
+- [x] **TC-CHESS-02 [🌐]:** Zufallsturnier mit 100 Spielern und 9 Runden: von der Engine erzeugt und vom Checker ohne Fehler geprüft.
+- [x] **TC-CHESS-03 [🌐]:** Ungültige Turnierdaten (Punkte passen nicht zu den Ergebnissen) ergeben die Meldung `err0271.chess.pairing.input` mit dem Text der Engine.
+- [x] **TC-CHESS-04 [🌐]:** Turnier mit 30 Spielern und 7 Runden: je Runde TRF aus `Trf` geschrieben, von der Engine gepaart, Paarungen und Ergebnisse (Remis, kampflos, Halbpunkt-Freilos) übernommen; der Checker bestätigt alle Runden.
+- [x] **TC-CHESS-05 [🌐]:** Zufallsturnier der Engine (60 Spieler, 9 Runden, mit kampflosen Partien) mit `Trf` eingelesen und neu geschrieben: Daten unverändert, der Checker bestätigt das neu geschriebene Turnier.
+
+---
+
+## 64. UseCase: Schach als Sportart (`chess.spec.ts`, `shared/sports/ch_001.json`, `CompCategory.CH`)
+
+Eine Partie zählt 2 Halbpunkte (1-0 = 2:0, ½-½ = 1:1, 0-1 = 0:2); Anzeige und Eingabe in Schachschreibweise (`SportConfig.scoreStyle = "chess"`), Punkte mit ½, Spielort Brett (munit: `ChessSuite`).
+
+- [x] **TC-CH-01 [👤]:** Schach beim Anlegen wählbar; neuer Wettbewerb mit Kategorie CH und Wertungssystem `ch_001`. Im Dialog nur Typ „Einzel“ und „Elo/DWZ von“.
+- [x] **TC-CH-02 [👤]:** Rundenturnier: Spielphase bietet nur „Partie“; Ergebnis per Knopf (1-0 / ½ / 0-1) oder von Hand („1“ = 1-0, „2:1“ ungültig), nach dem Neuladen als ½-½ bzw. 1-0; Brett statt Tisch; Schiri-Zettel mit „Einkreisen: 1 · ½ · 0“ statt Satzzeilen und „Punkte“.
+- [x] **TC-CH-03 [👤]:** Tabelle mit Spalte „Punkte“ (½) nach einem Remis und einem Sieg Schwarz: 1, ½, ½, 0.
+- [x] **TC-CH-04 [👤]:** Schweizer System mit 8 Spielern: Auslosung zeigt je Paarung ♔ (Weiß, links) und ♚ (Schwarz, rechts); Tausch der beiden Spieler einer Paarung tauscht die Farben; Ergebniseingabe mit Spalten „Weiß“/„Schwarz“ und den Farben vor den Namen.
+- [x] **TC-CH-05 [👤]:** Schweizer System über die Paarungs-Engine (8 Spieler): Runde 1 mit dem Setzlisten-Ersten an Brett 1 mit Weiß, Vorschlag 5 Runden; Anfangsfarbe „Schwarz“ lost Runde 1 neu aus (Erster mit Schwarz); 3 Runden eingestellt, je Runde Ergebnisse per Knopf, Folgerunden ohne wiederholte Paarung; nach Runde 3 Meldung „Alle 3 Runden sind gespielt.“ Tabelle mit Spalten Punkte, Bh-1, Bh, SB, Siege, Elo/DWZ; Summe der Punkte 12, absteigend sortiert.
+- [x] **TC-CH-06 [👤]:** TRF-Export: Spieler über „Teilnehmer hinzufügen“ mit Elo/DWZ, FIDE-ID und Verband (nur bei Schach sichtbar; ungültige FIDE-ID wird abgewiesen, Verband in Großbuchstaben), 7 Platzhalter, Runde 1 mit einem Ergebnis; Knopf „TRF-Datei“ in der Tabelle lädt `<Turnier>_<Wettbewerb>.trf` mit 012-Zeile, 8 Spielerzeilen 001 (FIDE-ID, GER, Wertung) und nur der beendeten Partie (w 1 / b 0).
+- [x] **TC-CH-07 [👤]:** Rundenturnier mit 4 Spielern: Spiele 1–6 nach der FIDE-Berger-Tabelle (1-4 2-3 | 4-3 1-2 | 2-4 3-1, Plätze aus der Auslosung, erster Platz = Weiß = Seite A); 6 Weiß-Symbole.
+- [x] **TC-CH-08 [👤]:** Abwesenheit (8 Spieler): auf der Auslosungsseite Halbpunkt-Freilos für einen Spieler (Badge „· ½“, nicht mehr gepaart, 3 Bretter + Freilos), Rückzug eines zweiten (Badge „zurückgezogen ab Runde 1“, 3 Bretter), Entfernen nimmt ihn wieder auf; Runde 1 mit Remis; Runde 2: Spieler mit Freilos wieder gepaart, Null-Freilos für einen anderen (Badge „· 0“, Neuauslosung ohne ihn); Tabelle: ½ Punkt für das Halbpunkt-Freilos, Summe 4½.
+- [x] **TC-CH-09 [👤]:** Kompletter Ablauf (9 Spieler, Vorschlag 6 Runden, 5 eingestellt): je Runde 4 Bretter + Freilos, Ergebnisse per Knopf, nach Runde 5 Meldung „Alle 5 Runden sind gespielt.“; Tabelle mit 9 Zeilen, Summe 25 Punkte, absteigend; TRF mit `142 5`, 9 Spielern mit je 5 Runden, 5 Freilosen `U` und Plätzen 1–9.
+- [x] **TC-CH-10 [👤]:** Schach-Demo (Auswahl „Schach“ im Demo-Dialog): „1. Schach Open“ mit Open und Senioren; Open-Tabelle nach 3 Runden (12 Spieler, Summe 18, Feinwertungsspalten, Knopf TRF-Datei), Runde 4 ausgelost mit Abwesenheits-Zeile; Senioren-Rundenturnier mit 15 Partien und Farben. Demo erzeugen: `python3 site/data/make_demo_chess.py`, Build, `MAKE_DEMO=1 npx playwright test tests/tool_demo_chess.spec.ts --project=chromium`, Build.
+- [x] **TC-CH-11 [👤]:** Einzelner Wettbewerb (CompetitionNew): Tischtennis mit „TTR von“ und Einzel/Doppel/Mixed; Wechsel zu Schach zeigt „Elo/DWZ von“ und nur „Einzel“, Name und Startzeit bleiben; Badminton ohne Spielstärke; gespeicherter Schachwettbewerb zeigt Sport Schach und „Elo/DWZ: 1500 - 2000“.

@@ -1,0 +1,9 @@
+@*
+ * Schach: Farbe eines Spielers vor dem Namen, ♔ = Weiß (Seite A eines Spiels), ♚ = Schwarz (Seite B). Bei anderen
+ * Sportarten leer. Zeichen statt Hintergrundfarbe, damit die Farbe auch im Druck erscheint.
+ *
+ * @param white true = Weiß, false = Schwarz
+ * @param show  anzeigen (Standard: Wertungssystem des ausgewählten Wettbewerbs ist Schach)
+ *@
+@(white: Boolean, show: Boolean = shared.sport.Sports.current.isChess)
+@if(show) {<span class="chess-color me-1" style="font-size: 1.25em; line-height: 1;" data-testid="chess-color" data-color="@{if (white) "w" else "b"}" title="@base.Messages.gM(if (white) "chess.white" else "chess.black")" aria-label="@base.Messages.gM(if (white) "chess.white" else "chess.black")">@{if (white) "♔" else "♚"}</span>}

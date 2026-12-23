@@ -202,7 +202,7 @@ object TeamList extends BasePage with JsWrapper:
         val clubId = club.map(_.id.toInt).getOrElse(0)
         tourney.addPlayer(res.firstName, res.lastName, clubId, res.year, res.email, res.whatsApp) match
           case Right(p) =>
-            tourney.updatePlayer(p.copy(meta = p.meta.copy(ttr = res.ttr)))
+            tourney.updatePlayer(p.copy(meta = res.applyMeta(p.meta)))
             render()
           case Left(err) => dialogs.DlgMsgbox.showError(err, gM("TeamList.err_save"))
       case Left(_) => ()

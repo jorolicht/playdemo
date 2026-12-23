@@ -19,7 +19,7 @@ test.describe('UseCase 34: Wertungssystem', () => {
     }).toPass({ timeout: 15000 });
     await expect(page.locator('#wp-content-body .wrt-title')).toHaveText('Wertungssystem', { timeout: 10000 });
     const toc = page.locator('.wrt-toc a');
-    await expect(toc).toHaveCount(11);
+    await expect(toc).toHaveCount(12);
     for (const href of await toc.evaluateAll(as => as.map(a => (a as HTMLAnchorElement).getAttribute('href')))) {
       await expect(page.locator(href!), href!).toHaveCount(1);
     }
@@ -30,6 +30,18 @@ test.describe('UseCase 34: Wertungssystem', () => {
     // Verweis in Abschnitt 9 der Hilfe
     await page.goto('/hilfe/');
     await expect(page.locator('#wp-content-body #ergebnisse a[href="/wertung/#tabelle"]')).toHaveCount(1, { timeout: 15000 });
+  });
+
+  test('TC-WRT-04 [🌐]: Abschnitt 12 beschreibt die anderen Sportarten und die Schach-Wertung (deutsch und englisch)', async ({ request }) => {
+    for (const [url, rows, texts] of [
+      ['/wertung/', ['Badminton', 'Pickleball', 'Squash', 'Darts', 'Schach'], ['12. Andere Sportarten', '30:29', 'Sonneborn-Berger', 'Buchholz ohne den schwächsten Gegner', 'Berger-Tabellen']],
+      ['/en/scoring/', ['Badminton', 'Pickleball', 'Squash', 'Darts', 'Chess'], ['12. Other sports', '30:29', 'Sonneborn-Berger', 'Buchholz cut 1', 'Berger tables']],
+    ] as const) {
+      const html = await (await request.get(url)).text();
+      const table = html.match(/data-testid="wrt-sports-table">([\s\S]*?)<\/table>/)?.[1] ?? '';
+      for (const r of rows) expect(table, `${url} ${r}`).toContain(`<td>${r}</td>`);
+      for (const t of texts) expect(html, `${url} ${t}`).toContain(t);
+    }
   });
 
   test('TC-WRT-02 [🌐]: /wertung/ und /en/scoring/ indexierbar, per hreflang verknüpft und in der Sitemap', async ({ request }) => {
@@ -56,7 +68,7 @@ test.describe('UseCase 34: Wertungssystem', () => {
       await expect(page).toHaveURL(/\/en\/scoring\/$/, { timeout: 2000 });
     }).toPass({ timeout: 15000 });
     await expect(page.locator('#wp-content-body .wrt-title')).toHaveText('Scoring System', { timeout: 10000 });
-    await expect(page.locator('.wrt-toc a')).toHaveCount(11);
+    await expect(page.locator('.wrt-toc a')).toHaveCount(12);
     await expect(page.locator('#tabelle')).toContainText('point difference');
   });
 });

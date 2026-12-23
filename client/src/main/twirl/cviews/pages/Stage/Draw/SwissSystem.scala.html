@@ -19,6 +19,8 @@
 @maxRound = @{ if (stage.matches.isEmpty) 0 else stage.matches.collect { case m: MEntrySw => m.round }.maxOption.getOrElse(0) }
 @numTabs = @{ swissState.pairing.length.max(1) }
 @activeDrawRound = @{ if (maxRound < numTabs) maxRound + 1 else 0 }
+@* Schach: Auslosung über die Paarungs-Engine (Anfangsfarbe und Rundenzahl statt Paarungs-Modus) *@
+@engine = @{ services.ChessDraw.uses(stage) }
 
 @ttrRank(p: Pant) = @{
   val activePants = pants.filter(x => x != null && x.id != SNO.nn && !x.id.isBye).sortBy(-_.rating)
@@ -53,7 +55,7 @@
                     <div class="d-flex align-items-center gap-2">
                       <span class="badge bg-secondary bg-opacity-25 text-dark fw-bold">@{val tr1 = ttrRank(p1); if (tr1 > 0) tr1.toString else "-"}</span>
                       <div>
-                        <strong class="player-name">@{if (m.stNoA.isBye) gM("bye") else p1.name}</strong>
+                        <strong class="player-name">@if(!(m.stNoA.isBye || m.stNoB.isBye)) {@chessColor(true)}@{if (m.stNoA.isBye) gM("bye") else p1.name}</strong>
                         @if(!m.stNoA.isBye && p1.club.trim.nonEmpty) {
                           <small class="text-muted ms-1">(@p1.club)</small>
                         }
@@ -67,7 +69,7 @@
               </div>
               <div class="col-md-2 text-center py-2">
                 @if(m.finished) {
-                  <span class="badge bg-success border border-success px-3 py-1">@m.sets._1 : @m.sets._2</span>
+                  <span class="badge bg-success border border-success px-3 py-1">@{if (shared.sport.Sports.current.isChess) shared.sport.Sports.current.scoreText(m.sets) else s"${m.sets._1} : ${m.sets._2}"}</span>
                 } else {
                   <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary border-opacity-25 px-3 py-1">VS</span>
                 }
@@ -78,7 +80,7 @@
                     <div class="d-flex align-items-center gap-2">
                       <span class="badge bg-secondary bg-opacity-25 text-dark fw-bold">@{val tr2 = ttrRank(p2); if (tr2 > 0) tr2.toString else "-"}</span>
                       <div>
-                        <strong class="player-name">@{if (m.stNoB.isBye) gM("bye") else p2.name}</strong>
+                        <strong class="player-name">@if(!(m.stNoA.isBye || m.stNoB.isBye)) {@chessColor(false)}@{if (m.stNoB.isBye) gM("bye") else p2.name}</strong>
                         @if(!m.stNoB.isBye && p2.club.trim.nonEmpty) {
                           <small class="text-muted ms-1">(@p2.club)</small>
                         }
@@ -99,7 +101,8 @@
 }
 
 
-@playerBox(p: Pant, pos: Int, isRed: Boolean = false) = {
+@* color: Some(true) = Weiß, Some(false) = Schwarz (nur Schach), None = ohne Farbe (Freilos) *@
+@playerBox(p: Pant, pos: Int, isRed: Boolean = false, color: Option[Boolean] = None) = {
   @defining(p.id.isBye || p.id.isNN) { isBye =>
     <div @id(PlayerItem, "onclick", s"1-${p.id.toString}") 
          class="player-draw-item card p-2 h-100 border @{if (isBye) "bg-light bg-opacity-50 text-muted" else ""} @{if (isRed) "border-danger border-opacity-50" else ""}" 
@@ -108,7 +111,7 @@
         <div class="d-flex align-items-center gap-2">
           <span class="badge bg-secondary bg-opacity-25 text-dark fw-bold">@pos</span>
           <div>
-            <strong class="player-name @{if (isRed) "text-danger" else ""}">@{if (isBye) gM("bye") else p.name}</strong>
+            <strong class="player-name @{if (isRed) "text-danger" else ""}">@for(c <- color) {@chessColor(c)}@{if (isBye) gM("bye") else p.name}</strong>
             @if(!isBye && p.club.trim.nonEmpty) {
               <small class="text-muted ms-1">(@p.club)</small>
             }
@@ -157,7 +160,23 @@
                       <i class="bi bi-grid-3x3-gap me-2"></i>@gM("StageDraw.round_tab_title", r.toString)
                     </h6>
                     
-                    @if(r == 1) {
+                    @if(r == 1 && engine) {
+                      <div class="d-flex align-items-center gap-2 flex-wrap" data-testid="chess-draw-options">
+                        <small class="text-secondary fw-bold">@gMP("chess_color_label"):</small>
+                        <select class="form-select form-select-sm border-primary" style="width: auto;" @id(SelectChessColor, "onchange") @disabledNoAccess>
+                          <option value="w" @{if(g.initialColor != "b") "selected" else ""}>@gM("chess.white")</option>
+                          <option value="b" @{if(g.initialColor == "b") "selected" else ""}>@gM("chess.black")</option>
+                          <option value="random">@gMP("chess_color_random")</option>
+                        </select>
+                        <small class="text-secondary fw-bold ms-2">@gMP("chess_rounds_label"):</small>
+                        <select class="form-select form-select-sm border-primary" style="width: auto;" @id(SelectChessRounds, "onchange") @disabledNoAccess>
+                          @for(n <- 1 to math.max(1, math.min(activeCount - 1, 15))) {
+                            <option value="@n" @{if(n == shared.format.ChessPairing.rounds(g)) "selected" else ""}>@n</option>
+                          }
+                        </select>
+                      </div>
+                    }
+                    @if(r == 1 && !engine) {
                       <div class="d-flex align-items-center gap-2">
                         <small class="text-secondary fw-bold">@gMP("draw_option_label"):</small>
                         <select class="form-select form-select-sm border-primary" style="width: auto; max-width: 250px;" @id(SelectSwissDrawOption, "onchange") @disabledNoAccess>
@@ -171,6 +190,34 @@
                     }
                   </div>
                   <div class="card-body">
+                    @if(engine) {
+                      @defining(ChessPairing.seeded(g).map(_.sno)) { snos =>
+                      <div class="d-flex align-items-center gap-2 flex-wrap mb-3" data-testid="chess-absence">
+                        <small class="text-secondary fw-bold">@gMP("chess_absent_label"):</small>
+                        <select class="form-select form-select-sm" style="width: auto;" @id(SelectAbsPlayer) @disabledNoAccess>
+                          @for(s <- snos if ChessPairing.absence(g, s, r).isEmpty) {
+                            <option value="@s.toString">@findPant(s).name</option>
+                          }
+                        </select>
+                        <select class="form-select form-select-sm" style="width: auto;" @id(SelectAbsType) @disabledNoAccess>
+                          <option value="H">@gMP("chess_absent_half")</option>
+                          <option value="Z">@gMP("chess_absent_zero")</option>
+                          <option value="W">@gMP("chess_absent_withdraw")</option>
+                        </select>
+                        <button class="btn btn-sm btn-outline-primary" @id(BtnAbsAdd, "onclick") @disabledNoAccess>@gMP("chess_absent_add")</button>
+                        @for(s <- snos; a <- ChessPairing.absence(g, s, r)) {
+                          <span class="badge bg-warning-subtle text-dark border d-inline-flex align-items-center gap-1" data-testid="chess-absent">
+                            @findPant(s).name ·
+                            @{g.withdrawn.get(s) match {
+                              case Some(from) => gMP("chess_absent_withdrawn", from.toString)
+                              case None       => if (a == Trf.Result.HalfBye) "½" else "0"
+                            }}
+                            <button type="button" class="btn-close" style="font-size: 0.6em;" aria-label="@gMP("chess_absent_remove")" title="@gMP("chess_absent_remove")" @id(BtnAbsDel, "onclick", s.toString) @disabledNoAccess></button>
+                          </span>
+                        }
+                      </div>
+                      }
+                    }
                     <div class="row row-cols-1 g-3">
                       @if(pants.isEmpty) {
                         <div class="col text-center py-5 text-muted italic">@gM("tpl.swiss.noPlayers")</div>
@@ -182,13 +229,13 @@
                               <div class="col">
                                 <div class="row align-items-center">
                                   <div class="col-md-5">
-                                    @playerBox(p1, ttrRank(p1), isRed)
+                                    @playerBox(p1, ttrRank(p1), isRed, Some(true).filter(_ => !(p1.id.isBye || p2.id.isBye || p1.id.isNN || p2.id.isNN)))
                                   </div>
                                   <div class="col-md-2 text-center py-2">
                                     <span class="badge @{if (isRed) "bg-danger text-white border-danger" else "bg-secondary bg-opacity-10 text-secondary border-secondary border-opacity-25"} border px-3 py-1">VS</span>
                                   </div>
                                   <div class="col-md-5">
-                                    @playerBox(p2, ttrRank(p2), isRed)
+                                    @playerBox(p2, ttrRank(p2), isRed, Some(false).filter(_ => !(p1.id.isBye || p2.id.isBye || p1.id.isNN || p2.id.isNN)))
                                   </div>
                                 </div>
                               </div>

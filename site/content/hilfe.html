@@ -55,7 +55,7 @@
         <a href="#eingabe">8. Ergebnisse eingeben</a>
         <a href="#ergebnisse">9. Tabellen, Turnierbaum und Folgerunden</a>
         <a href="#drucken">10. Schiedsrichterzettel, Urkunden und Ergebnisliste</a>
-        <a href="#clicktt">11. ClickTT</a>
+        <a href="#clicktt">11. ClickTT (nur Tischtennis)</a>
         <a href="#administration">12. Turnier-Administration</a>
         <a href="#sichern">13. Sichern, Exportieren und Archiv</a>
         <div class="hlp-toc-head">Spielerinnen und Spieler</div>
@@ -64,7 +64,9 @@
         <a href="#mein-turnier">16. „Mein Turnier“</a>
         <div class="hlp-toc-head">Konto und Kosten</div>
         <a href="#konto">17. Konto, Guthaben und Lizenzen</a>
-        <a href="#referenz">18. Übersicht der Seiten</a>
+        <div class="hlp-toc-head">Nachschlagen</div>
+        <a href="#sportarten">18. Sportarten</a>
+        <a href="#referenz">19. Übersicht der Seiten</a>
     </nav>
 
     <!-- 1 -->
@@ -125,7 +127,7 @@
         <figure class="hlp-fig"><img src="/wp-content/plugins/tourney/pages/hilfe/03-turnieruebersicht.png" alt="Turnierübersicht" loading="lazy">
             <figcaption>Turnierübersicht mit allen Wettbewerben; Wettbewerbe mit Spielphasen lassen sich aufklappen</figcaption></figure>
         <ul>
-            <li><strong>ClickTT</strong> – Import, Update und Export (Abschnitt 11).</li>
+            <li><strong>ClickTT</strong> – Import, Update und Export (Abschnitt 11, nur Tischtennis).</li>
             <li><strong>Kopieren</strong> – Vorlage für das nächste Turnier: Wettbewerbe mit Spielphasen, Startzeiten, Ort, Kontakt und Homepage-Texte werden übernommen,
                 Spieler und Ergebnisse nicht. Sie wählen Name und Startdatum (Vorschlag: derselbe Wochentag ein Jahr später); alle Termine werden verschoben.
                 Beim Start einer Spielphase sind Name und Spielsystem aus der Vorlage vorbelegt.</li>
@@ -140,10 +142,10 @@
         <h2>4. Wettbewerbe</h2>
         <p>Ein Turnier besteht aus Wettbewerben, z. B. „Herren A Einzel“ oder „Damen Doppel“. Über <strong>„Wettbewerb hinzufügen“</strong> legen Sie einen neuen an:</p>
         <figure class="hlp-fig"><img class="hlp-narrow" src="/wp-content/plugins/tourney/pages/hilfe/05-wettbewerb-dialog.png" alt="Wettbewerb erstellen" loading="lazy">
-            <figcaption>Wettbewerb mit Typ, Beginn, TTR-Grenzen und Online-Anmeldung</figcaption></figure>
+            <figcaption>Wettbewerb mit Typ, Beginn, Grenzen der Spielstärke und Online-Anmeldung</figcaption></figure>
         <ul>
-            <li><strong>Wettbewerbstyp:</strong> Einzel, Doppel, Mixed oder Mannschaft (2er, 3er, 4er, 6er).</li>
-            <li><strong>Beginn</strong> mit Datum und Uhrzeit, <strong>TTR von/bis</strong> als Spielklasse.</li>
+            <li><strong>Wettbewerbstyp:</strong> Einzel, Doppel, Mixed oder Mannschaft (2er, 3er, 4er, 6er). Angeboten werden nur die Typen der Sportart, z. B. bei Schach nur Einzel (Abschnitt 18).</li>
+            <li><strong>Beginn</strong> mit Datum und Uhrzeit, <strong>Spielstärke von/bis</strong> als Spielklasse – je nach Sportart TTR, DUPR oder Elo/DWZ; bei Sportarten ohne Wertungszahl entfällt das Feld.</li>
             <li><strong>Online-Anmeldung</strong> <span class="hlp-cloud">Cloud</span> (nur Einzel): Zeitraum „Anmeldung ab/bis“, „Anmeldung beendet“ und die <strong>Höchstzahl Teilnehmer</strong> (leer = unbegrenzt; weitere Anmeldungen kommen auf die Warteliste). Zusätzlich muss die Anmeldung in der Administration erlaubt sein (Abschnitt 12).</li>
         </ul>
         <p>Ein Klick auf den Wettbewerb öffnet seine Übersicht mit Spielphasen und Teilnehmerliste:</p>
@@ -159,13 +161,13 @@
         <figure class="hlp-fig"><img src="/wp-content/plugins/tourney/pages/hilfe/07-spieler-anmeldung.png" alt="Turnier-Anmeldung" loading="lazy">
             <figcaption>Anmeldung zu einem Wettbewerb: Teilnehmer hinzufügen, CSV-Upload, Teilnahme an- und abhaken</figcaption></figure>
         <ul>
-            <li><strong>Teilnehmer hinzufügen</strong> – einzeln mit Name, Verein, TTR und Jahrgang.</li>
-            <li><strong>CSV-Upload</strong> – viele Spieler auf einmal, z. B. aus einer Excel-Liste; alternativ der ClickTT-Import.</li>
+            <li><strong>Teilnehmer hinzufügen</strong> – einzeln mit Name, Verein, Spielstärke (TTR, DUPR oder Elo/DWZ) und Jahrgang; bei Schach zusätzlich FIDE-ID und Verband.</li>
+            <li><strong>CSV-Upload</strong> – viele Spieler auf einmal, z. B. aus einer Excel-Liste; im Tischtennis alternativ der ClickTT-Import.</li>
             <li>Der Haken <strong>Teilnahme</strong> legt fest, wer in der nächsten Spielphase mitspielt – z. B. für Spieler, die nicht erschienen sind.</li>
             <li><strong>Doppel:</strong> Zwei angemeldete Spieler werden zu einem Doppel gepaart.</li>
             <li><strong>Mannschaften:</strong> Mannschaften bestehen aus Stammspielern; vor jeder Begegnung wird die Aufstellung festgelegt. Jeder Spieler kann nur in einem Doppel eingesetzt werden.</li>
         </ul>
-        <p>Unter <strong>Spieler</strong> finden Sie alle Spieler des Turniers mit Verein und TTR.</p>
+        <p>Unter <strong>Spieler</strong> finden Sie alle Spieler des Turniers mit Verein und Spielstärke.</p>
         <div class="hlp-note">Spieler, die sich selbst online angemeldet haben <span class="hlp-cloud">Cloud</span>, stehen mit dem Status „registriert“ in der Liste.
             Ob sie wirklich spielen, legen Sie über den Haken „Teilnahme“ fest.</div>
     </div>
@@ -178,7 +180,7 @@
         <figure class="hlp-fig"><img class="hlp-narrow" src="/wp-content/plugins/tourney/pages/hilfe/08-spielphase-starten.png" alt="Wettbewerbsabschnitt starten" loading="lazy">
             <figcaption>Neue Spielphase mit Namen anlegen</figcaption></figure>
         <p>Jede Spielphase hat fünf Reiter: <strong>Administration</strong>, <strong>Auslosung</strong>, <strong>Eingabe</strong>, <strong>Ergebnisse</strong> und <strong>Schiri</strong>.
-           In der Administration wählen Sie Spielsystem, Gewinnsätze und Teilnehmer:</p>
+           In der Administration wählen Sie Spielsystem, Spiellänge (z. B. Gewinnsätze) und Teilnehmer:</p>
         <figure class="hlp-fig"><img src="/wp-content/plugins/tourney/pages/hilfe/09-spielsystem.png" alt="Spielphase konfigurieren" loading="lazy">
             <figcaption>Administration einer Spielphase: Spielmodus, Gewinnsätze, Wertungssystem und Spieler</figcaption></figure>
         <table>
@@ -190,8 +192,9 @@
             <tr><td>Doppeltes K.-o.</td><td>Gewinner- und Verliererrunde mit Finale (optional mit Rückspiel); wer einmal verliert, ist noch nicht ausgeschieden</td></tr>
             <tr><td>Schweizer System</td><td>große Felder in wenigen Runden; Spieler mit gleicher Punktzahl spielen gegeneinander (Abschnitt 9)</td></tr>
         </table>
-        <p><strong>Gewinnsätze:</strong> 2 (Best-of-3), 3 (Best-of-5) oder 4 (Best-of-7). Das <strong>Wertungssystem</strong> legt die Regeln der Sportart fest
-           (Satz- und Spielwertung, Entscheidungskriterien der Tabelle). Bei Mannschaften wählen Sie zusätzlich das Spielsystem der Begegnung
+        <p><strong>Spiellänge:</strong> je nach Sportart Gewinnsätze (Tischtennis 2, 3 oder 4, also Best-of-3 bis Best-of-7), Gewinn-Games oder Gewinn-Legs;
+           bei Schach entfällt die Auswahl (eine Partie). Die Möglichkeiten je Sportart stehen in Abschnitt 18. Das <strong>Wertungssystem</strong> legt die Regeln der Sportart fest
+           (Satz- und Spielwertung, Entscheidungskriterien der Tabelle). Bei Mannschaften (nur Tischtennis) wählen Sie zusätzlich das Spielsystem der Begegnung
            (z. B. Bundessystem, Swaythling-Cup, Corbillon-Cup, Braunschweiger System, Paarkreuz).</p>
         <div class="hlp-note" data-testid="hlp-scoring-link"><i class="bi bi-calculator me-1"></i>Ausführlich beschrieben – Satz- und Spielwertung, Kurzschreibweise,
             Tabellenkriterien und alle Spielsysteme für Mannschaften – auf der Seite
@@ -202,7 +205,7 @@
     <!-- 7 -->
     <div class="hlp-section" id="auslosung">
         <h2>7. Auslosung</h2>
-        <p>Die Auslosung setzt die Spieler nach TTR und vermeidet, dass Spieler desselben Vereins früh aufeinandertreffen.
+        <p>Die Auslosung setzt die Spieler nach Spielstärke (TTR, DUPR oder Elo/DWZ) und vermeidet, dass Spieler desselben Vereins früh aufeinandertreffen.
            Im Reiter <strong>Auslosung</strong> können Sie das Ergebnis vor dem Start korrigieren:</p>
         <figure class="hlp-fig"><img src="/wp-content/plugins/tourney/pages/hilfe/10-auslosung.png" alt="Auslosung K.-o.-System" loading="lazy">
             <figcaption>Auslosung einer K.-o.-Runde mit Setzpositionen und Freilosen</figcaption></figure>
@@ -217,11 +220,12 @@
     <div class="hlp-section" id="eingabe">
         <h2>8. Ergebnisse eingeben</h2>
         <figure class="hlp-fig"><img src="/wp-content/plugins/tourney/pages/hilfe/11-ergebniseingabe.png" alt="Ergebniseingabe" loading="lazy">
-            <figcaption>Ergebniseingabe je Runde mit Tisch, Satzergebnissen und Aktionen</figcaption></figure>
+            <figcaption>Ergebniseingabe je Runde mit Tisch (bzw. Feld, Court, Board, Brett), Satzergebnissen und Aktionen</figcaption></figure>
         <ul>
-            <li><strong>Tisch:</strong> Tragen Sie den Tisch ein, sobald ein Spiel aufgerufen wird. Aufgerufene Spiele sehen die Spieler in „Mein Turnier“ <span class="hlp-cloud">Cloud</span>.</li>
+            <li><strong>Tisch</strong> (je nach Sportart Feld, Court, Board oder Brett): Tragen Sie ihn ein, sobald ein Spiel aufgerufen wird. Aufgerufene Spiele sehen die Spieler in „Mein Turnier“ <span class="hlp-cloud">Cloud</span>.</li>
             <li><strong>Sätze in Kurzschreibweise:</strong> die Punkte des Verlierers, negativ wenn Spieler B den Satz gewinnt.
-                Beispiele: <code>5</code> = 11:5, <code>-5</code> = 5:11, <code>10</code> = 12:10.</li>
+                Beispiele (Tischtennis): <code>5</code> = 11:5, <code>-5</code> = 5:11, <code>10</code> = 12:10.
+                Bei Darts geben Sie Legs ein (z. B. <code>3:1</code>), bei Schach <code>1-0</code>, <code>½-½</code> oder <code>0-1</code> (Abschnitt 18).</li>
             <li>Mit dem grünen Haken speichern Sie das Spiel. Plausibilität und Gewinnsätze werden geprüft.</li>
             <li><strong>Ergebniseingabe per QR-Code</strong> <span class="hlp-cloud">Cloud</span>: Auf jedem Schiedsrichterzettel steht ein QR-Code.
                 Schiedsrichter oder Spieler tragen das Ergebnis mit dem Smartphone ein; ein blinkender Info-Button zeigt der Turnierleitung eingegangene Ergebnisse zur Übernahme.</li>
@@ -244,8 +248,9 @@
         <ul>
             <li><strong>Start Nachfolger</strong>: Wenn alle Spiele gespielt sind, startet die nächste Spielphase mit den qualifizierten Spielern.</li>
             <li><strong>Schweizer System:</strong> Nach jeder Runde lost <strong>„Start Runde n“</strong> die nächste Runde aus. Dabei gilt:
-                keine Wiederholung einer Paarung, Spieler mit gleicher Punktzahl gegeneinander, Vereinsschutz, möglichst ähnliche TTR-Werte;
-                das Freilos erhält der schwächste Spieler der untersten Punktgruppe, niemand zweimal.</li>
+                keine Wiederholung einer Paarung, Spieler mit gleicher Punktzahl gegeneinander, Vereinsschutz, möglichst ähnliche Spielstärke;
+                das Freilos erhält der schwächste Spieler der untersten Punktgruppe, niemand zweimal.
+                Bei Schach paart stattdessen eine Engine nach den Regeln der FIDE (<a href="#schach">Abschnitt 18</a>).</li>
         </ul>
     </div>
 
@@ -269,8 +274,8 @@
 
     <!-- 11 -->
     <div class="hlp-section" id="clicktt">
-        <h2>11. ClickTT</h2>
-        <p>Über das Menü <strong>ClickTT</strong> in der Turnierübersicht:</p>
+        <h2>11. ClickTT (nur Tischtennis)</h2>
+        <p>Über das Menü <strong>ClickTT</strong> in der Turnierübersicht; es erscheint nur bei Tischtennis-Turnieren:</p>
         <ul>
             <li><strong>Import</strong> – Meldeliste aus ClickTT (XML): Wettbewerbe, Vereine, Spieler mit TTR.</li>
             <li><strong>Update</strong> – Änderungen einer neueren ClickTT-Datei übernehmen.</li>
@@ -330,7 +335,7 @@
             <figcaption>Anmeldedialog: Pflichtangaben und freiwillige Angaben</figcaption></figure>
         <ol>
             <li>Auf der Turnierseite beim gewünschten Wettbewerb <strong>„Jetzt anmelden“</strong> klicken.</li>
-            <li>Nachname, Vorname, Verein und TTR-Wert eintragen; Jahrgang, E-Mail und WhatsApp-Nummer sind freiwillig.</li>
+            <li>Nachname, Vorname, Verein und – wenn die Sportart eine Wertungszahl hat – die Spielstärke (z. B. TTR-Wert) eintragen; Jahrgang, E-Mail und WhatsApp-Nummer sind freiwillig.</li>
             <li>Die Sicherheitsprüfung (Captcha) läuft automatisch; dann <strong>„Anmelden“</strong>.</li>
         </ol>
         <p>Nach der Anmeldung erscheint ein Hinweis der Turnierleitung, z. B. „Bitte spätestens 30 Min vor Beginn des Wettbewerbs bei der Turnierleitung melden“.
@@ -376,13 +381,68 @@
     </div>
 
     <!-- 18 -->
+    <div class="hlp-section" id="sportarten">
+        <h2>18. Sportarten</h2>
+        <p>Die Sportart wählen Sie beim Anlegen des Turniers bzw. im Schnellstart für einen einzelnen Wettbewerb. Sie bestimmt
+           Wettbewerbstypen, Spielstärke, Spiellänge, Ergebniseingabe und Tabellenkriterien. Alles andere – Spielsysteme, Auslosung,
+           Turnierseite, Online-Anmeldung, Schiedsrichterzettel und Urkunden – funktioniert in allen Sportarten gleich.
+           Die genauen Wertungsregeln stehen auf der Seite <a href="/wertung/#sportarten" onclick="appLoadPage('MainView', 'wertung'); return false;">Wertungssystem</a>.</p>
+        <table data-testid="hlp-sports-table">
+            <tr><th>Sportart</th><th>Wettbewerbstypen</th><th>Spielstärke</th><th>Spiellänge</th><th>Spielort</th></tr>
+            <tr><td>Tischtennis</td><td>Einzel, Doppel, Mixed, Mannschaft (2er, 3er, 4er, 6er)</td><td>TTR</td><td>2, 3 oder 4 Gewinnsätze, Satz bis 11</td><td>Tisch</td></tr>
+            <tr><td>Badminton</td><td>Einzel, Doppel, Mixed</td><td>–</td><td>2 Gewinnsätze, Satz bis 21 (höchstens 30)</td><td>Feld</td></tr>
+            <tr><td>Pickleball</td><td>Einzel, Doppel, Mixed</td><td>DUPR (2.000 bis 8.000)</td><td>1 Game, 2 oder 3 Gewinn-Games, Game bis 11</td><td>Court</td></tr>
+            <tr><td>Squash</td><td>Einzel, Doppel</td><td>–</td><td>3 oder 2 Gewinnsätze, Satz bis 11</td><td>Court</td></tr>
+            <tr><td>Darts</td><td>Einzel, Doppel</td><td>–</td><td>2 bis 6 Gewinn-Legs (Best-of-3 bis Best-of-11)</td><td>Board</td></tr>
+            <tr><td>Schach</td><td>Einzel</td><td>Elo/DWZ</td><td>eine Partie: Sieg, Remis oder Niederlage</td><td>Brett</td></tr>
+        </table>
+
+        <h3 id="sport-tt">Tischtennis</h3>
+        <p>Alle Funktionen dieser Hilfe. Nur im Tischtennis gibt es Mannschaftswettbewerbe mit den Spielsystemen der Begegnung
+           (Bundessystem, Swaythling-Cup, Paarkreuz …) und ClickTT (Abschnitt 11). Sätze geben Sie in Kurzschreibweise ein (Abschnitt 8).</p>
+
+        <h3 id="sport-racket">Badminton, Pickleball und Squash</h3>
+        <p>Die Eingabe funktioniert wie im Tischtennis: Sie tragen je Satz bzw. Game nur die Punkte des Verlierers ein, negativ, wenn Spieler B gewinnt;
+           das Programm ergänzt die Punkte des Siegers. Badminton: <code>15</code> = 21:15, <code>20</code> = 22:20, <code>29</code> = 30:29
+           (bei 29:29 entscheidet der 30. Punkt). Pickleball und Squash: <code>7</code> = 11:7, <code>10</code> = 12:10.
+           Bei Pickleball geben Sie die Spielstärke als DUPR-Wert mit drei Nachkommastellen ein (z. B. 3.750).</p>
+
+        <h3 id="sport-darts">Darts</h3>
+        <p>Gezählt werden gewonnene Legs. Sie tragen das Ergebnis direkt ein (<code>3:1</code>) oder kurz nur die Legs des Verlierers,
+           negativ, wenn Spieler B gewinnt: bei 3 Gewinn-Legs ist <code>1</code> = 3:1, <code>0</code> = 3:0 und <code>-2</code> = 2:3.
+           In der Tabelle entscheiden Spieldifferenz, direkter Vergleich und Legdifferenz.</p>
+
+        <h3 id="schach">Schach</h3>
+        <ul>
+            <li><strong>Farben:</strong> Spieler A (links) hat Weiß ♔, Spieler B Schwarz ♚. Vertauschen Sie die Seiten einer Partie, tauschen auch die Farben.</li>
+            <li><strong>Ergebnis:</strong> per Schaltfläche <code>1-0</code>, <code>½-½</code>, <code>0-1</code> oder als Text: <code>1</code> bzw. <code>1-0</code> für Weiß,
+                <code>0</code> bzw. <code>0-1</code> für Schwarz, Remis als <code>½</code>, <code>=</code>, <code>r</code> oder <code>remis</code>.
+                Der Schiedsrichterzettel hat Felder zum Einkreisen; die Eingabe per QR-Code <span class="hlp-cloud">Cloud</span> bietet dieselben Schaltflächen.</li>
+            <li><strong>Schweizer System:</strong> Die Paarung übernimmt eine Engine nach den Regeln der FIDE (Holländisches System), die direkt im Browser läuft.
+                Im Reiter <strong>Auslosung</strong> legen Sie die Zahl der <strong>Runden</strong> fest (Vorschlag: log₂ der Teilnehmerzahl, aufgerundet, plus 2;
+                höchstens Teilnehmerzahl − 1) und die <strong>Anfangsfarbe von Brett 1</strong> (Weiß, Schwarz oder zufällig).
+                Bei ungerader Teilnehmerzahl erhält ein Spieler ein spielfreies Freilos; es zählt als Sieg.</li>
+            <li><strong>Abwesenheit:</strong> Für die ausgeloste, noch nicht gestartete Runde tragen Sie im Reiter Auslosung unter
+                <strong>„Abwesend in dieser Runde“</strong> ein: <strong>Halbpunkt-Freilos</strong> (½ Punkt), <strong>Freilos ohne Punkte</strong> (0) oder
+                <strong>Rückzug aus dem Turnier</strong> (ab dieser Runde wird der Spieler nicht mehr gepaart). Die Runde wird danach ohne ihn neu gepaart.</li>
+            <li><strong>Tabelle im Schweizer System:</strong> Punkte (Sieg 1, Remis ½), dann <strong>Bh-1</strong> (Buchholz ohne den schwächsten Gegner),
+                <strong>Bh</strong> (Buchholz: Summe der Punkte aller Gegner), <strong>SB</strong> (Sonneborn-Berger), direkter Vergleich und Zahl der Siege.</li>
+            <li><strong>Jeder gegen jeden und Gruppen:</strong> Reihenfolge der Runden und Farben nach den Berger-Tabellen der FIDE; in der Tabelle entscheiden
+                Punkte, Sonneborn-Berger, direkter Vergleich und Siege.</li>
+            <li><strong>TRF-Export:</strong> Im Reiter <strong>Ergebnisse</strong> speichert <strong>„TRF-Datei“</strong> die Spielphase im Austauschformat der FIDE,
+                z. B. für die Elo-Auswertung oder andere Schachprogramme. Tragen Sie dafür beim Hinzufügen der Teilnehmer FIDE-ID und Verband (z. B. GER) ein.</li>
+        </ul>
+        <p>Wie Buchholz und Sonneborn-Berger berechnet werden, steht auf der Seite <a href="/wertung/#schach" onclick="appLoadPage('MainView', 'wertung'); return false;">Wertungssystem</a>.</p>
+    </div>
+
+    <!-- 19 -->
     <div class="hlp-section" id="referenz">
-        <h2>18. Übersicht der Seiten</h2>
+        <h2>19. Übersicht der Seiten</h2>
         <table>
             <tr><th>Seite</th><th>Zweck</th><th>Erreichbar über</th></tr>
             <tr><td>Startseite</td><td>Demo, neues Turnier, Schnellstart, Suche</td><td>Logo</td></tr>
             <tr><td>Turniersuche</td><td>veröffentlichte Turniere finden</td><td>Startseite „Suche öffnen“</td></tr>
-            <tr><td>Turnierübersicht</td><td>Wettbewerbe, ClickTT, Turnier bearbeiten</td><td>„Meine Turniere“, Leiste oben</td></tr>
+            <tr><td>Turnierübersicht</td><td>Wettbewerbe, ClickTT (Tischtennis), Turnier bearbeiten</td><td>„Meine Turniere“, Leiste oben</td></tr>
             <tr><td>Turnier-Administration</td><td>Urkunden, Homepage, Änderungen, InfoAnzeige, Einstellungen</td><td>Turnierübersicht</td></tr>
             <tr><td>Wettbewerb</td><td>Spielphasen, Teilnehmerliste, Finalisieren</td><td>Klick auf den Wettbewerb</td></tr>
             <tr><td>Anmeldung</td><td>Teilnehmer eines Wettbewerbs, CSV-Upload, Doppel und Mannschaften</td><td>Leiste „Anmeldung“</td></tr>

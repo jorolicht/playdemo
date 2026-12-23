@@ -55,7 +55,7 @@
         <a href="#eingabe">8. Entering results</a>
         <a href="#ergebnisse">9. Tables, knockout draw and further rounds</a>
         <a href="#drucken">10. Score sheets, certificates and result list</a>
-        <a href="#clicktt">11. ClickTT</a>
+        <a href="#clicktt">11. ClickTT (table tennis only)</a>
         <a href="#administration">12. Tournament administration</a>
         <a href="#sichern">13. Backup, export and archive</a>
         <div class="hlp-toc-head">Players</div>
@@ -64,7 +64,9 @@
         <a href="#mein-turnier">16. “My Tournament”</a>
         <div class="hlp-toc-head">Account and pricing</div>
         <a href="#konto">17. Account, credit and licences</a>
-        <a href="#referenz">18. Overview of pages</a>
+        <div class="hlp-toc-head">Reference</div>
+        <a href="#sportarten">18. Sports</a>
+        <a href="#referenz">19. Overview of pages</a>
     </nav>
 
     <!-- 1 -->
@@ -125,7 +127,7 @@
         <figure class="hlp-fig"><img src="/wp-content/plugins/tourney/pages/help/03-turnieruebersicht.png" alt="Tournament overview" loading="lazy">
             <figcaption>Tournament overview with all competitions; competitions with stages can be expanded</figcaption></figure>
         <ul>
-            <li><strong>ClickTT</strong> – import, update and export (section 11).</li>
+            <li><strong>ClickTT</strong> – import, update and export (section 11, table tennis only).</li>
             <li><strong>Copy</strong> – template for your next tournament: competitions with stages, start times, venue, contact and homepage texts are copied,
                 players and results are not. You choose name and start date (suggestion: the same weekday one year later); all dates are moved.
                 When you start a stage, its name and system are pre-filled from the template.</li>
@@ -140,10 +142,10 @@
         <h2>4. Competitions</h2>
         <p>A tournament consists of competitions, e.g. “Men’s A Singles” or “Women’s Doubles”. Use <strong>“Add Competition”</strong> to create one:</p>
         <figure class="hlp-fig"><img class="hlp-narrow" src="/wp-content/plugins/tourney/pages/help/05-wettbewerb-dialog.png" alt="Create competition" loading="lazy">
-            <figcaption>Competition with type, start, TTR limits and online registration</figcaption></figure>
+            <figcaption>Competition with type, start, rating limits and online registration</figcaption></figure>
         <ul>
-            <li><strong>Competition type:</strong> singles, doubles, mixed or team (teams of 2, 3, 4 or 6).</li>
-            <li><strong>Start</strong> with date and time, <strong>TTR from/to</strong> as the playing class.</li>
+            <li><strong>Competition type:</strong> singles, doubles, mixed or team (teams of 2, 3, 4 or 6). Only the types of the sport are offered, e.g. individual only for chess (section 18).</li>
+            <li><strong>Start</strong> with date and time, <strong>rating from/to</strong> as the playing class – TTR, DUPR or Elo/DWZ depending on the sport; sports without a rating have no such field.</li>
             <li><strong>Online registration</strong> <span class="hlp-cloud">Cloud</span> (singles only): period “Registration from/until”, “Registration closed” and the <strong>maximum participants</strong> (empty = unlimited; further registrations go on the waiting list). Registration must also be enabled in the administration (section 12).</li>
         </ul>
         <p>Clicking a competition opens its overview with stages and participant list:</p>
@@ -159,13 +161,13 @@
         <figure class="hlp-fig"><img src="/wp-content/plugins/tourney/pages/help/07-spieler-anmeldung.png" alt="Tournament registration" loading="lazy">
             <figcaption>Registration for a competition: add participants, CSV upload, tick or untick participation</figcaption></figure>
         <ul>
-            <li><strong>Add Participant</strong> – one at a time with name, club, TTR and year of birth.</li>
-            <li><strong>CSV Upload</strong> – many players at once, e.g. from an Excel list; alternatively the ClickTT import.</li>
+            <li><strong>Add Participant</strong> – one at a time with name, club, rating (TTR, DUPR or Elo/DWZ) and year of birth; for chess also FIDE ID and federation.</li>
+            <li><strong>CSV Upload</strong> – many players at once, e.g. from an Excel list; in table tennis alternatively the ClickTT import.</li>
             <li>The <strong>Active</strong> tick decides who plays in the next stage – e.g. for players who did not turn up.</li>
             <li><strong>Doubles:</strong> two registered players are paired into a doubles team.</li>
             <li><strong>Teams:</strong> teams consist of regular players; the line-up is set before each encounter. Each player can only be used in one doubles.</li>
         </ul>
-        <p>Under <strong>Participants</strong> you find all players of the tournament with club and TTR.</p>
+        <p>Under <strong>Participants</strong> you find all players of the tournament with club and rating.</p>
         <div class="hlp-note">Players who registered online themselves <span class="hlp-cloud">Cloud</span> appear in the list with the status “registered”.
             Whether they actually play is decided with the “Active” tick.</div>
     </div>
@@ -178,7 +180,7 @@
         <figure class="hlp-fig"><img class="hlp-narrow" src="/wp-content/plugins/tourney/pages/help/08-spielphase-starten.png" alt="Start new stage" loading="lazy">
             <figcaption>Create a new stage with a name</figcaption></figure>
         <p>Each stage has five tabs: <strong>Administration</strong>, <strong>Draw</strong>, <strong>Input</strong>, <strong>Results</strong> and <strong>Scoresheet</strong>.
-           In the administration you choose the system, the sets to win and the participants:</p>
+           In the administration you choose the system, the match length (e.g. sets to win) and the participants:</p>
         <figure class="hlp-fig"><img src="/wp-content/plugins/tourney/pages/help/09-spielsystem.png" alt="Configure stage" loading="lazy">
             <figcaption>Administration of a stage: game mode, match sets, scoring system and players</figcaption></figure>
         <table>
@@ -190,8 +192,9 @@
             <tr><td>Double elimination</td><td>winners’ and losers’ bracket with a final (optionally with a reset match); one defeat does not eliminate a player</td></tr>
             <tr><td>Swiss system</td><td>large fields in few rounds; players with equal scores meet (section 9)</td></tr>
         </table>
-        <p><strong>Match sets:</strong> 2 (best of 3), 3 (best of 5) or 4 (best of 7). The <strong>scoring system</strong> defines the rules of the sport
-           (set and match scoring, table tie-breakers). For teams you also choose the system of the encounter
+        <p><strong>Match length:</strong> depending on the sport, games (sets) to win (table tennis 2, 3 or 4, i.e. best of 3 to best of 7) or legs to win;
+           chess has no choice (one game). The options per sport are listed in section 18. The <strong>scoring system</strong> defines the rules of the sport
+           (set and match scoring, table tie-breakers). For teams (table tennis only) you also choose the system of the encounter
            (e.g. Bundessystem, Swaythling Cup, Corbillon Cup, Braunschweig system, pair system).</p>
         <div class="hlp-note" data-testid="hlp-scoring-link"><i class="bi bi-calculator me-1"></i>Described in detail – set and match scoring, short notation,
             table tie-breakers and all team systems – on the page
@@ -202,7 +205,7 @@
     <!-- 7 -->
     <div class="hlp-section" id="auslosung">
         <h2>7. The draw</h2>
-        <p>The draw seeds players by TTR and avoids players from the same club meeting early.
+        <p>The draw seeds players by rating (TTR, DUPR or Elo/DWZ) and avoids players from the same club meeting early.
            In the <strong>Draw</strong> tab you can adjust the result before the start:</p>
         <figure class="hlp-fig"><img src="/wp-content/plugins/tourney/pages/help/10-auslosung.png" alt="Knockout draw" loading="lazy">
             <figcaption>Draw of a knockout stage with seeding positions and byes</figcaption></figure>
@@ -217,11 +220,12 @@
     <div class="hlp-section" id="eingabe">
         <h2>8. Entering results</h2>
         <figure class="hlp-fig"><img src="/wp-content/plugins/tourney/pages/help/11-ergebniseingabe.png" alt="Result entry" loading="lazy">
-            <figcaption>Result entry per round with table, set scores and actions</figcaption></figure>
+            <figcaption>Result entry per round with table (or court, board), set scores and actions</figcaption></figure>
         <ul>
-            <li><strong>Table:</strong> enter the table as soon as a match is called. Players see called matches in “My Tournament” <span class="hlp-cloud">Cloud</span>.</li>
+            <li><strong>Table</strong> (court or board, depending on the sport): enter it as soon as a match is called. Players see called matches in “My Tournament” <span class="hlp-cloud">Cloud</span>.</li>
             <li><strong>Sets in short notation:</strong> the loser’s points, negative if player B wins the set.
-                Examples: <code>5</code> = 11:5, <code>-5</code> = 5:11, <code>10</code> = 12:10.</li>
+                Examples (table tennis): <code>5</code> = 11:5, <code>-5</code> = 5:11, <code>10</code> = 12:10.
+                For darts you enter legs (e.g. <code>3:1</code>), for chess <code>1-0</code>, <code>½-½</code> or <code>0-1</code> (section 18).</li>
             <li>The green tick saves the match. Plausibility and sets to win are checked.</li>
             <li><strong>Result entry via QR code</strong> <span class="hlp-cloud">Cloud</span>: every score sheet carries a QR code.
                 Umpires or players enter the result on their smartphone; a flashing info button shows the tournament director incoming results to accept.</li>
@@ -244,8 +248,9 @@
         <ul>
             <li><strong>Start successor</strong>: once all matches have been played, the next stage starts with the qualified players.</li>
             <li><strong>Swiss system:</strong> after each round, <strong>“Start Round n”</strong> draws the next round. The rules:
-                no repeated pairings, players with equal scores meet, club protection, TTR as close as possible;
-                the bye goes to the weakest player of the lowest score group, never twice to the same player.</li>
+                no repeated pairings, players with equal scores meet, club protection, ratings as close as possible;
+                the bye goes to the weakest player of the lowest score group, never twice to the same player.
+                For chess, an engine pairs according to the FIDE rules instead (<a href="#schach">section 18</a>).</li>
         </ul>
     </div>
 
@@ -269,8 +274,8 @@
 
     <!-- 11 -->
     <div class="hlp-section" id="clicktt">
-        <h2>11. ClickTT</h2>
-        <p>Via the <strong>ClickTT</strong> menu in the tournament overview:</p>
+        <h2>11. ClickTT (table tennis only)</h2>
+        <p>Via the <strong>ClickTT</strong> menu in the tournament overview; it only appears in table tennis tournaments:</p>
         <ul>
             <li><strong>Import</strong> – entry list from ClickTT (XML): competitions, clubs, players with TTR.</li>
             <li><strong>Update</strong> – apply the changes of a newer ClickTT file.</li>
@@ -330,7 +335,7 @@
             <figcaption>Registration dialog: required and optional details</figcaption></figure>
         <ol>
             <li>On the tournament page, click <strong>“Register Now”</strong> next to the competition.</li>
-            <li>Enter last name, first name, club and TTR rating; year of birth, email and WhatsApp number are optional.</li>
+            <li>Enter last name, first name, club and – if the sport uses a rating – the rating (e.g. TTR); year of birth, email and WhatsApp number are optional.</li>
             <li>The security check (captcha) runs automatically; then click <strong>“Register”</strong>.</li>
         </ol>
         <p>After registering, a note from the tournament director appears, e.g. “Please report to the tournament desk at least 30 minutes before the competition starts”.
@@ -376,13 +381,68 @@
     </div>
 
     <!-- 18 -->
+    <div class="hlp-section" id="sportarten">
+        <h2>18. Sports</h2>
+        <p>You choose the sport when creating the tournament, or in the quick start for a single competition. It determines the
+           competition types, rating, match length, result entry and table tie-breakers. Everything else – systems, draw,
+           tournament page, online registration, score sheets and certificates – works the same in all sports.
+           The exact scoring rules are on the page <a href="/en/scoring/#sportarten" onclick="appLoadPage('MainView', 'wertung'); return false;">Scoring System</a>.</p>
+        <table data-testid="hlp-sports-table">
+            <tr><th>Sport</th><th>Competition types</th><th>Rating</th><th>Match length</th><th>Playing place</th></tr>
+            <tr><td>Table tennis</td><td>singles, doubles, mixed, teams (of 2, 3, 4, 6)</td><td>TTR</td><td>2, 3 or 4 games to win, game to 11</td><td>table</td></tr>
+            <tr><td>Badminton</td><td>singles, doubles, mixed</td><td>–</td><td>2 games to win, game to 21 (at most 30)</td><td>court</td></tr>
+            <tr><td>Pickleball</td><td>singles, doubles, mixed</td><td>DUPR (2.000 to 8.000)</td><td>1 game, 2 or 3 games to win, game to 11</td><td>court</td></tr>
+            <tr><td>Squash</td><td>singles, doubles</td><td>–</td><td>3 or 2 games to win, game to 11</td><td>court</td></tr>
+            <tr><td>Darts</td><td>singles, doubles</td><td>–</td><td>2 to 6 legs to win (best of 3 to best of 11)</td><td>board</td></tr>
+            <tr><td>Chess</td><td>individual</td><td>Elo/DWZ</td><td>one game: win, draw or loss</td><td>board</td></tr>
+        </table>
+
+        <h3 id="sport-tt">Table tennis</h3>
+        <p>All features of this guide. Only table tennis has team competitions with encounter systems
+           (Bundessystem, Swaythling Cup, pair system …) and ClickTT (section 11). Games are entered in short notation (section 8).</p>
+
+        <h3 id="sport-racket">Badminton, pickleball and squash</h3>
+        <p>Entry works as in table tennis: per game you enter only the loser’s points, negative if player B wins;
+           the program adds the winner’s points. Badminton: <code>15</code> = 21:15, <code>20</code> = 22:20, <code>29</code> = 30:29
+           (at 29:29 the 30th point decides). Pickleball and squash: <code>7</code> = 11:7, <code>10</code> = 12:10.
+           For pickleball the rating is a DUPR value with three decimals (e.g. 3.750).</p>
+
+        <h3 id="sport-darts">Darts</h3>
+        <p>Legs won are counted. Enter the result directly (<code>3:1</code>) or briefly only the loser’s legs,
+           negative if player B wins: with 3 legs to win, <code>1</code> = 3:1, <code>0</code> = 3:0 and <code>-2</code> = 2:3.
+           In the table, match difference, head-to-head and leg difference decide.</p>
+
+        <h3 id="schach">Chess</h3>
+        <ul>
+            <li><strong>Colours:</strong> player A (left) has White ♔, player B Black ♚. Swapping the sides of a game also swaps the colours.</li>
+            <li><strong>Result:</strong> via the buttons <code>1-0</code>, <code>½-½</code>, <code>0-1</code> or as text: <code>1</code> or <code>1-0</code> for White,
+                <code>0</code> or <code>0-1</code> for Black, a draw as <code>½</code>, <code>=</code>, <code>r</code> or <code>draw</code>.
+                The score sheet has fields to circle; result entry via QR code <span class="hlp-cloud">Cloud</span> offers the same buttons.</li>
+            <li><strong>Swiss system:</strong> pairing is done by an engine following the FIDE rules (Dutch system), running directly in the browser.
+                In the <strong>Draw</strong> tab you set the number of <strong>rounds</strong> (suggestion: log₂ of the number of players, rounded up, plus 2;
+                at most number of players − 1) and the <strong>initial colour of board 1</strong> (White, Black or random).
+                With an odd number of players one player gets a pairing bye; it counts as a win.</li>
+            <li><strong>Absence:</strong> for the drawn round that has not started yet, use <strong>“Absent this round”</strong> in the Draw tab:
+                <strong>half-point bye</strong> (½ point), <strong>zero-point bye</strong> (0) or <strong>withdrawal from the tournament</strong>
+                (the player is no longer paired from this round on). The round is then re-paired without the player.</li>
+            <li><strong>Swiss standings:</strong> points (win 1, draw ½), then <strong>Bh-1</strong> (Buchholz without the weakest opponent),
+                <strong>Bh</strong> (Buchholz: sum of all opponents’ points), <strong>SB</strong> (Sonneborn-Berger), head-to-head and number of wins.</li>
+            <li><strong>Round robin and groups:</strong> order of rounds and colours according to the FIDE Berger tables; the table is decided by
+                points, Sonneborn-Berger, head-to-head and wins.</li>
+            <li><strong>TRF export:</strong> in the <strong>Results</strong> tab, <strong>“TRF File”</strong> saves the stage in the FIDE exchange format,
+                e.g. for rating evaluation or other chess programs. For this, enter FIDE ID and federation (e.g. GER) when adding participants.</li>
+        </ul>
+        <p>How Buchholz and Sonneborn-Berger are calculated is described on the page <a href="/en/scoring/#schach" onclick="appLoadPage('MainView', 'wertung'); return false;">Scoring System</a>.</p>
+    </div>
+
+    <!-- 19 -->
     <div class="hlp-section" id="referenz">
-        <h2>18. Overview of pages</h2>
+        <h2>19. Overview of pages</h2>
         <table>
             <tr><th>Page</th><th>Purpose</th><th>How to get there</th></tr>
             <tr><td>Home page</td><td>demo, new tournament, quick start, search</td><td>logo</td></tr>
             <tr><td>Tournament search</td><td>find published tournaments</td><td>home page “Open Search”</td></tr>
-            <tr><td>Tournament overview</td><td>competitions, ClickTT, edit tournament</td><td>“My Tournaments”, bar at the top</td></tr>
+            <tr><td>Tournament overview</td><td>competitions, ClickTT (table tennis), edit tournament</td><td>“My Tournaments”, bar at the top</td></tr>
             <tr><td>Tournament administration</td><td>certificates, homepage, changes, display board, settings</td><td>tournament overview</td></tr>
             <tr><td>Competition</td><td>stages, participant list, finalize</td><td>click the competition</td></tr>
             <tr><td>Registration</td><td>participants of a competition, CSV upload, doubles and teams</td><td>bar “Registration”</td></tr>

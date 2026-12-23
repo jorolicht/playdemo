@@ -26,6 +26,11 @@ object SwissPlayer:
  * @param coId the competition ID associated with this stage
  * @param noWinSets number of winning sets required
  * @param size the size configuration (number of players/participants)
+ * @param initialColor Schach (Paarungs-Engine): Farbe des Startranglisten-Ersten in Runde 1, "w" oder "b"
+ * @param rounds       Schach (Paarungs-Engine): Anzahl der Runden, 0 = Vorschlag ([[ChessPairing.defaultRounds]])
+ * @param absent       Schach (Paarungs-Engine): abwesend je Runde, Runde → Spieler → "H" (Halbpunkt-Freilos) oder
+ *                     "Z" (ohne Punkte); diese Spieler werden in der Runde nicht gepaart
+ * @param withdrawn    Schach (Paarungs-Engine): zurückgezogene Spieler → erste Runde, in der sie fehlen
  */
 case class SwissSys(
   val id:         Long,
@@ -35,7 +40,11 @@ case class SwissSys(
   var size:       Int = 0,
   var pairing:    ArrayBuffer[ArrayBuffer[SwissPair]] = ArrayBuffer.empty,
   var swPants:    ArrayBuffer[SwissPlayer] = ArrayBuffer.empty,
-  var sno2pos:    scala.collection.mutable.Map[SNO, Int] = scala.collection.mutable.Map.empty
+  var sno2pos:    scala.collection.mutable.Map[SNO, Int] = scala.collection.mutable.Map.empty,
+  var initialColor: String = "w",
+  var rounds:     Int = 0,
+  var absent:     Map[Int, Map[SNO, String]] = Map.empty,
+  var withdrawn:  Map[SNO, Int] = Map.empty
 )
 
 /**
@@ -103,6 +112,15 @@ object SwissSys:
     }
   }
 
+  /**
+   * Tauscht zwei Spieler in der Paarung einer Runde (ab Runde 2). Stehen beide in derselben Paarung, werden die Seiten
+   * getauscht (bei Schach: Farbtausch, Seite A = Weiß).
+   *
+   * @param stage Spielphase im Schweizer System
+   * @param round Runde (1-basiert)
+   * @param sno1  erster Spieler
+   * @param sno2  zweiter Spieler
+   */
   def swapPairing(stage: Stage, round: Int, sno1: SNO, sno2: SNO): Unit = {
     stage.data match {
       case StageData.SwissStage(state) =>
@@ -139,7 +157,10 @@ object SwissSys:
             }
           }
           
-          if (pairIdx1 != -1 && pairIdx2 != -1) {
+          if (pairIdx1 != -1 && pairIdx1 == pairIdx2) {
+            // dieselbe Paarung: Seiten tauschen
+            pairs(pairIdx1) = pairs(pairIdx1).copy(id = pairs(pairIdx1).id.swap)
+          } else if (pairIdx1 != -1 && pairIdx2 != -1) {
             val pair1 = pairs(pairIdx1)
             val pair2 = pairs(pairIdx2)
             

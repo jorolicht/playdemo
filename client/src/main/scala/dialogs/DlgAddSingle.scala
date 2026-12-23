@@ -20,8 +20,19 @@ case class DlgAddSingleResult(
   year:      Option[Int],
   email:     Option[String],
   whatsApp:  Option[String],
-  enroll:    Boolean
-)
+  enroll:    Boolean,
+  fideId:    Option[String] = None,   // nur Schach
+  fed:       Option[String] = None    // Verband (3 Buchstaben), nur Schach
+):
+  /**
+   * Übernimmt Wertung, FIDE-ID und Verband aus den Eingaben in die Metadaten eines Spielers
+   * (leere FIDE-ID bzw. leerer Verband lassen den bisherigen Wert stehen).
+   *
+   * @param m bisherige Metadaten
+   * @return neue Metadaten
+   */
+  def applyMeta(m: PlayerMeta): PlayerMeta =
+    m.copy(ttr = ttr, fideId = fideId.orElse(m.fideId), nationality = fed.orElse(m.nationality))
 
 object DlgAddSingle extends BaseDialog with JsWrapper:
   def name = PageNameTyp("DlgAddSingle")
@@ -37,6 +48,8 @@ object DlgAddSingle extends BaseDialog with JsWrapper:
   val InputYearId:    HtmlId = genId(name)
   val InputEmailId:   HtmlId = genId(name)
   val InputWhatsappId: HtmlId = genId(name)
+  val InputFideId:    HtmlId = genId(name)
+  val InputFedId:     HtmlId = genId(name)
   val RadioPlayId:    HtmlId = genId(name)
   val RadioRegId:     HtmlId = genId(name)
   
@@ -78,11 +91,16 @@ object DlgAddSingle extends BaseDialog with JsWrapper:
       val whatsappVal = getInput(gE(InputWhatsappId)).trim
       val whatsApp = if (whatsappVal.isEmpty) None else Some(whatsappVal)
       val enroll = gE(RadioPlayId).asInstanceOf[dom.html.Input].checked
+      def opt(id: HtmlId) = Option(getInput(gE(id)).trim).filter(_.nonEmpty)
+      val fideId = if SportText.isChess then opt(InputFideId) else None
+      val fed    = if SportText.isChess then opt(InputFedId).map(_.toUpperCase) else None
 
       if (last.isEmpty || first.isEmpty || club.isEmpty) {
         dom.window.alert(base.Messages.getMsg("DlgAddSingle.err_fill"))
+      } else if (fideId.exists(!_.matches("[0-9]{1,11}")) || fed.exists(!_.matches("[A-Z]{3}"))) {
+        dom.window.alert(base.Messages.getMsg("DlgAddSingle.err_fide"))
       } else {
-        if (!p.isCompleted) p.success(Right(DlgAddSingleResult(first, last, club, ttr, year, email, whatsApp, enroll)))
+        if (!p.isCompleted) p.success(Right(DlgAddSingleResult(first, last, club, ttr, year, email, whatsApp, enroll, fideId, fed)))
         modal.hide()
       }
     }

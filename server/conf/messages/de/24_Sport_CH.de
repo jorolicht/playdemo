@@ -1,0 +1,26 @@
+# Schach: abweichende Texte. Schlüssel = <Schlüssel>.CH; gilt, wenn das geladene Turnier Schach ist
+# (Messages.getMsg), sonst der Text ohne Zusatz. Eine Partie zählt 2 Halbpunkte (1-0 = 2:0, remis = 1:1); Spielort "Brett".
+results.statSets.CH = Halbpunkte
+results.statHint.CH = Alle Partien aller Abschnitte (ohne Mannschaftswettbewerbe und Freilose).
+results.exSetsWon.CH = Halbpunkte gewonnen
+results.exSetsLost.CH = Halbpunkte verloren
+wo.flagRetiredTitle.CH = Spieler {0} hat aufgegeben
+wo.flagNoShowTitle.CH = Spieler {0} nicht angetreten bzw. ausgeschieden (kampflos)
+StageAdmin.sets_label.CH = Wertung
+StageInput.result_label.CH = Ergebnis (Halbpunkte)
+myTourney.called.CH = Aufgerufen – Brett {0}
+poster.lead.CH = Ihre Partien, Bretter, Ergebnisse und Durchsagen auf dem Handy
+poster.step3.CH = Nächste Partien, Brett und Ergebnisse sehen – Durchsagen auf Wunsch als Benachrichtigung
+StageInput.table.CH = Brett
+tpl.matchboard.courtPlh.CH = z. B. Brett 1
+hallPlan.desc.CH = Zeigt den Spielern auf der Turnierseite, wo welches Brett steht. Bild des Spielsaals hochladen (Foto oder Skizze) oder ein Raster erzeugen und die Bretter setzen.
+hallPlan.imageNone.CH = Kein Bild – die Bretter liegen auf einer leeren Fläche.
+hallPlan.imageDesc.CH = PNG, JPG oder WebP, höchstens 5 MB; wird auf 1600 px verkleinert, Ortsangaben und andere Metadaten von Handyfotos werden entfernt. Die Bretter bleiben beim Entfernen des Bilds erhalten.
+hallPlan.gridCreate.CH = Bretter im Raster
+hallPlan.gridDesc.CH = Erzeugt die Bretter zeilenweise von links oben (1, 2, 3 …); danach lassen sich Nummern und Positionen ändern.
+hallPlan.gridConfirm.CH = Die vorhandenen Bretter werden durch das Raster ersetzt. Fortfahren?
+hallPlan.editHint.CH = Tippen: Brett setzen · Marke ziehen: verschieben · Marke antippen: Nummer ändern oder löschen
+hallPlan.editPrompt.CH = Nummer von Brett {0} (leer = Brett löschen):
+hallPlan.count.CH = {0} Bretter
+hallPlan.clear.CH = Alle Bretter löschen
+hallPlan.clearConfirm.CH = Alle Bretter löschen?

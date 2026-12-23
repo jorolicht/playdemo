@@ -116,8 +116,31 @@ val fwsOnlyPaths: Seq[String] = Seq(
  */
 def isFwsOnlyFile(relPath: String): Boolean = {
   val p = relPath.replace('\\', '/')
-  fwsOnlyPaths.exists(x => if (x.endsWith("/")) p.startsWith(x) else p == x) ||
-    (p.startsWith("vendor/") && p.contains("/_test/"))
+  fwsOnlyPaths.exists(x => if (x.endsWith("/")) p.startsWith(x) else p == x)
+}
+
+/**
+ * Prüft, ob eine Plugin-Datei in keinem ZIP ausgeliefert wird: Test-Dateien der Composer-Bibliotheken
+ * (z. B. vendor/lbuchs/webauthn/_test mit Testseiten und Zertifikaten, vom Plugin nicht verwendet).
+ *
+ * @param relPath Pfad relativ zum Plugin-Verzeichnis
+ * @return true, wenn die Datei nicht ins ZIP gehört
+ */
+def isNeverShippedFile(relPath: String): Boolean = {
+  val p = relPath.replace('\\', '/')
+  p.startsWith("vendor/") && p.contains("/_test/")
+}
+
+/**
+ * Entfernt den Verweis auf die Source-Map (`//# sourceMappingURL=...`) aus einer JavaScript-Datei. Die Plugin-ZIPs
+ * enthalten keine main.js.map; ohne den Verweis fragen die Entwicklerwerkzeuge des Browsers sie nicht an.
+ *
+ * @param js JavaScript-Datei
+ */
+def stripSourceMapUrl(js: File): Unit = {
+  val src = IO.read(js)
+  val out = src.linesIterator.filterNot(_.trim.startsWith("//# sourceMappingURL=")).mkString("\n")
+  if (out != src) IO.write(js, out + "\n")
 }
 
 ThisBuild / scalaVersion := "3.3.7"
@@ -402,7 +425,10 @@ lazy val server = project
       val stageJsDir = stageTourneyDir / "js"
       IO.createDirectory(stageJsDir)
       IO.copyDirectory(clientOptDir, stageJsDir)
+      // keine Source-Map im ZIP (rund 5 MB, nur für die Fehlersuche); Entwicklung nutzt die Kopie aus syncClientWpFiles
+      IO.delete(stageJsDir / "main.js.map")
       if (minifyJs) minifyMainJs(stageJsDir, log)
+      stripSourceMapUrl(stageJsDir / "main.js")
       log.info(s"Client: Diagnose-Konsole ${if (includeAddon) "enthalten" else "nicht enthalten"} (APP_ADDON), minimiert: $minifyJs (APP_MINIFY)")
 
       // 7. Übersetzungen und Wertungssysteme (JSON) einbinden
@@ -415,12 +441,13 @@ lazy val server = project
       }
 
       // 8. Bereinigung: Ausschluss von Entwicklungs- und OS-Artefakten (.DS_Store, ~, tmp, .git);
-      //    im Embed-ZIP (APP_FWS=false) außerdem alles, was nur die Full Web Site braucht
+      //    und Test-Dateien der Bibliotheken; im Embed-ZIP (APP_FWS=false) außerdem alles, was nur die Full Web Site braucht
       val allFiles = (stageTourneyDir ** "*").get.filter(_.isFile)
         .filterNot { f =>
           val name = f.getName
           name == ".DS_Store" || name.endsWith("~") || name.endsWith(".tmp") || name.startsWith(".git")
         }
+        .filterNot(f => isNeverShippedFile(IO.relativize(stageTourneyDir, f).getOrElse("")))
         .filterNot(f => !fws && isFwsOnlyFile(IO.relativize(stageTourneyDir, f).getOrElse("")))
 
       // 9. ZIP-Archiv unter target/wordpress/tourney-<version>.zip erzeugen

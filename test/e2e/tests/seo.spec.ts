@@ -13,7 +13,7 @@ test.describe('SEO (Server-HTML)', () => {
     const html = await (await request.get('/')).text();
     const titles = html.match(/<title>[^<]*<\/title>/g) || [];
     expect(titles).toHaveLength(1);
-    expect(titles[0]).toContain('Tischtennis-, Badminton-, Pickleball-, Squash- und Darts-Turniere');
+    expect(titles[0]).toContain('Tischtennis-, Badminton-, Pickleball-, Squash-, Darts- und Schachturniere');
     expect(html).toMatch(/<meta name="description" content="[^"]{50,}"/);
     for (const prop of ['og:title', 'og:description', 'og:url', 'og:image', 'og:type']) {
       expect(html).toContain(`property="${prop}"`);

@@ -16,12 +16,26 @@ object StageResult extends BasePage with JsWrapper:
    *
    * @param g     Gruppe
    * @param depth Abstand zur obersten Ebene
-   * @return Plural der Stufe aus dem Wertungssystem, leer wenn es die Stufe nicht gibt
+   * @return Plural der Stufe aus dem Wertungssystem, leer wenn es die Stufe nicht gibt; bei Schach statt "Halbpunkte"
+   *         die Überschrift "Punkte"
    */
   def levelHeader(g: shared.format.Group, depth: Int): String =
     import shared.sport.{ Sports, localized }
-    Sports.current.forFormat(g.format).levelBelowMatch(depth).map(_.name.localized(Global.lang).plural).getOrElse("")
+    if depth == 1 && Sports.current.isChess then gM("results.thPoints")
+    else Sports.current.forFormat(g.format).levelBelowMatch(depth).map(_.name.localized(Global.lang).plural).getOrElse("")
+
+  /**
+   * Zelle der Satzebene in der Gruppentabelle.
+   *
+   * @param sts gewonnene und verlorene Einheiten
+   * @return "a:b"; bei Schach die Punkte mit ½ (Halbpunkte / 2), z. B. "2½"
+   */
+  def setsCell(sts: (Int, Int)): String =
+    val cfg = shared.sport.Sports.current
+    if cfg.isChess then cfg.pointsText(sts._1) else s"${sts._1}:${sts._2}"
   val NextStageBtn:   HtmlId = genId(name)
+  /** Download der TRF-Datei (Schach, Paarungs-Engine) */
+  val TrfBtn:         HtmlId = genId(name)
   /**
    * Name des Wettbewerbs eines Wettbewerbsabschnitts (Überschrift der Druckausgabe).
    *
@@ -311,9 +325,38 @@ object StageResult extends BasePage with JsWrapper:
           prepareSuccessor(comp, currentStage)
         }
       case `FinalizeCompBtn` => finalizeCompetition()
+      case `TrfBtn`          => exportTrf()
       case `BtnDrrTotal`     => drrTotal = true;  render()
       case `BtnDrrSecond`    => drrTotal = false; render()
       case _ =>
+
+  /**
+   * Lädt den ausgewählten Abschnitt (Schweizer System mit Paarungs-Engine) als TRF-Datei für die
+   * Auswertung (FIDE/DSB) herunter: `<Turnier>_<Wettbewerb>.trf`. Partien ohne Ergebnis fehlen
+   * (laufende Runde).
+   */
+  def exportTrf(): Unit =
+    for
+      stage <- Global.currentSelection.stage
+      comp  <- Global.currentSelection.competition
+    do
+      val tourney = services.TourneyDB.tourney
+      shared.format.ChessPairing.report(stage, comp, tourney, shared.sport.Sports.get(stage.scoring)) match
+        case Left(err) => dialogs.DlgMsgbox.showError(err, gMP("btn_trf"))
+        case Right(t)  =>
+          def part(s: String) = s.trim.replaceAll("[^A-Za-z0-9ÄÖÜäöüß]+", "-").stripPrefix("-").stripSuffix("-")
+          val name = Seq(part(tourney.name), part(comp.name)).filter(_.nonEmpty).mkString("_") match
+            case "" => "turnier.trf"
+            case n  => s"$n.trf"
+          val blob = new dom.Blob(js.Array(shared.format.Trf.write(t)), dom.BlobPropertyBag("text/plain;charset=utf-8"))
+          val url  = dom.URL.createObjectURL(blob)
+          val a    = dom.document.createElement("a").asInstanceOf[dom.html.Anchor]
+          a.href = url
+          a.setAttribute("download", name)
+          dom.document.body.appendChild(a)
+          a.click()
+          dom.document.body.removeChild(a)
+          dom.window.setTimeout(() => dom.URL.revokeObjectURL(url), 1000)
 
   /**
    * Finalisiert nach Rückfrage den ausgewählten Wettbewerb (Status FIN, wie "Finalisieren" in der
@@ -348,6 +391,19 @@ object StageResult extends BasePage with JsWrapper:
       val isFin = comp.status == CompStatus.FIN || !base.Global.hasTourneyAccess(services.TourneyDB.tourney)
       if (isFin) {
         debug("StageResult: Cannot start next Swiss round because competition is finalized or no write access.")
+      } else if (services.ChessDraw.uses(stage)) {
+        // Schach: Paarungs-Engine (asynchron)
+        import scala.scalajs.concurrent.JSExecutionContext.Implicits.queue
+        services.ChessDraw.pairNext(stage, comp).foreach {
+          case Right(updatedStage) =>
+            services.TourneyDB.tourney.updateStage(updatedStage) match {
+              case Right(savedStage) =>
+                Global.currentSelection = Global.currentSelection.copy(stage = Some(savedStage))
+                loadPage(PageNameTyp("StageDraw"), "")
+              case Left(err) => error(s"Failed to update stage status: ${err.msgCode}")
+            }
+          case Left(err) => dialogs.DlgMsgbox.showError(err, gM("error.ctx.chessPairing"))
+        }
       } else {
         SwissSys.generateNextRoundPairing(stage) match {
           case Right(updatedStage) =>

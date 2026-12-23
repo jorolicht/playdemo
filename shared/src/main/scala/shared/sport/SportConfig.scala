@@ -312,16 +312,24 @@ object TablePoints:
  * Kriterien: `points` (Tabellenpunkte), `diff:<level>`, `sum:<level>`, `ratio:<level>` (aus allen Spielen) und
  * `headToHead`: direkter Vergleich der bis dahin Gleichstehenden – Teiltabelle nur aus den Spielen untereinander
  * (Spiel-, Satz-, Balldifferenz); trennt sie einen Teil ab, wird für die übrigen neu verglichen, sonst gelten die
- * folgenden Kriterien (siehe `shared.format.Group.calc`).
+ * folgenden Kriterien (siehe `shared.format.Group.calc`). Zusätzlich `sonnebornBerger` (Summe der Tabellenpunkte der
+ * Gegner, gewichtet mit den eigenen Punkten gegen sie) und `wins` (Anzahl der Siege).
+ *
+ * Schweizer System (`swiss`, siehe `shared.format.SwissStandings`): `points`, `buchholz` (Summe der Punkte der
+ * Gegner), `buchholzCut1` (ohne den schwächsten Gegner), `sonnebornBerger`, `headToHead` (Punkte untereinander, nur
+ * wenn alle Gleichstehenden gegeneinander gespielt haben), `wins`, `black` (Partien mit Schwarz = Seite B), `setDiff`
+ * (Differenz der Einheiten unter dem Spiel), `rating`.
  *
  * @param points         Tabellenpunkte je Ausgang
  * @param pointsByResult ergebnisabhängige Tabellenpunkte, Schlüssel "a:b" auf der Spielstufe
- * @param tieBreakers    geordnete Liste der Entscheidungskriterien
+ * @param tieBreakers    geordnete Liste der Entscheidungskriterien (Gruppen, Jeder gegen Jeden)
+ * @param swiss          Entscheidungskriterien im Schweizer System; leer = `points`, `buchholz`, `setDiff`, `rating`
  */
 case class Standings(
   points:         TablePoints                       = TablePoints(),
   pointsByResult: Option[Map[String, (Int, Int)]]   = None,
-  tieBreakers:    Seq[String]                       = Seq("points")
+  tieBreakers:    Seq[String]                       = Seq("points"),
+  swiss:          Seq[String]                       = Seq()
 ):
 
   /**
@@ -442,6 +450,10 @@ object Sport:
  *                      Funktion verfügbar und eingeschaltet
  * @param rating        Spielstärke; ohne Angabe TTR (ganzzahlig, 0–3500)
  * @param place         Name des Spielorts je Sprache (Tisch, Court …); ohne Angabe Tisch/Table
+ * @param scoreStyle    Darstellung der Ergebnisse: leer = Stand "a:b", "chess" = Partie aus 2 Halbpunkten als
+ *                      1-0 / ½-½ / 0-1, Punkte als 1, ½, 2½ (siehe [[scoreText]], [[pointsText]])
+ * @param pairing       Auslosung im Schweizer System: leer = eigene Auslosung ([[shared.format.SwissMatcher]]),
+ *                      "fide-dutch" = Paarungs-Engine bbpPairings nach FIDE-Regeln (siehe [[enginePairing]])
  */
 case class SportConfig(
   schemaVersion:                 Int,
@@ -453,8 +465,50 @@ case class SportConfig(
   standings:                     Standings            = Standings(),
   features:                      Map[String, FeatureCfg] = Map(),
   rating:                        RatingCfg            = RatingCfg(),
-  place:                         Names                = Map("de" -> Name("Tisch", "Tische"), "en" -> Name("Table", "Tables"))
+  place:                         Names                = Map("de" -> Name("Tisch", "Tische"), "en" -> Name("Table", "Tables")),
+  scoreStyle:                    String               = "",
+  pairing:                       String               = ""
 ):
+
+  /** Schweizer System über die Paarungs-Engine (FIDE Dutch), siehe [[pairing]]. */
+  def enginePairing: Boolean = pairing == SportConfig.FideDutch
+
+  /** Ergebnisse in Schachschreibweise (1-0 / ½-½ / 0-1, Punkte mit ½), siehe [[scoreStyle]]. */
+  def isChess: Boolean = scoreStyle == SportConfig.ChessStyle
+
+  /**
+   * Ergebnis eines Spiels als Text.
+   *
+   * @param sets Stand (A, B), bei Schach Halbpunkte
+   * @return "3:1"; bei Schach "1-0", "½-½", "0-1" (andere Stände wie 0:0 als "a:b")
+   */
+  def scoreText(sets: (Int, Int)): String =
+    if isChess then sets match
+      case (2, 0) => "1-0"
+      case (1, 1) => "½-½"
+      case (0, 2) => "0-1"
+      case (a, b) => s"$a:$b"
+    else s"${sets._1}:${sets._2}"
+
+  /**
+   * Stand aus Sicht einer Seite (eigene : gegnerische Einheiten), ohne Bezug auf Weiß/Schwarz.
+   *
+   * @param sets Stand (eigene, gegnerische Einheiten)
+   * @return "3:1"; bei Schach Punkte, z. B. "1:0", "½:½"
+   */
+  def pointsScore(sets: (Int, Int)): String = s"${pointsText(sets._1)}:${pointsText(sets._2)}"
+
+  /**
+   * Punkte bzw. Einheiten einer Seite als Text.
+   *
+   * @param units Anzahl der Einheiten (bei Schach Halbpunkte)
+   * @return die Zahl; bei Schach Punkte mit ½, z. B. 5 → "2½", 1 → "½", 0 → "0"
+   */
+  def pointsText(units: Int): String =
+    if !isChess then units.toString
+    else
+      val whole = if units / 2 == 0 && units % 2 != 0 then "" else (units / 2).toString
+      whole + (if units % 2 != 0 then "½" else "")
 
   /** Stufe mit der Kennung `id`. */
   def level(id: String): Option[Level] = levels.find(_.id == id)
@@ -598,6 +652,12 @@ case class SportConfig(
 
 object SportConfig:
   given rw: RW[SportConfig] = macroRW
+
+  /** Wert von [[SportConfig.scoreStyle]] für Schach. */
+  val ChessStyle = "chess"
+
+  /** Wert von [[SportConfig.pairing]] für die Paarungs-Engine nach FIDE (Dutch System). */
+  val FideDutch = "fide-dutch"
 
   /**
    * Liest eine Konfiguration aus JSON und prüft die Verweise der Stufen.

@@ -5,6 +5,7 @@ StageResult.table_title = Tabelle {0}
 StageResult.rank_header = Platz
 StageResult.name_header = Name
 StageResult.btn_print = Tabelle drucken
+StageResult.btn_trf = TRF-Datei
 StageResult.btn_next = Start Nachfolger
 StageResult.tbd = NOCH OFFEN
 StageResult.bye = Freilos

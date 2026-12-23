@@ -1,7 +1,7 @@
 === Joroli Tournament Organizer ===
 Contributors: joroli
 Donate link: https://joroli.de
-Tags: tournament, table tennis, darts, badminton, pickleball
+Tags: tournament, table tennis, darts, badminton, chess
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.2
@@ -9,7 +9,7 @@ Stable tag: 1.5.59
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Table tennis, badminton, pickleball, squash and darts tournaments in WordPress: registration, draws, groups, knockout, Swiss system, live results.
+Table tennis, badminton, pickleball, squash, darts and chess tournaments in WordPress: registration, draws, knockout, Swiss system, live results.
 
 == Description ==
 
@@ -20,7 +20,7 @@ The application runs in the browser as a single-page application and stores all 
 = Features =
 
 * Tournaments with several competitions (singles and doubles), players and clubs.
-* Five sports built in: table tennis, badminton, pickleball, squash and darts (see below); the sport is chosen per tournament.
+* Six sports built in: table tennis, badminton, pickleball, squash, darts and chess (see below); the sport is chosen per tournament.
 * Tournament formats: groups, knockout (single elimination), Swiss system and round robin, also combined in several stages.
 * Draw and seeding based on rankings or rating values.
 * Result entry with automatic standings and brackets.
@@ -42,6 +42,8 @@ The application runs in the browser as a single-page application and stores all 
 
 **Darts tournaments:** leg score per match, best of 3 up to 11 legs; standings with leg difference; matches assigned to boards.
 
+**Chess tournaments:** results 1-0, ½-½ and 0-1 with White and Black; Swiss system paired by the FIDE Dutch rules (pairing engine bbpPairings, runs in the browser) with selectable number of rounds and initial colour, half-point and zero-point byes and withdrawals; round robin with Berger tables; tiebreaks Buchholz, Buchholz cut 1, Sonneborn-Berger, direct encounter and wins; Elo/DWZ rating, FIDE ID and federation; TRF export for rating officers; games assigned to boards.
+
 For every sport: groups, knockout, Swiss system and round robin, online registration, live results and certificates with designs in the colour of the sport.
 
 = Source code and build =
@@ -49,6 +51,8 @@ For every sport: groups, knockout, Swiss system and round robin, online registra
 The JavaScript file `js/main.js` is compiled from Scala source code with Scala.js and minified with terser; a source map (`js/main.js.map`) is included. The complete, human-readable source code of the plugin and the client is available at:
 
 https://github.com/jorolicht/playdemo
+
+The chess pairing engine in `lib/bbppairings/` (`bbpPairings.wasm` with its loader `bbpPairings.js`) is the unmodified C++ program bbpPairings by Jeremy Bierema (Apache License 2.0, see `lib/bbppairings/LICENSE.txt` and `Apache-2.0.txt`; source code: https://github.com/BieremaBoyzProgramming/bbpPairings), compiled to WebAssembly with Emscripten by `wasm/bbppairings/build.sh` in the repository. `lib/bbppairings/VERSION` lists the version and the SHA-256 checksums; `lib/bbppairings/worker.js` is plain JavaScript of this plugin.
 
 Build: install sbt, Node.js and Composer, then run `APP_FWS=false sbt packageWp` in the repository root. The installable ZIP is created as `target/wordpress/tourney-embed-<version>.zip`. Details are described in `README.md` of the repository.
 
@@ -92,7 +96,7 @@ In your WordPress database: tournaments as posts of the custom post type `tourne
 
 = Which sports are supported? =
 
-Table tennis, pickleball, badminton, squash and darts are built in, with their scoring rules and rating values (TTR for table tennis, DUPR for pickleball). The sport is chosen per tournament. Groups, knockout, Swiss system and round robin also work for other sports with matches between two players or teams.
+Table tennis, pickleball, badminton, squash, darts and chess are built in, with their scoring rules and rating values (TTR for table tennis, DUPR for pickleball, Elo/DWZ for chess). The sport is chosen per tournament. Groups, knockout, Swiss system and round robin also work for other sports with matches between two players or teams.
 
 = Which languages are available? =
 
@@ -123,6 +127,7 @@ The plugin stores personal data of players entered by organizers or through the 
 9. Pickleball certificate, design "Classic".
 10. Squash certificate, design "Modern".
 11. Darts certificate, design "Classic" with a dartboard background.
+12. Chess certificate, design "Modern" with a chessboard background.
 
 == Changelog ==
 

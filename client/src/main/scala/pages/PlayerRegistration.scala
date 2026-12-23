@@ -255,7 +255,7 @@ object PlayerRegistration extends BasePage with JsWrapper:
 
   /**
    * Stellt den Verein sicher und sucht einen gleichen Spieler (Name, Verein, Jahrgang) im Turnier oder legt ihn neu an;
-   * der TTR-Wert aus den Eingaben wird übernommen.
+   * Wertung, FIDE-ID und Verband aus den Eingaben werden übernommen.
    *
    * @param res Eingaben aus [[dialogs.DlgAddSingle]]
    * @return Spieler oder Fehler
@@ -272,9 +272,7 @@ object PlayerRegistration extends BasePage with JsWrapper:
       p.birthYear == res.year
     ) match {
       case Some(existingPlayer) =>
-        val updatedPlayer = existingPlayer.copy(
-          meta = existingPlayer.meta.copy(ttr = res.ttr)
-        )
+        val updatedPlayer = existingPlayer.copy(meta = res.applyMeta(existingPlayer.meta))
         tourney.updatePlayer(updatedPlayer)
         Right(updatedPlayer)
       case None =>
@@ -287,9 +285,7 @@ object PlayerRegistration extends BasePage with JsWrapper:
           whatsApp = res.whatsApp,
           doSync = true
         ).map { player =>
-          val updatedPlayer = player.copy(
-            meta = player.meta.copy(ttr = res.ttr)
-          )
+          val updatedPlayer = player.copy(meta = res.applyMeta(player.meta))
           tourney.updatePlayer(updatedPlayer)
           updatedPlayer
         }

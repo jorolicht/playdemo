@@ -1,0 +1,2055 @@
+{
+ "tourney": {
+  "version": 1,
+  "tourney": {
+   "wpId": 999999,
+   "name": "1. Schach Open",
+   "organizer": "Schachclub Demo",
+   "startDate": 20301116,
+   "endDate": 20301117,
+   "ident": "CH-DEMO",
+   "category": "CH",
+   "clubs": [
+    {
+     "id": 1,
+     "name": "SC Rochade Regensburg",
+     "normalizedName": "regensburg rochade sc"
+    },
+    {
+     "id": 2,
+     "name": "SK Springer Speyer",
+     "normalizedName": "sk speyer springer"
+    },
+    {
+     "id": 3,
+     "name": "Schachfreunde Patt Paderborn",
+     "normalizedName": "paderborn patt schachfreunde"
+    },
+    {
+     "id": 4,
+     "name": "SV Läufer Lübeck",
+     "normalizedName": "läufer lübeck sv"
+    },
+    {
+     "id": 5,
+     "name": "SC Gambit Gera",
+     "normalizedName": "gambit gera sc"
+    },
+    {
+     "id": 6,
+     "name": "SK Turm Tübingen",
+     "normalizedName": "sk turm tübingen"
+    }
+   ],
+   "players": [
+    {
+     "id": 1,
+     "firstName": "Bernd",
+     "lastName": "Brett",
+     "clubId": 5,
+     "birthYear": 1958,
+     "sex": 1,
+     "meta": {
+      "ttr": 1800,
+      "nationality": "AUT",
+      "fideId": "4692145"
+     }
+    },
+    {
+     "id": 2,
+     "firstName": "Klara",
+     "lastName": "Kombination",
+     "clubId": 3,
+     "birthYear": 1991,
+     "sex": 2,
+     "meta": {
+      "ttr": 2070,
+      "nationality": "GER",
+      "fideId": "4690376"
+     }
+    },
+    {
+     "id": 3,
+     "firstName": "Siegfried",
+     "lastName": "Sizilianisch",
+     "clubId": 1,
+     "birthYear": 1949,
+     "sex": 1,
+     "meta": {
+      "ttr": 2100,
+      "nationality": "GER",
+      "fideId": "4693399"
+     }
+    },
+    {
+     "id": 4,
+     "firstName": "Doris",
+     "lastName": "Damengambit",
+     "clubId": 6,
+     "birthYear": 1987,
+     "sex": 2,
+     "meta": {
+      "ttr": 1730,
+      "nationality": "GER",
+      "fideId": "4697309"
+     }
+    },
+    {
+     "id": 5,
+     "firstName": "Egon",
+     "lastName": "Endspiel",
+     "clubId": 1,
+     "birthYear": 1955,
+     "sex": 1,
+     "meta": {
+      "ttr": 1230
+     }
+    },
+    {
+     "id": 6,
+     "firstName": "Ronja",
+     "lastName": "Remis",
+     "clubId": 2,
+     "birthYear": 2004,
+     "sex": 2,
+     "meta": {
+      "ttr": 1710,
+      "nationality": "GER",
+      "fideId": "4690187"
+     }
+    },
+    {
+     "id": 7,
+     "firstName": "Theo",
+     "lastName": "Turm",
+     "clubId": 5,
+     "birthYear": 1999,
+     "sex": 1,
+     "meta": {
+      "ttr": 1330
+     }
+    },
+    {
+     "id": 8,
+     "firstName": "Lena",
+     "lastName": "Läufer",
+     "clubId": 5,
+     "birthYear": 2001,
+     "sex": 2,
+     "meta": {
+      "ttr": 1250
+     }
+    },
+    {
+     "id": 9,
+     "firstName": "Konrad",
+     "lastName": "König",
+     "clubId": 2,
+     "birthYear": 1962,
+     "sex": 1,
+     "meta": {
+      "ttr": 1530
+     }
+    },
+    {
+     "id": 10,
+     "firstName": "Paula",
+     "lastName": "Patt",
+     "clubId": 1,
+     "birthYear": 1995,
+     "sex": 2,
+     "meta": {
+      "ttr": 1890,
+      "nationality": "GER",
+      "fideId": "4693323"
+     }
+    },
+    {
+     "id": 11,
+     "firstName": "Zacharias",
+     "lastName": "Zugzwang",
+     "clubId": 2,
+     "birthYear": 1978,
+     "sex": 1,
+     "meta": {
+      "ttr": 2180,
+      "nationality": "AUT",
+      "fideId": "4697610"
+     }
+    },
+    {
+     "id": 12,
+     "firstName": "Fiona",
+     "lastName": "Fianchetto",
+     "clubId": 6,
+     "birthYear": 2006,
+     "sex": 2,
+     "meta": {
+      "ttr": 1570
+     }
+    },
+    {
+     "id": 13,
+     "firstName": "Gustav",
+     "lastName": "Gabel",
+     "clubId": 5,
+     "birthYear": 1951,
+     "sex": 1,
+     "meta": {
+      "ttr": 1370
+     }
+    },
+    {
+     "id": 14,
+     "firstName": "Hertha",
+     "lastName": "Holländisch",
+     "clubId": 6,
+     "birthYear": 1953,
+     "sex": 2,
+     "meta": {
+      "ttr": 1740,
+      "nationality": "GER",
+      "fideId": "4695978"
+     }
+    },
+    {
+     "id": 15,
+     "firstName": "Otto",
+     "lastName": "Opfer",
+     "clubId": 6,
+     "birthYear": 1957,
+     "sex": 1,
+     "meta": {
+      "ttr": 1660
+     }
+    },
+    {
+     "id": 16,
+     "firstName": "Rita",
+     "lastName": "Rochade",
+     "clubId": 1,
+     "birthYear": 1960,
+     "sex": 2,
+     "meta": {
+      "ttr": 1820,
+      "nationality": "GER",
+      "fideId": "4698606"
+     }
+    },
+    {
+     "id": 17,
+     "firstName": "Bruno",
+     "lastName": "Bauer",
+     "clubId": 2,
+     "birthYear": 1948,
+     "sex": 1,
+     "meta": {
+      "ttr": 1200
+     }
+    },
+    {
+     "id": 18,
+     "firstName": "Sieglinde",
+     "lastName": "Spieß",
+     "clubId": 2,
+     "birthYear": 1956,
+     "sex": 2,
+     "meta": {
+      "ttr": 1790,
+      "nationality": "GER",
+      "fideId": "4692736"
+     }
+    }
+   ],
+   "competitions": [
+    {
+     "id": 1,
+     "name": "Open",
+     "typ": "SINGLE",
+     "category": "CH",
+     "startDate": "2030-11-16 10:00",
+     "status": "RUN",
+     "startStage": 1,
+     "pants1Stage": [
+      {
+       "id": "[2]",
+       "name": "Kombination, Klara",
+       "club": "Schachfreunde Patt Paderborn",
+       "rating": 2070,
+       "birthYear": "1991",
+       "status": "PLAY",
+       "active": true,
+       "clubId": 3
+      },
+      {
+       "id": "[4]",
+       "name": "Damengambit, Doris",
+       "club": "SK Turm Tübingen",
+       "rating": 1730,
+       "birthYear": "1987",
+       "status": "PLAY",
+       "active": true,
+       "clubId": 6
+      },
+      {
+       "id": "[6]",
+       "name": "Remis, Ronja",
+       "club": "SK Springer Speyer",
+       "rating": 1710,
+       "birthYear": "2004",
+       "status": "PLAY",
+       "active": true,
+       "clubId": 2
+      },
+      {
+       "id": "[7]",
+       "name": "Turm, Theo",
+       "club": "SC Gambit Gera",
+       "rating": 1330,
+       "birthYear": "1999",
+       "status": "PLAY",
+       "active": true,
+       "clubId": 5
+      },
+      {
+       "id": "[8]",
+       "name": "Läufer, Lena",
+       "club": "SC Gambit Gera",
+       "rating": 1250,
+       "birthYear": "2001",
+       "status": "PLAY",
+       "active": true,
+       "clubId": 5
+      },
+      {
+       "id": "[10]",
+       "name": "Patt, Paula",
+       "club": "SC Rochade Regensburg",
+       "rating": 1890,
+       "birthYear": "1995",
+       "status": "PLAY",
+       "active": true,
+       "clubId": 1
+      },
+      {
+       "id": "[11]",
+       "name": "Zugzwang, Zacharias",
+       "club": "SK Springer Speyer",
+       "rating": 2180,
+       "birthYear": "1978",
+       "status": "PLAY",
+       "active": true,
+       "clubId": 2
+      },
+      {
+       "id": "[12]",
+       "name": "Fianchetto, Fiona",
+       "club": "SK Turm Tübingen",
+       "rating": 1570,
+       "birthYear": "2006",
+       "status": "PLAY",
+       "active": true,
+       "clubId": 6
+      },
+      {
+       "id": "[15]",
+       "name": "Opfer, Otto",
+       "club": "SK Turm Tübingen",
+       "rating": 1660,
+       "birthYear": "1957",
+       "status": "PLAY",
+       "active": true,
+       "clubId": 6
+      },
+      {
+       "id": "[16]",
+       "name": "Rochade, Rita",
+       "club": "SC Rochade Regensburg",
+       "rating": 1820,
+       "birthYear": "1960",
+       "status": "PLAY",
+       "active": true,
+       "clubId": 1
+      },
+      {
+       "id": "[17]",
+       "name": "Bauer, Bruno",
+       "club": "SK Springer Speyer",
+       "rating": 1200,
+       "birthYear": "1948",
+       "status": "PLAY",
+       "active": true,
+       "clubId": 2
+      },
+      {
+       "id": "[18]",
+       "name": "Spieß, Sieglinde",
+       "club": "SK Springer Speyer",
+       "rating": 1790,
+       "birthYear": "1956",
+       "status": "PLAY",
+       "active": true,
+       "clubId": 2
+      }
+     ],
+     "version": 3,
+     "scoring": "ch_001"
+    },
+    {
+     "id": 2,
+     "name": "Senioren",
+     "typ": "SINGLE",
+     "category": "CH",
+     "startDate": "2030-11-16 10:00",
+     "status": "RUN",
+     "startStage": 2,
+     "pants1Stage": [
+      {
+       "id": "[1]",
+       "name": "Brett, Bernd",
+       "club": "SC Gambit Gera",
+       "rating": 1800,
+       "birthYear": "1958",
+       "place": [
+        1,
+        0
+       ],
+       "status": "PLAY",
+       "active": true,
+       "clubId": 5
+      },
+      {
+       "id": "[3]",
+       "name": "Sizilianisch, Siegfried",
+       "club": "SC Rochade Regensburg",
+       "rating": 2100,
+       "birthYear": "1949",
+       "place": [
+        5,
+        0
+       ],
+       "status": "PLAY",
+       "active": true,
+       "clubId": 1
+      },
+      {
+       "id": "[5]",
+       "name": "Endspiel, Egon",
+       "club": "SC Rochade Regensburg",
+       "rating": 1230,
+       "birthYear": "1955",
+       "place": [
+        2,
+        0
+       ],
+       "status": "PLAY",
+       "active": true,
+       "clubId": 1
+      },
+      {
+       "id": "[9]",
+       "name": "König, Konrad",
+       "club": "SK Springer Speyer",
+       "rating": 1530,
+       "birthYear": "1962",
+       "place": [
+        6,
+        0
+       ],
+       "status": "PLAY",
+       "active": true,
+       "clubId": 2
+      },
+      {
+       "id": "[13]",
+       "name": "Gabel, Gustav",
+       "club": "SC Gambit Gera",
+       "rating": 1370,
+       "birthYear": "1951",
+       "place": [
+        4,
+        0
+       ],
+       "status": "PLAY",
+       "active": true,
+       "clubId": 5
+      },
+      {
+       "id": "[14]",
+       "name": "Holländisch, Hertha",
+       "club": "SK Turm Tübingen",
+       "rating": 1740,
+       "birthYear": "1953",
+       "place": [
+        3,
+        0
+       ],
+       "status": "PLAY",
+       "active": true,
+       "clubId": 6
+      }
+     ],
+     "version": 3,
+     "scoring": "ch_001"
+    }
+   ],
+   "stages": [
+    {
+     "id": 1,
+     "coId": 1,
+     "name": "Turnier",
+     "stageConfig": "SW",
+     "status": "AUS",
+     "demo": false,
+     "size": 12,
+     "noPlayers": 12,
+     "data": {
+      "$type": "SwissStage",
+      "state": {
+       "id": 1,
+       "name": "Turnier",
+       "coId": 1,
+       "noWinSets": 2,
+       "size": 12,
+       "pairing": [
+        [
+         {
+          "id": [
+           0,
+           6
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           7,
+           1
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           2,
+           8
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           9,
+           3
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           4,
+           10
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           11,
+           5
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         }
+        ],
+        [
+         {
+          "id": [
+           7,
+           2
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           9,
+           4
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           5,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           6,
+           11
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           1,
+           8
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           3,
+           10
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         }
+        ],
+        [
+         {
+          "id": [
+           4,
+           7
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           6,
+           5
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           8,
+           9
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           10,
+           2
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           0,
+           11
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           3,
+           1
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         }
+        ],
+        [
+         {
+          "id": [
+           5,
+           7
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           10,
+           9
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           4,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           2,
+           6
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           8,
+           3
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         },
+         {
+          "id": [
+           11,
+           1
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "points": [
+           0,
+           0
+          ]
+         }
+        ]
+       ],
+       "swPants": [
+        {
+         "id": 0,
+         "club": 2,
+         "rating": 2180,
+         "scoreGroup": 0,
+         "sno": "[11]"
+        },
+        {
+         "id": 1,
+         "club": 3,
+         "rating": 2070,
+         "scoreGroup": 0,
+         "sno": "[2]"
+        },
+        {
+         "id": 2,
+         "club": 1,
+         "rating": 1890,
+         "scoreGroup": 0,
+         "sno": "[10]"
+        },
+        {
+         "id": 3,
+         "club": 1,
+         "rating": 1820,
+         "scoreGroup": 0,
+         "sno": "[16]"
+        },
+        {
+         "id": 4,
+         "club": 2,
+         "rating": 1790,
+         "scoreGroup": 0,
+         "sno": "[18]"
+        },
+        {
+         "id": 5,
+         "club": 6,
+         "rating": 1730,
+         "scoreGroup": 0,
+         "sno": "[4]"
+        },
+        {
+         "id": 6,
+         "club": 2,
+         "rating": 1710,
+         "scoreGroup": 0,
+         "sno": "[6]"
+        },
+        {
+         "id": 7,
+         "club": 6,
+         "rating": 1660,
+         "scoreGroup": 0,
+         "sno": "[15]"
+        },
+        {
+         "id": 8,
+         "club": 6,
+         "rating": 1570,
+         "scoreGroup": 0,
+         "sno": "[12]"
+        },
+        {
+         "id": 9,
+         "club": 5,
+         "rating": 1330,
+         "scoreGroup": 0,
+         "sno": "[7]"
+        },
+        {
+         "id": 10,
+         "club": 5,
+         "rating": 1250,
+         "scoreGroup": 0,
+         "sno": "[8]"
+        },
+        {
+         "id": 11,
+         "club": 2,
+         "rating": 1200,
+         "scoreGroup": 0,
+         "sno": "[17]"
+        }
+       ],
+       "sno2pos": [
+        [
+         "[7]",
+         9
+        ],
+        [
+         "[8]",
+         10
+        ],
+        [
+         "[6]",
+         6
+        ],
+        [
+         "[4]",
+         5
+        ],
+        [
+         "[2]",
+         1
+        ],
+        [
+         "[11]",
+         0
+        ],
+        [
+         "[10]",
+         2
+        ],
+        [
+         "[12]",
+         8
+        ],
+        [
+         "[18]",
+         4
+        ],
+        [
+         "[15]",
+         7
+        ],
+        [
+         "[17]",
+         11
+        ],
+        [
+         "[16]",
+         3
+        ]
+       ],
+       "rounds": 5
+      }
+     },
+     "noWinSets": 2,
+     "version": 12,
+     "matches": [
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "SW",
+       "content": "1^[11]^[6]^1^1^1^^20261222235736^20261222235736^2^1^1^2^^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "SW",
+       "content": "2^[15]^[2]^1^2^2^^20261222235736^20261222235736^2^2^0^2^^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "SW",
+       "content": "3^[10]^[12]^1^3^3^^20261222235736^20261222235736^2^2^0^2^^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "SW",
+       "content": "4^[7]^[16]^1^4^4^^20261222235736^20261222235736^2^2^0^2^^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "SW",
+       "content": "5^[18]^[8]^1^5^5^^20261222235736^20261222235736^2^2^0^2^^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "SW",
+       "content": "6^[17]^[4]^1^6^6^^20261222235736^20261222235736^2^1^1^2^^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "SW",
+       "content": "7^[15]^[10]^2^1^7^^20261222235736^20261222235736^2^2^0^2^^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "SW",
+       "content": "8^[7]^[18]^2^2^8^^20261222235736^20261222235736^2^1^1^2^^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "SW",
+       "content": "9^[4]^[11]^2^3^9^^20261222235736^20261222235736^2^2^0^2^^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "SW",
+       "content": "10^[6]^[17]^2^4^10^^20261222235736^20261222235736^2^2^0^2^^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "SW",
+       "content": "11^[2]^[12]^2^5^11^^20261222235736^20261222235736^2^0^2^2^^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "SW",
+       "content": "12^[16]^[8]^2^6^12^^20261222235736^20261222235736^2^0^2^2^^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "SW",
+       "content": "13^[18]^[15]^3^1^1^^20261222235736^20261222235736^2^0^2^2^^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "SW",
+       "content": "14^[6]^[4]^3^2^2^^20261222235736^20261222235736^2^0^2^2^^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "SW",
+       "content": "15^[12]^[7]^3^3^3^^20261222235736^20261222235736^2^0^2^2^^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "SW",
+       "content": "16^[8]^[10]^3^4^4^^20261222235736^20261222235736^2^2^0^2^^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "SW",
+       "content": "17^[11]^[17]^3^5^5^^20261222235736^20261222235736^2^2^0^2^^_"
+      },
+      {
+       "coId": 1,
+       "coTyp": "SINGLE",
+       "stageId": 1,
+       "stageFormat": "SW",
+       "content": "18^[16]^[2]^3^6^6^^20261222235736^20261222235736^2^2^0^2^^_"
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "coId": 2,
+     "name": "Turnier",
+     "stageConfig": "RR",
+     "status": "FIN",
+     "demo": false,
+     "size": 6,
+     "noPlayers": 6,
+     "data": {
+      "$type": "RoundRobinStage",
+      "rrGroup": {
+       "grId": 1,
+       "size": 6,
+       "quali": 1,
+       "name": "Gruppe Jeder-gegen-Jeden",
+       "noWinSets": 2,
+       "pants": [
+        {
+         "id": "[3]",
+         "name": "Sizilianisch, Siegfried",
+         "club": "SC Rochade Regensburg",
+         "rating": 2100,
+         "birthYear": "1949",
+         "place": [
+          5,
+          0
+         ],
+         "status": "PLAY",
+         "active": true,
+         "clubId": 1
+        },
+        {
+         "id": "[1]",
+         "name": "Brett, Bernd",
+         "club": "SC Gambit Gera",
+         "rating": 1800,
+         "birthYear": "1958",
+         "place": [
+          1,
+          0
+         ],
+         "status": "PLAY",
+         "active": true,
+         "clubId": 5
+        },
+        {
+         "id": "[14]",
+         "name": "Holländisch, Hertha",
+         "club": "SK Turm Tübingen",
+         "rating": 1740,
+         "birthYear": "1953",
+         "place": [
+          3,
+          0
+         ],
+         "status": "PLAY",
+         "active": true,
+         "clubId": 6
+        },
+        {
+         "id": "[9]",
+         "name": "König, Konrad",
+         "club": "SK Springer Speyer",
+         "rating": 1530,
+         "birthYear": "1962",
+         "place": [
+          6,
+          0
+         ],
+         "status": "PLAY",
+         "active": true,
+         "clubId": 2
+        },
+        {
+         "id": "[13]",
+         "name": "Gabel, Gustav",
+         "club": "SC Gambit Gera",
+         "rating": 1370,
+         "birthYear": "1951",
+         "place": [
+          4,
+          0
+         ],
+         "status": "PLAY",
+         "active": true,
+         "clubId": 5
+        },
+        {
+         "id": "[5]",
+         "name": "Endspiel, Egon",
+         "club": "SC Rochade Regensburg",
+         "rating": 1230,
+         "birthYear": "1955",
+         "place": [
+          2,
+          0
+         ],
+         "status": "PLAY",
+         "active": true,
+         "clubId": 1
+        }
+       ],
+       "results": [
+        [
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           1,
+           1
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         }
+        ],
+        [
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           1,
+           1
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           1,
+           1
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         }
+        ],
+        [
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           1,
+           1
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           1,
+           1
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           1,
+           1
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         }
+        ],
+        [
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           1,
+           1
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         }
+        ],
+        [
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           1,
+           1
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         }
+        ],
+        [
+         {
+          "valid": true,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           1,
+           1
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           1,
+           1
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           0,
+           1
+          ],
+          "sets": [
+           0,
+           2
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": true,
+          "points": [
+           1,
+           0
+          ],
+          "sets": [
+           2,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": []
+         },
+         {
+          "valid": false,
+          "points": [
+           0,
+           0
+          ],
+          "sets": [
+           0,
+           0
+          ],
+          "ballDiff": [
+           0,
+           0
+          ],
+          "balls": [
+           ""
+          ]
+         }
+        ]
+       ],
+       "points": [
+        [
+         1,
+         3
+        ],
+        [
+         3,
+         0
+        ],
+        [
+         1,
+         1
+        ],
+        [
+         1,
+         3
+        ],
+        [
+         2,
+         2
+        ],
+        [
+         2,
+         1
+        ]
+       ],
+       "sets": [
+        [
+         3,
+         7
+        ],
+        [
+         8,
+         2
+        ],
+        [
+         5,
+         5
+        ],
+        [
+         3,
+         7
+        ],
+        [
+         5,
+         5
+        ],
+        [
+         6,
+         4
+        ]
+       ],
+       "balls": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ]
+       ],
+       "format": "single",
+       "level3": [
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ],
+        [
+         0,
+         0
+        ]
+       ]
+      }
+     },
+     "noWinSets": 2,
+     "version": 4,
+     "matches": [
+      {
+       "coId": 2,
+       "coTyp": "SINGLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "1^[3]^[5]^1^1^1^6^^4·6^1^^20261222235737^20261222235737^2^1^1^2^^_"
+      },
+      {
+       "coId": 2,
+       "coTyp": "SINGLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "2^[1]^[13]^1^1^2^5^^5·6^2^^20261222235737^20261222235737^2^2^0^2^^_"
+      },
+      {
+       "coId": 2,
+       "coTyp": "SINGLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "3^[14]^[9]^1^1^3^4^^4·5^3^^20261222235737^20261222235737^2^1^1^2^^_"
+      },
+      {
+       "coId": 2,
+       "coTyp": "SINGLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "4^[5]^[9]^2^1^6^4^1·3^7·9^4^^20261222235737^20261222235737^2^2^0^2^^_"
+      },
+      {
+       "coId": 2,
+       "coTyp": "SINGLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "5^[13]^[14]^2^1^5^3^2·3^8·9^5^^20261222235737^20261222235737^2^1^1^2^^_"
+      },
+      {
+       "coId": 2,
+       "coTyp": "SINGLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "6^[3]^[1]^2^1^1^2^1·2^7·8^6^^20261222235737^20261222235737^2^0^2^2^^_"
+      },
+      {
+       "coId": 2,
+       "coTyp": "SINGLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "7^[1]^[5]^3^1^2^6^4·6^10·12^7^^20261222235737^20261222235737^2^1^1^2^^_"
+      },
+      {
+       "coId": 2,
+       "coTyp": "SINGLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "8^[14]^[3]^3^1^3^1^5·6^11·12^8^^20261222235737^20261222235737^2^0^2^2^^_"
+      },
+      {
+       "coId": 2,
+       "coTyp": "SINGLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "9^[9]^[13]^3^1^4^5^4·5^10·11^9^^20261222235737^20261222235737^2^0^2^2^^_"
+      },
+      {
+       "coId": 2,
+       "coTyp": "SINGLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "10^[5]^[13]^4^1^6^5^7·9^13·15^10^^20261222235737^20261222235737^2^2^0^2^^_"
+      },
+      {
+       "coId": 2,
+       "coTyp": "SINGLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "11^[3]^[9]^4^1^1^4^8·9^14·15^11^^20261222235737^20261222235737^2^0^2^2^^_"
+      },
+      {
+       "coId": 2,
+       "coTyp": "SINGLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "12^[1]^[14]^4^1^2^3^7·8^13·14^12^^20261222235737^20261222235737^2^1^1^2^^_"
+      },
+      {
+       "coId": 2,
+       "coTyp": "SINGLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "13^[14]^[5]^5^1^3^6^10·12^^1^^20261222235737^20261222235737^2^2^0^2^^_"
+      },
+      {
+       "coId": 2,
+       "coTyp": "SINGLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "14^[9]^[1]^5^1^4^2^11·12^^2^^20261222235737^20261222235737^2^0^2^2^^_"
+      },
+      {
+       "coId": 2,
+       "coTyp": "SINGLE",
+       "stageId": 2,
+       "stageFormat": "RR",
+       "content": "15^[13]^[3]^5^1^5^1^10·11^^3^^20261222235737^20261222235737^2^2^0^2^^_"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
