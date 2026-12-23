@@ -102,6 +102,10 @@ test.describe('UseCase 64: Schach als Sportart', () => {
     const start = await createChessTourney(page, `Schach Open ${Date.now() % 100000}`);
     await info.openAddCompetition();
     await expect(info.selectCompCategory).toHaveValue('CH');
+    // nur Einzel (Wertungssystem ch_001 kennt kein Doppel/Mixed), Spielstärke Elo/DWZ
+    expect((await info.dlgCompModal.locator('select[id*="DlgCompetition_CompTypId"] option').allTextContents()).map(t => t.trim()))
+      .toEqual(['Einzel']);
+    await expect(info.dlgCompModal).toContainText('Elo/DWZ von');
     await info.fillCompetition('Open', `${start}T10:00`, 'SINGLE');
     await info.saveCompetition();
     await expect(info.compTable).toContainText('Open', { timeout: 5000 });
@@ -492,5 +496,48 @@ test.describe('UseCase 64: Schach als Sportart', () => {
     await page.evaluate(() => (window as any).appLoadPage('StageInput', ''));
     await expect(app.locator('tr[id^="row-"]')).toHaveCount(15, { timeout: 5000 });
     await expect(app.locator('[data-testid="chess-color"][data-color="w"]')).toHaveCount(15);
+  });
+
+  test('TC-CH-11 [👤]: Einzelner Wettbewerb: Seite passt sich der Sportart an (Elo/DWZ, nur Einzel bei Schach)', async ({ page }) => {
+    const main = new MainViewPage(page);
+    await main.goto();
+    await main.startQuickCompetition();
+    const cat = page.locator('select[id*="CompetitionNew_CompCategoryId"]');
+    const typ = page.locator('select[id*="CompetitionNew_CompTypId"]');
+    const name = page.locator('input[id*="CompetitionNew_CompNameId"]');
+    const from = page.locator('input[id*="CompetitionNew_TtrFromId"]');
+    const fromLabel = page.locator('label[for*="CompetitionNew_TtrFromId"]');
+    await expect(name).toBeVisible({ timeout: 7000 });
+    const typTexts = async () => (await typ.locator('option').allTextContents()).map(t => t.trim());
+
+    // Tischtennis (Standard): TTR, Einzel/Doppel/Mixed/Mannschaften
+    await expect(cat).toHaveValue('TT');
+    await expect(fromLabel).toContainText('TTR von');
+    expect(await typTexts()).toEqual(expect.arrayContaining(['Einzel', 'Doppel', 'Mixed']));
+    const start = await page.locator('input[id*="CompetitionNew_StartDateId"]').inputValue();
+
+    // Schach: Elo/DWZ, nur Einzel; Name und Startzeit bleiben
+    const compName = `Schach Schnell ${Date.now() % 100000}`;
+    await name.fill(compName);
+    await cat.selectOption('CH');
+    await expect(fromLabel).toContainText('Elo/DWZ von');
+    expect(await typTexts()).toEqual(['Einzel']);
+    await expect(name).toHaveValue(compName);
+    await expect(page.locator('input[id*="CompetitionNew_StartDateId"]')).toHaveValue(start);
+
+    // Badminton: keine Spielstärke
+    await cat.selectOption('BD');
+    await expect(from).toBeHidden();
+    expect(await typTexts()).toEqual(expect.arrayContaining(['Einzel', 'Doppel', 'Mixed']));
+
+    // zurück zu Schach und speichern: Wettbewerb mit Sportart Schach und Elo/DWZ-Grenzen
+    await cat.selectOption('CH');
+    await from.fill('1500');
+    await page.locator('input[id*="CompetitionNew_TtrToId"]').fill('2000');
+    await page.locator('button[id*="CompetitionNew_BtnSave"]').click();
+    const app = page.locator('#Main_AppWrapper');
+    await expect(app).toContainText(compName, { timeout: 10000 });
+    await expect(app).toContainText('Schach');
+    await expect(app).toContainText('Elo/DWZ: 1500 - 2000');
   });
 });

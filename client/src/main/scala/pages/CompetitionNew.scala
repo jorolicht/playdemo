@@ -35,7 +35,8 @@ object CompetitionNew extends BasePage with JsWrapper with services.ComWrapper:
    * @return True upon successful render.
    */
   def render(param: String = ""): Boolean = 
-    setMain(cviews.pages.html.CompetitionNew())
+    category = CompCategory.TT
+    renderForm()
     comps.ContextHeader.render()
     
     // Initial load: Set current time
@@ -48,6 +49,27 @@ object CompetitionNew extends BasePage with JsWrapper with services.ComWrapper:
     
     true
 
+  /** Gewählte Sportart; Typen und Spielstärke der Seite richten sich danach. */
+  private var category: CompCategory = CompCategory.TT
+
+  /** Zeichnet das Formular für die gewählte Sportart (Typen aus dem Wertungssystem, Name der Spielstärke). */
+  private def renderForm(): Unit =
+    SportText.withSport(category.sportId) { setMain(cviews.pages.html.CompetitionNew(category)) }
+
+  /**
+   * Wechsel der Sportart: Formular neu zeichnen; Name, Startzeit und Typ (wenn die Sportart ihn kennt) bleiben.
+   */
+  private def changeCategory(): Unit =
+    val name  = getInput(gE(CompNameId))
+    val start = getInput(gE(StartDateId))
+    val typ   = getInput(gE(CompTypId))
+    category = CompCategory.fromString(getInput(gE(CompCategoryId)))
+    renderForm()
+    setInput(gE(CompNameId), name)
+    setInput(gE(StartDateId), start)
+    val sel = gE(CompTypId).asInstanceOf[dom.html.Select]
+    if (sel.querySelector(s"option[value='$typ']") != null) sel.value = typ
+
   /**
    * Dispatches DOM events to appropriate action handlers.
    *
@@ -58,6 +80,8 @@ object CompetitionNew extends BasePage with JsWrapper with services.ComWrapper:
     HtmlId(elem.id) match
       case `BtnSave` => 
         doSave()
+      case `CompCategoryId` =>
+        changeCategory()
       case _ => debug(s"CompetitionNew handleEvent: ${elem.id}")
 
   /**
@@ -77,8 +101,10 @@ object CompetitionNew extends BasePage with JsWrapper with services.ComWrapper:
       val startRaw = getInput(gE(StartDateId))
       val startFormatted = if (startRaw.contains("T")) startRaw.replace("T", " ") + ":00" else startRaw
       
-      val ttrFrom = SportText.parseRating(getInput(gE(TtrFromId)))
-      val ttrTo   = SportText.parseRating(getInput(gE(TtrToId)))
+      // Spielstärke in der Einheit der gewählten Sportart (z. B. DUPR mit Nachkommastellen)
+      val (ttrFrom, ttrTo) = SportText.withSport(cat.sportId) {
+        (SportText.parseRating(getInput(gE(TtrFromId))), SportText.parseRating(getInput(gE(TtrToId))))
+      }
       
       // LOGIC: Create SIMPLE dummy tournament
       val dateInt = startFormatted.take(10).replace("-", "").toIntOption.getOrElse(20260101)

@@ -93,15 +93,45 @@ object SportText:
 
   // --- Spielstärke (TTR, DUPR …) des geladenen Turniers --------------------------------------------------------
 
-  /** Spielstärke der Sportart des geladenen Turniers (ohne Turnier: Standard-Sportart). */
-  def ratingCfg: RatingCfg =
+  /** Mit [[withSport]] gesetzte Sportart (Seiten ohne geladenes Turnier, z. B. CompetitionNew). */
+  private var sportOverride: Option[String] = None
+
+  /**
+   * Führt einen Block mit einer bestimmten Sportart statt der des geladenen Turniers aus: Spielstärke (Name,
+   * Schrittweite, Platzhalter, Einlesen), [[isChess]] und die Ersetzung von „TTR“ in den Texten ([[Messages]]).
+   *
+   * @param sportId Kennung der Sportart (z. B. "CH")
+   * @param body    Block (z. B. Rendern eines Templates)
+   * @return Ergebnis des Blocks
+   */
+  def withSport[T](sportId: String)(body: => T): T =
+    val before = sportOverride
+    sportOverride = Some(sportId)
+    try body finally sportOverride = before
+
+  /** Sportart: mit [[withSport]] gesetzt, sonst die des geladenen Turniers (ohne Turnier: Standard-Sportart). */
+  private def sportId: String = sportOverride.getOrElse {
     val t = services.TourneyDB.tourney
-    Sports.rating(if t == null then Sports.DefaultId else t.category.sportId)
+    if t == null then Sports.DefaultId else t.category.sportId
+  }
+
+  /** Spielstärke der Sportart des geladenen Turniers (ohne Turnier: Standard-Sportart). */
+  def ratingCfg: RatingCfg = Sports.rating(sportId)
 
   /** Ist das geladene Turnier ein Schachturnier (Ergebnisse in Schachschreibweise, FIDE-ID)? */
   def isChess: Boolean =
-    val t = services.TourneyDB.tourney
-    t != null && Sports.get(Sports.latestKey(t.category.sportId)).isChess
+    val id = sportId
+    Sports.keys(id).nonEmpty && Sports.get(Sports.latestKey(id)).isChess
+
+  /**
+   * Wettbewerbstypen, die das Wertungssystem der Sportart kennt (`formats`), z. B. bei Schach nur Einzel.
+   *
+   * @return Typen in der Reihenfolge von [[CompTyp]]; unbekannte Sportart wie die Standard-Sportart
+   */
+  def compTypes: Seq[CompTyp] =
+    val id  = sportId
+    val cfg = Sports.get(Sports.latestKey(if Sports.keys(id).nonEmpty then id else Sports.DefaultId))
+    CompTyp.values.toSeq.filter(t => cfg.formats.contains(t.formatId))
 
   /** Gibt es bei der Sportart des geladenen Turniers eine Spielstärke? (Badminton: nein, Eingabe und Anzeige ausgeblendet) */
   def ratingShown: Boolean = ratingCfg.available
