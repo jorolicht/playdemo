@@ -5,7 +5,7 @@ Tags: tournament, table tennis, darts, badminton, chess
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.5.59
+Stable tag: 1.5.60
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -130,6 +130,9 @@ The plugin stores personal data of players entered by organizers or through the 
 12. Chess certificate, design "Modern" with a chessboard background.
 
 == Changelog ==
+
+= 1.5.60 =
+* New sport chess with FIDE pairing
 
 = 1.5.59 =
 * Sports in the plugin directory, English certificate fixed
