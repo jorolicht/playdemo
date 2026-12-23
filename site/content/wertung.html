@@ -2,9 +2,10 @@
  * Wertungssystem (Deutsch)
  *
  * Statische Seite /wertung/ (TOURNEY_STATIC_PAGES in wp-plugin/includes/fws/static-pages.php, MainView.StaticSlugs),
- * verlinkt aus der Hilfe (hilfe.html, Abschnitte 6 und 9).
+ * verlinkt aus der Hilfe (hilfe.html, Abschnitte 6, 9 und 18).
  * Inhalt entspricht dem Wertungssystem Tischtennis Version 3 (shared/sports/tt_003.json) und der Tabellenberechnung
- * in shared/format (Groups.calc, TeamEncounter, Result/SwissSystem.scala.html).
+ * in shared/format (Groups.calc, TeamEncounter, Result/SwissSystem.scala.html); Abschnitt 12 fasst die anderen Sportarten
+ * (shared/sports/*.json, SwissStandings, ChessPairing) zusammen.
 -->
 <style>
     .wrt-wrapper { font-family: 'Inter', system-ui, -apple-system, sans-serif; color: var(--bs-body-color, #1e293b); line-height: 1.6; }
@@ -33,7 +34,7 @@
         <h2 class="wrt-title"><i class="bi bi-calculator text-primary me-2"></i>Wertungssystem</h2>
         <p class="wrt-subtitle">
             Wie Joroli Turniere Sätze, Spiele und Mannschaftsbegegnungen wertet und Tabellen berechnet –
-            vom einzelnen Ball bis zur Platzierung. Beschrieben ist das Wertungssystem Tischtennis, Version 3.
+            vom einzelnen Ball bis zur Platzierung. Beschrieben ist das Wertungssystem Tischtennis, Version 3; die anderen Sportarten stehen in Abschnitt 12.
         </p>
     </div>
 
@@ -49,6 +50,7 @@
         <a href="#begegnung">9. Mannschaften: die Begegnung</a>
         <a href="#spielsysteme">10. Spielsysteme für Mannschaften</a>
         <a href="#versionen">11. Versionen des Wertungssystems</a>
+        <a href="#sportarten">12. Andere Sportarten</a>
     </nav>
 
     <!-- 1 -->
@@ -185,6 +187,7 @@
         <p>Für die Auslosung der nächsten Runde gilt, in dieser Rangfolge: keine Paarung zweimal und kein zweites Freilos für denselben
            Spieler; das Freilos erhält ein Spieler der untersten Punktgruppe; Spieler mit gleicher Siegzahl spielen gegeneinander;
            Vereinsschutz; möglichst ähnliche TTR-Werte, das Freilos geht an den Schwächsten.</p>
+        <p>Für Schach gelten eigene Paarungsregeln und Kriterien (<a href="#schach">Abschnitt 12</a>).</p>
     </div>
 
     <!-- 8 -->
@@ -304,5 +307,60 @@
             <tr><td>Version 3</td><td>wie Version 2, dazu bei Einzel und Doppel der <a href="#direkter-vergleich">direkte Vergleich</a>
                 bei gleicher Spieldifferenz (Abschnitt 6).</td></tr>
         </table>
+    </div>
+
+    <!-- 12 -->
+    <div class="wrt-section" id="sportarten">
+        <h2>12. Andere Sportarten</h2>
+        <p>Die Abschnitte 2 bis 11 beschreiben Tischtennis. Die anderen Sportarten nutzen dasselbe Stufenmodell mit eigenen Einheiten
+           und eigenen Tabellenkriterien. Mannschaften gibt es nur im Tischtennis; Freilose, K.-o.-System und Versionierung
+           (Abschnitte 5, 8 und 11) gelten überall gleich – jede Sportart hat derzeit die Version 1.</p>
+        <table data-testid="wrt-sports-table">
+            <tr><th>Sportart</th><th>Stufen</th><th>Satz bzw. Game</th><th>Spiel</th><th>Tabelle (Gruppen, Jeder gegen jeden)</th></tr>
+            <tr><td>Tischtennis</td><td>Ball → Satz → Spiel</td><td>bis 11, 2 Punkte Vorsprung</td><td>2, 3 oder 4 Gewinnsätze</td>
+                <td>Spieldifferenz, direkter Vergleich, Satzdifferenz, Balldifferenz</td></tr>
+            <tr><td>Badminton</td><td>Punkt → Satz → Spiel</td><td>bis 21, 2 Punkte Vorsprung, höchstens 30 (30:29)</td><td>2 Gewinnsätze</td>
+                <td>Spieldifferenz, direkter Vergleich, Satzdifferenz, Punktdifferenz</td></tr>
+            <tr><td>Pickleball</td><td>Punkt → Game → Match</td><td>bis 11, 2 Punkte Vorsprung</td><td>1 Game, 2 (Standard) oder 3 Gewinn-Games</td>
+                <td>Matchdifferenz, direkter Vergleich, Game-Differenz, Punktdifferenz</td></tr>
+            <tr><td>Squash</td><td>Punkt → Satz → Spiel</td><td>bis 11, 2 Punkte Vorsprung</td><td>3 (Standard) oder 2 Gewinnsätze</td>
+                <td>Spieldifferenz, direkter Vergleich, Satzdifferenz, Punktdifferenz</td></tr>
+            <tr><td>Darts</td><td>Leg → Spiel</td><td>–</td><td>2 bis 6 Gewinn-Legs, Standard 3 (Best-of-5)</td>
+                <td>Spieldifferenz, direkter Vergleich, Legdifferenz</td></tr>
+            <tr><td>Schach</td><td>Halbpunkt → Partie</td><td>–</td><td>eine Partie: 1-0, ½-½ oder 0-1</td>
+                <td>Punkte, Sonneborn-Berger, direkter Vergleich, Siege</td></tr>
+        </table>
+        <p>Den direkten Vergleich berechnet das Programm wie in Abschnitt 6 beschrieben, mit den Einheiten der jeweiligen Sportart.
+           Im Schweizer System ordnet die Tabelle aller Sportarten außer Schach wie in Abschnitt 7 (Siege, Buchholz, Differenz der Sätze, Games bzw. Legs, Spielstärke).</p>
+
+        <h3 id="eingabe-sportarten">Eingabe</h3>
+        <ul>
+            <li><strong>Badminton, Pickleball, Squash:</strong> Kurzschreibweise wie in Abschnitt 4 – die Punkte des Verlierers, negativ, wenn Spieler B gewinnt.
+                Bei Badminton ergänzt das Programm bis 21: <code>15</code> = 21:15, <code>20</code> = 22:20; die Obergrenze 30 beendet den Satz:
+                <code>29</code> = 30:29, <code>28</code> = 30:28. Eingaben ab 30 sind ungültig.</li>
+            <li><strong>Darts:</strong> direkt als Stand in Legs (<code>3:1</code>) oder kurz die Legs des Verlierers, negativ, wenn Spieler B gewinnt
+                (bei 3 Gewinn-Legs: <code>1</code> = 3:1, <code>0</code> = 3:0, <code>-2</code> = 2:3).</li>
+            <li><strong>Schach:</strong> <code>1-0</code>, <code>1:0</code> oder <code>1</code> für einen Sieg von Weiß (Spieler A); <code>0-1</code>, <code>0:1</code>
+                oder <code>0</code> für Schwarz; Remis als <code>½-½</code>, <code>½</code>, <code>=</code>, <code>r</code>, <code>remis</code>, <code>0.5</code> oder <code>1/2</code>.</li>
+        </ul>
+
+        <h3 id="schach">Schach</h3>
+        <p>Eine Partie zählt zwei <strong>Halbpunkte</strong>: Sieg 2:0, Remis 1:1, Niederlage 0:2. Angezeigt werden die üblichen Punkte
+           (Sieg 1, Remis ½, Niederlage 0). Im Unterschied zu den anderen Sportarten kann eine Partie unentschieden enden.</p>
+        <p><strong>Jeder gegen jeden und Gruppen:</strong> Paarungen, Reihenfolge der Runden und Farben folgen den <strong>Berger-Tabellen</strong> der FIDE
+           (Weiß ist jeweils Spieler A). Die Tabelle entscheiden nacheinander Punkte, Sonneborn-Berger, direkter Vergleich und Zahl der Siege.</p>
+        <p><strong>Schweizer System:</strong> Statt der Regeln aus Abschnitt 7 paart eine Engine nach den Regeln der FIDE (Holländisches System, bbpPairings).
+           Sie beachtet Punktgruppen, keine Paarung zweimal, ein Freilos höchstens einmal je Spieler und den Farbausgleich; einen Vereinsschutz gibt es nicht.
+           Die Tabelle ordnet nach:</p>
+        <ol>
+            <li><strong>Punkte</strong> – das spielfreie Freilos bei ungerader Teilnehmerzahl zählt als Sieg, ein Halbpunkt-Freilos ½, ein Freilos ohne Punkte 0,</li>
+            <li><strong>Bh-1</strong> (Buchholz ohne den schwächsten Gegner, nach Bruno Buchholz): Summe der Punkte aller Gegner ohne den Gegner mit den wenigsten Punkten,</li>
+            <li><strong>Bh</strong> (Buchholz): Summe der Punkte aller Gegner – Freilose zählen nicht als Gegner,</li>
+            <li><strong>SB</strong> (Sonneborn-Berger): Summe der Punkte der besiegten Gegner plus die Hälfte der Punkte der Gegner, gegen die man remis gespielt hat,</li>
+            <li><strong>direkter Vergleich</strong>: Punkte aus den Partien untereinander – nur wenn alle Gleichstehenden gegeneinander gespielt haben,</li>
+            <li><strong>Siege</strong>: Zahl der gewonnenen Partien.</li>
+        </ol>
+        <div class="wrt-note">Beispiel: Anna und Ben haben je 3 Punkte. Annas Gegner haben zusammen 9 Punkte, der schwächste davon 1 Punkt;
+            Bens Gegner haben zusammen 10 Punkte, der schwächste 3 Punkte. Bh-1: Anna 8, Ben 7 – Anna steht vorn, obwohl Ben die höhere Buchholz-Wertung (10 statt 9) hat.</div>
     </div>
 </div>

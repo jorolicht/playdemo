@@ -470,10 +470,11 @@ Guthaben in Posten (gekaufte Turniere 2 Jahre gültig, Altbestand und manuelle G
 Statische Seiten `/hilfe/` und `/en/help/` (`hilfe_en.html`), Menüpunkt „Hilfe“/„Help“. Die Screenshots erzeugt `test/e2e/docs` aus dem Demo-Turnier bzw. einem vorübergehenden Cloud-Turnier: `npx playwright test --config docs.config.ts` (Deutsch, `site/content/hilfe/`), mit `HELP_LANG=en` Englisch (`site/content/help/`).
 
 ### 31.1 Besucher (🌐)
-- [x] **TC-HELP-01 [🌐]:** Der Menüpunkt „Hilfe“ öffnet das Handbuch; alle 18 Einträge des Inhaltsverzeichnisses haben ein Ziel, alle 20 Screenshots werden geladen.
+- [x] **TC-HELP-01 [🌐]:** Der Menüpunkt „Hilfe“ öffnet das Handbuch; alle 19 Einträge des Inhaltsverzeichnisses haben ein Ziel, alle 20 Screenshots werden geladen.
 - [x] **TC-HELP-02 [🌐]:** `/hilfe/` und `/en/help/` sind indexierbar (Canonical, kein noindex), per hreflang verknüpft und stehen in der Sitemap.
-- [x] **TC-HELP-03 [🌐]:** Die englische Fassung hat 18 Abschnitte und lädt alle 20 englischen Screenshots (`pages/help/`).
+- [x] **TC-HELP-03 [🌐]:** Die englische Fassung hat 19 Abschnitte und lädt alle 20 englischen Screenshots (`pages/help/`).
 - [x] **TC-HELP-04 [🌐]:** Abschnitt 1 „Offline oder Cloud?“ enthält „Internet in der Halle“ mit der Empfehlung mobiler Router (LTE/5G) bzw. Smartphone-Hotspot (deutsch und englisch).
+- [x] **TC-HELP-05 [🌐]:** Abschnitt 18 „Sportarten“ zeigt eine Übersicht aller sechs Sportarten (Wettbewerbstypen, Spielstärke, Spiellänge, Spielort), kennzeichnet ClickTT als „nur Tischtennis“ und beschreibt Schach (Abwesenheit, Bh-1, TRF-Datei, Berger-Tabellen) – deutsch und englisch.
 
 ---
 
@@ -499,9 +500,10 @@ Im Dialog „Wettbewerb bearbeiten“ legt der Turnierleiter eine Höchstzahl Te
 
 ## 34. UseCase: Statische Seite „Wertungssystem“ (`site/content/wertung.html`, `wertung_en.html`; `scoring_page.spec.ts`)
 ### 34.1 Besucher (🌐)
-- [x] **TC-WRT-01 [🌐]:** Die Hilfe (Abschnitt 6) verweist auf `/wertung/`; die Seite hat 11 Abschnitte im Inhaltsverzeichnis (alle Ziele vorhanden), Kurzschreibweise, Tabellenkriterien und Spielsysteme für Mannschaften; Abschnitt 9 der Hilfe verweist auf `/wertung/#tabelle`.
+- [x] **TC-WRT-01 [🌐]:** Die Hilfe (Abschnitt 6) verweist auf `/wertung/`; die Seite hat 12 Abschnitte im Inhaltsverzeichnis (alle Ziele vorhanden), Kurzschreibweise, Tabellenkriterien und Spielsysteme für Mannschaften; Abschnitt 9 der Hilfe verweist auf `/wertung/#tabelle`.
 - [x] **TC-WRT-02 [🌐]:** `/wertung/` und `/en/scoring/` liefern 200, sind indexierbar, haben Canonical und hreflang aufeinander und stehen in der Sitemap.
 - [x] **TC-WRT-03 [🌐]:** Die englische Hilfe verweist auf `/en/scoring/` mit englischem Inhalt.
+- [x] **TC-WRT-04 [🌐]:** Abschnitt 12 „Andere Sportarten“ beschreibt Einheiten, Spiellänge und Tabellenkriterien von Badminton, Pickleball, Squash, Darts und Schach sowie die Schach-Wertung (Buchholz, Sonneborn-Berger, Berger-Tabellen) – deutsch und englisch.
 
 ## 35. UseCase: Bezeichnungen aus dem Wertungssystem (`base.SportText`, `shared/sports/tt_00n.json`; `sport_labels.spec.ts`)
 ### 35.1 Turnierverwalter (👤), deutsch und englisch
