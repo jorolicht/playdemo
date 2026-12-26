@@ -48,7 +48,7 @@ For every sport: groups, knockout, Swiss system and round robin, online registra
 
 = Source code and build =
 
-The JavaScript file `js/main.js` is compiled from Scala source code with Scala.js and minified with terser; a source map (`js/main.js.map`) is included. The complete, human-readable source code of the plugin and the client is available at:
+The JavaScript file `js/main.js` is compiled from Scala source code with Scala.js and minified with terser. The complete, human-readable source code of the plugin and the client is available at:
 
 https://github.com/jorolicht/playdemo
 
