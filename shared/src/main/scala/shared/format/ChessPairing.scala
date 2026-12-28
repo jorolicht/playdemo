@@ -111,7 +111,8 @@ object ChessPairing:
    * @param comp    Wettbewerb
    * @param tourney Turnier (Name, Ort, Datum, Spieler)
    * @param cfg     Wertungssystem (Feinwertungen für die Plätze)
-   * @return TRF-Turnier mit FIDE-ID, Verband (Nationalität mit drei Buchstaben), Geschlecht, Geburtsjahr und Platz
+   * @return TRF-Turnier mit FIDE-ID, Verband (Nationalität mit drei Buchstaben), Geschlecht, Titel, Geburtsjahr, Platz und
+   *         Elo (getrennt gespeicherte Elo, sonst die Spielstärke der Anmeldung)
    */
   def report(stage: Stage, comp: Competition, tourney: Tourney, cfg: shared.sport.SportConfig): Either[AppError, Trf.Tournament] =
     tournament(stage, comp.pants1Stage.toSeq, allowOpen = true).map { t =>
@@ -127,6 +128,8 @@ object ChessPairing:
           fideId = pl.flatMap(_.meta.fideId).getOrElse(""),
           fed    = pl.flatMap(_.meta.nationality).map(_.trim.toUpperCase).filter(_.matches("[A-Z]{3}")).getOrElse(""),
           sex    = pl.map(_.sex) match { case Some(Sex.Male) => "m"; case Some(Sex.Female) => "w"; case _ => "" },
+          title  = pl.flatMap(_.meta.title).flatMap(ChessPlayerFields.title).getOrElse(""),
+          rating = pl.flatMap(_.meta.elo).getOrElse(tp.rating),
           birth  = pl.flatMap(_.birthYear).map(y => f"$y%04d/00/00").getOrElse(""),
           rank   = place.get(sno).map(_ + 1).getOrElse(0))
       }

@@ -761,7 +761,7 @@ bbpPairings (FIDE Dutch) als WebAssembly-Modul im Web Worker, geladen aus `wp-pl
 
 ---
 
-## 64. UseCase: Schach als Sportart (`chess.spec.ts`, `shared/sports/ch_001.json`, `CompCategory.CH`)
+## 64. UseCase: Schach als Sportart (`chess.spec.ts`, `shared/sports/ch_001.json`, `CompCategory.CH`, `doc/sports/chess.md`)
 
 Eine Partie zählt 2 Halbpunkte (1-0 = 2:0, ½-½ = 1:1, 0-1 = 0:2); Anzeige und Eingabe in Schachschreibweise (`SportConfig.scoreStyle = "chess"`), Punkte mit ½, Spielort Brett (munit: `ChessSuite`).
 
@@ -776,3 +776,4 @@ Eine Partie zählt 2 Halbpunkte (1-0 = 2:0, ½-½ = 1:1, 0-1 = 0:2); Anzeige und
 - [x] **TC-CH-09 [👤]:** Kompletter Ablauf (9 Spieler, Vorschlag 6 Runden, 5 eingestellt): je Runde 4 Bretter + Freilos, Ergebnisse per Knopf, nach Runde 5 Meldung „Alle 5 Runden sind gespielt.“; Tabelle mit 9 Zeilen, Summe 25 Punkte, absteigend; TRF mit `142 5`, 9 Spielern mit je 5 Runden, 5 Freilosen `U` und Plätzen 1–9.
 - [x] **TC-CH-10 [👤]:** Schach-Demo (Auswahl „Schach“ im Demo-Dialog): „1. Schach Open“ mit Open und Senioren; Open-Tabelle nach 3 Runden (12 Spieler, Summe 18, Feinwertungsspalten, Knopf TRF-Datei), Runde 4 ausgelost mit Abwesenheits-Zeile; Senioren-Rundenturnier mit 15 Partien und Farben. Demo erzeugen: `python3 site/data/make_demo_chess.py`, Build, `MAKE_DEMO=1 npx playwright test tests/tool_demo_chess.spec.ts --project=chromium`, Build.
 - [x] **TC-CH-11 [👤]:** Einzelner Wettbewerb (CompetitionNew): Tischtennis mit „TTR von“ und Einzel/Doppel/Mixed; Wechsel zu Schach zeigt „Elo/DWZ von“ und nur „Einzel“, Name und Startzeit bleiben; Badminton ohne Spielstärke; gespeicherter Schachwettbewerb zeigt Sport Schach und „Elo/DWZ: 1500 - 2000“.
+- [x] **TC-CH-12 [👤]:** CSV-Import mit Schachspalten: Info-Dialog zeigt die Schachspalten und ein Schach-Beispiel; DWZ wird Spielstärke, Elo getrennt gespeichert (ohne DWZ ist Elo die Spielstärke), FIDE-ID, Verband (GER), Titel (WFM) und Geschlecht übernommen; „Dr.“, „Deutschland“ und „46x“ bleiben leer; eine FIDE-ID in der 4. Spalte wird nicht als Spielstärke gelesen; Meldung mit der DWZ.

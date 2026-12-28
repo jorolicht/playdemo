@@ -8,6 +8,7 @@ import scala.scalajs.concurrent.JSExecutionContext.Implicits.queue
 import base.*
 import shared.MainIds.*
 import shared.model.*
+import shared.format.ChessPlayerFields
 import shared.AuthIds.*
 import shared.BoxButton
 import scala.scalajs.js
@@ -434,11 +435,22 @@ object PlayerRegistration extends BasePage with JsWrapper:
               val idxNachname = if (cols.indexOf("nachname") >= 0) cols.indexOf("nachname") else cols.indexOf("last name")
               val idxVerein = if (cols.indexOf("verein") >= 0) cols.indexOf("verein") else cols.indexOf("club")
               val idxTtr = cols.indexWhere(Set("ttr", "dupr", "rating", SportText.ratingName.toLowerCase).contains)
-              
+              // Schach: DWZ und Elo getrennt, FIDE-ID, Verband, Titel, Geschlecht (nur über den Spaltennamen)
+              val isChess = SportText.isChess
+              def chessIdx(names: String*): Int = if (isChess) cols.indexWhere(names.toSet.contains) else -1
+              val dwzIdx   = chessIdx("dwz")
+              val eloIdx   = chessIdx("elo", "fide-elo", "fide elo")
+              val fideIdx  = chessIdx("fide-id", "fideid", "fide id", "fide-nr", "fide nr")
+              val fedIdx   = chessIdx("föderation", "foederation", "verband", "fed", "federation")
+              val titleIdx = chessIdx("titel", "title", "fide-titel")
+              val sexIdx   = chessIdx("geschlecht", "sex", "gender")
+              val chessCols = Set(dwzIdx, eloIdx, fideIdx, fedIdx, titleIdx, sexIdx).filter(_ >= 0)
+
               val vIdx = if (idxVorname >= 0) idxVorname else 0
               val nIdx = if (idxNachname >= 0) idxNachname else 1
               val cIdx = if (idxVerein >= 0) idxVerein else 2
-              val tIdx = if (idxTtr >= 0) idxTtr else 3
+              // ohne erkannten Spaltennamen die 4. Spalte – außer sie ist eine erkannte Schachspalte (z. B. FIDE-ID)
+              val tIdx = if (idxTtr >= 0) idxTtr else if (chessCols.contains(3)) -1 else 3
               // optionale Spalten nur über den Spaltennamen
               val yIdx = cols.indexWhere(Set("jahrgang", "geburtsjahr", "birth year", "year of birth").contains)
               val eIdx = cols.indexWhere(Set("email", "e-mail").contains)
@@ -449,7 +461,14 @@ object PlayerRegistration extends BasePage with JsWrapper:
 
               case class CsvPlayer(firstName: String, lastName: String, clubName: String, ttr: Option[Int],
                                    birthYear: Option[Int], email: Option[String], whatsApp: Option[String],
-                                   team: String, teamClub: String)
+                                   team: String, teamClub: String,
+                                   elo: Option[Int] = None, fideId: Option[String] = None, fed: Option[String] = None,
+                                   title: Option[String] = None, sex: Option[Sex] = None) {
+                /** Übernimmt die angegebenen Schachangaben in die Metadaten (fehlende Angaben lassen den alten Wert). */
+                def chessMeta(m: PlayerMeta): PlayerMeta =
+                  m.copy(elo = elo.orElse(m.elo), fideId = fideId.orElse(m.fideId), nationality = fed.orElse(m.nationality),
+                         title = title.orElse(m.title))
+              }
               
               val csvPlayers = lines.tail.flatMap { line =>
                 val parts = line.split(sep).map(_.trim)
@@ -458,17 +477,19 @@ object PlayerRegistration extends BasePage with JsWrapper:
                   val ln = parts(nIdx)
                   val cn = parts(cIdx)
                   // ohne Spielstärke der Sportart (Badminton) keine Spalte dafür
-                  val ttrVal = if (SportText.ratingShown && parts.length > tIdx) {
-                    SportText.parseRating(parts(tIdx))
-                  } else None
-                  
                   def opt(i: Int): Option[String] = if (i >= 0 && parts.length > i && parts(i).nonEmpty) Some(parts(i)) else None
+                  val ratingCol = if (SportText.ratingShown) opt(tIdx).flatMap(SportText.parseRating) else None
+                  // Schach: Spielstärke = Spalte Elo/DWZ, sonst DWZ, sonst Elo; die Elo bleibt zusätzlich für den TRF
+                  val elo = opt(eloIdx).flatMap(SportText.parseRating)
+                  val ttrVal = ratingCol.orElse(opt(dwzIdx).flatMap(SportText.parseRating)).orElse(elo)
                   val year  = opt(yIdx).flatMap(_.toIntOption).filter(y => y >= 1900 && y <= curYear)
                   val email = opt(eIdx).filter(_.contains("@"))
                   val wa    = opt(wIdx)
 
                   if (fn.nonEmpty && ln.nonEmpty && cn.nonEmpty) {
-                    Some(CsvPlayer(fn, ln, cn, ttrVal, year, email, wa, opt(mIdx).getOrElse(""), opt(mcIdx).getOrElse("")))
+                    Some(CsvPlayer(fn, ln, cn, ttrVal, year, email, wa, opt(mIdx).getOrElse(""), opt(mcIdx).getOrElse(""),
+                                   elo, opt(fideIdx).flatMap(ChessPlayerFields.fideId), opt(fedIdx).flatMap(ChessPlayerFields.federation),
+                                   opt(titleIdx).flatMap(ChessPlayerFields.title), opt(sexIdx).flatMap(ChessPlayerFields.sex)))
                   } else None
                 } else None
               }
@@ -497,7 +518,8 @@ object PlayerRegistration extends BasePage with JsWrapper:
                         birthYear = p.birthYear.orElse(player.birthYear),
                         email     = p.email.orElse(player.email),
                         whatsApp  = p.whatsApp.orElse(player.whatsApp),
-                        meta = player.meta.copy(ttr = p.ttr.orElse(player.meta.ttr))
+                        sex       = p.sex.getOrElse(player.sex),
+                        meta = p.chessMeta(player.meta.copy(ttr = p.ttr.orElse(player.meta.ttr)))
                       )
                       tourney.updatePlayer(updatedPlayer)
                       Right(updatedPlayer)
@@ -515,7 +537,8 @@ object PlayerRegistration extends BasePage with JsWrapper:
                         doSync = true
                       ).map { player =>
                         val updatedPlayer = player.copy(
-                          meta = player.meta.copy(ttr = p.ttr)
+                          sex  = p.sex.getOrElse(player.sex),
+                          meta = p.chessMeta(player.meta.copy(ttr = p.ttr))
                         )
                         tourney.updatePlayer(updatedPlayer)
                         updatedPlayer

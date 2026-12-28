@@ -24,3 +24,6 @@ hallPlan.editPrompt.CH = Number of board {0} (empty = delete board):
 hallPlan.count.CH = {0} boards
 hallPlan.clear.CH = Delete all boards
 hallPlan.clearConfirm.CH = Delete all boards?
+DlgCsvInfo.col_ttr.CH = Rating for seeding and display, integer (optional); without this column DWZ applies, otherwise Elo
+DlgCsvInfo.cols_hint.CH = Column names are case-insensitive and may be in any order. If the column names are not recognized, the order first name, last name, club, Elo/DWZ applies (the 4th column only if it is not a recognized chess column). All other columns are only recognized by their column name. Invalid values (year of birth not a year, email without @, FIDE ID not only digits, federation not three letters, title not a FIDE title) are left empty. Additional columns are ignored.
+DlgCsvInfo.proc_2.CH = If the tournament already has a player with the same first and last name, no new player is created; given values for rating, Elo, FIDE ID, federation, title, sex, year of birth, email and WhatsApp are applied.

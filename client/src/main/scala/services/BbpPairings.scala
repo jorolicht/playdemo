@@ -15,7 +15,7 @@ import base.{ Global, Logging }
  * Die Engine liegt im Plugin unter `lib/bbppairings/` (gebaut von wasm/bbppairings/build.sh): `worker.js` startet je
  * Auftrag eine frische Instanz von `bbpPairings.js`/`.wasm` und ruft das Kommandozeilenprogramm mit Dateien im
  * Speicher auf. Der Worker wird erst beim ersten Aufruf geladen (nur Schachturniere brauchen ihn) und danach
- * wiederverwendet. Eingabe ist TRF (FIDE Tournament Report File), siehe doc/Schach.md.
+ * wiederverwendet. Eingabe ist TRF (FIDE Tournament Report File), siehe doc/sports/chess.md.
  */
 object BbpPairings:
 
