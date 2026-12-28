@@ -109,7 +109,8 @@ class ChessPairingSuite extends munit.FunSuite:
                                        address = Some(Address("Saal", "DE", "12345", "Musterstadt", "")))
     tourney.players ++= (1 to 5).map { i =>
       Player(PlayerId(i), s"Vorname$i", s"Nachname$i", birthYear = Some(1980 + i), sex = if i == 1 then Sex.Female else Sex.Male,
-             meta = PlayerMeta(fideId = if i == 1 then Some("24601") else None, nationality = Some(if i == 1 then "ger" else "Deutschland")))
+             meta = PlayerMeta(fideId = if i == 1 then Some("24601") else None, nationality = Some(if i == 1 then "ger" else "Deutschland"),
+                               title = if i == 1 then Some("wim") else None, elo = if i == 1 then Some(2234) else None))
     }
     val comp = Competition(CompId(1), "Open", CompTyp.SINGLE, CompCategory.CH, "", CompStatus.RUN, pants1Stage = scala.collection.mutable.ArrayBuffer.from(pants))
     val t = ChessPairing.report(st, comp, tourney, shared.sport.Sports.get("ch_001")).toOption.get
@@ -117,6 +118,9 @@ class ChessPairingSuite extends munit.FunSuite:
     val p1 = t.player(1).get
     assertEquals((p1.fideId, p1.fed, p1.sex, p1.birth), ("24601", "GER", "w", "1981/00/00"))
     assertEquals((t.player(2).get.fed, t.player(2).get.sex), ("", "m"))       // „Deutschland“ ist kein Verbandskürzel
+    // Titel normiert; Elo getrennt gespeichert hat Vorrang vor der Spielstärke der Anmeldung, sonst bleibt diese
+    assertEquals((p1.title, p1.rating), ("WIM", 2234))
+    assertEquals((t.player(2).get.title, t.player(2).get.rating), ("", pants.find(_.id == sno(2)).get.rating))
     // Plätze wie in der Tabelle (SwissStandings mit Feinwertungen), nicht nur nach Punkten
     val order = SwissStandings.compute(st, shared.sport.Sports.get("ch_001")).map(_.startNo)
     assertEquals(t.players.sortBy(_.rank).map(_.startNo), order)

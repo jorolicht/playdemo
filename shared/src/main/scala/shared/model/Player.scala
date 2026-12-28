@@ -44,7 +44,9 @@ case class PlayerMeta(
   foreignerEqState: Option[String] = None,
   region: Option[String] = None,
   subRegion: Option[String] = None,
-  fideId: Option[String] = None      // FIDE-ID (Schach, TRF-Export)
+  fideId: Option[String] = None,     // FIDE-ID (Schach, TRF-Export)
+  title: Option[String] = None,      // FIDE-Titel (Schach, z. B. GM, WIM; TRF-Export)
+  elo: Option[Int] = None            // Elo getrennt von der Spielstärke ttr (Schach: ttr meist DWZ; TRF-Export)
 )
 
 object PlayerMeta:

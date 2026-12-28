@@ -4,7 +4,7 @@ import { TourneyNewPage } from '../pages/TourneyNewPage';
 import { TourneyInfoPage } from '../pages/TourneyInfoPage';
 
 /**
- * UseCase 64: Schach als Sportart (shared/sports/ch_001.json, CompCategory.CH, SportConfig.scoreStyle "chess").
+ * UseCase 64: Schach als Sportart (shared/sports/ch_001.json, CompCategory.CH, SportConfig.scoreStyle "chess", doc/sports/chess.md).
  *
  * Eine Partie zählt 2 Halbpunkte (1-0 = 2:0, ½-½ = 1:1, 0-1 = 0:2); Anzeige und Eingabe in Schachschreibweise,
  * Punkte mit ½, Spielstärke „Elo/DWZ“, Spielort Brett.
@@ -496,6 +496,69 @@ test.describe('UseCase 64: Schach als Sportart', () => {
     await page.evaluate(() => (window as any).appLoadPage('StageInput', ''));
     await expect(app.locator('tr[id^="row-"]')).toHaveCount(15, { timeout: 5000 });
     await expect(app.locator('[data-testid="chess-color"][data-color="w"]')).toHaveCount(15);
+  });
+
+  test('TC-CH-12 [👤]: CSV-Import mit Schachspalten: DWZ als Spielstärke, Elo, FIDE-ID, Verband, Titel, Geschlecht', async ({ page }) => {
+    const info = new TourneyInfoPage(page);
+    const start = await createChessTourney(page, `Schach CSV ${Date.now() % 100000}`);
+    await info.openAddCompetition();
+    await info.fillCompetition('Open', `${start}T10:00`, 'SINGLE');
+    await info.saveCompetition();
+    await expect(info.compTable).toContainText('Open', { timeout: 5000 });
+    await page.locator('tr', { hasText: 'Open' }).locator('.comp-link').click();
+    await page.evaluate(() => (window as any).appLoadPage('PlayerRegistration', ''));
+
+    // Info zum CSV-Format zeigt die Schachspalten und ein Schach-Beispiel
+    await page.locator('[id*="PlayerRegistration_BtnCsvInfo"]').click();
+    const dlg = page.locator('.modal.show');
+    await expect(dlg.locator('[data-testid="csv-chess-cols"]')).toBeVisible({ timeout: 5000 });
+    await expect(dlg).toContainText('FIDE-ID');
+    await expect(dlg).toContainText('Springer;Sophie;SC Turm;4600001');
+    await dlg.locator('button[id*="DlgCsvInfo_OkId"]').click();
+    await expect(page.locator('.modal.show')).toHaveCount(0, { timeout: 5000 });
+
+    // 4. Spalte ist die FIDE-ID: sie darf nicht als Spielstärke gelesen werden
+    const csv = [
+      'Nachname;Vorname;Verein;FIDE-ID;DWZ;Elo;Jahrgang;Geschlecht;Titel;Föderation',
+      'Springer;Sophie;SC Turm;4600001;2105;2150;1998;w;wfm;ger',
+      'Läufer;Lukas;SV Rochade;;;1720;2009;männlich;Dr.;Deutschland',
+      'Bauer;Ben;SC Turm;46x;;;;;;',
+    ].join('\n');
+    const [chooser] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      page.locator('[id*="PlayerRegistration_BtnUploadCsv"]').click(),
+    ]);
+    await chooser.setFiles({ name: 'schach.csv', mimeType: 'text/csv', buffer: Buffer.from(csv, 'utf-8') });
+    const app = page.locator('#Main_AppWrapper');
+    await expect(app).toContainText('Bauer', { timeout: 5000 });
+
+    // die Spieler werden verzögert gespeichert (debounced)
+    const stored = async () => await page.evaluate(() => {
+      const raw = window.localStorage.getItem('App.demo_players');
+      return raw ? JSON.parse(raw).players : [];
+    });
+    await expect.poll(async () => (await stored()).length, { timeout: 10000 }).toBe(3);
+    const players = await stored();
+    const by = (last: string) => players.find((p: any) => p.lastName === last);
+    const sophie = by('Springer'), lukas = by('Läufer'), ben = by('Bauer');
+    // Spielstärke = DWZ, Elo getrennt; Titel und Verband normiert; Geschlecht weiblich (2)
+    expect(sophie.meta).toMatchObject({ ttr: 2105, elo: 2150, fideId: '4600001', nationality: 'GER', title: 'WFM' });
+    expect(sophie.sex).toBe(2);
+    expect(sophie.birthYear).toBe(1998);
+    // ohne DWZ: Spielstärke = Elo; „Dr.“ ist kein FIDE-Titel, „Deutschland“ kein Verbandskürzel
+    expect(lukas.meta).toMatchObject({ ttr: 1720, elo: 1720 });
+    expect(lukas.meta.title ?? null).toBeNull();
+    expect(lukas.meta.nationality ?? null).toBeNull();
+    expect(lukas.sex).toBe(1);
+    // ungültige FIDE-ID bleibt leer, keine Spielstärke (leere Metadaten werden nicht gespeichert)
+    expect(ben.meta?.fideId ?? null).toBeNull();
+    expect(ben.meta?.ttr ?? null).toBeNull();
+
+    // gemeldet mit der Spielstärke (DWZ) in der Anmeldeliste
+    const comp = await localCompetition(page, 'Open');
+    const pant = (name: string) => comp.pants1Stage.find((p: any) => p.name.includes(name));
+    expect(pant('Springer').rating).toBe(2105);
+    expect(pant('Läufer').rating).toBe(1720);
   });
 
   test('TC-CH-11 [👤]: Einzelner Wettbewerb: Seite passt sich der Sportart an (Elo/DWZ, nur Einzel bei Schach)', async ({ page }) => {

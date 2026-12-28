@@ -24,3 +24,6 @@ hallPlan.editPrompt.CH = Nummer von Brett {0} (leer = Brett löschen):
 hallPlan.count.CH = {0} Bretter
 hallPlan.clear.CH = Alle Bretter löschen
 hallPlan.clearConfirm.CH = Alle Bretter löschen?
+DlgCsvInfo.col_ttr.CH = Spielstärke für Setzliste und Anzeige, ganze Zahl (optional); fehlt die Spalte, gilt DWZ, sonst Elo
+DlgCsvInfo.cols_hint.CH = Groß-/Kleinschreibung der Spaltennamen ist egal, die Reihenfolge beliebig. Werden die Spaltennamen nicht erkannt, gilt die Reihenfolge Vorname, Nachname, Verein, Elo/DWZ (die 4. Spalte nur, wenn sie keine erkannte Schachspalte ist). Alle übrigen Spalten werden nur über den Spaltennamen erkannt. Ungültige Werte (Jahrgang keine Jahreszahl, E-Mail ohne @, FIDE-ID nicht nur Ziffern, Verband nicht drei Buchstaben, Titel kein FIDE-Titel) bleiben leer. Weitere Spalten werden ignoriert.
+DlgCsvInfo.proc_2.CH = Gibt es im Turnier schon einen Spieler mit gleichem Vor- und Nachnamen, wird er nicht neu angelegt; angegebene Werte für Spielstärke, Elo, FIDE-ID, Verband, Titel, Geschlecht, Jahrgang, E-Mail und WhatsApp werden übernommen.

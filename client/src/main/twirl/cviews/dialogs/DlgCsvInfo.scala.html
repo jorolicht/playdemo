@@ -29,6 +29,14 @@
                         <tr><td><code>Nachname</code></td><td><code>Last Name</code></td><td>@gM("DlgCsvInfo.col_last")</td></tr>
                         <tr><td><code>Verein</code></td><td><code>Club</code></td><td>@gM("DlgCsvInfo.col_club")</td></tr>
                         @if(base.SportText.ratingShown){<tr><td><code>@base.SportText.ratingName</code></td><td></td><td>@gM("DlgCsvInfo.col_ttr")</td></tr>}
+                        @if(base.SportText.isChess){
+                            <tr data-testid="csv-chess-cols"><td><code>DWZ</code></td><td></td><td>@gM("DlgCsvInfo.col_dwz")</td></tr>
+                            <tr><td><code>Elo</code></td><td><code>FIDE-Elo</code></td><td>@gM("DlgCsvInfo.col_elo")</td></tr>
+                            <tr><td><code>FIDE-ID</code></td><td><code>FIDE-Nr</code></td><td>@gM("DlgCsvInfo.col_fide")</td></tr>
+                            <tr><td><code>Föderation</code></td><td><code>Verband</code>, <code>Fed</code></td><td>@gM("DlgCsvInfo.col_fed")</td></tr>
+                            <tr><td><code>Titel</code></td><td><code>Title</code></td><td>@gM("DlgCsvInfo.col_title")</td></tr>
+                            <tr><td><code>Geschlecht</code></td><td><code>Sex</code>, <code>Gender</code></td><td>@gM("DlgCsvInfo.col_sex")</td></tr>
+                        }
                         <tr><td><code>Jahrgang</code></td><td><code>Birth Year</code></td><td>@gM("DlgCsvInfo.col_year")</td></tr>
                         <tr><td><code>EMail</code></td><td><code>E-Mail</code></td><td>@gM("DlgCsvInfo.col_email")</td></tr>
                         <tr><td><code>WhatsApp</code></td><td></td><td>@gM("DlgCsvInfo.col_whatsapp")</td></tr>
@@ -41,10 +49,17 @@
                 <p class="text-muted">@gM("DlgCsvInfo.cols_hint")</p>
 
                 <h6 class="fw-bold">@gM("DlgCsvInfo.example_title")</h6>
+@if(base.SportText.isChess){
+<pre class="bg-light border rounded p-2 mb-3"><code>Nachname;Vorname;Verein;FIDE-ID;DWZ;Elo;Jahrgang;Geschlecht;Titel;Föderation
+Springer;Sophie;SC Turm;4600001;2105;2150;1998;w;WFM;GER
+Läufer;Lukas;SV Rochade;;1680;;2009;m;;GER
+Bauer;Ben;SC Turm;;;;;;;</code></pre>
+} else {
 <pre class="bg-light border rounded p-2 mb-3"><code>Vorname;Nachname;Verein;TTR;Jahrgang;EMail;WhatsApp
 Max;Müller;TTC Blau-Weiß;1520;1985;max.mueller@@example.com;+49 170 1234567
 Anna;Schmidt;TSV Grün;1385;2001;;
 Peter;Maier;TTC Blau-Weiß;;;;</code></pre>
+}
                 @if(shared.format.TeamEncounter.isTeam(typ)) {
                     <h6 class="fw-bold">@gM("DlgCsvInfo.example_team_title")</h6>
 <pre class="bg-light border rounded p-2 mb-3"><code>Vorname;Nachname;Verein;TTR;Mannschaft;Mannschaftsverein
