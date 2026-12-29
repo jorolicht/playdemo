@@ -5,7 +5,7 @@ Tags: tournament, table tennis, darts, badminton, chess
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.5.61
+Stable tag: 1.5.62
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -130,6 +130,9 @@ The plugin stores personal data of players entered by organizers or through the 
 12. Chess certificate, design "Modern" with a chessboard background.
 
 == Changelog ==
+
+= 1.5.62 =
+* Search by sport
 
 = 1.5.61 =
 * Chess: CSV import with chess columns and printable progress table
