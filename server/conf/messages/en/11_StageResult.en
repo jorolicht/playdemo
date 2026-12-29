@@ -37,3 +37,11 @@ StageResult.round_final_reset = Final, second match
 StageResult.de_placement = Placement
 StageResult.game_no = Match {0}
 StageResult.final_reset_not_needed = not required
+StageResult.cross_tab = Progress table
+StageResult.cross_print = Print progress table
+StageResult.cross_rank = Rk.
+StageResult.cross_no = No.
+StageResult.cross_club = Club
+StageResult.cross_white = w
+StageResult.cross_black = b
+StageResult.cross_legend = Per round: opponent's rank in this table, colour (w = White, b = Black) and result (1, ½, 0); forfeit + or -; without opponent: – + pairing bye, – ½ half-point bye, – 0 absent. No. = starting number.

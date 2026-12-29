@@ -29,6 +29,13 @@
   }
 }
 
+@* Schach mit Paarungs-Engine: Fortschrittstabelle (shared.format.ChessCrosstable) *@
+@crossRows = @{
+  compOpt.filter(_ => services.ChessDraw.uses(stage))
+    .map(c => ChessCrosstable.rows(stage, c, services.TourneyDB.tourney, cfg).getOrElse(Seq())).getOrElse(Seq())
+}
+@crossRounds = @{ crossRows.map(_.cells.size).maxOption.getOrElse(0) }
+
 @renderMatch(m: MEntry) = {
   @defining(findPant(m.stNoA)) { p1 =>
     @defining(findPant(m.stNoB)) { p2 =>
@@ -77,6 +84,15 @@
                             <i class="bi bi-trophy me-1"></i>@gM("tpl.swiss.standings")
                         </button>
                     </li>
+                    @if(crossRows.nonEmpty) {
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-bold text-primary" id="crosstable-tab" data-bs-toggle="tab"
+                                    data-bs-target="#crosstable-pane" type="button" role="tab" aria-controls="crosstable-pane"
+                                    aria-selected="false">
+                                <i class="bi bi-grid-3x3 me-1"></i>@gMP("cross_tab")
+                            </button>
+                        </li>
+                    }
                     @for(r <- 1 to maxRound) {
                         <li class="nav-item" role="presentation">
                             <button class="nav-link fw-bold text-primary" 
@@ -140,6 +156,50 @@
                         </div>
                     </div>
 
+                    @* Fortschrittstabelle (Schach): je Runde Platz des Gegners, Farbe, Ergebnis *@
+                    @if(crossRows.nonEmpty) {
+                        <div class="tab-pane fade" id="crosstable-pane" role="tabpanel" aria-labelledby="crosstable-tab">
+                            <div class="d-none d-print-block h5 mb-2">@gMP("cross_tab")</div>
+                            <div class="border rounded p-0 overflow-auto shadow-sm">
+                                <table class="table table-sm table-bordered align-middle mb-0 text-nowrap small" data-testid="crosstable">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th class="text-center">@gMP("cross_rank")</th>
+                                            <th class="text-center">@gMP("cross_no")</th>
+                                            <th>@gMP("name_header")</th>
+                                            @if(base.SportText.ratingShown){<th class="text-center">@base.SportText.ratingName</th>}
+                                            <th>@gMP("cross_club")</th>
+                                            @for(r <- 1 to crossRounds) {<th class="text-center">@r</th>}
+                                            <th class="text-center">@gM("results.thPoints")</th>
+                                            @for(c <- chessCols) {<th class="text-center" title="@gM(s"tpl.swiss.tbTitle.$c")">@gM(s"tpl.swiss.tb.$c")</th>}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for(row <- crossRows) {
+                                            @defining(findPant(row.sno)) { p =>
+                                            <tr data-rank="@row.rank">
+                                                <td class="text-center fw-bold">@row.rank</td>
+                                                <td class="text-center text-muted">@row.startNo</td>
+                                                <td class="fw-bold">@if(row.title.nonEmpty){<span class="text-secondary me-1">@row.title</span>}@p.name</td>
+                                                @if(base.SportText.ratingShown){<td class="text-center">@{if (p.rating > 0) base.SportText.rating(p.rating) else ""}</td>}
+                                                <td>@p.club</td>
+                                                @for(r <- 0 until crossRounds) {
+                                                    <td class="text-center font-monospace">@row.cells.lift(r).map(ChessCrosstable.cellText(_, gMP("cross_white"), gMP("cross_black"))).getOrElse("")</td>
+                                                }
+                                                @defining(standings.find(_.sno == row.sno)) { st =>
+                                                    <td class="text-center fw-bold">@st.map(x => SwissStandings.scoreText(x.points, cfg)).getOrElse("")</td>
+                                                    @for(c <- chessCols) {<td class="text-center">@st.map(tbValue(c, _)).getOrElse("")</td>}
+                                                }
+                                            </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p class="small text-muted mt-2 mb-0">@gMP("cross_legend")</p>
+                        </div>
+                    }
+
                     @* Round Tabs Panes *@
                     @for(r <- 1 to maxRound) {
                         <div class="tab-pane fade" id="round@r-pane" role="tabpanel" aria-labelledby="round@r-tab">
@@ -155,14 +215,22 @@
                 </div>
 
                 <div class="mt-4 pt-3 border-top d-flex justify-content-between d-print-none">
+                    <div class="d-flex flex-wrap gap-2">
                     <button class="btn btn-outline-primary" onclick="window.print()">
                         <i class="bi bi-printer me-1"></i>@gMP("btn_print")
                     </button>
+                    @if(crossRows.nonEmpty) {
+                    <button class="btn btn-outline-primary" data-testid="crosstable-print"
+                            onclick="var t = document.getElementById('crosstable-tab'); if (t) t.click(); setTimeout(function () { window.print(); }, 200);">
+                        <i class="bi bi-printer me-1"></i>@gMP("cross_print")
+                    </button>
+                    }
                     @if(services.ChessDraw.uses(stage)) {
-                    <button class="btn btn-outline-secondary ms-2" data-testid="trf-download" @id(TrfBtn, "onclick")>
+                    <button class="btn btn-outline-secondary" data-testid="trf-download" @id(TrfBtn, "onclick")>
                         <i class="bi bi-download me-1"></i>@gMP("btn_trf")
                     </button>
                     }
+                    </div>
                     @if(!cert) {
                     <div class="d-flex">
                         <button class="btn btn-mv-tourney px-4 fw-bold d-inline-flex align-items-center gap-2" @id(NextStageBtn, "onclick")>

@@ -133,6 +133,41 @@ class ChessPairingSuite extends munit.FunSuite:
     assert(text.split("\n").exists(l => l.startsWith("001    1") && l.slice(57, 68).trim == "24601"), text)
   }
 
+  test("Fortschrittstabelle: Zeilen nach Platz, Gegner als Platz, Farbe, Ergebnis, Freilos und offene Partie") {
+    val st = stage()
+    st.matches ++= Seq(
+      game(1, 1, sno(4), 1, MEntry.MS_FIN, (0, 2)),                 // 4 (Schwarz) schlägt 1
+      game(2, 5, sno(2), 1, MEntry.MS_DRAW, (1, 1)),
+      game(3, 3, SNO.bye(6), 1, MEntry.MS_FIX, (2, 0)),             // 3 spielfrei
+      game(4, 4, sno(3), 2, MEntry.MS_READY, (0, 0)))               // Runde 2 offen
+    val tourney = Tourney.default.copy(name = "Vereinsturnier")
+    tourney.players ++= (1 to 5).map(i => Player(PlayerId(i), s"V$i", s"N$i", meta = PlayerMeta(title = if i == 4 then Some("FM") else None)))
+    val comp = Competition(CompId(1), "Open", CompTyp.SINGLE, CompCategory.CH, "", CompStatus.RUN, pants1Stage = scala.collection.mutable.ArrayBuffer.from(pants))
+    val cfg  = shared.sport.Sports.get("ch_001")
+    val rows = ChessCrosstable.rows(st, comp, tourney, cfg).toOption.get
+    // Reihenfolge und Plätze wie in der Tabelle
+    assertEquals(rows.map(_.sno), SwissStandings.compute(st, cfg).map(_.sno))
+    assertEquals(rows.map(_.rank), (1 to 5))
+    val rank = rows.map(r => r.sno -> r.rank).toMap
+    def row(i: Int) = rows.find(_.sno == sno(i)).get
+    def text(i: Int, round: Int) = ChessCrosstable.cellText(row(i).cells(round - 1), "w", "s")
+    assertEquals(row(4).title, "FM")
+    assertEquals(text(4, 1), s"${rank(sno(1))}s1")                   // Gegner 1 als Platz, Schwarz, Sieg
+    assertEquals(text(1, 1), s"${rank(sno(4))}w0")
+    assertEquals(text(5, 1), s"${rank(sno(2))}w½")
+    assertEquals(text(3, 1), "– +")                                  // spielfrei
+    assertEquals(text(4, 2), s"${rank(sno(3))}w")                    // offen: ohne Ergebnis
+  }
+
+  test("Fortschrittstabelle: Zellentexte für kampflos, Halbpunkt-Freilos und Abwesenheit") {
+    import ChessCrosstable.{ Cell, cellText }
+    assertEquals(cellText(Cell(5, Trf.Color.NoColor, Some(Trf.Result.ForfeitWin)), "w", "s"), "5+")
+    assertEquals(cellText(Cell(5, Trf.Color.NoColor, Some(Trf.Result.ForfeitLoss)), "w", "s"), "5-")
+    assertEquals(cellText(Cell(0, Trf.Color.NoColor, Some(Trf.Result.HalfBye)), "w", "s"), "– ½")
+    assertEquals(cellText(Cell(0, Trf.Color.NoColor, Some(Trf.Result.ZeroBye)), "w", "s"), "– 0")
+    assertEquals(cellText(Cell(2, Trf.Color.Black, Some(Trf.Result.Draw)), "w", "b"), "2b½")
+  }
+
   test("Abwesenheit: 240 für die nächste Runde, Freilos H/Z in gespielten Runden, Rückzug, Punkte in der Tabelle") {
     val st = stage()
     val sw = st.data.asInstanceOf[StageData.SwissStage].state
