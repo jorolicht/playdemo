@@ -20,6 +20,7 @@ object MainSearch extends BasePage with JsWrapper with ComWrapper with Debouncer
   val IdInputTitle:        HtmlId = genId(name)
   val IdInputOrganizer:    HtmlId = genId(name)
   val IdInputDate:         HtmlId = genId(name)
+  val IdSelectSport:       HtmlId = genId(name)
   val IdResultsBody:       HtmlId = genId(name)
   val IdResultsContainer:  HtmlId = genId(name)
   val IdResultCount:       HtmlId = genId(name)
@@ -53,7 +54,7 @@ object MainSearch extends BasePage with JsWrapper with ComWrapper with Debouncer
 
   override def handleEvent(elem: HTMLElement, event: Event): Unit = 
     HtmlId(elem.id) match
-      case `IdInputTitle` | `IdInputOrganizer` | `IdInputDate` | `RadioTypeAllId` | `RadioTypeTourneyId` | `RadioTypeCompId` => 
+      case `IdInputTitle` | `IdInputOrganizer` | `IdInputDate` | `IdSelectSport` | `RadioTypeAllId` | `RadioTypeTourneyId` | `RadioTypeCompId` => 
         debounce(delay = 400) {
           performSearch()
         }
@@ -138,12 +139,13 @@ object MainSearch extends BasePage with JsWrapper with ComWrapper with Debouncer
     val title     = getInput(gE(IdInputTitle), "")
     val organizer = getInput(gE(IdInputOrganizer), "")
     val date      = getInput(gE(IdInputDate), "").replace("-", "")
+    val sport     = getInput(gE(IdSelectSport), "")   // Kennung der Sportart (z. B. "CH"), leer = alle
 
     val typeVal = if (gE(RadioTypeTourneyId) != null && gE(RadioTypeTourneyId).asInstanceOf[dom.html.Input].checked) "tourney"
                   else if (gE(RadioTypeCompId) != null && gE(RadioTypeCompId).asInstanceOf[dom.html.Input].checked) "competition"
                   else "all"
 
-    if (title.isEmpty && organizer.isEmpty && date.isEmpty) {
+    if (title.isEmpty && organizer.isEmpty && date.isEmpty && sport.isEmpty) {
       updateResultsTable(Nil)
     } else {
       val params = List(
@@ -151,7 +153,8 @@ object MainSearch extends BasePage with JsWrapper with ComWrapper with Debouncer
         "organizer" -> organizer,
         "dateFrom"  -> date,
         "order"     -> sortOrder,
-        "type"      -> typeVal
+        "type"      -> typeVal,
+        "sport"     -> sport
       )
 
       ajaxGet[Seq[SearchResult]]("/wp-json/tourney/v1/search", params, host = Global.homeUrl).map {
@@ -174,7 +177,8 @@ object MainSearch extends BasePage with JsWrapper with ComWrapper with Debouncer
     if (results.isEmpty) {
       val msg = if (getInput(gE(IdInputTitle), "").isEmpty && 
                     getInput(gE(IdInputOrganizer), "").isEmpty && 
-                    getInput(gE(IdInputDate), "").isEmpty) 
+                    getInput(gE(IdInputDate), "").isEmpty &&
+                    getInput(gE(IdSelectSport), "").isEmpty) 
                 "Geben Sie einen Suchbegriff ein, um die Suche zu starten."
                 else "Keine Ergebnisse gefunden."
       setHtml(gE(IdResultsBody), s"<tr><td colspan='5' class='text-center py-4 text-muted'>$msg</td></tr>")
