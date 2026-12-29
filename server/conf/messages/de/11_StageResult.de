@@ -37,3 +37,11 @@ StageResult.round_final_reset = Finale, Rückspiel
 StageResult.de_placement = Platzierung
 StageResult.game_no = Spiel {0}
 StageResult.final_reset_not_needed = nicht erforderlich
+StageResult.cross_tab = Fortschrittstabelle
+StageResult.cross_print = Fortschrittstabelle drucken
+StageResult.cross_rank = Rg.
+StageResult.cross_no = Nr.
+StageResult.cross_club = Verein
+StageResult.cross_white = w
+StageResult.cross_black = s
+StageResult.cross_legend = Je Runde: Platz des Gegners in dieser Tabelle, Farbe (w = Weiß, s = Schwarz) und Ergebnis (1, ½, 0); kampflos + bzw. -; ohne Gegner: – + spielfrei, – ½ Halbpunkt-Freilos, – 0 abwesend. Nr. = Startnummer.

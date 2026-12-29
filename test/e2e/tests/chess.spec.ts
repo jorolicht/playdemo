@@ -561,6 +561,65 @@ test.describe('UseCase 64: Schach als Sportart', () => {
     expect(pant('Läufer').rating).toBe(1720);
   });
 
+  test('TC-CH-13 [👤]: Fortschrittstabelle der Schach-Demo: Gegner als Platz, Farbe, Ergebnis, Gegenprobe, Druck', async ({ page }) => {
+    const main = new MainViewPage(page);
+    await main.goto();
+    await main.btnDemo.first().click();
+    await expect(page.locator('div[id*="DlgDemoSport_ModalId"]')).toBeVisible({ timeout: 5000 });
+    await page.locator('#DlgDemoSport_Sport-CH').click();
+    if (await main.dlgStartDemoModal.isVisible({ timeout: 1500 }).catch(() => false)) {
+      await main.btnStartDemoApply.click();
+      await expect(main.dlgStartDemoModal).not.toBeVisible({ timeout: 7000 });
+    }
+    const app = page.locator('#Main_AppWrapper');
+    await expect(app).toContainText('Schach Open', { timeout: 15000 });
+    await page.locator('tr', { hasText: 'Open' }).locator('.comp-link').click();
+    await page.locator('.stage-link', { hasText: 'Turnier' }).first().click();
+    await page.evaluate(() => (window as any).appLoadPage('StageResult', ''));
+    await expect(page.locator('#standings-pane table')).toBeVisible({ timeout: 5000 });
+    const standingsPts = (await page.locator('#standings-pane tbody tr td:nth-child(3)').allTextContents()).map(t => t.trim());
+
+    // Reiter Fortschrittstabelle: 3 gespielte Runden (Runde 4 nur ausgelost), 12 Spieler in der Reihenfolge der Tabelle
+    await page.locator('#crosstable-tab').click();
+    const table = page.locator('[data-testid="crosstable"]');
+    await expect(table).toBeVisible();
+    expect((await table.locator('thead th').allTextContents()).map(t => t.trim()))
+      .toEqual(['Rg.', 'Nr.', 'Name', 'Elo/DWZ', 'Verein', '1', '2', '3', 'Punkte', 'Bh-1', 'Bh', 'SB', 'Siege']);
+    const rows = table.locator('tbody tr');
+    await expect(rows).toHaveCount(12);
+    const cells: string[][] = await rows.evaluateAll(trs => trs.map(tr => Array.from(tr.querySelectorAll('td')).map(td => (td.textContent || '').trim())));
+    expect(cells.map(c => c[0])).toEqual(Array.from({ length: 12 }, (_, i) => String(i + 1)));
+    expect(cells.map(c => c[8])).toEqual(standingsPts);
+
+    // Gegenprobe: „12w1“ bei Platz r verlangt bei Platz 12 in derselben Runde „r s 0“ (bzw. ½ – ½)
+    const other: Record<string, string> = { '1': '0', '0': '1', '½': '½' };
+    let games = 0;
+    cells.forEach((c, i) => {
+      for (let round = 0; round < 3; round++) {
+        const cell = c[5 + round];
+        const m = cell.match(/^(\d+)([ws])(1|½|0)$/);
+        if (!m) { expect(cell, `Platz ${i + 1}, Runde ${round + 1}`).toMatch(/^– [+½0]$|^\d+[+-]$/); continue; }
+        games++;
+        const back = cells[Number(m[1]) - 1][5 + round];
+        expect(back, `Gegner von Platz ${i + 1} in Runde ${round + 1}`).toBe(`${i + 1}${m[2] === 'w' ? 's' : 'w'}${other[m[3]]}`);
+      }
+    });
+    expect(games).toBe(36);                                           // 3 Runden × 6 Partien × 2 Seiten
+    await expect(page.locator('#crosstable-pane')).toContainText('Platz des Gegners');
+
+    // Druck-Button: öffnet den Reiter und druckt; im Druck ist nur die Fortschrittstabelle sichtbar
+    await page.locator('#standings-tab').click();
+    await page.evaluate(() => { (window as any).__printed = 0; window.print = () => { (window as any).__printed++; }; });
+    await page.locator('[data-testid="crosstable-print"]').click();
+    await expect.poll(() => page.evaluate(() => (window as any).__printed)).toBe(1);
+    await expect(page.locator('#crosstable-pane')).toHaveClass(/active/);
+    await page.emulateMedia({ media: 'print' });
+    await expect(table).toBeVisible();
+    await expect(page.locator('#standings-pane table')).toBeHidden();
+    await expect(page.locator('[data-testid="crosstable-print"]')).toBeHidden();
+    await page.emulateMedia({ media: 'screen' });
+  });
+
   test('TC-CH-11 [👤]: Einzelner Wettbewerb: Seite passt sich der Sportart an (Elo/DWZ, nur Einzel bei Schach)', async ({ page }) => {
     const main = new MainViewPage(page);
     await main.goto();
