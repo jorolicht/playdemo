@@ -29,8 +29,19 @@
                     </div>
                 </div>
 
+                <!-- Sport Filter -->
+                <div class="col-md-3">
+                    <label @forAttr(IdSelectSport) class="form-label fw-bold">@gM("search.sport")</label>
+                    <select class="form-select" @id(IdSelectSport, "onchange")>
+                        <option value="" selected>@gM("search.sportAll")</option>
+                        @shared.sport.Sports.sportIds.map { id =>
+                            <option value="@id">@base.SportText.category(shared.model.CompCategory.fromString(id))</option>
+                        }
+                    </select>
+                </div>
+
                 <!-- Live Title Search -->
-                <div class="col-md-5">
+                <div class="col-md-3">
                     <label @forAttr(IdInputTitle) class="form-label fw-bold">@gM("search.name")</label>
                     <div class="input-group">
                         <span class="input-group-text bg-white border-end-0"><i class="bi bi-fonts"></i></span>
@@ -39,7 +50,7 @@
                 </div>
 
                 <!-- Organizer Search -->
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label @forAttr(IdInputOrganizer) class="form-label fw-bold">@gM("search.organizer")</label>
                     <input type="text" class="form-control" @id(IdInputOrganizer, "oninput") placeholder="@gM("search.organizerPlh")">
                 </div>

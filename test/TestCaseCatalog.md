@@ -74,6 +74,10 @@ Die Testfälle sind nach **UseCases / Seiten** strukturiert und berücksichtigen
 ### 2.3 Systemadministrator (👑)
 - [x] **TC-MS-11 [👑]:** Klick auf ein beliebiges Turnier- oder Wettbewerbsergebnis als `administrator` / `tourney_master`. Unabhängig vom Veranstalter erfolgt die Weiterleitung auf `TourneyInfo` bzw. `CompetitionInfo` im Verwaltungsmodus.
 
+### 2.4 Suche nach Sportart (🌐, Testturniere per wp-cli, nur Chromium)
+- [x] **TC-MS-12 [🌐]:** REST-Suche mit Parameter `sport`: maßgeblich sind die Sportarten der nicht gelöschten Wettbewerbe (Turnier mit Tischtennis und Schach wird bei beiden gefunden), ohne Wettbewerbe die Kategorie des Turniers; Altdaten ohne Kategorie zählen als Tischtennis, „Andere Sportart“ (`UNKNOWN`) nur unter „Alle“ bzw. `UNKNOWN`; gelöschter Badminton-Wettbewerb zählt nicht; Groß-/Kleinschreibung egal; leer = alle Sportarten.
+- [x] **TC-MS-13 [🌐]:** Auswahl „Sportart“ auf der Suchseite mit „Alle Sportarten“ und allen unterstützten Sportarten; die Auswahl einer Sportart allein startet die Suche (`sport=CH`), kombiniert mit dem Titel genau die Schach-Turniere der Testdaten; Wechsel auf Tischtennis bzw. „Alle Sportarten“.
+
 ---
 
 ## 3. UseCase: Öffentliche Turnier-Startseite (`TourneyWelcome`)

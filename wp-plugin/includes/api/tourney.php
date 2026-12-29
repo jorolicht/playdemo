@@ -656,7 +656,39 @@ function tourney_api_create(WP_REST_Request $request) {
 }
 
 /**
+ * Sportarten eines Turniers für die Suche.
+ *
+ * Maßgeblich sind die Kategorien der nicht gelöschten Wettbewerbe (ein Turnier kann mehrere Sportarten haben);
+ * ohne Wettbewerbe die Kategorie des Turniers. Eine leere Kategorie (Altdaten vor den Sportarten) zählt als
+ * Tischtennis, "UNKNOWN" (andere Sportart) bleibt "UNKNOWN".
+ *
+ * @param int $post_id ID des Turniers
+ * @return string[] Kennungen der Sportarten, z. B. ["TT", "CH"]
+ */
+function tourney_search_sports($post_id) {
+    $norm = function ($cat) {
+        $cat = strtoupper(trim((string) $cat));
+        return $cat === '' ? 'TT' : $cat;
+    };
+    $sports = [];
+    for ($i = 1; $i <= 64; $i++) {
+        $val = get_post_meta($post_id, tourney_meta_key(sprintf('competition%02d', $i)), true);
+        if (!$val) continue;
+        $comp = json_decode($val, true);
+        if (!is_array($comp) || !empty($comp['deleted'])) continue;
+        $sports[$norm($comp['category'] ?? '')] = true;
+    }
+    if (empty($sports)) {
+        $sports[$norm(get_post_meta($post_id, 'tourney_category', true))] = true;
+    }
+    return array_keys($sports);
+}
+
+/**
  * Sucht nach Turnieren basierend auf verschiedenen Kriterien.
+ *
+ * Parameter: q (Titel), organizer, dateFrom (yyyymmdd), order (ASC|DESC), type (all|tourney|competition)
+ * und sport (Kennung der Sportart, z. B. "CH"; leer = alle Sportarten).
  */
 function tourney_api_search(WP_REST_Request $request) {
     $q          = $request->get_param('q');
@@ -664,6 +696,7 @@ function tourney_api_search(WP_REST_Request $request) {
     $date_from  = $request->get_param('dateFrom');
     $order      = strtoupper($request->get_param('order') ?? 'DESC');
     $type_param = strtolower($request->get_param('type') ?? 'all');
+    $sport      = strtoupper(preg_replace('/[^A-Za-z]/', '', (string) ($request->get_param('sport') ?? '')));
 
     $args = [
         'post_type'      => 'tourney',
@@ -715,6 +748,11 @@ function tourney_api_search(WP_REST_Request $request) {
             continue;
         }
 
+        // 4. Filter: Sportart (falls angegeben)
+        if ($sport !== '' && !in_array($sport, tourney_search_sports($post->ID), true)) {
+            continue;
+        }
+
         $ident = (is_array($basic) && isset($basic['ident'])) ? $basic['ident'] : '';
         $is_simple = ($ident === 'SIMPLE');
         $status = (is_array($basic) && isset($basic['status']) && is_string($basic['status'])) ? $basic['status'] : 'Active';
@@ -752,7 +790,7 @@ function tourney_api_search(WP_REST_Request $request) {
         }
     }
 
-    // 4. Sortierung in PHP
+    // 5. Sortierung in PHP
     usort($results, function($a, $b) use ($order) {
         if ($a['startDate'] == $b['startDate']) return 0;
         if ($order === 'ASC') {
@@ -762,7 +800,7 @@ function tourney_api_search(WP_REST_Request $request) {
         }
     });
 
-    // 5. Limitierung auf 100 Ergebnisse
+    // 6. Limitierung auf 100 Ergebnisse
     return array_slice($results, 0, 100);
 }
 

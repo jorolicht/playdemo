@@ -11,6 +11,7 @@ export class MainSearchPage {
   readonly inputTitle: Locator;
   readonly inputOrganizer: Locator;
   readonly inputDate: Locator;
+  readonly selectSport: Locator;
 
   // Type Radio Buttons
   readonly radioTypeAll: Locator;
@@ -31,6 +32,7 @@ export class MainSearchPage {
     this.inputTitle = page.locator('#MainSearch_IdInputTitle');
     this.inputOrganizer = page.locator('#MainSearch_IdInputOrganizer');
     this.inputDate = page.locator('#MainSearch_IdInputDate');
+    this.selectSport = page.locator('#MainSearch_IdSelectSport');
 
     this.radioTypeAll = page.locator('#MainSearch_RadioTypeAllId');
     this.radioTypeTourney = page.locator('#MainSearch_RadioTypeTourneyId');
@@ -80,6 +82,14 @@ export class MainSearchPage {
    */
   async searchByDate(date: string) {
     await this.inputDate.fill(date);
+    await this.page.waitForTimeout(500);
+  }
+
+  /**
+   * Selects the sport filter ("" = all sports, otherwise e.g. "CH").
+   */
+  async searchBySport(sport: string) {
+    await this.selectSport.selectOption(sport);
     await this.page.waitForTimeout(500);
   }
 
